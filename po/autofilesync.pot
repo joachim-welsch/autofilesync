@@ -3219,3 +3219,63 @@ msgstr ""
 #: AFS_Desktop/src/EncryptionKeyDialog.cpp
 msgid "encryption_key_none"
 msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_schedule"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_limited"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_from"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_until"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_hint"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_monday"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_tuesday"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_wednesday"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_thursday"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_friday"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_saturday"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_sunday"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "state_outside_schedule"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "transfer_limit"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "config_summary_schedule"
+msgstr ""

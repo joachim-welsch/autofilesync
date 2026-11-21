@@ -81,6 +81,12 @@ liegen, löscht AutoFileSync endgültig. Geprüft wird etwa einmal pro Stunde, s
 die Synchronisation läuft. 0 (die Vorgabe) behält alles. Dateien, die Sie selbst in
 das Verzeichnis gelegt haben, bleiben unberührt.</p>
 
+<p><a name="transferlimit"></a>Das Feld <b>Übertragung über SSH und Cloud begrenzen, kB/s</b> drosselt, was
+AutoFileSync zu Servern und Cloud-Speichern sendet und von dort holt, damit eine große
+Sicherung die Leitung nicht belegt. 0 (die Vorgabe) heißt unbegrenzt. Kopien zwischen
+lokalen Laufwerken und Netzlaufwerken bleiben ungebremst. Die Grenze gilt je Übertragung
+und wirkt ab der nächsten Datei.</p>
+
 <p>Bei Zielen über SSH wird unabhängig von dieser Einstellung endgültig
 gelöscht, siehe <a href="ssh.html">Über SSH synchronisieren</a>.</p>
 

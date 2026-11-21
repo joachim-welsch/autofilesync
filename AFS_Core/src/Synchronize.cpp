@@ -296,6 +296,8 @@ void Synchronize::sync_item(SyncItem& i)
     if (!i.enabled())
         return;
     log_debug(L"Synchronize::operator()() Start of ", i.name());
+    if (sync_type_ == SyncType::Continuous && !i.schedule().allows(std::chrono::system_clock::now()))  // [Synchronize.md#schedule]
+        return;
     std::string device_id;
     const bool of_device = device_item(i, device_id);  // [Synchronize.md#device-items]
     if (of_device && !DeviceLink::instance().serving(device_id))

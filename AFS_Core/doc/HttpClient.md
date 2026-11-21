@@ -92,3 +92,9 @@ Returns the HTTP status, or nothing when the user stopped the run during a trans
 
 For HEAD requests: tells libcurl that no body follows the headers. Without it libcurl would wait
 for the bytes the Content-Length header announces.
+
+## transfer-limit
+
+Each request is given the configured rate as curl's send and receive limit
+(TransferLimit.md#bytes_per_second); 0 is curl's "no limit". The handle is reused, so the
+values are set on every request and a changed setting applies to the next one.

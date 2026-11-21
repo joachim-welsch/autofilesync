@@ -229,6 +229,19 @@ che deve avere spazio per il file più grande. Se l'opzione viene attivata o dis
 in seguito, il passaggio successivo sostituisce i file nella destinazione con la
 versione cifrata o leggibile.</p>
 
+<h2><a name="schedule"></a>Orario</h2>
+
+<p>Nella scheda <b>Orario</b> una sincronizzazione può essere limitata a determinati orari:
+<b>Sincronizza solo in determinati orari</b>, con un intervallo dalle–alle e i giorni
+della settimana. Al di fuori resta ferma; la riga di stato mostra allora <em>In attesa
+dell'orario</em>. Così i backup grandi girano solo di notte o solo nei giorni feriali.</p>
+
+<p>Un intervallo che supera la mezzanotte, per esempio dalle 22:00 alle 6:00, conta per il
+giorno in cui inizia: con «Ve» va dal venerdì sera al sabato mattina. Orari uguali
+significano tutto il giorno. L'orario vale per la sincronizzazione in corso e per il
+servizio in background; <b>Sincronizza una volta</b> e l'anteprima partono sempre
+subito. Un passaggio ancora in corso alla fine dell'intervallo viene completato.</p>
+
 <h2><a name="twoway"></a>La sincronizzazione bidirezionale in dettaglio</h2>
 
 <p>Con la sincronizzazione bidirezionale AutoFileSync ricorda dopo ogni

@@ -3220,3 +3220,63 @@ msgstr "Falta la clave secreta en este equipo. Se sigue cifrando, pero los archi
 #: AFS_Desktop/src/EncryptionKeyDialog.cpp
 msgid "encryption_key_none"
 msgstr "No hay ninguna clave configurada."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_schedule"
+msgstr "Horario"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_limited"
+msgstr "Sincronizar solo a determinadas horas"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_from"
+msgstr "de"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_until"
+msgstr "a"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_hint"
+msgstr "Se aplica a la sincronización en marcha y al servicio en segundo plano. «Sincronizar una vez» y la vista previa se ejecutan siempre de inmediato. Un periodo que cruza la medianoche (por ejemplo, de 22:00 a 6:00) cuenta para el día en que empieza. Una pasada que sigue en curso al final del periodo se termina."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_monday"
+msgstr "Lu"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_tuesday"
+msgstr "Ma"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_wednesday"
+msgstr "Mi"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_thursday"
+msgstr "Ju"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_friday"
+msgstr "Vi"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_saturday"
+msgstr "Sá"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_sunday"
+msgstr "Do"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "state_outside_schedule"
+msgstr "Esperando al horario"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "transfer_limit"
+msgstr "Limitar las transferencias por SSH y nube, kB/s (0 = sin límite):"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "config_summary_schedule"
+msgstr "solo de %1 a %2"

@@ -36,6 +36,7 @@ class Settings {
     bool show_infos_                 = false;
     std::wstring backup_proof_path_;  // [Settings.md#backup_proof_path_]
     uint16_t recycle_bin_days_       = 0;  // [Settings.md#recycle_bin_days_]
+    uint32_t transfer_limit_kb_      = 0;  // [Settings.md#transfer_limit_kb_]
     std::string language_;  // [Settings.md#language_]
     std::string encryption_recipient_;  // [Settings.md#encryption_recipient_]
 public:
@@ -63,6 +64,8 @@ public:
     void recycle_bin_days(uint16_t days) { recycle_bin_days_ = days; }
     const std::string& language() const { return language_; }
     void language(const std::string& code) { language_ = code; }
+    uint32_t transfer_limit_kb() const { return transfer_limit_kb_; }
+    void transfer_limit_kb(uint32_t kilobytes_per_second) { transfer_limit_kb_ = kilobytes_per_second; }
     const std::string& encryption_recipient() const { return encryption_recipient_; }
     void encryption_recipient(const std::string& recipient) { encryption_recipient_ = recipient; }
     void reset();

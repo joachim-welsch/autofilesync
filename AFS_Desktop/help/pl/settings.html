@@ -80,6 +80,12 @@ Sprawdzenie odbywa się mniej więcej raz na godzinę, gdy działa synchronizacj
 0 (wartość domyślna) zachowuje wszystko. Pliki, które sami włożyliście do tego
 folderu, pozostają nietknięte.</p>
 
+<p><a name="transferlimit"></a>Pole <b>Ogranicz transfer przez SSH i chmurę, kB/s</b> spowalnia to, co AutoFileSync
+wysyła na serwery i do chmury oraz stamtąd pobiera, aby duża kopia nie zajmowała łącza.
+0 (wartość domyślna) oznacza brak ograniczenia. Kopie między dyskami lokalnymi i
+sieciowymi nie są spowalniane. Ograniczenie dotyczy każdego transferu i działa od
+następnego pliku.</p>
+
 <p>Przy celach dostępnych przez SSH pliki są usuwane trwale niezależnie od tego
 ustawienia, zobacz <a href="ssh.html">Synchronizacja przez SSH</a>.</p>
 

@@ -26,6 +26,7 @@
 #endif
 #include <wx/notebook.h>
 
+#include <array>
 #include "SyncItem.h"
 
 using namespace AFS_Core;
@@ -71,6 +72,13 @@ private:
     SymlinkMode chosen_symlink_mode() const;
     void choose_symlink_mode(SymlinkMode mode);
     wxPanel* create_options_page(wxNotebook* notebook);
+    wxPanel* create_schedule_page(wxNotebook* notebook);  // [SyncItemDialog.md#schedule]
+    wxSpinCtrl* add_time_spin(wxPanel* page, wxSizer* row, wxWindowID id, int maximum);
+    void add_schedule_times(wxPanel* page, wxSizer* sizer);
+    void add_schedule_days(wxPanel* page, wxSizer* sizer);
+    void enable_schedule();
+    void show_schedule();
+    void read_schedule();
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -116,6 +124,7 @@ private:
     uint16_t sync_cycle_ = 1;
     uint16_t max_generations_ = 0;  // [SyncItemDialog.md#generations-limit]
     bool     encrypt_target_ = false;  // [SyncItemDialog.md#encrypt-target]
+    Schedule schedule_;  // [SyncItemDialog.md#schedule]
     uint16_t time_tolerance_seconds_ = DEFAULT_TIME_TOLERANCE_SECONDS;
     
     wxTextCtrl* name_box_ = nullptr;
@@ -141,6 +150,12 @@ private:
     wxCheckBox* watch_changes_check_ = nullptr;
     wxStaticText* two_way_hint_ = nullptr;  // [SyncItemDialog.md#two-way-hint]
     wxCheckBox* encrypt_target_check_ = nullptr;
+    wxCheckBox* schedule_limited_check_ = nullptr;  // [SyncItemDialog.md#schedule]
+    wxSpinCtrl* schedule_from_hour_ = nullptr;
+    wxSpinCtrl* schedule_from_minute_ = nullptr;
+    wxSpinCtrl* schedule_until_hour_ = nullptr;
+    wxSpinCtrl* schedule_until_minute_ = nullptr;
+    std::array<wxCheckBox*, Schedule::DAYS_PER_WEEK> schedule_day_checks_{};
     wxStaticText* encrypt_hint_ = nullptr;  // [SyncItemDialog.md#encrypt-target]
     wxChoice* symlink_mode_choice_ = nullptr;  // [SyncItemDialog.md#symlink-mode]
     wxStaticText* symlink_hint_ = nullptr;
@@ -188,5 +203,12 @@ enum {
     ID_MAX_GENERATIONS_SPIN,
     ID_ENCRYPT_TARGET_CHECK,
     ID_ENCRYPT_HINT,
+    ID_SCHEDULE_LIMITED_CHECK,
+    ID_SCHEDULE_FROM_HOUR,
+    ID_SCHEDULE_FROM_MINUTE,
+    ID_SCHEDULE_UNTIL_HOUR,
+    ID_SCHEDULE_UNTIL_MINUTE,
+    ID_SCHEDULE_DAY_FIRST,
+    ID_SCHEDULE_DAY_LAST = ID_SCHEDULE_DAY_FIRST + 6,
     ID_TIME_TOLERANCE_SPIN
 };

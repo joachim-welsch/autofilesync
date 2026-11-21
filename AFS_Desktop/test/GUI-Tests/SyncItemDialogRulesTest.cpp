@@ -222,6 +222,39 @@ TEST_F(GuiTest, BearbeitenZeigtUndSpeichertDieStaendeGrenze)  // [SyncItemDialog
     EXPECT_EQ(Config::instance().find_by_name(L"guitest-staende")->max_generations(), 8u);
 }
 
+TEST_F(GuiTest, ZeitplanWirdGespeichertUndIstOhneHakenGesperrt)  // [SyncItemDialogRulesTest.md#schedule]
+{
+    SyncItem item(L"guitest-zeitplan", SyncItemType::Dir, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*.*");
+    Config::instance().add(item);
+    if (ListCtrl* list = sync_item_list())
+        list->update();
+    ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [](wxDialog& dialog) {
+        EXPECT_TRUE(show_notebook_page(dialog, translation::translate("tab_schedule")));
+        wxWindow* from_hour = find(dialog, ID_SCHEDULE_FROM_HOUR);
+        wxWindow* sunday = find(dialog, ID_SCHEDULE_DAY_LAST);
+        EXPECT_FALSE(from_hour->IsEnabled()) << "Die Zeiten sind ohne Haken bedienbar.";
+        EXPECT_FALSE(sunday->IsEnabled()) << "Die Wochentage sind ohne Haken bedienbar.";
+        EXPECT_TRUE(set_check_box(find(dialog, ID_SCHEDULE_LIMITED_CHECK), true));
+        EXPECT_TRUE(from_hour->IsEnabled()) << "Die Zeiten bleiben mit Haken gesperrt.";
+        EXPECT_TRUE(static_cast<wxCheckBox*>(sunday)->GetValue()) << "Ein neuer Zeitplan gilt nicht für alle Tage.";
+        EXPECT_TRUE(set_spin_value(from_hour, 22));
+        EXPECT_TRUE(set_spin_value(find(dialog, ID_SCHEDULE_FROM_MINUTE), 30));
+        EXPECT_TRUE(set_spin_value(find(dialog, ID_SCHEDULE_UNTIL_HOUR), 6));
+        EXPECT_TRUE(set_check_box(sunday, false));
+        EXPECT_TRUE(click_when_enabled(find(dialog, wxID_OK)));
+    });
+    ASSERT_TRUE(sync_item_list() != nullptr && click_on(*sync_item_list(), 0));
+    activate_menu_item(main_window(), tul(id::EditSync));
+    pump();
+
+    const Schedule saved = Config::instance().find_by_name(L"guitest-zeitplan")->schedule();
+    EXPECT_TRUE(saved.limited);
+    EXPECT_EQ(saved.from_minute, 22 * 60 + 30);
+    EXPECT_EQ(saved.until_minute, 6 * 60);
+    EXPECT_FALSE(saved.on(6)) << "Der Sonntag wurde nicht abgewählt.";
+    EXPECT_TRUE(saved.on(0));
+}
+
 TEST_F(GuiTest, ZyklusIstAuf1Bis60Begrenzt)
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {

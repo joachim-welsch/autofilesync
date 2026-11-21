@@ -224,6 +224,20 @@ necesita espacio para el archivo más grande. Si la opción se activa o desactiv
 tarde, la siguiente pasada sustituye los archivos del destino por la versión cifrada o
 legible.</p>
 
+<h2><a name="schedule"></a>Horario</h2>
+
+<p>En la pestaña <b>Horario</b> se puede limitar una sincronización a determinadas horas:
+<b>Sincronizar solo a determinadas horas</b>, con un periodo de–a y los días de la
+semana. Fuera de él la sincronización descansa; la línea de estado muestra entonces
+<em>Esperando al horario</em>. Así las copias grandes se ejecutan solo de noche o solo
+en días laborables.</p>
+
+<p>Un periodo que cruza la medianoche, por ejemplo de 22:00 a 6:00, cuenta para el día en
+que empieza: con «Vi» va del viernes por la noche al sábado por la mañana. Horas iguales
+significan todo el día. El horario se aplica a la sincronización en marcha y al servicio
+en segundo plano; <b>Sincronizar una vez</b> y la vista previa se ejecutan siempre de
+inmediato. Una pasada que sigue en curso al final del periodo se termina.</p>
+
 <h2><a name="twoway"></a>La sincronización bidireccional en detalle</h2>
 
 <p>Con la sincronización bidireccional AutoFileSync recuerda tras cada ejecución

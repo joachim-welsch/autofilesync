@@ -27,6 +27,7 @@
 using namespace AFS_Core;
 
 namespace {
+constexpr int MAX_TRANSFER_LIMIT_KB = 1000000;  // [SettingsDialog.md#transfer_limit]
 constexpr int MAX_RECYCLE_BIN_DAYS = 3650;  // [SettingsDialog.md#recycle_bin_days]
 int language_index(const std::string& code)  // [SettingsDialog.md#language_index]
 {
@@ -106,6 +107,7 @@ SettingsDialog::SettingsDialog(wxWindow* parent, wxWindowID id,
     recycle_bin_path_button_->Bind(wxEVT_BUTTON, &SettingsDialog::on_pick_recycle_bin_path, this);
     main_sizer->Add(recycle_bin_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
     add_recycle_bin_days(main_sizer);
+    add_transfer_limit(main_sizer);
 
     wxSizer* button_sizer = CreateButtonSizer(wxOK | wxCANCEL);
     main_sizer->Add(button_sizer, 0, wxALIGN_RIGHT | wxBOTTOM, 5);
@@ -126,6 +128,15 @@ void SettingsDialog::add_recycle_bin_days(wxSizer* sizer)  // [SettingsDialog.md
     row->Add(recycle_bin_days_label_, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
     recycle_bin_days_spin_ = new wxSpinCtrl(this, ID_RECYCLEBIN_DAYS_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_RECYCLE_BIN_DAYS, 0);
     row->Add(recycle_bin_days_spin_);
+    sizer->Add(row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
+}
+
+void SettingsDialog::add_transfer_limit(wxSizer* sizer)  // [SettingsDialog.md#transfer_limit]
+{
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    row->Add(new wxStaticText(this, wxID_STATIC, translation::translate("transfer_limit")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+    transfer_limit_spin_ = new wxSpinCtrl(this, ID_TRANSFER_LIMIT_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_TRANSFER_LIMIT_KB, 0);
+    row->Add(transfer_limit_spin_);
     sizer->Add(row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
 }
 
@@ -154,6 +165,7 @@ bool SettingsDialog::TransferDataToWindow()
     recycle_bin_path_box_->SetValue(RecycleBin::instance().bin_path().wstring());
     delete_mode_radio_->SetSelection(s.delete_mode() == DeleteMode::Permanent ? 1 : 0);
     recycle_bin_days_spin_->SetValue(s.recycle_bin_days());
+    transfer_limit_spin_->SetValue(static_cast<int>(s.transfer_limit_kb()));
     language_choice_->SetSelection(language_index(s.language()));
     enable_recycle_bin_path();
     return true;
@@ -218,6 +230,10 @@ bool SettingsDialog::TransferDataFromWindow()
     const DeleteMode delete_mode = delete_mode_radio_->GetSelection() == 1 ? DeleteMode::Permanent : DeleteMode::RecycleBin;
     if (s.delete_mode() != delete_mode) {
         s.delete_mode(delete_mode);
+        changed = true;
+    }
+    if (s.transfer_limit_kb() != static_cast<uint32_t>(transfer_limit_spin_->GetValue())) {
+        s.transfer_limit_kb(static_cast<uint32_t>(transfer_limit_spin_->GetValue()));
         changed = true;
     }
     if (s.recycle_bin_days() != recycle_bin_days_spin_->GetValue()) {

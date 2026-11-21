@@ -220,6 +220,19 @@ temporären Verzeichnis; dort muss Platz für die größte Datei sein. Wird die 
 später ein- oder ausgeschaltet, ersetzt der nächste Durchlauf die Dateien im Ziel durch
 die verschlüsselte beziehungsweise lesbare Fassung.</p>
 
+<h2><a name="schedule"></a>Zeitplan</h2>
+
+<p>Auf dem Reiter <b>Zeitplan</b> lässt sich eine Synchronisation auf bestimmte Zeiten
+beschränken: <b>Nur zu bestimmten Zeiten synchronisieren</b>, dazu ein Zeitraum von–bis
+und die Wochentage. Außerhalb davon ruht sie; die Statuszeile zeigt dann <em>Wartet auf
+den Zeitplan</em>. So laufen große Sicherungen etwa nur nachts oder nur an Werktagen.</p>
+
+<p>Ein Zeitraum über Mitternacht, etwa 22:00 bis 6:00, zählt zu dem Tag, an dem er beginnt:
+Mit „Fr“ läuft er von Freitagabend bis Samstagfrüh. Gleiche Zeiten bedeuten den ganzen
+Tag. Der Zeitplan gilt für die laufende Synchronisation und den Hintergrunddienst;
+<b>Einmal synchronisieren</b> und die Vorschau laufen immer sofort. Ein Durchlauf, der
+am Ende des Zeitraums noch läuft, wird zu Ende geführt.</p>
+
 <h2><a name="twoway"></a>Zwei-Wege-Synchronisation im Einzelnen</h2>
 
 <p>Bei Zwei-Wege-Synchronisation merkt sich AutoFileSync nach jedem Durchlauf,

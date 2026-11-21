@@ -25,6 +25,7 @@
 #include <memory>
 #include <optional>
 #include "SshAccount.h"
+#include "Schedule.h"
 
 namespace AFS_Core {
 
@@ -53,6 +54,7 @@ class SyncFlags {
     SymlinkMode symlink_mode_ = SymlinkMode::FileContent;  // [SyncItem.md#symlink_mode_]
     uint16_t sync_cycle_ = 60;
     uint16_t max_generations_ = 0;  // [SyncItem.md#max_generations_]
+    Schedule schedule_;  // [SyncItem.md#schedule_]
 public:
     SyncFlags() = default;
     SyncFlags(bool del_aftercopy, bool tws, bool cwtn, bool fsp, bool enabled);
@@ -70,6 +72,8 @@ public:
     void max_generations(uint16_t v);
     bool encrypt_target() const;  // [SyncItem.md#encrypt_target_]
     void encrypt_target(bool v);
+    const Schedule& schedule() const { return schedule_; }  // [SyncItem.md#schedule_]
+    void schedule(const Schedule& v) { schedule_ = v.normalized(); }
     bool backup_proof() const;
     void backup_proof(bool v);
     bool sync_empty_files() const;
@@ -222,6 +226,8 @@ public:
     void max_generations(uint16_t m);
     bool encrypt_target() const;  // [SyncItem.md#encrypt_target_]
     void encrypt_target(bool e);
+    const Schedule& schedule() const { return flags_.schedule(); }  // [SyncItem.md#schedule_]
+    void schedule(const Schedule& s) { flags_.schedule(s); }
     bool backup_proof() const;
     void backup_proof(bool b);
     bool sync_empty_files() const;

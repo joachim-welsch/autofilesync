@@ -127,6 +127,8 @@
     <ClInclude Include="..\..\..\AFS_Core\include\SyncProposal.h" />
     <ClInclude Include="..\..\..\AFS_Core\include\ConfigSummary.h" />
     <ClInclude Include="..\..\..\AFS_Core\include\ItemStatus.h" />
+    <ClInclude Include="..\..\..\AFS_Core\include\Schedule.h" />
+    <ClInclude Include="..\..\..\AFS_Core\include\TransferLimit.h" />
     <ClInclude Include="..\..\..\AFS_Core\include\Age.h" />
     <ClInclude Include="..\..\..\AFS_Core\include\EncryptionKey.h" />
     <ClInclude Include="..\..\..\AFS_Core\include\TargetEncryption.h" />
@@ -296,6 +298,8 @@
     <ClCompile Include="..\..\..\AFS_Core\src\SyncProposal.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\ConfigSummary.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\ItemStatus.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\src\Schedule.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\src\TransferLimit.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\Age.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\EncryptionKey.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\TargetEncryption.cpp" />

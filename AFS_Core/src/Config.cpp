@@ -246,6 +246,8 @@ SyncFlags get_sync_flags(boost::property_tree::wptree& sf)
     retval.father_son_principle(sf.get<wstring>(L"fatherSonPrinciple") == L"true");
     retval.max_generations(to_uint16_t(sf.get<wstring>(L"maxGenerations", L"0")));  // [Config.md#defaulted-flag-reads]
     retval.encrypt_target(sf.get<wstring>(L"encryptTarget", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
+    retval.schedule(Schedule{sf.get<wstring>(L"scheduleLimited", L"false") == L"true", to_uint16_t(sf.get<wstring>(L"scheduleFrom", L"0")),
+        to_uint16_t(sf.get<wstring>(L"scheduleUntil", L"0")), static_cast<uint8_t>(to_uint16_t(sf.get<wstring>(L"scheduleDays", L"127")) & Schedule::EVERY_DAY)});  // [Config.md#defaulted-flag-reads]
     retval.delete_in_target(sf.get<wstring>(L"syncDeletions", L"false") == L"true");
     retval.backup_proof(sf.get<wstring>(L"backupProof", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
     retval.sync_empty_files(sf.get<wstring>(L"syncEmptyFiles", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
@@ -271,6 +273,7 @@ Settings get_settings(boost::property_tree::wptree& sf)
     retval.delete_mode(sf.get<wstring>(L"DeleteMode", L"") == L"Permanent" ? DeleteMode::Permanent : DeleteMode::RecycleBin);  // [Config.md#delete-mode-default]
     retval.backup_proof_path(sf.get<wstring>(L"BackupProofPath", L""));  // [Config.md#delete-mode-default]
     retval.recycle_bin_days(to_uint16_t(sf.get<wstring>(L"RecycleBinDays", L"0")));  // [Settings.md#recycle_bin_days_]
+    retval.transfer_limit_kb(static_cast<uint32_t>(std::stoul(sf.get<wstring>(L"TransferLimitKB", L"0"))));  // [Settings.md#transfer_limit_kb_]
     retval.language(util::wstring_to_string(sf.get<wstring>(L"Language", L"")));
     retval.encryption_recipient(util::wstring_to_string(sf.get<wstring>(L"EncryptionRecipient", L"")));  // [Settings.md#encryption_recipient_]
     return retval;
@@ -290,6 +293,7 @@ void Config::write_settings(boost::property_tree::wptree& root)
     settings.put(wstring(L"RecycleBinPath"), RecycleBin::instance().bin_path().wstring());
     settings.put(wstring(L"BackupProofPath"), settings_.backup_proof_path());
     settings.put(wstring(L"RecycleBinDays"), std::to_wstring(settings_.recycle_bin_days()));
+    settings.put(wstring(L"TransferLimitKB"), std::to_wstring(settings_.transfer_limit_kb()));
     settings.put(wstring(L"Language"), util::string_to_wstring(settings_.language()));
     settings.put(wstring(L"EncryptionRecipient"), util::string_to_wstring(settings_.encryption_recipient()));
     root.push_back(make_pair(wstring(L"Settings"), settings));
@@ -562,6 +566,10 @@ void Config::write_sync_item(const SyncItem& inode, boost::property_tree::wptree
     sync_flags_node.put(wstring(L"fatherSonPrinciple"), to_string(inode.father_son_principle()));
     sync_flags_node.put(wstring(L"maxGenerations"), std::to_wstring(inode.max_generations()));
     sync_flags_node.put(wstring(L"encryptTarget"), to_string(inode.encrypt_target()));
+    sync_flags_node.put(wstring(L"scheduleLimited"), to_string(inode.schedule().limited));
+    sync_flags_node.put(wstring(L"scheduleFrom"), std::to_wstring(inode.schedule().from_minute));
+    sync_flags_node.put(wstring(L"scheduleUntil"), std::to_wstring(inode.schedule().until_minute));
+    sync_flags_node.put(wstring(L"scheduleDays"), std::to_wstring(inode.schedule().weekdays));
     sync_flags_node.put(wstring(L"syncDeletions"), to_string(inode.delete_in_target()));
     sync_flags_node.put(wstring(L"backupProof"), to_string(inode.backup_proof()));
     sync_flags_node.put(wstring(L"syncEmptyFiles"), to_string(inode.sync_empty_files()));

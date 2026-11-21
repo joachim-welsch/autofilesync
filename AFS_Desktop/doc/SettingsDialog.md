@@ -24,3 +24,8 @@ alone must not overwrite a choice the dialog merely cannot display.
 The period after which deleted files leave the recycle bin stands below its path and is
 greyed out with it while the delete mode is "permanent" (#enable_recycle_bin_path). 0 means
 unlimited, which the label says. Ten years is the upper bound.
+
+## transfer_limit
+
+The rate limit for SSH and cloud transfers (TransferLimit.md) in kB/s; 0 means unlimited, which
+the label says. The upper bound of about one gigabyte per second is no real limit.

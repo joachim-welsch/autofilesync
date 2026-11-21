@@ -31,6 +31,7 @@ struct SettingsInput {  // [SettingsDialogDriver.md#SettingsInput]
     std::optional<wxString> recycle_bin_path;
     std::optional<DeleteMode> delete_mode;
     std::optional<int> recycle_bin_days;
+    std::optional<int> transfer_limit_kb;
     std::optional<bool> autostart;
     std::optional<bool> start_sync_at_start;
     std::optional<bool> start_minimized;

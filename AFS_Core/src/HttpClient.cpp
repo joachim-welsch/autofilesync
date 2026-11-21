@@ -18,6 +18,7 @@
  */
 #include "pch.h"
 #include "HttpClient.h"
+#include "TransferLimit.h"
 #include "SshUnreachable.h"
 #include "Synchronize.h"
 #include <StrUtil.h>
@@ -194,6 +195,9 @@ Request::Request(const std::string& url, const char* method)
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, append_response);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_);
+    const curl_off_t limit = static_cast<curl_off_t>(transfer_limit::bytes_per_second());  // [HttpClient.md#transfer-limit]
+    curl_easy_setopt(curl, CURLOPT_MAX_SEND_SPEED_LARGE, limit);
+    curl_easy_setopt(curl, CURLOPT_MAX_RECV_SPEED_LARGE, limit);
 }
 
 Request::~Request()

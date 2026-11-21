@@ -122,6 +122,8 @@
     <ClCompile Include="..\AFS_Core\src\SyncProposal.cpp" />
     <ClCompile Include="..\AFS_Core\src\ConfigSummary.cpp" />
     <ClCompile Include="..\AFS_Core\src\ItemStatus.cpp" />
+    <ClCompile Include="..\AFS_Core\src\Schedule.cpp" />
+    <ClCompile Include="..\AFS_Core\src\TransferLimit.cpp" />
     <ClCompile Include="..\AFS_Core\src\Age.cpp" />
     <ClCompile Include="..\AFS_Core\src\EncryptionKey.cpp" />
     <ClCompile Include="..\AFS_Core\src\TargetEncryption.cpp" />

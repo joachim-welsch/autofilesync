@@ -3220,3 +3220,63 @@ msgstr "На цьому комп’ютері немає секретного к
 #: AFS_Desktop/src/EncryptionKeyDialog.cpp
 msgid "encryption_key_none"
 msgstr "Ключ не налаштовано."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_schedule"
+msgstr "Розклад"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_limited"
+msgstr "Синхронізувати лише у визначений час"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_from"
+msgstr "від"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_until"
+msgstr "до"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "schedule_hint"
+msgstr "Стосується запущеної синхронізації та фонової служби. «Синхронізувати один раз» і попередній перегляд завжди запускаються одразу. Проміжок через північ (наприклад, від 22:00 до 6:00) належить до дня, коли він починається. Прохід, який ще триває наприкінці проміжку, доводиться до кінця."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_monday"
+msgstr "Пн"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_tuesday"
+msgstr "Вт"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_wednesday"
+msgstr "Ср"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_thursday"
+msgstr "Чт"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_friday"
+msgstr "Пт"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_saturday"
+msgstr "Сб"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "day_sunday"
+msgstr "Нд"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "state_outside_schedule"
+msgstr "Очікування розкладу"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "transfer_limit"
+msgstr "Обмежити передавання через SSH і хмару, кБ/с (0 = без обмеження):"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "config_summary_schedule"
+msgstr "лише від %1 до %2"

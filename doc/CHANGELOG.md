@@ -2,6 +2,14 @@
 
 ## 0.6.0 – in Arbeit
 
+- Neuer Reiter **Zeitplan** je Synchronisation: Sie läuft dann nur in einem
+  Zeitraum (auch über Mitternacht) und an gewählten Wochentagen; außerhalb
+  zeigt die Statuszeile „Wartet auf den Zeitplan“. Gilt für die laufende
+  Synchronisation und den Hintergrunddienst, nicht für „Einmal
+  synchronisieren“ und die Vorschau.
+- Neue Einstellung **Übertragung über SSH und Cloud begrenzen, kB/s**: drosselt
+  das Senden und Holen bei Servern und Cloud-Speichern; 0 (die Vorgabe) heißt
+  unbegrenzt. Lokale Kopien bleiben ungebremst.
 - Neue Option **Ziel verschlüsseln** je Synchronisation: Die Dateien liegen im
   Ziel – auf einem Datenträger, über SSH oder in der Cloud – verschlüsselt im
   offenen Format *age*; Namen, Größen und Zeiten bleiben sichtbar. Der

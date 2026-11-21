@@ -1,0 +1,47 @@
+# ScheduleTests
+
+Module comment for ScheduleTests.cpp.
+
+## ScheduleRunTest
+
+One item whose schedule does not allow the present time, with a file waiting to be copied.
+
+## excluding_now
+
+A window that starts in two hours and lasts one, taken from the local time, so the test holds
+at any time of day.
+
+## window
+
+A window within a day includes its first minute and excludes its last (Schedule.md#window).
+
+## midnight
+
+22:00 until 6:00 on Friday: Friday evening and Saturday's early hours are allowed, Friday's
+early hours and Saturday evening are not; and the week wraps from Sunday into Monday.
+
+## normalized
+
+Times beyond a day wrap, a schedule without days gets all of them, and an item never holds an
+invalid one (Schedule.md#normalized).
+
+## continuous
+
+The continuous synchronisation runs for a second and a half and copies nothing
+(Synchronize.md#schedule).
+
+## single
+
+"Einmal" copies the file although the schedule does not allow the time.
+
+## time_for
+
+The pure rule of TransferLimit.md#time_for, including a file of 40 GiB.
+
+## pace
+
+Blocks of one file add up to the time the limit allows; a following file is paced whether its
+counts are smaller or larger than the last file's, which is the case an earlier version let
+through unlimited; a pause before a block earns no credit; without a limit nothing waits.
+Synchronize::start() clears a stop request an earlier test may have left, which would end
+every wait at once.

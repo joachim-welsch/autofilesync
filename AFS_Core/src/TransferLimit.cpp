@@ -1,0 +1,72 @@
+/*
+ * Copyright (C) 2026 Joachim Welsch <https://welsch-software.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * This file is part of AFS_Core, the synchronisation engine of AutoFileSync.
+ *
+ * AutoFileSync is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
+ * version.
+ *
+ * AutoFileSync is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
+ */
+#include "pch.h"
+#include "TransferLimit.h"
+#include "Config.h"
+#include "Synchronize.h"
+#include <algorithm>
+#include <thread>
+
+namespace AFS_Core {
+
+namespace transfer_limit {
+
+namespace {
+using Clock = std::chrono::steady_clock;
+using std::chrono::milliseconds;
+constexpr milliseconds SLICE{100};  // [TransferLimit.md#pace]
+constexpr uint64_t MILLISECONDS_PER_SECOND = 1000;
+
+struct Transfer {  // [TransferLimit.md#pace]
+    Clock::time_point paid_until = Clock::now();
+    uint64_t seen = 0;
+};
+thread_local Transfer transfer;
+
+void wait(milliseconds time)
+{
+    for (milliseconds waited{0}; waited < time && !Synchronize::stopping(); waited += SLICE)
+        std::this_thread::sleep_for(std::min(SLICE, time - waited));
+}
+}
+
+uint64_t bytes_per_second()  // [TransferLimit.md#bytes_per_second]
+{
+    return Config::instance().settings().transfer_limit_kb() * BYTES_PER_KB;
+}
+
+milliseconds time_for(uint64_t bytes, uint64_t limit)  // [TransferLimit.md#time_for]
+{
+    if (limit == 0)
+        return milliseconds(0);
+    return milliseconds(bytes / limit * MILLISECONDS_PER_SECOND + bytes % limit * MILLISECONDS_PER_SECOND / limit);
+}
+
+void pace(uint64_t transferred)  // [TransferLimit.md#pace]
+{
+    const uint64_t added = transferred >= transfer.seen ? transferred - transfer.seen : transferred;
+    transfer.seen = transferred;
+    const Clock::time_point now = Clock::now();
+    transfer.paid_until = std::max(transfer.paid_until, now) + time_for(added, bytes_per_second());
+    wait(std::chrono::duration_cast<milliseconds>(transfer.paid_until - now));
+}
+
+}
+
+} // namespace AFS_Core

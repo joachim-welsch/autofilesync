@@ -619,6 +619,26 @@ TEST_F(SyncSshFlagTest, AnEncryptedFileReachesTheServerAsAnAgeFileAndIsNotSentTw
     std::filesystem::remove(encryption_key::identity_file());
 }
 
+TEST_F(SyncSshFlagTest, ALimitedUploadTakesAsLongAsTheLimitAllows)  // [SyncSshFileTests.md#ALimitedUploadTakesAsLongAsTheLimitAllows]
+{
+    const std::filesystem::path source = local_dir_ / "gross.bin";
+    tu::write_text_file(source, std::string(300 * 1024, 'x'), std::chrono::seconds(3600));
+    SyncItem si;
+    si.sync_cycle(0);
+    si.sync_item_type(SyncItemType::File);
+    si.source(source.wstring());
+    si.target(remote(shared_dir_ / "gross.bin"));
+    Config::instance().settings().transfer_limit_kb(150);
+    const auto start = std::chrono::steady_clock::now();
+
+    EXPECT_EQ(tu::run_sync(si), 1u);
+
+    const auto taken = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
+    Config::instance().settings().transfer_limit_kb(0);
+    EXPECT_GE(taken, std::chrono::milliseconds(1700)) << "300 kB at 150 kB/s take two seconds";
+    EXPECT_EQ(std::filesystem::file_size(shared_dir_ / "gross.bin"), 300u * 1024u);
+}
+
 TEST_F(SyncSshFlagTest, TheWholeSshTargetIsTrimmedToTheLimit)  // [SyncSshFileTests.md#TheWholeSshTargetIsTrimmedToTheLimit]
 {
     for (const char* name : {"a.txt", "a.txt.bak.1", "a.txt.bak.2", "a.txt.bak.3", "sub/b.txt.bak.1", "sub/b.txt.bak.2", "fremd.bak.x"})

@@ -114,6 +114,7 @@ set(TEST_SOURCES
     SyncPlanTests.cpp
     ConfigSummaryTests.cpp
     ItemStatusTests.cpp
+    ScheduleTests.cpp
     AgeTests.cpp
     TargetEncryptionTests.cpp
     GenerationsTests.cpp
@@ -141,6 +142,8 @@ set(LIB_SOURCES
     ${LIB_DIR}/src/SyncProposal.cpp
     ${LIB_DIR}/src/ConfigSummary.cpp
     ${LIB_DIR}/src/ItemStatus.cpp
+    ${LIB_DIR}/src/Schedule.cpp
+    ${LIB_DIR}/src/TransferLimit.cpp
     ${LIB_DIR}/src/Age.cpp
     ${LIB_DIR}/src/EncryptionKey.cpp
     ${LIB_DIR}/src/TargetEncryption.cpp

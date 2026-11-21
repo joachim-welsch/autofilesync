@@ -227,6 +227,21 @@ copie chiffrée provisoire dans le dossier temporaire, qui doit pouvoir contenir
 gros fichier. Si l'option est activée ou désactivée plus tard, le passage suivant
 remplace les fichiers de la cible par la version chiffrée ou lisible.</p>
 
+<h2><a name="schedule"></a>Horaires</h2>
+
+<p>Dans l'onglet <b>Horaires</b>, une synchronisation peut être limitée à certaines heures
+: <b>Synchroniser uniquement à certaines heures</b>, avec une plage de–à et les jours de
+la semaine. En dehors, elle reste au repos ; la ligne d'état affiche alors <em>En
+attente de la plage horaire</em>. Les grosses sauvegardes ne tournent ainsi que la nuit
+ou les jours ouvrés.</p>
+
+<p>Une plage qui passe minuit, par exemple de 22:00 à 6:00, compte pour le jour où elle
+commence : avec « Ve », elle va du vendredi soir au samedi matin. Des heures identiques
+signifient toute la journée. Les horaires s'appliquent à la synchronisation en cours et
+au service en arrière-plan ; <b>Synchroniser une fois</b> et l'aperçu s'exécutent
+toujours immédiatement. Un passage encore en cours à la fin de la plage est mené à son
+terme.</p>
+
 <h2><a name="twoway"></a>La synchronisation bidirectionnelle en détail</h2>
 
 <p>Avec la synchronisation bidirectionnelle, AutoFileSync retient après chaque

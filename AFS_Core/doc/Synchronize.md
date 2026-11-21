@@ -71,6 +71,14 @@ could not reach a side, found the target write-protected or was stopped.
 An item that asks for an encrypted target but cannot have one (TargetEncryption.md#refusal)
 is not run at all and reports why, as one error of the pass.
 
+## schedule
+
+An item with a schedule (Schedule.md) is passed over by the continuous synchronisation while
+the schedule does not allow the present time - in the GUI and in the background service, which
+run the same loop. A pass the user starts by hand, a preview and a count are not held back:
+they are what the user asked for just now. The check stands before everything else, so an item
+outside its schedule is neither probed for reachability nor reported.
+
 ## snapshot-vs-config
 
 i is this pass's snapshot copy (see operator()()), not the item held by Config - update

@@ -84,6 +84,12 @@ une fois par heure tant que la synchronisation tourne. 0 (valeur par défaut) ga
 tout. Les fichiers que vous avez placés vous-même dans le dossier ne sont pas
 touchés.</p>
 
+<p><a name="transferlimit"></a>Le champ <b>Limiter les transferts par SSH et nuage, ko/s</b> bride ce qu'AutoFileSync
+envoie aux serveurs et aux stockages en nuage et ce qu'il en récupère, afin qu'une
+grosse sauvegarde n'occupe pas la ligne. 0 (valeur par défaut) signifie sans limite. Les
+copies entre lecteurs locaux et réseau ne sont pas ralenties. La limite s'applique à
+chaque transfert et prend effet au fichier suivant.</p>
+
 <p>Pour les cibles SSH, la suppression est définitive quel que soit ce réglage,
 voir <a href="ssh.html">Synchroniser par SSH</a>.</p>
 

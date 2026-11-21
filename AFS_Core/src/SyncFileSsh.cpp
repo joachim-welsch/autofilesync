@@ -30,6 +30,7 @@
 #include "CloudStore.h"
 #include "GoogleAuth.h"
 #include "CopyLog.h"
+#include "TransferLimit.h"
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -61,6 +62,12 @@
 #include "Synchronize.h"
 
 namespace AFS_Core {
+
+static void report_transferred(uint64_t bytes)  // [SyncFileSsh.md#transfer-limit]
+{
+    Synchronize::report_copied_bytes(bytes);
+    transfer_limit::pace(bytes);
+}
 
 using std::wstring;
 using util::string_to_wstring;
@@ -448,7 +455,7 @@ namespace {
                 return CopyResult::Stopped;
             if (!local_file.write(buffer.data(), bytes_read))
                 return copy_failed(translation::translate("local_file_write_error"));
-            Synchronize::report_copied_bytes(copied += static_cast<uint64_t>(bytes_read));
+            report_transferred(copied += static_cast<uint64_t>(bytes_read));
         }
         return bytes_read < 0 ? copy_failed(translation::translate("remote_file_read_error")) : CopyResult::OK;
     }
@@ -463,7 +470,7 @@ namespace {
                 return CopyResult::Stopped;
             if (!writes.write(std::vector<char>(buffer.begin(), buffer.begin() + local_file.gcount())))
                 return copy_failed(translation::translate("remote_file_write_error"));
-            Synchronize::report_copied_bytes(copied += static_cast<uint64_t>(local_file.gcount()));
+            report_transferred(copied += static_cast<uint64_t>(local_file.gcount()));
         }
         if (local_file.bad())
             return copy_failed(translation::translate("local_file_read_error"));
@@ -482,7 +489,7 @@ namespace {
                 return CopyResult::Stopped;
             if (!writes.write(std::vector<char>(buffer.begin(), buffer.begin() + bytes_read)))
                 return copy_failed(translation::translate("target_file_write_error"));
-            Synchronize::report_copied_bytes(copied += static_cast<uint64_t>(bytes_read));
+            report_transferred(copied += static_cast<uint64_t>(bytes_read));
         }
         if (bytes_read < 0)
             return copy_failed(translation::translate("source_file_read_error"));
@@ -950,7 +957,7 @@ CopyResult copy_ssh_to_fs(const wstring& src, const wstring& dest)
             result = CopyResult::Error;
             break;
         }
-        Synchronize::report_copied_bytes(copied += static_cast<uint64_t>(bytes_read));
+        report_transferred(copied += static_cast<uint64_t>(bytes_read));
     }
 
     if (bytes_read < 0) {
@@ -1169,7 +1176,7 @@ CopyResult copy_ssh_to_ssh(const wstring& src, const wstring& dest)
             result = CopyResult::Error;
             break;
         }
-        Synchronize::report_copied_bytes(copied += static_cast<uint64_t>(bytes_read));
+        report_transferred(copied += static_cast<uint64_t>(bytes_read));
     }
 
     if (bytes_read < 0) {
@@ -1291,7 +1298,7 @@ CopyResult copy_fs_to_ssh(const wstring& src, const wstring& dest)
             result = CopyResult::Error;
             break;
         }
-        Synchronize::report_copied_bytes(copied += static_cast<uint64_t>(bytes_read));
+        report_transferred(copied += static_cast<uint64_t>(bytes_read));
     }
 
     if (result == CopyResult::OK && local_file.bad()) {

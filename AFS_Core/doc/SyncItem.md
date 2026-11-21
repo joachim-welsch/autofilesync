@@ -129,3 +129,8 @@ effect and is kept as entered.
 
 The files are written to the target encrypted (TargetEncryption.md). Off by default and for a
 configuration from before the option.
+
+## schedule_
+
+When the item is synchronised on its own (Schedule.md). Stored normalised
+(Schedule.md#normalized); not limited by default and for a configuration from before the option.

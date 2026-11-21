@@ -179,6 +179,18 @@ TEST_F(GuiTest, MinimierenStattSchliessenVerstecktAnstattZuBeenden)  // [Setting
     EXPECT_TRUE(main_window().IsShown());
 }
 
+TEST_F(GuiTest, UebertragungsgrenzeWirdUebernommen)  // [SettingsTest.md#transfer-limit]
+{
+    const RestoredSettings restored;
+    ASSERT_EQ(Config::instance().settings().transfer_limit_kb(), 0u) << "Die Vorgabe ist nicht \"unbegrenzt\".";
+    SettingsInput input;
+    input.transfer_limit_kb = 500;
+
+    apply_settings(main_window(), input);
+
+    EXPECT_EQ(Config::instance().settings().transfer_limit_kb(), 500u);
+}
+
 TEST_F(GuiTest, PapierkorbFristWirdUebernommenUndGiltNurMitPapierkorb)  // [SettingsTest.md#recycle-bin-days]
 {
     const RestoredSettings restored;

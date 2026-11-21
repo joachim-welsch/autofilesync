@@ -94,6 +94,7 @@ set(SOURCES
     ChangeWatcherTests.cpp
     ConfigSummaryTests.cpp
     ItemStatusTests.cpp
+    ScheduleTests.cpp
     AgeTests.cpp
     TargetEncryptionTests.cpp
     GenerationsTests.cpp

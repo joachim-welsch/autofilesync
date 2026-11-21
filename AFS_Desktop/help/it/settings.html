@@ -81,6 +81,12 @@ vengono eliminati definitivamente. Il controllo avviene circa una volta all'ora
 mentre la sincronizzazione è in corso. 0 (il valore predefinito) conserva tutto. I
 file che avete messo voi stessi nella cartella non vengono toccati.</p>
 
+<p><a name="transferlimit"></a>Il campo <b>Limita i trasferimenti via SSH e cloud, kB/s</b> rallenta ciò che
+AutoFileSync invia a server e archivi cloud e ciò che ne scarica, perché un backup
+grande non occupi la linea. 0 (il valore predefinito) significa senza limite. Le copie
+tra unità locali e di rete non vengono rallentate. Il limite vale per ogni trasferimento
+e ha effetto dal file successivo.</p>
+
 <p>Per le destinazioni tramite SSH l'eliminazione è sempre definitiva,
 indipendentemente da questa impostazione, vedere
 <a href="ssh.html">Sincronizzare tramite SSH</a>.</p>

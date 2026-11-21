@@ -79,6 +79,12 @@ of days are deleted for good. This is checked about once an hour while the
 synchronisation is running. 0 (the default) keeps everything. Files you put into the
 directory yourself are left alone.</p>
 
+<p><a name="transferlimit"></a>The field <b>Limit transfers over SSH and cloud, kB/s</b> throttles what AutoFileSync
+sends to servers and cloud stores and fetches from them, so that a large backup does not
+take up the line. 0 (the default) means unlimited. Copies between local and network
+drives are not slowed down. The limit applies to each transfer and takes effect with the
+next file.</p>
+
 <p>For targets over SSH, files are deleted permanently whatever this setting
 says, see <a href="ssh.html">Synchronising over SSH</a>.</p>
 

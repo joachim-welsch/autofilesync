@@ -48,6 +48,10 @@ using std::wstring;
 
 constexpr int MAX_GENERATIONS_LIMIT = 999;  // [SyncItemDialog.md#generations-limit]
 constexpr int OPTION_INDENT = 20;
+constexpr int LAST_HOUR = 23;
+constexpr int LAST_MINUTE = 59;
+constexpr int MINUTES_PER_HOUR = 60;
+constexpr int SCHEDULE_HINT_WRAP_WIDTH = 520;
 constexpr int MAX_TIME_TOLERANCE_SECONDS = 3600;  // [SyncItemDialog.md#tolerance-beside-time]
 
 BEGIN_EVENT_TABLE(SyncItemDialog, wxDialog)
@@ -147,6 +151,7 @@ SyncItemDialog::SyncItemDialog(SyncItem* sync_item, wxWindow* parent, wxWindowID
     tab3_sizer->Add(exclusions_box_, 1, wxEXPAND | wxALL, 5);
     tab3->SetSizer(tab3_sizer);
     notebook->AddPage(tab3, translation::translate("tab_exclusions"));
+    notebook->AddPage(create_schedule_page(notebook), translation::translate("tab_schedule"));
 
     main_sizer->Add(notebook, 1, wxEXPAND | wxALL, 5);
 
@@ -222,6 +227,85 @@ void SyncItemDialog::add_generations_limit(wxPanel* page, wxSizer* sizer)  // [S
     row->Add(max_generations_spin_);
     sizer->Add(row, 0, wxLEFT, FromDIP(OPTION_INDENT));
     sizer->AddSpacer(5);
+}
+
+wxSpinCtrl* SyncItemDialog::add_time_spin(wxPanel* page, wxSizer* row, wxWindowID id, int maximum)
+{
+    wxSpinCtrl* spin = new wxSpinCtrl(page, id, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS | wxSP_WRAP, 0, maximum, 0);
+    row->Add(spin, 0, wxALIGN_CENTER_VERTICAL);
+    return spin;
+}
+
+void SyncItemDialog::add_schedule_times(wxPanel* page, wxSizer* sizer)  // [SyncItemDialog.md#schedule]
+{
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    const auto label = [&](const wxString& text) { row->Add(new wxStaticText(page, wxID_STATIC, text), 0, wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, FromDIP(5)); };
+    label(translation::translate("schedule_from"));
+    schedule_from_hour_ = add_time_spin(page, row, ID_SCHEDULE_FROM_HOUR, LAST_HOUR);
+    label(":");
+    schedule_from_minute_ = add_time_spin(page, row, ID_SCHEDULE_FROM_MINUTE, LAST_MINUTE);
+    label(translation::translate("schedule_until"));
+    schedule_until_hour_ = add_time_spin(page, row, ID_SCHEDULE_UNTIL_HOUR, LAST_HOUR);
+    label(":");
+    schedule_until_minute_ = add_time_spin(page, row, ID_SCHEDULE_UNTIL_MINUTE, LAST_MINUTE);
+    sizer->Add(row, 0, wxLEFT | wxBOTTOM, FromDIP(OPTION_INDENT));
+}
+
+void SyncItemDialog::add_schedule_days(wxPanel* page, wxSizer* sizer)  // [SyncItemDialog.md#schedule]
+{
+    static constexpr const char* DAY_IDS[Schedule::DAYS_PER_WEEK] = {"day_monday", "day_tuesday", "day_wednesday", "day_thursday", "day_friday", "day_saturday", "day_sunday"};
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    for (int day = 0; day < Schedule::DAYS_PER_WEEK; ++day) {
+        schedule_day_checks_[day] = new wxCheckBox(page, ID_SCHEDULE_DAY_FIRST + day, translation::translate(DAY_IDS[day]));
+        row->Add(schedule_day_checks_[day], 0, wxRIGHT, FromDIP(8));
+    }
+    sizer->Add(row, 0, wxLEFT | wxBOTTOM, FromDIP(OPTION_INDENT));
+}
+
+wxPanel* SyncItemDialog::create_schedule_page(wxNotebook* notebook)  // [SyncItemDialog.md#schedule]
+{
+    wxPanel* page = new wxPanel(notebook);
+    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+    schedule_limited_check_ = new wxCheckBox(page, ID_SCHEDULE_LIMITED_CHECK, translation::translate("schedule_limited"));
+    sizer->Add(schedule_limited_check_, 0, wxALL, FromDIP(10));
+    add_schedule_times(page, sizer);
+    add_schedule_days(page, sizer);
+    wxStaticText* hint = new wxStaticText(page, wxID_STATIC, translation::translate("schedule_hint"));
+    hint->Wrap(FromDIP(SCHEDULE_HINT_WRAP_WIDTH));
+    sizer->Add(hint, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(OPTION_INDENT));
+    schedule_limited_check_->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { enable_schedule(); });
+    page->SetSizer(sizer);
+    return page;
+}
+
+void SyncItemDialog::enable_schedule()  // [SyncItemDialog.md#schedule]
+{
+    const bool limited = schedule_limited_check_->GetValue();
+    for (wxSpinCtrl* spin : {schedule_from_hour_, schedule_from_minute_, schedule_until_hour_, schedule_until_minute_})
+        spin->Enable(limited);
+    for (wxCheckBox* day : schedule_day_checks_)
+        day->Enable(limited);
+}
+
+void SyncItemDialog::show_schedule()
+{
+    schedule_limited_check_->SetValue(schedule_.limited);
+    schedule_from_hour_->SetValue(schedule_.from_minute / MINUTES_PER_HOUR);
+    schedule_from_minute_->SetValue(schedule_.from_minute % MINUTES_PER_HOUR);
+    schedule_until_hour_->SetValue(schedule_.until_minute / MINUTES_PER_HOUR);
+    schedule_until_minute_->SetValue(schedule_.until_minute % MINUTES_PER_HOUR);
+    for (int day = 0; day < Schedule::DAYS_PER_WEEK; ++day)
+        schedule_day_checks_[day]->SetValue(schedule_.on(day));
+    enable_schedule();
+}
+
+void SyncItemDialog::read_schedule()
+{
+    schedule_.limited = schedule_limited_check_->GetValue();
+    schedule_.from_minute = static_cast<uint16_t>(schedule_from_hour_->GetValue() * MINUTES_PER_HOUR + schedule_from_minute_->GetValue());
+    schedule_.until_minute = static_cast<uint16_t>(schedule_until_hour_->GetValue() * MINUTES_PER_HOUR + schedule_until_minute_->GetValue());
+    for (int day = 0; day < Schedule::DAYS_PER_WEEK; ++day)
+        schedule_.on(day, schedule_day_checks_[day]->GetValue());
 }
 
 wxPanel* SyncItemDialog::create_options_page(wxNotebook* notebook)  // [SyncItemDialog.md#options-grouped]
@@ -365,6 +449,7 @@ void SyncItemDialog::set_data(const SyncItem& si)
     father_son_principle_ = si.father_son_principle();
     max_generations_ = si.max_generations();
     encrypt_target_ = si.encrypt_target();
+    schedule_ = si.schedule();
     delete_in_target_ = si.delete_in_target();
     backup_proof_ = si.backup_proof();
     sync_empty_files_ = si.sync_empty_files();
@@ -407,6 +492,7 @@ void SyncItemDialog::save_data(SyncItem& si)
     si.father_son_principle(father_son_principle_);
     si.max_generations(max_generations_);
     si.encrypt_target(encrypt_target_);
+    si.schedule(schedule_);
     si.delete_in_target(delete_in_target_);
     si.backup_proof(backup_proof_);
     si.sync_empty_files(sync_empty_files_);
@@ -448,6 +534,7 @@ bool SyncItemDialog::TransferDataToWindow()
     father_son_principle_check_->SetValue(father_son_principle_);
     max_generations_spin_->SetValue(max_generations_);
     encrypt_target_check_->SetValue(encrypt_target_);
+    show_schedule();
     delete_in_target_check_->SetValue(delete_in_target_);
     backup_proof_check_->SetValue(backup_proof_);
     sync_empty_files_check_->SetValue(sync_empty_files_);
@@ -489,6 +576,7 @@ bool SyncItemDialog::TransferDataFromWindow()
     father_son_principle_ = father_son_principle_check_->GetValue();
     max_generations_ = static_cast<uint16_t>(max_generations_spin_->GetValue());
     encrypt_target_ = encrypt_target_check_->GetValue();
+    read_schedule();
     delete_in_target_ = delete_in_target_check_->GetValue();
     backup_proof_ = backup_proof_check_->GetValue();
     sync_empty_files_ = sync_empty_files_check_->GetValue();

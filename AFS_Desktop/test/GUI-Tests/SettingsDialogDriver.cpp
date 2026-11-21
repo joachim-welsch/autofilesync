@@ -46,6 +46,10 @@ bool enter_values(wxDialog& dialog, const SettingsInput& input)  // [SettingsDia
         ADD_FAILURE() << "Die Aufbewahrungsfrist des Papierkorbs konnte nicht eingegeben werden.";
         return false;
     }
+    if (input.transfer_limit_kb && !set_spin_value(find(dialog, ID_TRANSFER_LIMIT_SPIN), *input.transfer_limit_kb)) {
+        ADD_FAILURE() << "Die Übertragungsgrenze konnte nicht eingegeben werden.";
+        return false;
+    }
     if (input.language && !select_entry(find(dialog, ID_LANGUAGE_CHOICE), *input.language)) {
         ADD_FAILURE() << "Die Sprache \"" << *input.language << "\" steht nicht in der Auswahl.";
         return false;

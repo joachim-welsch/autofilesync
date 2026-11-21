@@ -299,3 +299,9 @@ path is not there or the server does not say. A server resolves a missing path l
 instead of refusing, so the path is asked for first. The walk that follows links needs it once
 for the root and once per directory link (SyncTree.md#followed-links); SshLink::resolves
 tells a link that leads somewhere from a dead one without that call.
+
+## transfer-limit
+
+Every SFTP loop reports its progress through report_transferred(), which also paces the
+transfer (TransferLimit.md#pace). One place for both, so no loop can report without being
+limited.

@@ -135,3 +135,11 @@ disables the option. A hint below the option says in two sentences what encrypti
 Ticking it without a key opens the key dialog (EncryptionKeyDialog.md); if that is cancelled
 the tick is taken back, so no item is saved encrypted for a key nobody has seen. A source on
 a server is refused at OK with a message, since the source field may change after the tick.
+
+## schedule
+
+The schedule (Schedule.md) has a tab of its own: it is used by few and would lengthen the
+options page for everyone. Hours and minutes are spin controls that wrap around, the days seven
+check boxes in the order of the week; all are greyed out while "Nur zu bestimmten Zeiten" is
+off. A hint says what the schedule does not hold back and how a window across midnight counts,
+the two things a user cannot guess.

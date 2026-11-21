@@ -39,3 +39,8 @@ bin is the user's safety net, and it is not shortened without being asked.
 
 The public key the targets are encrypted for (EncryptionKey.md#recipient). Public, so it may
 stand in the configuration file; the secret key never does.
+
+## transfer_limit_kb_
+
+The highest rate for transfers over SSH and to cloud stores in kilobytes per second
+(TransferLimit.md); 0 means unlimited and is the default.

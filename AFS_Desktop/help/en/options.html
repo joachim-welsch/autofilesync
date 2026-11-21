@@ -210,6 +210,19 @@ written as an encrypted scratch copy in the temporary directory, which needs roo
 the largest file. If the option is switched on or off later, the next pass replaces the
 files in the target with the encrypted or the readable version.</p>
 
+<h2><a name="schedule"></a>Schedule</h2>
+
+<p>On the <b>Schedule</b> tab a synchronisation can be limited to certain times:
+<b>Synchronise at certain times only</b>, with a period from–until and the days of the
+week. Outside it the synchronisation rests; the status line then shows <em>Waiting for
+the schedule</em>. This way large backups run at night only, or on working days only.</p>
+
+<p>A period across midnight, say 22:00 until 6:00, belongs to the day it begins on: with
+"Fri" it runs from Friday evening to Saturday morning. Equal times mean the whole day.
+The schedule applies to the running synchronisation and the background service;
+<b>Synchronise once</b> and the preview always run at once. A pass still running at the
+end of the period is finished.</p>
+
 <h2><a name="twoway"></a>Two-way synchronisation in detail</h2>
 
 <p>With two-way synchronisation AutoFileSync remembers after every run what

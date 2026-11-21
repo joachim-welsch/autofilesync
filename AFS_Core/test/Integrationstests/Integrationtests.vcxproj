@@ -259,6 +259,7 @@
     <ClCompile Include="SyncPlanTests.cpp" />
     <ClCompile Include="ConfigSummaryTests.cpp" />
     <ClCompile Include="ItemStatusTests.cpp" />
+    <ClCompile Include="ScheduleTests.cpp" />
     <ClCompile Include="AgeTests.cpp" />
     <ClCompile Include="TargetEncryptionTests.cpp" />
     <ClCompile Include="GenerationsTests.cpp" />
@@ -287,6 +288,8 @@
     <ClCompile Include="$(LibDir)\src\SyncProposal.cpp" />
     <ClCompile Include="$(LibDir)\src\ConfigSummary.cpp" />
     <ClCompile Include="$(LibDir)\src\ItemStatus.cpp" />
+    <ClCompile Include="$(LibDir)\src\Schedule.cpp" />
+    <ClCompile Include="$(LibDir)\src\TransferLimit.cpp" />
     <ClCompile Include="$(LibDir)\src\Age.cpp" />
     <ClCompile Include="$(LibDir)\src\EncryptionKey.cpp" />
     <ClCompile Include="$(LibDir)\src\TargetEncryption.cpp" />
@@ -408,6 +411,8 @@
     <ClInclude Include="$(LibDir)\include\SyncProposal.h" />
     <ClInclude Include="$(LibDir)\include\ConfigSummary.h" />
     <ClInclude Include="$(LibDir)\include\ItemStatus.h" />
+    <ClInclude Include="$(LibDir)\include\Schedule.h" />
+    <ClInclude Include="$(LibDir)\include\TransferLimit.h" />
     <ClInclude Include="$(LibDir)\include\Age.h" />
     <ClInclude Include="$(LibDir)\include\EncryptionKey.h" />
     <ClInclude Include="$(LibDir)\include\TargetEncryption.h" />

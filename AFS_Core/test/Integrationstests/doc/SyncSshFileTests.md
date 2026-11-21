@@ -183,3 +183,8 @@ generation stays.
 The upload of an encrypted item: what lies on the server is an age file of the foretold size
 that decrypts to the source, it carries the source's time and not that of the scratch copy
 (SyncFile.md#encrypted-copy), and a second pass sends nothing.
+
+## ALimitedUploadTakesAsLongAsTheLimitAllows
+
+300 kB at a limit of 150 kB/s take about two seconds over SFTP, and the file arrives whole
+(TransferLimit.md#pace). The bound leaves some slack for the last block.

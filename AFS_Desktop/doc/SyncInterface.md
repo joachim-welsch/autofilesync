@@ -159,3 +159,9 @@ The pass's notes (Synchronize.md#notes) join the messages of the box after a sin
 the notes under the preview's list, ahead of the filtered log lines and without a duplicate
 when the same line already came through the log. They are added after the filter, so the
 message filter cannot hide them: a refused mass deletion must reach the user every time.
+
+## outside-schedule
+
+An enabled item outside its schedule (Schedule.md) is neither due nor in its pause. When
+nothing else is due, paused or watched, the status line says that the synchronisation waits
+for the schedule, so a quiet program is not taken for a stuck one.

@@ -42,6 +42,7 @@ private:
     void on_delete_mode_changed(wxCommandEvent&);
     void enable_recycle_bin_path();
     void add_language_choice(wxSizer* sizer);
+    void add_transfer_limit(wxSizer* sizer);  // [SettingsDialog.md#transfer_limit]
     void add_recycle_bin_days(wxSizer* sizer);  // [SettingsDialog.md#recycle_bin_days]
 
     wxChoice*   language_choice_ = nullptr;
@@ -50,6 +51,7 @@ private:
     wxButton*   recycle_bin_path_button_ = nullptr;
     wxStaticText* recycle_bin_days_label_ = nullptr;
     wxSpinCtrl* recycle_bin_days_spin_ = nullptr;
+    wxSpinCtrl* transfer_limit_spin_ = nullptr;
     wxCheckBox* start_minimized_check_ = nullptr;
     wxCheckBox* minimize_instead_of_close_check_ = nullptr;
     wxCheckBox* auto_start_check_ = nullptr;
@@ -65,6 +67,7 @@ enum {
     ID_RECYCLEBIN_PATH_BOX,
     ID_RECYCLEBIN_PATH_BUTTON,
     ID_RECYCLEBIN_DAYS_SPIN,
+    ID_TRANSFER_LIMIT_SPIN,
     ID_LANGUAGE_CHOICE
 };
 

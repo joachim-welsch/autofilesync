@@ -58,3 +58,9 @@ and moving, and choosing another mode frees them again.
 The limit on earlier versions is 0 and locked in a new item, opens with "Generationenprinzip"
 and refuses more than 999 (SyncItemDialog.md#generations-limit). An item stored with a limit
 shows it when edited, and a changed value reaches the configuration with OK.
+
+## schedule
+
+On the schedule tab the times and days are locked without the tick; with it a new schedule
+covers all days, and a window, with one day taken out, reaches the configuration with OK
+(SyncItemDialog.md#schedule).

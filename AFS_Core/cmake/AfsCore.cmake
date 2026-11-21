@@ -65,7 +65,9 @@ set(AFS_CORE_SOURCES
     SecretBlob.cpp
     UserObject.cpp
     HostConnect.cpp
+    Schedule.cpp
     SshAccount.cpp
+    TransferLimit.cpp
     SftpConnection.cpp
     SshConnectTimeout.cpp
     SshDirInspector.cpp

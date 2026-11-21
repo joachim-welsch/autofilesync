@@ -56,3 +56,7 @@ entry has to point at the running program, which is GuiTests.exe here.
 The period is unlimited by default, a value entered in the dialog reaches the settings and is
 shown when the dialog opens again, and choosing "Endgültig löschen" greys the field out
 (SettingsDialog.md#recycle_bin_days). The second dialog is cancelled, so the delete mode stays.
+
+## transfer-limit
+
+The limit is unlimited by default and a value entered in the dialog reaches the settings.

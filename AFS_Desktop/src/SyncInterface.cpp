@@ -386,6 +386,7 @@ namespace {
 struct Waiting {  // [SyncInterface.md#waiting_items]
     bool due = false;
     bool watched = false;
+    bool scheduled = false;  // [SyncInterface.md#waiting_items]
     std::optional<std::chrono::steady_clock::duration> shortest_pause;
 };
 
@@ -396,6 +397,10 @@ Waiting waiting_items()  // [SyncInterface.md#waiting_items]
     for (const auto& item : Config::instance().syncitems()) {
         if (!item.enabled())
             continue;
+        if (!item.schedule().allows(std::chrono::system_clock::now())) {
+            waiting.scheduled = true;
+            continue;
+        }
         const auto last_sync = item.last_sync();
         if (item.watch_changes() && last_sync != (std::chrono::steady_clock::time_point::min)()) {
             waiting.watched = true;
@@ -431,6 +436,8 @@ wxString SyncInterface::state_text() const
         return translation::translate("state_paused", {std::to_wstring(std::chrono::ceil<std::chrono::seconds>(*waiting.shortest_pause).count())});
     if (waiting.watched)
         return translation::translate("state_watching");
+    if (waiting.scheduled)
+        return translation::translate("state_outside_schedule");
     return translation::translate("state_running");
 }
 

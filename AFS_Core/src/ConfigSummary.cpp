@@ -66,6 +66,12 @@ wstring compared_by(const SyncItem& item)
     return joined(names, L", ");
 }
 
+wstring clock_text(uint16_t minute_of_day)
+{
+    const wstring minutes = std::to_wstring(minute_of_day % 60);
+    return std::to_wstring(minute_of_day / 60) + L":" + (minutes.size() < 2 ? L"0" : L"") + minutes;
+}
+
 wstring last_sync_text(const SyncItem& item)  // [ConfigSummary.md#last_sync_text]
 {
     if (item.last_sync() == (std::chrono::steady_clock::time_point::min)())
@@ -89,6 +95,8 @@ wstring describe_item(const SyncItem& item)  // [ConfigSummary.md#describe_item]
         parts.push_back(translate("tab_options") + L": " + options);
     if (item.father_son_principle() && item.max_generations() > 0)
         parts.push_back(translate("config_summary_max_generations", {std::to_wstring(item.max_generations())}));
+    if (item.schedule().limited)
+        parts.push_back(translate("config_summary_schedule", {clock_text(item.schedule().from_minute), clock_text(item.schedule().until_minute)}));
     if (item.symlink_mode() != SymlinkMode::FileContent)
         parts.push_back(translate("symlink_mode_label") + L": " + symlink_mode_to_str(item.symlink_mode()));
     parts.push_back(last_sync_text(item));
