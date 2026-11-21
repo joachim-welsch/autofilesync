@@ -12,6 +12,14 @@ phone changes its address and known_hosts files keys under addresses
 configurations or saved while the server was unreachable: those are checked against
 known_hosts as before.
 
+## key_file_
+
+The file with the private key the account logs in with, as a UTF-8 path; empty for an
+account that logs in with its password. With a key file `password_` is the passphrase of
+the key - empty when it has none - and is stored encrypted like every password
+(SshLogin.md#ssh_login). Only the path is kept, not the key: the file stays where the user's
+other SSH programs expect it, and a key that is replaced there is the one used next time.
+
 ## port_
 
 22 unless the configuration says otherwise (Config.md#ssh-port); a phone's SFTP server cannot

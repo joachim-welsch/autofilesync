@@ -28,3 +28,14 @@ reload of the configuration.
 Errors of a single run are shown in a box unless the user switches them off; warnings and
 infos are off unless asked for. A user who never opens the settings should not miss an
 unreachable source, but should not be shown every copied file either.
+
+## recycle_bin_days_
+
+After how many days a deleted file leaves the recycle bin for good (BinCleanup.md#bin_cleanup).
+0 keeps everything and is the default, also for a configuration from before the option: the
+bin is the user's safety net, and it is not shortened without being asked.
+
+## encryption_recipient_
+
+The public key the targets are encrypted for (EncryptionKey.md#recipient). Public, so it may
+stand in the configuration file; the secret key never does.

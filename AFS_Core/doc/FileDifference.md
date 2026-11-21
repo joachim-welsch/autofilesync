@@ -134,3 +134,19 @@ A one-way item may carry a state too, for the rename detection (SyncItem.md#trac
 but its comparison stays the plain one: the source is the master, a target the user deleted
 is copied again, a target they edited is handled by copy_when_target_newer as before, and
 nothing in the source is ever deleted. The state only answers where a new file came from.
+
+## encrypted-target
+
+An encrypted target cannot be compared by content, and its size is not the source's. The size
+an encrypted copy of the source must have is known, though (Age.md#encrypted_size), so the
+target counts as equal exactly when it has that size and the times agree - whatever criteria
+the item names. This also turns a plain file left in the target into "source modified": it has
+the wrong size for an encrypted copy and is replaced.
+
+## left-encrypted
+
+The reverse case, an item whose encryption was switched off: a target file that has exactly
+the size of an encrypted copy of the source, and locally also starts like an age file, is
+replaced by the plain file. Otherwise it would be "larger than the source" and stay - an
+encrypted file in a target the user now takes for plain. On a server only the size is looked
+at, since reading the start of every candidate would cost a download.

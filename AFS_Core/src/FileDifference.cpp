@@ -29,6 +29,8 @@
 #include "SshFileInspector.h"
 #include "Translation.h"
 #include "Config.h"
+#include "Age.h"
+#include "TargetEncryption.h"
 
 namespace AFS_Core {
 
@@ -60,14 +62,19 @@ static wstring to_wstring(FileDifference::Result r)
     return L"Undefined";
 }
 
-FileDifference::FileDifference(const wstring& source, const wstring& dest, const CompareItems& ci, SSHPATH ssh, bool two_way_sync, const FileState* base)
+FileDifference::FileDifference(const wstring& source, const wstring& dest, const CompareItems& ci, SSHPATH ssh, bool two_way_sync, const FileState* base, bool dest_encrypted)
     : source_(source)
     , dest_(dest)
     , ci_(ci)
     , ssh_(ssh)
     , two_way_sync_(two_way_sync)
+    , dest_encrypted_(dest_encrypted)
     , base_(two_way_sync ? base : nullptr)  // [FileDifference.md#base-only-two-way]
 {
+    if (dest_encrypted_) {  // [FileDifference.md#encrypted-target]
+        ci_.content(false);
+        ci_.time(true);
+    }
     if (ssh_ != SSHPATH::none && ci_.content()) {  // [FileDifference.md#ssh-content-fallback]
         ci_.content(false);
         ci_.size(true);
@@ -230,12 +237,24 @@ bool FileDifference::newer(fs::file_time_type a, fs::file_time_type b) const  //
     return file_time::to_time_t(a) > file_time::to_time_t(b) + tolerance.count();  // [FileDifference.md#second-resolution]
 }
 
+bool FileDifference::left_encrypted() const  // [FileDifference.md#left-encrypted]
+{
+    if (dest_encrypted_ || two_way_sync_ || destsize_ != age::encrypted_size(sourcesize_))
+        return false;
+    const bool remote = ssh_ == SSHPATH::dest || ssh_ == SSHPATH::both;
+    return remote || target_encryption::encrypted_file(fs::path(dest_));
+}
+
 FileDifference::Result FileDifference::compare_metadata(fs::file_time_type sourcetime, fs::file_time_type desttime) const
 {
+    if (left_encrypted())
+        return Result::SourceModified;
     if (ci_.time() && newer(desttime, sourcetime))
         return Result::DestModified;
     if (ci_.time() && newer(sourcetime, desttime))
         return Result::SourceModified;
+    if (dest_encrypted_)  // [FileDifference.md#encrypted-target]
+        return destsize_ == age::encrypted_size(sourcesize_) ? Result::Equal : Result::SourceModified;
     if (ci_.size() && sourcesize_ > destsize_)
         return Result::SourceModified;
     if (ci_.size() && destsize_ > sourcesize_)

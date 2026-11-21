@@ -1,5 +1,55 @@
 # Änderungen
 
+## 0.6.0 – in Arbeit
+
+- Neue Option **Ziel verschlüsseln** je Synchronisation: Die Dateien liegen im
+  Ziel – auf einem Datenträger, über SSH oder in der Cloud – verschlüsselt im
+  offenen Format *age*; Namen, Größen und Zeiten bleiben sichtbar. Der
+  Schlüssel entsteht beim ersten Einschalten, wird angezeigt und muss
+  aufbewahrt werden (**Bearbeiten → Verschlüsselungsschlüssel…**: anzeigen,
+  speichern, auf einem neuen Rechner einsetzen). Zurückholen über **Dateien
+  wiederherstellen** oder ohne AutoFileSync mit dem Programm `age`.
+  Einschränkungen: nur in eine Richtung, Quelle auf diesem Rechner, Vergleich
+  nach Zeit und Größe. Wird die Option ein- oder ausgeschaltet, ersetzt der
+  nächste Durchlauf die Dateien im Ziel entsprechend.
+- Das **Generationenprinzip** lässt sich begrenzen: Das neue Feld **Ältere
+  Stände je Datei behalten** in den Optionen einer Synchronisation hebt nur die
+  jüngsten Stände auf und löscht den ältesten endgültig, sobald ein neuer
+  entsteht – auch auf Zielen über SSH und in der Cloud. Etwa stündlich wird
+  zudem das ganze Ziel auf die Grenze gekürzt, sodass sie auch für Dateien
+  gilt, die sich nicht mehr ändern. 0 (die Vorgabe) behält wie bisher alle. Die Nummern der Stände zählen jetzt immer weiter
+  (`.bak.<höchste + 1>`), statt eine Lücke zu füllen; die höchste Nummer ist
+  damit stets der jüngste Stand.
+- Der **Papierkorb** lässt sich befristen: **Gelöschte Dateien im Papierkorb
+  behalten, Tage** in den Einstellungen löscht endgültig, was länger darin
+  liegt; geprüft wird etwa stündlich, während die Synchronisation läuft, auch
+  im Hintergrunddienst. 0 (die Vorgabe) behält wie bisher alles. Dateien, die
+  nicht von AutoFileSync in das Verzeichnis gelegt wurden, bleiben unberührt.
+- Die Listen- und die Tabellenansicht zeigen zu jeder Synchronisation eine
+  Spalte **Status**: „Synchronisiert vor 5 min“, „Nicht erreichbar, zuletzt
+  synchronisiert vor 3 Tagen“ oder „Fehler: 2, zuletzt fehlerfrei vor 4 h“ mit
+  der ersten Fehlermeldung. Problemzeilen sind rot, ausgeschaltete grau. Der
+  Status zählt auch Durchläufe des Hintergrunddienstes mit und bleibt über
+  einen Neustart erhalten. Bei einem Problem nennt der Hinweistext des Symbols
+  im Infobereich die betroffenen Synchronisationen. Die Listenansicht hat
+  dafür Spaltenüberschriften bekommen.
+- SSH-Verbindungen können sich mit einem **SSH-Schlüssel** statt mit einem
+  Passwort anmelden. Der Dialog der Verbindung hat dafür das Feld
+  **Schlüsseldatei**; das Passwortfeld nimmt dann die Passphrase des Schlüssels
+  auf. Eine falsche Datei (öffentlicher Schlüssel, PuTTY-Format) oder eine
+  falsche Passphrase wird schon beim Speichern gemeldet. Damit lassen sich auch
+  Server nutzen, die Passwort-Anmeldungen abgeschaltet haben.
+- Fünf Fehlerursachen werden beim Namen genannt, statt als allgemeiner Lese-
+  oder Schreibfehler zu erscheinen: ein Server, dessen Schlüssel oder
+  Zertifikat nicht akzeptiert wird; ein Dateiname, den das Ziel nicht annimmt
+  (etwa `:` oder `?` auf FAT- und Windows-Laufwerken); ein zu langer Pfad oder
+  Dateiname; eine Datei, die für das Ziel zu groß ist (z.B. über 4 GB auf
+  FAT32) – bisher teils als voller Datenträger gemeldet; und ein
+  Ein-/Ausgabefehler des Datenträgers. Bei einem nicht vertrauenswürdigen
+  Server endet der Durchlauf der Synchronisation mit einer Meldung, und sie
+  wird auch gemeldet, wenn „Warnen, wenn nicht erreichbar“ ausgeschaltet ist.
+  Die übrigen vier betreffen nur die eine Datei; der Durchlauf geht weiter.
+
 ## 0.5.0 – 2026-11-18
 
 - Neue Einstellung **Symbolische Links** je Synchronisation. Neben dem

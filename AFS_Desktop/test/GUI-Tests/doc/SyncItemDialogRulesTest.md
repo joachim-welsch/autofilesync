@@ -52,3 +52,9 @@ SyncItemDialog.md#symlink-mode. A new item treats links as before; with the type
 choice is locked and falls back to the default, since the named file is always followed. The
 hint appears only for a mode that needs one. "Follow the link" unticks and locks two-way sync
 and moving, and choosing another mode frees them again.
+
+## generations-limit
+
+The limit on earlier versions is 0 and locked in a new item, opens with "Generationenprinzip"
+and refuses more than 999 (SyncItemDialog.md#generations-limit). An item stored with a limit
+shows it when edited, and a changed value reaches the configuration with OK.

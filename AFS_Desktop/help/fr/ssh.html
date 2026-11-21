@@ -26,6 +26,14 @@ Connexions aux serveurs…</b> ouvre la gestion. Une connexion se compose de :</
     <td>Compte sur l'ordinateur distant.</td></tr>
 <tr><td valign="top"><b>Mot de passe</b></td>
     <td>Enregistré chiffré dans la configuration, pas en clair.</td></tr>
+<tr><td valign="top"><b>Fichier de clé</b></td>
+    <td>Uniquement pour se connecter avec une clé SSH au lieu d'un mot de passe : le fichier
+        contenant la clé privée, généralement <tt>id_ed25519</tt> ou <tt>id_rsa</tt> dans le
+        dossier <tt>.ssh</tt>. Le champ <b>Mot de passe</b> s'appelle alors <b>Phrase
+        secrète</b> et reçoit la phrase secrète de la clé ; il reste vide si elle n'en a pas.
+        La clé publique correspondante (<tt>.pub</tt>) doit être déposée sur le serveur. Les
+        clés au format PuTTY (<tt>.ppk</tt>) doivent d'abord être exportées comme clés OpenSSH
+        dans PuTTYgen. Le service d'arrière-plan doit pouvoir lire le fichier.</td></tr>
 </table>
 
 <p>Dans la vue d'ensemble, les connexions peuvent être créées, modifiées,

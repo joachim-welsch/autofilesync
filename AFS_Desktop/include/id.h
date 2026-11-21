@@ -34,6 +34,7 @@ enum class id {  // [id.md#id]
 	EditSync,
 	EditSshAccounts,
 	EditLogging,
+	EditEncryptionKey,
 	DeleteSync,
 	File_new,
 	File_new_SshConnection,

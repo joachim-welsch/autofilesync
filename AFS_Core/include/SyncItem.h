@@ -43,6 +43,7 @@ class SyncFlags {
     bool    father_son_principle_ = false;
     bool    delete_in_target_ = false;
     bool    backup_proof_ = false;
+    bool    encrypt_target_ = false;  // [SyncItem.md#encrypt_target_]
     bool    sync_empty_files_ = false;  // [SyncItem.md#sync_empty_files_]
     bool    warn_if_unreachable_ = true;  // [SyncItem.md#warn_if_unreachable_]
     bool    track_moves_ = false;  // [SyncItem.md#track_moves_]
@@ -51,6 +52,7 @@ class SyncFlags {
     bool    enabled_ = true;
     SymlinkMode symlink_mode_ = SymlinkMode::FileContent;  // [SyncItem.md#symlink_mode_]
     uint16_t sync_cycle_ = 60;
+    uint16_t max_generations_ = 0;  // [SyncItem.md#max_generations_]
 public:
     SyncFlags() = default;
     SyncFlags(bool del_aftercopy, bool tws, bool cwtn, bool fsp, bool enabled);
@@ -64,6 +66,10 @@ public:
     void father_son_principle(bool v);
     bool delete_in_target() const;
     void delete_in_target(bool v);
+    uint16_t max_generations() const;  // [SyncItem.md#max_generations_]
+    void max_generations(uint16_t v);
+    bool encrypt_target() const;  // [SyncItem.md#encrypt_target_]
+    void encrypt_target(bool v);
     bool backup_proof() const;
     void backup_proof(bool v);
     bool sync_empty_files() const;
@@ -212,6 +218,10 @@ public:
     void father_son_principle(bool f);
     bool delete_in_target() const;
     void delete_in_target(bool d);
+    uint16_t max_generations() const;  // [SyncItem.md#max_generations_]
+    void max_generations(uint16_t m);
+    bool encrypt_target() const;  // [SyncItem.md#encrypt_target_]
+    void encrypt_target(bool e);
     bool backup_proof() const;
     void backup_proof(bool b);
     bool sync_empty_files() const;
@@ -261,6 +271,10 @@ inline bool SyncFlags::father_son_principle() const { return father_son_principl
 inline void SyncFlags::father_son_principle(bool v) { father_son_principle_ = v; }
 inline bool SyncFlags::delete_in_target() const { return delete_in_target_; }
 inline void SyncFlags::delete_in_target(bool v) { delete_in_target_ = v; }
+inline uint16_t SyncFlags::max_generations() const { return max_generations_; }
+inline void SyncFlags::max_generations(uint16_t v) { max_generations_ = v; }
+inline bool SyncFlags::encrypt_target() const { return encrypt_target_; }
+inline void SyncFlags::encrypt_target(bool v) { encrypt_target_ = v; }
 inline bool SyncFlags::backup_proof() const { return backup_proof_; }
 inline void SyncFlags::backup_proof(bool v) { backup_proof_ = v; }
 inline bool SyncFlags::sync_empty_files() const { return sync_empty_files_; }
@@ -301,6 +315,10 @@ inline bool SyncItem::father_son_principle() const { return flags_.father_son_pr
 inline void SyncItem::father_son_principle(bool f) { flags_.father_son_principle(f); }
 inline bool SyncItem::delete_in_target() const { return flags_.delete_in_target(); }
 inline void SyncItem::delete_in_target(bool d) { flags_.delete_in_target(d); }
+inline uint16_t SyncItem::max_generations() const { return flags_.max_generations(); }
+inline void SyncItem::max_generations(uint16_t m) { flags_.max_generations(m); }
+inline bool SyncItem::encrypt_target() const { return flags_.encrypt_target(); }
+inline void SyncItem::encrypt_target(bool e) { flags_.encrypt_target(e); }
 inline bool SyncItem::backup_proof() const { return flags_.backup_proof(); }
 inline void SyncItem::backup_proof(bool b) { flags_.backup_proof(b); }
 inline bool SyncItem::sync_empty_files() const { return flags_.sync_empty_files(); }

@@ -99,8 +99,22 @@ precisione.</p>
         lo rinomina: <tt>relazione.doc</tt> diventa
         <tt>relazione.doc.bak.1</tt>, la volta successiva <tt>.bak.2</tt> e così
         via. Le versioni precedenti vengono così conservate. Tenere presente che
-        queste copie restano nella destinazione e occupano spazio – non vengono
-        eliminate automaticamente.</td></tr>
+        queste copie restano nella destinazione e occupano spazio – senza il
+        limite seguente non vengono eliminate.</td></tr>
+
+<tr><td valign="top"><b>Versioni precedenti conservate per file</b></td>
+    <td>Appartiene al principio delle generazioni e limita quante versioni vengono
+        tenute: con 5 restano le cinque versioni <tt>.bak</tt> più recenti di ogni
+        file; la più vecchia viene eliminata definitivamente appena ne nasce una
+        nuova. 0 (il valore predefinito) le conserva tutte. I numeri continuano a
+        crescere, il più alto è sempre la versione più recente. La pulizia avviene
+        quando un file viene sostituito di nuovo e circa una volta all'ora in tutta
+        la destinazione: un limite appena impostato riduce quindi anche le versioni
+        dei file che non cambiano più.</td></tr>
+
+<tr><td valign="top"><b>Cifra la destinazione</b></td>
+    <td>Scrive i file cifrati nella destinazione; nomi e cartelle restano leggibili.
+        Dettagli e limiti <a href="#encrypt">più sotto</a>.</td></tr>
 
 <tr><td valign="top"><b>Elimina anche nella destinazione i file eliminati</b></td>
     <td>Un file che esiste ormai solo nella destinazione viene eliminato lì – la
@@ -188,6 +202,32 @@ precisione.</p>
         nessuna parte vengono sempre saltati. Con il tipo File non c'è nulla da
         scegliere.</td></tr>
 </table>
+
+<h2><a name="encrypt"></a>Cifrare la destinazione in dettaglio</h2>
+
+<p>Con <b>Cifra la destinazione</b> AutoFileSync scrive ogni file cifrato nella
+destinazione: su un'unità, via SSH o in un archivio cloud. Chi può vedere la
+destinazione vede nomi di file e cartelle, dimensioni e date, ma non i contenuti.
+L'origine resta invariata.</p>
+
+<p>I file sono nel formato aperto <i>age</i> e mantengono il nome. Si recuperano con
+<b>Ripristina file</b> oppure, senza AutoFileSync, con il programma libero age, per
+esempio <tt>age -d -i autofilesync-age-key.txt -o leggibile.doc relazione.doc</tt>.</p>
+
+<p>La chiave viene creata alla prima attivazione e viene mostrata. <b>Conservatene una
+copia lontano da questo computer</b>: senza di essa nessuno può leggere i file nella
+destinazione. In <b>Modifica → Chiave di cifratura…</b> si può mostrarla di nuovo,
+salvarla in un file o inserirla su un nuovo computer. Una chiave vale per tutte le
+sincronizzazioni cifrate; una chiave inserita non sostituisce quella attuale, ma si
+aggiunge.</p>
+
+<p>Limiti: si cifra in una sola direzione – la sincronizzazione bidirezionale e <b>Rileva
+rinomine e spostamenti</b> sono bloccate –, l'origine deve trovarsi su questo computer e
+il confronto avviene per data e dimensione. Per una destinazione via SSH o nel cloud
+ogni file viene prima scritto come copia cifrata provvisoria nella cartella temporanea,
+che deve avere spazio per il file più grande. Se l'opzione viene attivata o disattivata
+in seguito, il passaggio successivo sostituisce i file nella destinazione con la
+versione cifrata o leggibile.</p>
 
 <h2><a name="twoway"></a>La sincronizzazione bidirezionale in dettaglio</h2>
 

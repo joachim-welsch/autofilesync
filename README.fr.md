@@ -31,7 +31,8 @@ Code source et signalement des erreurs : <https://github.com/joachim-welsch/auto
   interprété comme « tout supprimé », et les suppressions massives ne sont
   exécutées qu'après confirmation dans l'aperçu.
 - Source ou cible par SSH sur un NAS, un serveur ou un ordinateur du réseau
-  domestique ; les mots de passe sont enregistrés chiffrés.
+  domestique, avec mot de passe ou clé SSH ; les mots de passe sont enregistrés
+  chiffrés.
 - Les téléphones Android sont associés par code QR ; des modèles sauvegardent
   les photos sur le PC, maintiennent un dossier synchronisé ou mettent de la
   musique sur le téléphone. L'application (`AFS_Android/`) synchronise en

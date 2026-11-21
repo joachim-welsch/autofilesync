@@ -184,6 +184,44 @@ TEST_F(GuiTest, TypDateiSperrtLoeschenImZiel)  // [SyncItemDialogRulesTest.md#op
     });
 }
 
+TEST_F(GuiTest, StaendeGrenzeNurMitGenerationenprinzipBedienbar)  // [SyncItemDialogRulesTest.md#generations-limit]
+{
+    open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
+        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
+        auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_MAX_GENERATIONS_SPIN));
+        ASSERT_NE(spin, nullptr);
+        EXPECT_EQ(spin->GetValue(), 0) << "Die Vorgabe ist nicht \"alle behalten\".";
+        EXPECT_FALSE(spin->IsEnabled()) << "Die Grenze ist ohne Generationenprinzip bedienbar.";
+
+        ASSERT_TRUE(set_check_box(find(dialog, ID_FATHER_SON_PRINCIPLE_CHECK), true));
+        EXPECT_TRUE(spin->IsEnabled()) << "Die Grenze bleibt mit Generationenprinzip gesperrt.";
+        EXPECT_TRUE(set_spin_value(spin, 5));
+        EXPECT_FALSE(set_spin_value(spin, 1000)) << "Mehr als 999 Stände wurden angenommen.";
+    });
+}
+
+TEST_F(GuiTest, BearbeitenZeigtUndSpeichertDieStaendeGrenze)  // [SyncItemDialogRulesTest.md#generations-limit]
+{
+    SyncItem item(L"guitest-staende", SyncItemType::Dir, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*.*");
+    item.father_son_principle(true);
+    item.max_generations(3);
+    Config::instance().add(item);
+    if (ListCtrl* list = sync_item_list())
+        list->update();
+    ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [](wxDialog& dialog) {
+        EXPECT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
+        auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_MAX_GENERATIONS_SPIN));
+        EXPECT_EQ(spin->GetValue(), 3) << "Der Dialog zeigt die gespeicherte Grenze nicht.";
+        EXPECT_TRUE(set_spin_value(spin, 8));
+        EXPECT_TRUE(click_when_enabled(find(dialog, wxID_OK)));
+    });
+    ASSERT_TRUE(sync_item_list() != nullptr && click_on(*sync_item_list(), 0));
+    activate_menu_item(main_window(), tul(id::EditSync));
+    pump();
+
+    EXPECT_EQ(Config::instance().find_by_name(L"guitest-staende")->max_generations(), 8u);
+}
+
 TEST_F(GuiTest, ZyklusIstAuf1Bis60Begrenzt)
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {

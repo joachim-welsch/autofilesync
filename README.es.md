@@ -30,7 +30,7 @@ Código fuente e informes de errores: <https://github.com/joachim-welsch/autofil
   como «todo eliminado», y las eliminaciones masivas solo se ejecutan tras
   confirmarlas en la vista previa.
 - Origen o destino por SSH en un NAS, un servidor o un ordenador de la red
-  doméstica; las contraseñas se guardan cifradas.
+  doméstica, con contraseña o clave SSH; las contraseñas se guardan cifradas.
 - Los móviles Android se vinculan con un código QR; las plantillas guardan las
   fotos en el PC, mantienen una carpeta sincronizada o llevan música al móvil.
   La app (`AFS_Android/`) sincroniza en segundo plano, si se desea solo con

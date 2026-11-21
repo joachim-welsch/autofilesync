@@ -93,7 +93,21 @@ tolerancję na 0, o ile obie strony zapisują czas z tą samą dokładnością.<
         jego nazwę: z <tt>raport.doc</tt> robi się <tt>raport.doc.bak.1</tt>,
         następnym razem <tt>.bak.2</tt> i tak dalej. Starsze wersje zostają w ten
         sposób zachowane. Pamiętaj, że te kopie pozostają w celu i zajmują
-        miejsce – nie są automatycznie usuwane.</td></tr>
+        miejsce – bez poniższego
+        ograniczenia nie są usuwane.</td></tr>
+
+<tr><td valign="top"><b>Wcześniejsze wersje zachowywane dla pliku</b></td>
+    <td>Należy do zasady generacji i ogranicza liczbę przechowywanych wersji: przy
+        wartości 5 zostaje pięć najnowszych wersji <tt>.bak</tt> każdego pliku;
+        najstarsza jest trwale usuwana, gdy tylko powstaje nowa. 0 (wartość
+        domyślna) zachowuje wszystkie. Numery rosną dalej, najwyższy to zawsze
+        najnowsza wersja. Porządkowanie odbywa się, gdy plik jest ponownie zastępowany, oraz mniej
+        więcej raz na godzinę w całym celu – nowo ustawione ograniczenie skraca więc
+        także wersje plików, które już się nie zmieniają.</td></tr>
+
+<tr><td valign="top"><b>Szyfruj cel</b></td>
+    <td>Zapisuje pliki w celu w postaci zaszyfrowanej; nazwy i foldery pozostają
+        czytelne. Szczegóły i ograniczenia opisano <a href="#encrypt">niżej</a>.</td></tr>
 
 <tr><td valign="top"><b>Usuwaj także w celu usunięte pliki</b></td>
     <td>Plik, który istnieje już tylko w celu, zostaje tam usunięty – cel staje
@@ -173,6 +187,30 @@ tolerancję na 0, o ile obie strony zapisują czas z tą samą dokładnością.<
         i prowadzące donikąd są zawsze pomijane. Przy typie Plik nie ma czego
         wybierać.</td></tr>
 </table>
+
+<h2><a name="encrypt"></a>Szyfrowanie celu w szczegółach</h2>
+
+<p>Z opcją <b>Szyfruj cel</b> AutoFileSync zapisuje każdy plik w celu w postaci
+zaszyfrowanej – na nośniku, przez SSH lub w chmurze. Kto może zajrzeć do celu, widzi
+nazwy plików i folderów, rozmiary i czasy, ale nie treść. Źródło pozostaje bez zmian.</p>
+
+<p>Pliki mają otwarty format <i>age</i> i zachowują nazwy. Odzyskuje się je przez
+<b>Przywróć pliki</b> albo bez AutoFileSync wolnym programem age, na przykład <tt>age -d
+-i autofilesync-age-key.txt -o czytelny.doc raport.doc</tt>.</p>
+
+<p>Klucz powstaje przy pierwszym włączeniu opcji i jest wyświetlany. <b>Przechowuj kopię
+poza tym komputerem</b> – bez niego nikt nie odczyta plików w celu. W <b>Edycja → Klucz
+szyfrowania…</b> można go ponownie wyświetlić, zapisać do pliku albo wprowadzić na nowym
+komputerze. Jeden klucz służy wszystkim szyfrowanym synchronizacjom; wprowadzony klucz
+nie zastępuje dotychczasowego, lecz jest do niego dodawany.</p>
+
+<p>Ograniczenia: szyfrowanie działa tylko w jednym kierunku – synchronizacja dwukierunkowa
+i <b>Wykrywaj zmiany nazw i przeniesienia</b> są zablokowane –, źródło musi być na tym
+komputerze, a porównanie odbywa się według czasu i rozmiaru. Dla celu przez SSH lub w
+chmurze każdy plik jest najpierw zapisywany jako zaszyfrowana kopia robocza w katalogu
+tymczasowym, w którym musi być miejsce na największy plik. Jeśli opcja zostanie później
+włączona lub wyłączona, następny przebieg zastąpi pliki w celu wersją zaszyfrowaną albo
+czytelną.</p>
 
 <h2><a name="twoway"></a>Synchronizacja dwukierunkowa w szczegółach</h2>
 

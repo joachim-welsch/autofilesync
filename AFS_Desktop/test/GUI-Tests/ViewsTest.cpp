@@ -20,6 +20,7 @@
 #include "EventPump.h"
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
+#include "SandboxTree.h"
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
@@ -42,6 +43,7 @@ namespace {
 
 const wxString FIRST = "guitest-erste";
 const wxString SECOND = "guitest-zweite";
+constexpr int STATUS_COLUMN_OF_GRID = 3;
 
 SyncItemInput sandbox_sync(const wxString& name, SyncItemType type = SyncItemType::File)
 {
@@ -93,6 +95,27 @@ TEST_F(GuiTest, AnsichtWechselZeigtGleicheSynchronisationen)  // [ViewsTest.md#A
     EXPECT_EQ(grid_view(main_window()), nullptr) << "Die Tabelle blieb neben der Liste bestehen.";
     EXPECT_TRUE(list_shows(FIRST.ToStdWstring()));
     EXPECT_TRUE(list_shows(SECOND.ToStdWstring()));
+}
+
+TEST_F(GuiTest, ListeUndTabelleZeigenDenStatusJederSynchronisation)  // [ViewsTest.md#status-column]
+{
+    const SandboxTree tree(GuiTestSandbox::root() / "status", {{"quelle/bericht.txt", "Bericht"}, {"ziel/", ""}});
+    SyncItemInput input{FIRST, tree.path("quelle").string(), tree.path("ziel").string()};
+    input.type = SyncItemType::Dir;
+    ASSERT_TRUE(add_sync_item(main_window(), input));
+    const wxString never = translation::translate("item_status_never");
+    const wxString synchronised = translation::translate("item_status_ok", {translation::translate("age_now")});
+    ASSERT_NE(sync_item_list(), nullptr);
+    EXPECT_EQ(sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN), never);
+
+    ASSERT_TRUE(sync_once(main_window())) << "Die Synchronisation ist nicht zu Ende gelaufen.";
+
+    EXPECT_TRUE(wait_until([&] { return sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN) == synchronised; }))
+        << "Die Liste zeigt nach dem Lauf: " << sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN);
+    show_view(main_window(), id::View_Grid);
+    ASSERT_NE(grid_view(main_window()), nullptr);
+    EXPECT_EQ(grid_view(main_window())->GetCellValue(0, STATUS_COLUMN_OF_GRID), synchronised);
+    EXPECT_TRUE(grid_view(main_window())->IsReadOnly(0, STATUS_COLUMN_OF_GRID)) << "Der Status lässt sich in der Tabelle überschreiben.";
 }
 
 TEST_F(GuiTest, KontextmenueInListeAktivWennZeileAusgewaehlt)  // [ViewsTest.md#context-menus]

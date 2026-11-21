@@ -117,3 +117,21 @@ unticks and locks two-way sync and "delete after copying", like the other option
 each other out, since the core does not follow links for such an item
 (SyncBase.md#follows_links). A stored item that has both anyway is shown with the default
 mode, which is how the core runs it.
+
+## generations-limit
+
+The number of earlier versions to keep stands indented right below "Generationenprinzip" and is
+enabled only while that option is checked, like the tolerance below the time criterion
+(#tolerance-beside-time). 0 means all, which the label says, because a spin control cannot
+show a word. The upper bound of 999 is far beyond any sensible use and keeps the field narrow.
+
+## encrypt-target
+
+"Ziel verschlüsseln" locks what an encrypted target cannot do (TargetEncryption.md#refusal):
+two-way synchronisation and move tracking are cleared and disabled, and the comparison is set
+to time and size and locked, because that is what is compared whatever is ticked
+(FileDifference.md#encrypted-target) - the dialog shows what will happen. Two-way in turn
+disables the option. A hint below the option says in two sentences what encryption means.
+Ticking it without a key opens the key dialog (EncryptionKeyDialog.md); if that is cancelled
+the tick is taken back, so no item is saved encrypted for a key nobody has seen. A source on
+a server is refused at OK with a message, since the source field may change after the tick.

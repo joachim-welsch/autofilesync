@@ -21,6 +21,7 @@
 #include "SftpConnection.h"
 #include "SshConnectTimeout.h"
 #include "SshHostKeyVerification.h"
+#include "SshLogin.h"
 #include "Translation.h"
 #include <map>
 #include <stdexcept>
@@ -142,8 +143,8 @@ void SftpConnection::open_session(const SshAccount& account)  // [SftpConnection
     const bool key_ok = account.host_key().empty() ? verify_ssh_host_key(session_->ssh, account.host())
         : verify_pinned_host_key(session_->ssh, account.host_key(), account.host());  // [SshHostKeyVerification.md#verify_pinned_host_key]
     if (!key_ok)
-        fail(translation::translate_utf8("host_key_verification_failed"));
-    if (ssh_userauth_password(session_->ssh, nullptr, account.password().c_str()) != SSH_AUTH_SUCCESS)
+        fail(translation::translate_utf8("host_key_verification_failed"), fsu::FileInfoResult::ServerNotTrusted);
+    if (!ssh_login::accepted(session_->ssh, account))
         fail(translation::translate_utf8("libssh_auth_error") + error(), fsu::FileInfoResult::AuthenticationFailed);
     session_->sftp = sftp_new(session_->ssh);
     if (!session_->sftp)

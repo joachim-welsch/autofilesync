@@ -1769,6 +1769,42 @@ msgstr "User"
 msgid "password"
 msgstr "Password"
 
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file"
+msgstr "Key file"
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_passphrase"
+msgstr "Passphrase"
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file_hint"
+msgstr "Optional, for logging in with an SSH key instead of a password: the file with the private key, usually “id_ed25519” or “id_rsa” in the “.ssh” folder. The field above then takes the passphrase of the key and stays empty if it has none."
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file_choose"
+msgstr "Choose the file with the private SSH key"
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_missing"
+msgstr "The key file was not found or cannot be read."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_public"
+msgstr "This is the public key. Please choose the file with the private key – it has the same name without “.pub”."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_putty"
+msgstr "Keys in PuTTY format (.ppk) are not supported. In PuTTYgen the key can be converted with “Conversions → Export OpenSSH key”."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_unknown"
+msgstr "The file does not contain a private SSH key."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_passphrase_wrong"
+msgstr "The key cannot be opened with this passphrase."
+
 #: AFS_Desktop/src/SshAccountDialog.cpp:132
 msgid "ssh_name_too_short"
 msgstr "The name must be at least 2 characters long."
@@ -3022,6 +3058,26 @@ msgstr "Content does not match after copying"
 msgid "unsupported_operation"
 msgstr "Operation is not supported there"
 
+#: Utilities/src/FilesystemUtil.cpp
+msgid "server_not_trusted"
+msgstr "Server is not trusted (key or certificate not accepted)"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "file_name_invalid"
+msgstr "File name is not allowed there"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "path_too_long"
+msgstr "Path or file name is too long"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "file_too_large"
+msgstr "File is too large for this location"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "device_error"
+msgstr "Drive reports an input/output error"
+
 #: AFS_Core/src/CopyLog.cpp
 msgid "special_files_skipped"
 msgstr "Special files (device, socket, FIFO) were skipped:"
@@ -3029,3 +3085,171 @@ msgstr "Special files (device, socket, FIFO) were skipped:"
 #: AFS_Core/src/CopyLog.cpp
 msgid "file_times_not_supported"
 msgstr "File times cannot be stored there; a comparison by time copies these files again with every run:"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_never"
+msgstr "Not synchronised yet"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_ok"
+msgstr "Synchronised %1"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_unreachable"
+msgstr "Not reachable, last synchronised %1"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_unreachable_never"
+msgstr "Not reachable, never synchronised"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_errors"
+msgstr "Errors: %1, last without errors %2 – %3"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_errors_never"
+msgstr "Errors: %1, never without errors – %2"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_now"
+msgstr "just now"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_minutes"
+msgstr "%1 min ago"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_hours"
+msgstr "%1 h ago"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_days"
+msgstr "%1 days ago"
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "taskbar_tooltip_problems"
+msgstr "AutoFileSync – problems with: %1"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "max_generations"
+msgstr "Earlier versions kept per file (0 = all):"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "recycle_bin_days"
+msgstr "Keep deleted files in the recycle bin, days (0 = unlimited):"
+
+#: AFS_Core/src/Generations.cpp
+msgid "generation_removed"
+msgstr "Earlier version removed: "
+
+#: AFS_Core/src/Generations.cpp
+msgid "generation_not_removed"
+msgstr "Earlier version could not be removed: "
+
+#: AFS_Core/src/BinCleanup.cpp
+msgid "recycle_bin_expired"
+msgstr "Recycle bin: %1 files deleted for good that had been in it for more than %2 days"
+
+#: AFS_Core/src/ConfigSummary.cpp
+msgid "config_summary_max_generations"
+msgstr "at most %1 earlier versions per file"
+
+#: AFS_Core/src/Synchronize.cpp
+msgid "generations_pruned"
+msgstr "%1 earlier versions beyond the limit removed: %2"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_with_two_way"
+msgstr "An encrypted target cannot be synchronised in both directions:"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_with_track_moves"
+msgstr "An encrypted target cannot be combined with \"Detect renames and moves\":"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_needs_local_source"
+msgstr "For an encrypted target the source has to be on this computer:"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_key_missing"
+msgstr "No key is set up for the encryption (Edit → Encryption key):"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_key_not_writable"
+msgstr "The key could not be saved: "
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_encrypted"
+msgstr "The file is not encrypted"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_wrong_key"
+msgstr "None of the keys present opens the file"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_damaged"
+msgstr "The encrypted file is damaged or incomplete"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_read_failed"
+msgstr "Read error while encrypting or decrypting"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_write_failed"
+msgstr "Write error while encrypting or decrypting"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_failed"
+msgstr "The encryption failed"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "option_encrypt_target"
+msgstr "Encrypt the target"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encrypt_target_hint"
+msgstr "The files lie encrypted in the target, in the open format \"age\"; names and folders stay readable. Files are compared by time and size. Without the key (Edit → Encryption key) the files cannot be read."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "menu_encryption_key"
+msgstr "Encryption key…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "title_encryption_key"
+msgstr "Encryption key"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_explanation"
+msgstr "With this key the encrypted targets can be read again – through \"Restore files\" or without AutoFileSync, with the free program \"age\". If it is lost, the files in the target can no longer be read. Keep a copy away from this computer and do not pass it on."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_copy"
+msgstr "Copy"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_save"
+msgstr "Save to file…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_adopt"
+msgstr "Use another key…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_adopt_prompt"
+msgstr "Key of another computer (begins with AGE-SECRET-KEY-1). It is used for new files from now on; the present one is kept for reading."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_kept"
+msgstr "I have stored the key in a safe place"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_invalid"
+msgstr "This is not a valid key."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_secret_missing"
+msgstr "The secret key is missing on this computer. Files are still encrypted, but they can only be restored here once you put the key in."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_none"
+msgstr "No key is set up."

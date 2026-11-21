@@ -19,6 +19,7 @@
 #pragma once
 
 #include <wx/wxprec.h>
+#include <wx/spinctrl.h>
 
 #ifndef WX_PRECOMP
 #include "wx/wx.h"
@@ -41,11 +42,14 @@ private:
     void on_delete_mode_changed(wxCommandEvent&);
     void enable_recycle_bin_path();
     void add_language_choice(wxSizer* sizer);
+    void add_recycle_bin_days(wxSizer* sizer);  // [SettingsDialog.md#recycle_bin_days]
 
     wxChoice*   language_choice_ = nullptr;
     wxRadioBox* delete_mode_radio_ = nullptr;
     wxTextCtrl* recycle_bin_path_box_ = nullptr;
     wxButton*   recycle_bin_path_button_ = nullptr;
+    wxStaticText* recycle_bin_days_label_ = nullptr;
+    wxSpinCtrl* recycle_bin_days_spin_ = nullptr;
     wxCheckBox* start_minimized_check_ = nullptr;
     wxCheckBox* minimize_instead_of_close_check_ = nullptr;
     wxCheckBox* auto_start_check_ = nullptr;
@@ -60,6 +64,7 @@ enum {
     ID_DELETE_MODE_RADIO = wxID_HIGHEST + 1,
     ID_RECYCLEBIN_PATH_BOX,
     ID_RECYCLEBIN_PATH_BUTTON,
+    ID_RECYCLEBIN_DAYS_SPIN,
     ID_LANGUAGE_CHOICE
 };
 

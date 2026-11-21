@@ -213,6 +213,7 @@ Reach reach_of(fsu::FileInfoResult reason)  // [CopyLog.md#reach]
     case FileInfoResult::ServerUnavailable:
     case FileInfoResult::AuthenticationFailed:
     case FileInfoResult::AccessTokenExpired:
+    case FileInfoResult::ServerNotTrusted:
         return Reach::Item;
     case FileInfoResult::DiskFull:
     case FileInfoResult::RemoteStorageFull:

@@ -28,9 +28,13 @@ get_filename_component(AFS_CORE_DIR ${CMAKE_CURRENT_LIST_DIR}/.. ABSOLUTE)
 include(${AFS_CORE_DIR}/../Utilities/cmake/Utilities.cmake)
 
 set(AFS_CORE_SOURCES
+    Age.cpp
+    BinCleanup.cpp
     ChangeWatcher.cpp
     CopyLog.cpp
     Device.cpp
+    EncryptionKey.cpp
+    TargetEncryption.cpp
     DeviceIdentity.cpp
     DeviceLink.cpp
     DevicePairing.cpp
@@ -38,6 +42,7 @@ set(AFS_CORE_SOURCES
     CheckPath.cpp
     FileDelete.cpp
     FileDifference.cpp
+    Generations.cpp
     Global.cpp
     Libssh2Init.cpp
     LlamaClient.cpp
@@ -47,6 +52,7 @@ set(AFS_CORE_SOURCES
     Restore.cpp
     WebDav.cpp
     HttpClient.cpp
+    ItemStatus.cpp
     GoogleDrive.cpp
     OneDrive.cpp
     Dropbox.cpp
@@ -65,6 +71,7 @@ set(AFS_CORE_SOURCES
     SshDirInspector.cpp
     SshFileInspector.cpp
     SshHostKeyVerification.cpp
+    SshLogin.cpp
     SyncArbiter.cpp
     SyncBase.cpp
     SyncControler.cpp

@@ -29,7 +29,7 @@ Codice sorgente e segnalazione errori: <https://github.com/joachim-welsch/autofi
   interpretata come «tutto eliminato», e le eliminazioni di massa vengono
   eseguite solo dopo la conferma nell'anteprima.
 - Origine o destinazione via SSH su un NAS, un server o un computer della rete
-  domestica; le password vengono salvate cifrate.
+  domestica, con password o chiave SSH; le password vengono salvate cifrate.
 - Gli smartphone Android si associano con un codice QR; i modelli salvano le
   foto sul PC, mantengono allineata una cartella o portano la musica sullo
   smartphone. L'app (`AFS_Android/`) sincronizza in background, a scelta solo

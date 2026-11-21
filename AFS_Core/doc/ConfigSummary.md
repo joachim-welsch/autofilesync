@@ -26,7 +26,8 @@ this is safe from the chat's worker thread.
 One line per item, deterministic in field order and wording: the text is part of the prompt
 prefix the KV cache reuses (see LlamaClient.md#config-in-system-prompt), so the same
 configuration must always render to the same text. Only options that are switched on are
-listed; a list of everything that is off would double the token count for nothing.
+listed; a list of everything that is off would double the token count for nothing. A limit on
+earlier versions is named only when the father-son principle is on and the limit is set.
 
 ## unreachable-explained
 

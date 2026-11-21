@@ -86,6 +86,8 @@ private:
 	void rebuild_help();
     void update_menu();
     void update_sync_state();  // [MainWindow.md#update_sync_state]
+    void refresh_item_status();  // [MainWindow.md#refresh_item_status]
+    void show_problems_in_task_bar();  // [MainWindow.md#problems-in-task-bar]
     void create_splitter_window();
 	void create_list_window();
 	void create_grid_window();
@@ -131,6 +133,7 @@ private:
     void add_cloud_connection(CloudProvider provider, const wxString& title, const char* not_configured_msgid);
     void on_edit_settings(wxCommandEvent& event);
     void on_edit_logging(wxCommandEvent& event);
+    void on_edit_encryption_key(wxCommandEvent& event);
     void on_delete_sync(wxCommandEvent&);
     void on_start_background_service(wxCommandEvent&);
     void on_stop_background_service(wxCommandEvent&);
@@ -163,6 +166,7 @@ private:
 	TaskBarIcon*    task_bar_icon_ = nullptr;
 	ChatDialog*     chat_dialog_ = nullptr;  // [MainWindow.md#chat_dialog_]
 	bool            first_tick_ = true;
+	wxString        task_bar_problems_;  // [MainWindow.md#problems-in-task-bar]
 	wxHtmlHelpController*   html_help_controller_ = nullptr;
 
 private:

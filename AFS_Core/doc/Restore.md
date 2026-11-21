@@ -83,3 +83,17 @@ be read counts as free, so the loop always ends; the move or copy then fails on 
 The copy gets the current time as its modification time. With its old time a version restored
 under the original name would look outdated to the next pass, and a one-way item would leave
 the target on the newer file the user just wanted to get rid of.
+
+## deleted_at
+
+When the synchronisation put an item into the recycle bin, read from the time stamp in its
+name or in the name of the deleted directory it lies in (#stamped_origin). None for a file
+that carries no stamp. BinCleanup.md#remove_older_than decides by it.
+
+## decrypted
+
+A file that lies encrypted in the target or in the bin - an earlier version or a deleted file
+of an encrypted item - is handed back decrypted, since the place it goes back to is the source.
+Only if one of this machine's keys opens it: an age file of the user's own is restored as it
+is. A file that is ours but damaged is an error and nothing is put back; a file decrypted out
+of the bin leaves the bin like one that was moved out.

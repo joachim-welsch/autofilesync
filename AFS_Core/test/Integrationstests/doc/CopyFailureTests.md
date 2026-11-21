@@ -20,8 +20,8 @@ unlocks, remove_all() could not delete inside it.
 
 ## FileSizeLimit
 
-A full disk without a disk: RLIMIT_FSIZE makes every write beyond the limit fail with EFBIG,
-which is what the copy sees when the target runs out of space. The limit holds for the whole
+A write that fails halfway without a disk that is full: RLIMIT_FSIZE makes every write beyond
+the limit fail with EFBIG, "file too large" - what a FAT32 drive answers at 4 GiB. The limit holds for the whole
 process, so it is set only around the one run. SIGXFSZ, which would otherwise end the test
 program at the first refused write, is ignored for that time.
 
@@ -42,6 +42,12 @@ the verification reads them again after the last block, by which time the counte
 
 The copy is cut off after the first mebibyte. The half file must go, the old target must come
 back from its ".bak", and the run must count as failed.
+
+## AFileThePlaceCannotHoldIsNamedSoAndTheNextFileIsCopied
+
+A directory with a file beyond the limit and a small one: the report has one error that
+says "file too large" and names the target, not "disk full" - making room would not help -,
+the small file arrives, and nothing is left of the large one.
 
 ## NewFileThatCannotBeWrittenLeavesNoHalfFile
 

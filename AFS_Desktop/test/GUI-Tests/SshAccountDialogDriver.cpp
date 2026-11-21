@@ -36,6 +36,7 @@ bool enter_values(wxDialog& dialog, const SshAccountInput& input)  // [SshAccoun
         { ID_SSH_HOST_BOX, input.host, "Host" },
         { ID_SSH_USER_BOX, input.user, "Benutzer" },
         { ID_SSH_PASSWORD_BOX, input.password, "Passwort" },
+        { ID_SSH_KEY_FILE_BOX, input.key_file, "Schluesseldatei" },
     };
     for (const auto& field : fields) {
         if (!replace_text(find(dialog, field.id), field.text)) {

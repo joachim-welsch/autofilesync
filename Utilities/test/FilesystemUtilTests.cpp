@@ -182,7 +182,7 @@ TEST(FilesystemUtilTests, ReasonForFailureTellsLockedFromRefusedFromMissing)  //
     using fsu::FileInfoResult;
     EXPECT_EQ(fsu::reason_for_failure(std::make_error_code(std::errc::permission_denied)), FileInfoResult::PermissionDenied);
     EXPECT_EQ(fsu::reason_for_failure(std::make_error_code(std::errc::no_such_file_or_directory)), FileInfoResult::FileNotExist);
-    EXPECT_EQ(fsu::reason_for_failure(std::make_error_code(std::errc::io_error)), FileInfoResult::ErrorReadFileInfo);
+    EXPECT_EQ(fsu::reason_for_failure(std::make_error_code(std::errc::too_many_files_open)), FileInfoResult::ErrorReadFileInfo);
     EXPECT_EQ(fsu::reason_for_failure(std::make_error_code(std::errc::no_space_on_device)), FileInfoResult::DiskFull);
 #ifdef _WIN32
     EXPECT_EQ(fsu::reason_for_failure(std::error_code(112, std::system_category())), FileInfoResult::DiskFull) << "ERROR_DISK_FULL";
@@ -284,8 +284,8 @@ TEST(FilesystemUtilTests, ARealReadOnlyMountIsRecognized)  // [FilesystemUtilTes
 TEST(FilesystemUtilTests, ReasonForWriteFailureKeepsKnownReasonsAndCallsTheRestAWriteError)  // [FilesystemUtilTests.md#ReasonForWriteFailureKeepsKnownReasonsAndCallsTheRestAWriteError]
 {
     using fsu::FileInfoResult;
-    EXPECT_EQ(fsu::reason_for_write_failure(std::make_error_code(std::errc::io_error)), FileInfoResult::ErrorWriteFileInfo);
-    EXPECT_EQ(fsu::reason_for_write_failure(std::make_error_code(std::errc::filename_too_long)), FileInfoResult::ErrorWriteFileInfo);
+    EXPECT_EQ(fsu::reason_for_write_failure(std::make_error_code(std::errc::too_many_files_open)), FileInfoResult::ErrorWriteFileInfo);
+    EXPECT_EQ(fsu::reason_for_write_failure(std::make_error_code(std::errc::invalid_argument)), FileInfoResult::ErrorWriteFileInfo);
     EXPECT_EQ(fsu::reason_for_write_failure(std::make_error_code(std::errc::permission_denied)), FileInfoResult::PermissionDenied);
     EXPECT_EQ(fsu::reason_for_write_failure(std::make_error_code(std::errc::no_such_file_or_directory)), FileInfoResult::FileNotExist);
     EXPECT_EQ(fsu::reason_for_write_failure(std::make_error_code(std::errc::no_space_on_device)), FileInfoResult::DiskFull);
@@ -311,7 +311,7 @@ TEST_F(FilesystemUtilTest, WriteTimeErrorForTestRefusesWithoutTouchingTheFile)  
     const fs::path file = create_file("stamped.txt", "content");
     const fs::file_time_type before = fs::last_write_time(file);
 
-    fsu::set_write_time_error_for_test(std::make_error_code(std::errc::io_error));
+    fsu::set_write_time_error_for_test(std::make_error_code(std::errc::invalid_argument));
     const fsu::FileInfoResult refused = fsu::write_time_refusal(file.wstring(), before - std::chrono::hours(1));
     fsu::set_write_time_error_for_test(std::nullopt);
 
@@ -402,12 +402,14 @@ TEST_F(FilesystemUtilTest, CreateDirectoryRefusalTellsARefusalFromOtherFailures)
 TEST(FilesystemUtilTests, FailureTextNamesKnownReasonsAndFallsBackToTheSystem)  // [FilesystemUtilTests.md#FailureTextNamesKnownReasonsAndFallsBackToTheSystem]
 {
     using fsu::FileInfoResult;
-    const std::error_code too_large = std::make_error_code(std::errc::file_too_large);
+    const std::error_code unnamed = std::make_error_code(std::errc::too_many_files_open);
 
     EXPECT_EQ(fsu::failure_text(std::make_error_code(std::errc::permission_denied)), fsu::make_error_message(FileInfoResult::PermissionDenied));
     EXPECT_EQ(fsu::failure_text(std::make_error_code(std::errc::no_such_file_or_directory)), fsu::make_error_message(FileInfoResult::FileNotExist));
     EXPECT_EQ(fsu::failure_text(std::make_error_code(std::errc::no_space_on_device)), fsu::make_error_message(FileInfoResult::DiskFull));
-    EXPECT_EQ(util::wstring_to_string(fsu::failure_text(too_large)), too_large.message()) << "an error without a text of its own keeps the system's";
+    EXPECT_EQ(fsu::failure_text(std::make_error_code(std::errc::file_too_large)), fsu::make_error_message(FileInfoResult::FileTooLarge));
+    EXPECT_EQ(fsu::failure_text(std::make_error_code(std::errc::io_error)), fsu::make_error_message(FileInfoResult::DeviceError));
+    EXPECT_EQ(util::wstring_to_string(fsu::failure_text(unnamed)), unnamed.message()) << "an error without a text of its own keeps the system's";
     EXPECT_EQ(fsu::failure_text(std::error_code()), fsu::make_error_message(FileInfoResult::OK)) << "no error code at all is the unknown error";
 }
 
@@ -441,7 +443,7 @@ TEST_F(FilesystemUtilTest, PermissionsErrorForTestRefusesWithoutTouchingTheFile)
     const fs::path file = create_file("rights.txt", "content");
     const fs::perms before = fs::status(file).permissions();
 
-    fsu::set_permissions_error_for_test(std::make_error_code(std::errc::io_error));
+    fsu::set_permissions_error_for_test(std::make_error_code(std::errc::invalid_argument));
     const fsu::FileInfoResult refused = fsu::permissions_refusal(file.wstring(), fs::perms::owner_read);
     fsu::set_permissions_error_for_test(std::make_error_code(std::errc::permission_denied));
     const fsu::FileInfoResult denied = fsu::permissions_refusal(file.wstring(), fs::perms::owner_read);
@@ -454,6 +456,54 @@ TEST_F(FilesystemUtilTest, PermissionsErrorForTestRefusesWithoutTouchingTheFile)
     EXPECT_EQ(unsupported, fsu::FileInfoResult::OK) << "a file system without rights has none to lose";
     EXPECT_EQ(fs::status(file).permissions(), before);
 }
+
+TEST(FilesystemUtilTests, ANameALengthASizeAndADeviceAreReasonsOfTheirOwn)  // [FilesystemUtilTests.md#ANameALengthASizeAndADeviceAreReasonsOfTheirOwn]
+{
+    using fsu::FileInfoResult;
+    const std::pair<std::errc, FileInfoResult> named[] = {{std::errc::illegal_byte_sequence, FileInfoResult::InvalidFileName},
+        {std::errc::filename_too_long, FileInfoResult::PathTooLong}, {std::errc::file_too_large, FileInfoResult::FileTooLarge},
+        {std::errc::io_error, FileInfoResult::DeviceError}};
+    for (const auto& [error, reason] : named) {
+        EXPECT_EQ(fsu::reason_for_failure(std::make_error_code(error)), reason) << static_cast<int>(error);
+        EXPECT_EQ(fsu::reason_for_write_failure(std::make_error_code(error)), reason) << "a reason the system names is the same for a write";
+    }
+#ifdef WIN32
+    EXPECT_EQ(fsu::reason_for_failure(std::error_code(123, std::system_category())), FileInfoResult::InvalidFileName) << "ERROR_INVALID_NAME";
+    EXPECT_EQ(fsu::reason_for_failure(std::error_code(206, std::system_category())), FileInfoResult::PathTooLong) << "ERROR_FILENAME_EXCED_RANGE";
+    EXPECT_EQ(fsu::reason_for_failure(std::error_code(223, std::system_category())), FileInfoResult::FileTooLarge) << "ERROR_FILE_TOO_LARGE";
+    EXPECT_EQ(fsu::reason_for_failure(std::error_code(23, std::system_category())), FileInfoResult::DeviceError) << "ERROR_CRC";
+    EXPECT_EQ(fsu::reason_for_failure(std::error_code(1117, std::system_category())), FileInfoResult::DeviceError) << "ERROR_IO_DEVICE";
+#endif
+    EXPECT_NE(fsu::reason_for_failure(std::make_error_code(std::errc::file_too_large)), FileInfoResult::DiskFull) << "making room does not help a file the place cannot hold";
+}
+
+TEST(FilesystemUtilTests, AnInvalidArgumentAtCreationIsTheNameIfNotEveryFileSystemTakesIt)  // [FilesystemUtilTests.md#AnInvalidArgumentAtCreationIsTheNameIfNotEveryFileSystemTakesIt]
+{
+    using fsu::FileInfoResult;
+    const std::error_code invalid = std::make_error_code(std::errc::invalid_argument);
+    for (const char* name : {"a:b.txt", "was?.txt", "stern*.txt", "a|b", "a<b", "a>b", "zitat\".txt", "zeile\numbruch", "punkt.", "leer "})
+        EXPECT_EQ(fsu::reason_for_create_failure(invalid, fs::path("/ziel") / name), FileInfoResult::InvalidFileName) << name;
+#ifdef _UNIX
+    EXPECT_EQ(fsu::reason_for_create_failure(invalid, "/ziel/back\\slash"), FileInfoResult::InvalidFileName) << "a separator elsewhere, a character of the name here";
+#endif
+    EXPECT_EQ(fsu::reason_for_create_failure(invalid, "/ziel/brief.txt"), FileInfoResult::ErrorWriteFileInfo) << "a name every file system takes is not the cause";
+    EXPECT_EQ(fsu::reason_for_create_failure(invalid, "/zi:el/brief.txt"), FileInfoResult::ErrorWriteFileInfo) << "the directory was there already, only the last name is new";
+    EXPECT_EQ(fsu::reason_for_create_failure(std::make_error_code(std::errc::permission_denied), "/ziel/a:b.txt"), FileInfoResult::PermissionDenied) << "a reason the system names is kept";
+    EXPECT_EQ(fsu::reason_for_create_failure(std::make_error_code(std::errc::filename_too_long), "/ziel/brief.txt"), FileInfoResult::PathTooLong);
+}
+
+#ifdef _UNIX
+TEST_F(FilesystemUtilTest, ADirectoryWhoseNameIsTooLongIsRefusedForItsLength)  // [FilesystemUtilTests.md#ADirectoryWhoseNameIsTooLongIsRefusedForItsLength]
+{
+    const long longest = pathconf(root_.c_str(), _PC_NAME_MAX);
+    ASSERT_GT(longest, 0);
+    const fs::path too_long = root_ / std::string(static_cast<std::size_t>(longest) + 1, 'a');
+    std::error_code ec;
+
+    EXPECT_EQ(fsu::create_directory_refusal(too_long, ec), fsu::FileInfoResult::PathTooLong);
+    EXPECT_FALSE(fs::exists(too_long, ec));
+}
+#endif
 
 TEST(FilesystemUtilTests, EveryFileInfoResultHasItsOwnMessage)  // [FilesystemUtilTests.md#EveryFileInfoResultHasItsOwnMessage]
 {

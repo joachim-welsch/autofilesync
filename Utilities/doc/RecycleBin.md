@@ -79,3 +79,10 @@ already be gone, and then the copy is the only place that still has everything.
 ## list_items
 
 Reads the directory instead of a member list, so items survive a restart.
+
+## remove_item
+
+Deletes one item of the bin for good, for a clean-up by age. Directories the item leaves empty
+are removed up to the bin itself, which stays: removing a directory that still holds something
+fails, and that failure ends the climb. A path that would leave the bin is refused like
+everywhere else (#check_relative).

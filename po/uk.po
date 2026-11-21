@@ -1738,6 +1738,42 @@ msgstr "Користувач"
 msgid "password"
 msgstr "Пароль"
 
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file"
+msgstr "Файл ключа"
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_passphrase"
+msgstr "Парольна фраза"
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file_hint"
+msgstr "Необов'язково, для входу за допомогою ключа SSH замість пароля: файл із приватним ключем, зазвичай «id_ed25519» або «id_rsa» у теці «.ssh». Поле вище тоді містить парольну фразу ключа й лишається порожнім, якщо її немає."
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file_choose"
+msgstr "Виберіть файл із приватним ключем SSH"
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_missing"
+msgstr "Файл ключа не знайдено або його не вдається прочитати."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_public"
+msgstr "Це відкритий ключ. Виберіть файл із приватним ключем – він має ту саму назву, але без «.pub»."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_putty"
+msgstr "Ключі у форматі PuTTY (.ppk) не підтримуються. У PuTTYgen ключ можна перетворити через «Conversions → Export OpenSSH key»."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_unknown"
+msgstr "Файл не містить приватного ключа SSH."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_passphrase_wrong"
+msgstr "Ключ не вдається відкрити цією парольною фразою."
+
 #: AFS_Desktop/src/SshAccountDialog.cpp:132
 msgid "ssh_name_too_short"
 msgstr "Назва має містити щонайменше 2 символи."
@@ -2989,6 +3025,26 @@ msgstr "Вміст не збігається після копіювання"
 msgid "unsupported_operation"
 msgstr "Операція там не підтримується"
 
+#: Utilities/src/FilesystemUtil.cpp
+msgid "server_not_trusted"
+msgstr "Сервер не є довіреним (ключ або сертифікат не прийнято)"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "file_name_invalid"
+msgstr "Таке ім'я файлу там не дозволене"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "path_too_long"
+msgstr "Шлях або ім'я файлу задовге"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "file_too_large"
+msgstr "Файл завеликий для цього розташування"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "device_error"
+msgstr "Носій повідомляє про помилку введення/виведення"
+
 #: AFS_Core/src/CopyLog.cpp
 msgid "special_files_skipped"
 msgstr "Пропущено спеціальні файли (пристрій, сокет, FIFO):"
@@ -2996,3 +3052,171 @@ msgstr "Пропущено спеціальні файли (пристрій, с
 #: AFS_Core/src/CopyLog.cpp
 msgid "file_times_not_supported"
 msgstr "Час файлів там не зберігається; порівняння за часом копіює ці файли знову під час кожного запуску:"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_never"
+msgstr "Ще не синхронізовано"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_ok"
+msgstr "Синхронізовано %1"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_unreachable"
+msgstr "Недоступно, остання синхронізація %1"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_unreachable_never"
+msgstr "Недоступно, ще не синхронізовано"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_errors"
+msgstr "Помилки: %1, востаннє без помилок %2 – %3"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_errors_never"
+msgstr "Помилки: %1, ще не було без помилок – %2"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_now"
+msgstr "щойно"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_minutes"
+msgstr "%1 хв тому"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_hours"
+msgstr "%1 год тому"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_days"
+msgstr "%1 дн. тому"
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "taskbar_tooltip_problems"
+msgstr "AutoFileSync – проблеми з: %1"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "max_generations"
+msgstr "Попередні версії, що зберігаються для файлу (0 = усі):"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "recycle_bin_days"
+msgstr "Зберігати видалені файли в кошику, днів (0 = без обмеження):"
+
+#: AFS_Core/src/Generations.cpp
+msgid "generation_removed"
+msgstr "Попередню версію видалено: "
+
+#: AFS_Core/src/Generations.cpp
+msgid "generation_not_removed"
+msgstr "Не вдалося видалити попередню версію: "
+
+#: AFS_Core/src/BinCleanup.cpp
+msgid "recycle_bin_expired"
+msgstr "Кошик: остаточно видалено файли (%1), що лежали в ньому понад %2 дн."
+
+#: AFS_Core/src/ConfigSummary.cpp
+msgid "config_summary_max_generations"
+msgstr "щонайбільше %1 попередніх версій файлу"
+
+#: AFS_Core/src/Synchronize.cpp
+msgid "generations_pruned"
+msgstr "Видалено попередні версії понад обмеження (%1): %2"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_with_two_way"
+msgstr "Зашифроване призначення не можна синхронізувати в обох напрямках:"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_with_track_moves"
+msgstr "Зашифроване призначення не можна поєднувати з «Розпізнавати перейменування й переміщення»:"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_needs_local_source"
+msgstr "Для зашифрованого призначення джерело має бути на цьому комп’ютері:"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_key_missing"
+msgstr "Ключ шифрування не налаштовано (Редагування → Ключ шифрування):"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_key_not_writable"
+msgstr "Не вдалося зберегти ключ: "
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_encrypted"
+msgstr "Файл не зашифровано"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_wrong_key"
+msgstr "Жоден із наявних ключів не відкриває файл"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_damaged"
+msgstr "Зашифрований файл пошкоджений або неповний"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_read_failed"
+msgstr "Помилка читання під час шифрування чи розшифрування"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_write_failed"
+msgstr "Помилка запису під час шифрування чи розшифрування"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_failed"
+msgstr "Шифрування не вдалося"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "option_encrypt_target"
+msgstr "Шифрувати призначення"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encrypt_target_hint"
+msgstr "Файли лежать у призначенні зашифрованими у відкритому форматі «age»; назви й папки лишаються читабельними. Порівняння – за часом і розміром. Без ключа (Редагування → Ключ шифрування) файли прочитати неможливо."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "menu_encryption_key"
+msgstr "Ключ шифрування…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "title_encryption_key"
+msgstr "Ключ шифрування"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_explanation"
+msgstr "Цим ключем можна знову прочитати зашифровані призначення – через «Відновити файли» або без AutoFileSync, вільною програмою «age». Якщо його втрачено, файли в призначенні більше не прочитати. Зберігайте копію окремо від цього комп’ютера й нікому не передавайте."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_copy"
+msgstr "Копіювати"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_save"
+msgstr "Зберегти у файл…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_adopt"
+msgstr "Використати інший ключ…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_adopt_prompt"
+msgstr "Ключ з іншого комп’ютера (починається з AGE-SECRET-KEY-1). Відтепер він діятиме для нових файлів; теперішній лишається для читання."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_kept"
+msgstr "Я надійно зберіг ключ"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_invalid"
+msgstr "Це не дійсний ключ."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_secret_missing"
+msgstr "На цьому комп’ютері немає секретного ключа. Шифрування триває, але відновити файли тут можна буде лише після введення ключа."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_none"
+msgstr "Ключ не налаштовано."

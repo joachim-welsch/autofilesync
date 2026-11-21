@@ -379,7 +379,8 @@ TEST(SyncReportTests, EveryReasonHasAReachAndTheItemWideOnesAbandon)  // [ReadOn
 {
     using fsu::FileInfoResult;
     for (const FileInfoResult reason : {FileInfoResult::ReadOnlyFilesystem, FileInfoResult::ServerUnreachable, FileInfoResult::NetworkUnavailable,
-            FileInfoResult::ConnectionTimeout, FileInfoResult::ServerUnavailable, FileInfoResult::AuthenticationFailed, FileInfoResult::AccessTokenExpired}) {
+            FileInfoResult::ConnectionTimeout, FileInfoResult::ServerUnavailable, FileInfoResult::AuthenticationFailed, FileInfoResult::AccessTokenExpired,
+            FileInfoResult::ServerNotTrusted}) {
         SyncReport report;
         SyncReportGuard guard(&report);
         report_sync_refusal(L"erste", reason);
@@ -390,7 +391,8 @@ TEST(SyncReportTests, EveryReasonHasAReachAndTheItemWideOnesAbandon)  // [ReadOn
     }
     for (const FileInfoResult reason : {FileInfoResult::PermissionDenied, FileInfoResult::FileLocked, FileInfoResult::ConnectionLost, FileInfoResult::SourceFileChanged,
             FileInfoResult::TargetFileChanged, FileInfoResult::FileConflict, FileInfoResult::FileSizeMismatch, FileInfoResult::ChecksumMismatch,
-            FileInfoResult::InvalidFileType, FileInfoResult::SymbolicLinkError, FileInfoResult::UnknownError}) {
+            FileInfoResult::InvalidFileType, FileInfoResult::SymbolicLinkError, FileInfoResult::InvalidFileName, FileInfoResult::PathTooLong,
+            FileInfoResult::FileTooLarge, FileInfoResult::DeviceError, FileInfoResult::UnknownError}) {
         SyncReport report;
         SyncReportGuard guard(&report);
         report_sync_refusal(L"erste", reason);

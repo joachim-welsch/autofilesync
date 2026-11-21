@@ -26,6 +26,14 @@ Connessioni ai server…</b> apre la gestione. Una connessione è composta da:</
     <td>Account sul computer remoto.</td></tr>
 <tr><td valign="top"><b>Password</b></td>
     <td>Viene salvata cifrata nella configurazione, non in chiaro.</td></tr>
+<tr><td valign="top"><b>File della chiave</b></td>
+    <td>Solo per accedere con una chiave SSH invece che con una password: il file con la
+        chiave privata, di solito <tt>id_ed25519</tt> o <tt>id_rsa</tt> nella cartella
+        <tt>.ssh</tt>. Il campo <b>Password</b> si chiama allora <b>Passphrase</b> e contiene
+        la passphrase della chiave; resta vuoto se non ne ha una. La chiave pubblica
+        corrispondente (<tt>.pub</tt>) deve essere installata sul server. Le chiavi in formato
+        PuTTY (<tt>.ppk</tt>) vanno prima esportate come chiavi OpenSSH in PuTTYgen. Il
+        servizio in background deve poter leggere il file.</td></tr>
 </table>
 
 <p>Nell'elenco le connessioni si possono creare, modificare, rinominare ed

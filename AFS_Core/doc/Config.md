@@ -121,7 +121,8 @@ into the live item under the lock, where the next snapshot and the assistant fin
 
 The sync state file belongs to the item it is named after; a deleted item would leave it
 behind for good, and an item created later under the same name would start with a foreign
-state - which read_sync_state() rejects only when the paths differ.
+state - which read_sync_state() rejects only when the paths differ. The item's status file
+(ItemStatus.md#ItemStatus) leaves with it for the same reason.
 
 ## devices
 
@@ -142,6 +143,12 @@ Written always, so a file saved by this version names the port it uses.
 `hostKey` holds the OpenSSH line the user confirmed in the account dialog
 (SshAccount.md#host_key_); empty in older files and for accounts saved unreachable, which
 keeps them on the known_hosts check. Written always so the pinned key survives every save.
+
+## ssh-key-file
+
+`keyFile` holds the path of the private key of an account that logs in with a key
+(SshAccount.md#key_file_). Written only for such an account, so the files of everyone else
+stay as they were; read with an empty default.
 
 ## device-accounts
 

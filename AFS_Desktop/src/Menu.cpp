@@ -106,6 +106,7 @@ wxMenu* Menu::create_edit_menu()
     edit_menu_->Append(tul(id::EditSshAccounts), translate("menu_ssh_connections"));
     edit_menu_->Append(tul(id::EditDevices), translate("menu_devices"));  // [Menu.md#phone-entries]
     edit_menu_->Append(tul(id::EditSettings), with_shortcut(translate("menu_settings"), "Ctrl+,"));
+    edit_menu_->Append(tul(id::EditEncryptionKey), translate("menu_encryption_key"));
     edit_menu_->AppendSeparator();
     edit_menu_->Append(tul(id::EditLogging), translate("menu_logging_settings"));
     return edit_menu_;

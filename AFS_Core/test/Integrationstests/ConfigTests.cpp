@@ -570,6 +570,39 @@ TEST_F(ConfigPathTest, SshAccountHostKeyRoundTrips)  // [ConfigTests.md#SshAccou
     Config::instance().reset();
 }
 
+TEST_F(ConfigPathTest, SshAccountKeyFileRoundTripsAndItsPassphraseIsStoredEncrypted)  // [ConfigTests.md#SshAccountKeyFileRoundTripsAndItsPassphraseIsStoredEncrypted]
+{
+    Config::instance().reset();
+    SshAccount with_key, with_password;
+    with_key.set_name("schluessel");
+    with_key.set_host("host1");
+    with_key.set_user("user1");
+    with_key.set_password("passphrase-des-schluessels");
+    with_key.set_key_file("/home/anna/.ssh/id_m\xc3\xbcller");
+    with_password.set_name("passwort");
+    with_password.set_host("host2");
+    with_password.set_user("user2");
+    Config::instance().add(with_key, true);
+    Config::instance().add(with_password, true);
+    const fs::path target_path = test_home_ / "autofilesync.json";
+    ASSERT_TRUE(Config::instance().write(target_path.wstring()));
+    Config::instance().reset();
+    std::ifstream stored(target_path);
+    const std::string text((std::istreambuf_iterator<char>(stored)), std::istreambuf_iterator<char>());
+
+    ASSERT_TRUE(Config::instance().read(target_path.wstring()));
+
+    const auto key_back = Config::instance().find_ssh_account_by_name("schluessel");
+    const auto password_back = Config::instance().find_ssh_account_by_name("passwort");
+    ASSERT_TRUE(key_back.has_value());
+    ASSERT_TRUE(password_back.has_value());
+    EXPECT_EQ(key_back->key_file(), with_key.key_file());
+    EXPECT_EQ(key_back->password(), "passphrase-des-schluessels");
+    EXPECT_TRUE(password_back->key_file().empty());
+    EXPECT_EQ(text.find("passphrase-des-schluessels"), std::string::npos) << "the passphrase must not stand in the file in the clear";
+    Config::instance().reset();
+}
+
 TEST_F(ConfigPathTest, RenamingSshAccountUpdatesReferencingSyncItems)  // [ConfigTests.md#RenamingSshAccountUpdatesReferencingSyncItems]
 {
     Config::instance().reset();
@@ -1082,6 +1115,37 @@ TEST_F(ConfigPathTest, BackupProofPathRoundTripsThroughSaveAndLoad)
     ASSERT_TRUE(Config::instance().read(target_path.wstring()));
 
     EXPECT_EQ(Config::instance().settings().backup_proof_path(), L"/tmp/nachweise");
+    Config::instance().reset();
+}
+
+TEST_F(ConfigPathTest, CleanupLimitsRoundTripAndAnOlderFileHasNone)  // [ConfigTests.md#cleanup-limits]
+{
+    const fs::path target_path = test_home_ / "autofilesync.json";
+    Config::instance().reset();
+    SyncItem si(L"item", SyncItemType::Tree, L"/src", L"/dst", L"", Exclusions(), SyncFlags(false, false, false, true, true), CompareItems());
+    ASSERT_EQ(si.max_generations(), 0u);
+    si.max_generations(7);
+    Config::instance().add(si);
+    ASSERT_EQ(Config::instance().settings().recycle_bin_days(), 0u);
+    Config::instance().settings().recycle_bin_days(90);
+    ASSERT_TRUE(Config::instance().write(target_path.wstring()));
+
+    Config::instance().reset();
+    ASSERT_TRUE(Config::instance().read(target_path.wstring()));
+    ASSERT_EQ(Config::instance().syncitems().size(), 1u);
+    EXPECT_EQ(Config::instance().syncitems()[0].max_generations(), 7u);
+    EXPECT_EQ(Config::instance().settings().recycle_bin_days(), 90u);
+
+    std::string text = (std::stringstream() << std::ifstream(target_path).rdbuf()).str();
+    for (const std::string written : {"\"maxGenerations\": \"7\"", "\"RecycleBinDays\": \"90\""}) {
+        ASSERT_NE(text.find(written), std::string::npos) << text;
+        text.replace(text.find(written), written.size(), "\"fremd\": \"1\"");
+    }
+    std::ofstream(target_path) << text;
+    Config::instance().reset();
+    ASSERT_TRUE(Config::instance().read(target_path.wstring()));
+    EXPECT_EQ(Config::instance().syncitems()[0].max_generations(), 0u) << "a file from before the option keeps every generation";
+    EXPECT_EQ(Config::instance().settings().recycle_bin_days(), 0u) << "and never empties the bin";
     Config::instance().reset();
 }
 

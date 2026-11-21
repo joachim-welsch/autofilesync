@@ -117,3 +117,15 @@ many times the size of the one the user chose. AsLink carries the link itself to
 side; Follow enters directory links as well. The key in the configuration file is fixed
 English and separate from the message id, for the reason given under SYNC_ITEM_TYPE_NAMES.
 Unlike an unknown item type, an unknown mode is not an error: it reads as the default.
+
+## max_generations_
+
+How many earlier versions the father-son principle keeps per file; 0 keeps all of them and is
+the default, also for a configuration from before the option - no existing item starts
+deleting versions on its own (Generations.md#prune). Without the principle the value has no
+effect and is kept as entered.
+
+## encrypt_target_
+
+The files are written to the target encrypted (TargetEncryption.md). Off by default and for a
+configuration from before the option.

@@ -86,11 +86,34 @@ A directory that refuses the question is PermissionDenied, not a missing one.
 The reason behind a system error, for fileinfo() and for everything that opens, writes or
 renames a file. FileLocked when another program holds the file (lock_error); DiskFull when the
 drive or the user's quota has no room left (space_error); ReadOnlyFilesystem when the drive
-takes no writes at all (read_only_error); PermissionDenied when the
+takes no writes at all (read_only_error); InvalidFileName, PathTooLong, FileTooLarge or
+DeviceError when the system names one of those (name-size-device); PermissionDenied when the
 system refused, as a directory without search permission does for everything below it;
 FileNotExist when the file is gone; ErrorReadFileInfo for any other failure. Only FileNotExist
 says anything about the existence of the file, and the caller must not read the others as
 "missing" (FileDifference.md#not-readable).
+
+## name-size-device
+
+Four answers of the system that tell the user what to do, where "read error" or "write error"
+would only say that something failed. A name the place does not take (InvalidFileName) has to
+be changed in the source; a path or name that is too long (PathTooLong) has to be shortened; a
+file larger than a single file may be there (FileTooLarge) - the 4 GiB of FAT32, a limit of
+the server - does not fit however much room is made, so it must not pass for a full disk; and
+an input/output error (DeviceError) is the drive failing, not the file. All four concern one
+file, and the pass goes on with the next (CopyLog.md#reach): on a drive that is dying, every
+file that can still be read is one that is saved. On Windows the system's own codes are looked
+at before the portable conditions, which fold some of them into "invalid argument" or "no
+such file".
+
+## reason_for_create_failure
+
+Unix file systems that keep to the rules of Windows - FAT, exFAT, NTFS - refuse a name with
+one of < > : " \ | ? *, a control character or a dot or blank at its end, and say no more
+than "invalid argument". That answer has many causes, so it is read as the name only where
+something was to be created and the last part of its path is such a name; the levels above
+were there already and cannot be the cause. Every other error is judged as any write
+(reason_for_write_failure).
 
 ## read_only_error
 
@@ -175,7 +198,8 @@ error.
 ## create_directory_refusal
 
 Creates a directory with every missing level and says why when it is not there afterwards:
-PermissionDenied, FileLocked, DiskFull or ReadOnlyFilesystem when the system gives that reason, CannotCreateDirectory for
+PermissionDenied, FileLocked, DiskFull, ReadOnlyFilesystem, InvalidFileName, PathTooLong or
+DeviceError when the system gives that reason (reason_for_create_failure), CannotCreateDirectory for
 everything else - most often a plain file that bears the name of the directory or of a level
 above it. create_directories() does not agree with itself across platforms on whether that
 case is an error, so the result is checked: no directory, no success. The error code goes back

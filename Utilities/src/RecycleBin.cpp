@@ -216,6 +216,20 @@ bool RecycleBin::take_item(const fs::path& item, const fs::path& target)  // [Re
     return true;
 }
 
+bool RecycleBin::remove_item(const fs::path& item)  // [RecycleBin.md#remove_item]
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!check_relative(item))
+        return false;
+    std::error_code ec;
+    if (!fs::remove(path_ / item.lexically_normal(), ec) || ec)
+        return false;
+    fs::path dir = item.lexically_normal().parent_path();
+    while (!dir.empty() && fs::remove(path_ / dir, ec))  // [RecycleBin.md#remove_item]
+        dir = dir.parent_path();
+    return true;
+}
+
 RecycleBin::ItemList RecycleBin::list_items() const  // [RecycleBin.md#list_items]
 {
     std::lock_guard<std::mutex> lock(mutex_);

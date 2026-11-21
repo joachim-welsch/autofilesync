@@ -121,6 +121,12 @@
     <ClCompile Include="..\Utilities\src\CpuTopology.cpp" />
     <ClCompile Include="..\AFS_Core\src\SyncProposal.cpp" />
     <ClCompile Include="..\AFS_Core\src\ConfigSummary.cpp" />
+    <ClCompile Include="..\AFS_Core\src\ItemStatus.cpp" />
+    <ClCompile Include="..\AFS_Core\src\Age.cpp" />
+    <ClCompile Include="..\AFS_Core\src\EncryptionKey.cpp" />
+    <ClCompile Include="..\AFS_Core\src\TargetEncryption.cpp" />
+    <ClCompile Include="..\AFS_Core\src\Generations.cpp" />
+    <ClCompile Include="..\AFS_Core\src\BinCleanup.cpp" />
     <ClCompile Include="..\Utilities\src\MountedDrives.cpp" />
     <ClCompile Include="..\AFS_Core\src\PasswordCrypto.cpp" />
     <ClCompile Include="..\AFS_Core\src\SecretBlob.cpp" />
@@ -139,6 +145,7 @@
     <ClCompile Include="..\AFS_Core\src\SshDirInspector.cpp" />
     <ClCompile Include="..\AFS_Core\src\SshFileInspector.cpp" />
     <ClCompile Include="..\AFS_Core\src\SshHostKeyVerification.cpp" />
+    <ClCompile Include="..\AFS_Core\src\SshLogin.cpp" />
     <ClCompile Include="..\Utilities\src\StrUtil.cpp" />
     <ClCompile Include="..\Utilities\src\Base64.cpp" />
     <ClCompile Include="..\Utilities\src\Hex.cpp" />

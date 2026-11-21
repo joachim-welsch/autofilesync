@@ -25,6 +25,14 @@ posible que lo estén ambos lados a la vez.</p>
     <td>Cuenta en el equipo remoto.</td></tr>
 <tr><td valign="top"><b>Contraseña</b></td>
     <td>Se guarda cifrada en la configuración, no en texto claro.</td></tr>
+<tr><td valign="top"><b>Archivo de clave</b></td>
+    <td>Solo para iniciar sesión con una clave SSH en lugar de una contraseña: el archivo con
+        la clave privada, normalmente <tt>id_ed25519</tt> o <tt>id_rsa</tt> en la carpeta
+        <tt>.ssh</tt>. El campo <b>Contraseña</b> se llama entonces <b>Frase de contraseña</b>
+        y recibe la frase de contraseña de la clave; queda vacío si no tiene ninguna. La clave
+        pública correspondiente (<tt>.pub</tt>) debe estar instalada en el servidor. Las claves
+        en formato PuTTY (<tt>.ppk</tt>) deben exportarse antes como claves OpenSSH en
+        PuTTYgen. El servicio en segundo plano debe poder leer el archivo.</td></tr>
 </table>
 
 <p>En la vista general se pueden crear, editar, renombrar y eliminar conexiones.

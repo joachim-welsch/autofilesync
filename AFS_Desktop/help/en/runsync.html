@@ -45,6 +45,17 @@ the state can be read at any time.</p>
 <p>When the window is minimised, the synchronisation keeps running in the
 notification area of the taskbar.</p>
 
+<h2><a name="status"></a>Status of each synchronisation</h2>
+
+<p>The list and the table view show in the column <b>Status</b> how the last pass
+of each synchronisation ended: <em>Synchronised 5 min ago</em>,
+<em>Not reachable, last synchronised 3 days ago</em> or
+<em>Errors: 2, last without errors 4 h ago</em> followed by the first error message. Lines
+with a problem are red, switched-off synchronisations grey. The status also covers passes of
+the <a href="service.html">background service</a> and is kept across a restart of the
+program. As long as there is a problem, the tooltip of the icon in the notification area
+names the synchronisations concerned.</p>
+
 <h2>Automatically at program start</h2>
 
 <p>In the <a href="settings.html">global settings</a> you can have AutoFileSync

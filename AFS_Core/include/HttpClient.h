@@ -41,6 +41,7 @@ struct Error : RemoteFailure {  // [HttpClient.md#errors]
 };
 
 Utilities::FilesystemUtil::FileInfoResult reason_of(long status, const std::string& answer);  // [HttpClient.md#reason_of]
+Utilities::FilesystemUtil::FileInfoResult transport_reason(int curl_code);  // [HttpClient.md#errors]
 
 using HeaderCallback = std::size_t (*)(char* data, std::size_t size, std::size_t count, void* context);
 

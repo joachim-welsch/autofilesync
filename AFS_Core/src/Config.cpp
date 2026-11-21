@@ -20,6 +20,7 @@
 #include "Config.h"
 #include <algorithm>
 #include "SyncState.h"
+#include "ItemStatus.h"
 #include "JsonText.h"
 #include "StrUtil.h"
 #include <filesystem>
@@ -243,6 +244,8 @@ SyncFlags get_sync_flags(boost::property_tree::wptree& sf)
     retval.two_way_sync(sf.get<wstring>(L"twoWaySync") == L"true");
     retval.copy_when_target_newer(sf.get<wstring>(L"copyWhenTargetNewer") == L"true");
     retval.father_son_principle(sf.get<wstring>(L"fatherSonPrinciple") == L"true");
+    retval.max_generations(to_uint16_t(sf.get<wstring>(L"maxGenerations", L"0")));  // [Config.md#defaulted-flag-reads]
+    retval.encrypt_target(sf.get<wstring>(L"encryptTarget", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
     retval.delete_in_target(sf.get<wstring>(L"syncDeletions", L"false") == L"true");
     retval.backup_proof(sf.get<wstring>(L"backupProof", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
     retval.sync_empty_files(sf.get<wstring>(L"syncEmptyFiles", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
@@ -267,7 +270,9 @@ Settings get_settings(boost::property_tree::wptree& sf)
     retval.show_infos(sf.get<wstring>(L"ShowInfos", L"false") == L"true");
     retval.delete_mode(sf.get<wstring>(L"DeleteMode", L"") == L"Permanent" ? DeleteMode::Permanent : DeleteMode::RecycleBin);  // [Config.md#delete-mode-default]
     retval.backup_proof_path(sf.get<wstring>(L"BackupProofPath", L""));  // [Config.md#delete-mode-default]
+    retval.recycle_bin_days(to_uint16_t(sf.get<wstring>(L"RecycleBinDays", L"0")));  // [Settings.md#recycle_bin_days_]
     retval.language(util::wstring_to_string(sf.get<wstring>(L"Language", L"")));
+    retval.encryption_recipient(util::wstring_to_string(sf.get<wstring>(L"EncryptionRecipient", L"")));  // [Settings.md#encryption_recipient_]
     return retval;
 }
 
@@ -284,7 +289,9 @@ void Config::write_settings(boost::property_tree::wptree& root)
     settings.put(wstring(L"DeleteMode"), wstring(settings_.delete_mode() == DeleteMode::Permanent ? L"Permanent" : L"RecycleBin"));
     settings.put(wstring(L"RecycleBinPath"), RecycleBin::instance().bin_path().wstring());
     settings.put(wstring(L"BackupProofPath"), settings_.backup_proof_path());
+    settings.put(wstring(L"RecycleBinDays"), std::to_wstring(settings_.recycle_bin_days()));
     settings.put(wstring(L"Language"), util::string_to_wstring(settings_.language()));
+    settings.put(wstring(L"EncryptionRecipient"), util::string_to_wstring(settings_.encryption_recipient()));
     root.push_back(make_pair(wstring(L"Settings"), settings));
 }
 
@@ -427,6 +434,7 @@ bool Config::read_ssh_accounts(boost::property_tree::wptree& root)
             account.set_user(util::wstring_to_string(iter->second.get<wstring>(L"user")));
             account.set_port(static_cast<uint16_t>(iter->second.get<int>(L"port", 22)));  // [Config.md#ssh-port]
             account.set_host_key(util::wstring_to_string(iter->second.get<wstring>(L"hostKey", L"")));  // [Config.md#ssh-host-key]
+            account.set_key_file(util::wstring_to_string(iter->second.get<wstring>(L"keyFile", L"")));  // [Config.md#ssh-key-file]
             account.set_url(util::wstring_to_string(iter->second.get<wstring>(L"url", L"")));  // [SshAccount.md#url_]
             account.set_google_drive(iter->second.get<bool>(L"googleDrive", false));  // [SshAccount.md#google_drive_]
             account.set_one_drive(iter->second.get<bool>(L"oneDrive", false));  // [SshAccount.md#one_drive_]
@@ -507,6 +515,8 @@ void Config::write_ssh_accounts(boost::property_tree::wptree& root)
         account_node.put(wstring(L"user"), string_to_wstring(account.user()));
         account_node.put(wstring(L"port"), std::to_wstring(account.port()));
         account_node.put(wstring(L"hostKey"), string_to_wstring(account.host_key()));  // [Config.md#ssh-host-key]
+        if (!account.key_file().empty())
+            account_node.put(wstring(L"keyFile"), string_to_wstring(account.key_file()));  // [Config.md#ssh-key-file]
         if (!account.url().empty())
             account_node.put(wstring(L"url"), string_to_wstring(account.url()));  // [SshAccount.md#url_]
         if (account.google_drive())
@@ -550,6 +560,8 @@ void Config::write_sync_item(const SyncItem& inode, boost::property_tree::wptree
     sync_flags_node.put(wstring(L"twoWaySync"), to_string(inode.two_way_sync()));
     sync_flags_node.put(wstring(L"copyWhenTargetNewer"), to_string(inode.copy_when_target_newer()));
     sync_flags_node.put(wstring(L"fatherSonPrinciple"), to_string(inode.father_son_principle()));
+    sync_flags_node.put(wstring(L"maxGenerations"), std::to_wstring(inode.max_generations()));
+    sync_flags_node.put(wstring(L"encryptTarget"), to_string(inode.encrypt_target()));
     sync_flags_node.put(wstring(L"syncDeletions"), to_string(inode.delete_in_target()));
     sync_flags_node.put(wstring(L"backupProof"), to_string(inode.backup_proof()));
     sync_flags_node.put(wstring(L"syncEmptyFiles"), to_string(inode.sync_empty_files()));
@@ -846,6 +858,7 @@ void Config::remove(unsigned i)
     auto iter=syncitems_.begin();
     std::advance(iter, i);
     remove_sync_state(sync_state_file_path(sync_state_dir(), iter->name()));  // [Config.md#state-leaves-with-item]
+    item_status::remove(iter->name());  // [Config.md#state-leaves-with-item]
     syncitems_.erase(iter);
     changed_ = true;
 }
@@ -856,6 +869,7 @@ bool Config::erase_by_name(const std::wstring& name)
     for (auto iter = syncitems_.begin(); iter != syncitems_.end(); ++iter) {
         if (iter->name() == name) {
             remove_sync_state(sync_state_file_path(sync_state_dir(), name));  // [Config.md#state-leaves-with-item]
+            item_status::remove(name);  // [Config.md#state-leaves-with-item]
             syncitems_.erase(iter);
             changed_ = true;
             return true;

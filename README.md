@@ -26,7 +26,7 @@ Source code and bug reports: <https://github.com/joachim-welsch/autofilesync>
   trash, a disconnected drive is never taken for "everything deleted", and
   mass deletions only run after they have been confirmed in the preview.
 - Source or target over SSH on a NAS, a server or a computer in your home
-  network; passwords are stored encrypted.
+  network, with a password or an SSH key; passwords are stored encrypted.
 - Android phones are paired with a QR code; templates back up photos to the
   PC, keep a folder in sync or put music on the phone. The app
   (`AFS_Android/`) syncs in the background, optionally only on Wi-Fi and while

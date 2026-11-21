@@ -229,6 +229,7 @@
          komplett in #ifdef _UNIX eingeschlossen; der libssh2-Zweig fuer Windows hat
          noch keinen Test. -->
     <ClCompile Include="SshHostKeyTests.cpp" />
+    <ClCompile Include="SshLoginTests.cpp" />
     <!-- SshConnectTimeoutTests.cpp: libssh-Zweig, komplett in #ifdef _UNIX. -->
     <ClCompile Include="SshConnectTimeoutTests.cpp" />
     <!-- SshDirInspectorTests.cpp bereitet Symlinks und Rechte auf der geteilten Platte vor; komplett in #ifdef _UNIX. -->
@@ -257,6 +258,11 @@
     <ClCompile Include="SyncProposalTests.cpp" />
     <ClCompile Include="SyncPlanTests.cpp" />
     <ClCompile Include="ConfigSummaryTests.cpp" />
+    <ClCompile Include="ItemStatusTests.cpp" />
+    <ClCompile Include="AgeTests.cpp" />
+    <ClCompile Include="TargetEncryptionTests.cpp" />
+    <ClCompile Include="GenerationsTests.cpp" />
+    <ClCompile Include="BinCleanupTests.cpp" />
     <ClCompile Include="SyncSshFileTests.cpp" />
     <ClCompile Include="SyncSshDirTests.cpp" />
     <ClCompile Include="SyncSshTreeTests.cpp" />
@@ -280,6 +286,12 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\CpuTopology.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncProposal.cpp" />
     <ClCompile Include="$(LibDir)\src\ConfigSummary.cpp" />
+    <ClCompile Include="$(LibDir)\src\ItemStatus.cpp" />
+    <ClCompile Include="$(LibDir)\src\Age.cpp" />
+    <ClCompile Include="$(LibDir)\src\EncryptionKey.cpp" />
+    <ClCompile Include="$(LibDir)\src\TargetEncryption.cpp" />
+    <ClCompile Include="$(LibDir)\src\Generations.cpp" />
+    <ClCompile Include="$(LibDir)\src\BinCleanup.cpp" />
     <ClCompile Include="$(LibDir)\src\LlamaClient.cpp" />
     <ClCompile Include="$(LibDir)\src\LogAnalysis.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\LogCut.cpp" />
@@ -319,6 +331,7 @@
     <ClCompile Include="$(LibDir)\src\SftpConnection.cpp" />
     <ClCompile Include="$(LibDir)\src\SshConnectTimeout.cpp" />
     <ClCompile Include="$(LibDir)\src\SshHostKeyVerification.cpp" />
+    <ClCompile Include="$(LibDir)\src\SshLogin.cpp" />
     <ClCompile Include="$(LibDir)\src\Libssh2Init.cpp" />
     <ClCompile Include="$(LibDir)\src\FileDifference.cpp" />
     <ClCompile Include="$(LibDir)\src\Global.cpp" />
@@ -394,6 +407,12 @@
     <ClInclude Include="$(LibDir)\..\Utilities\include\CpuTopology.h" />
     <ClInclude Include="$(LibDir)\include\SyncProposal.h" />
     <ClInclude Include="$(LibDir)\include\ConfigSummary.h" />
+    <ClInclude Include="$(LibDir)\include\ItemStatus.h" />
+    <ClInclude Include="$(LibDir)\include\Age.h" />
+    <ClInclude Include="$(LibDir)\include\EncryptionKey.h" />
+    <ClInclude Include="$(LibDir)\include\TargetEncryption.h" />
+    <ClInclude Include="$(LibDir)\include\Generations.h" />
+    <ClInclude Include="$(LibDir)\include\BinCleanup.h" />
     <ClInclude Include="$(LibDir)\..\Utilities\include\MountedDrives.h" />
     <ClInclude Include="$(LibDir)\include\PasswordCrypto.h" />
     <ClInclude Include="$(LibDir)\include\SecretBlob.h" />
@@ -414,6 +433,7 @@
     <ClInclude Include="$(LibDir)\include\SshDirInspector.h" />
     <ClInclude Include="$(LibDir)\include\SshFileInspector.h" />
     <ClInclude Include="$(LibDir)\include\SshHostKeyVerification.h" />
+    <ClInclude Include="$(LibDir)\include\SshLogin.h" />
     <ClInclude Include="$(LibDir)\include\SshUnreachable.h" />
     <ClInclude Include="$(LibDir)\..\Utilities\include\StrUtil.h" />
     <ClInclude Include="$(LibDir)\..\Utilities\include\Base64.h" />

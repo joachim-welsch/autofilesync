@@ -14,6 +14,17 @@ renamed it).
 
 ## items-only
 
-The list runs in wxLC_LIST mode and has no columns of its own, so only the items are cleared.
-ClearAll() also deletes the columns; on Windows a list-mode control keeps one internal column
-that cannot be deleted, and wxWidgets logged a failed ListView_DeleteColumn on every update.
+Only the items are cleared: ClearAll() also deletes the columns, and the name and status
+columns are created once in the constructor.
+
+## refresh_status
+
+Fills the status column (ItemStatusView.md#item_status_view) without rebuilding the rows, so
+the selection and the scroll position stay. Called on every timer tick of the main window
+(MainWindow.md#refresh_item_status); a row whose text is unchanged is not touched, which keeps
+the list from flickering.
+
+## fit_columns
+
+The name column fits the longest name, the status column its longest text. Refitted whenever a
+status text changed, because an error line is much longer than "synchronised".

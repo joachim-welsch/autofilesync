@@ -79,6 +79,11 @@ class Synchronize {
     std::map<std::wstring, SshTargetDirCacheEntry> ssh_target_dir_cache_;  // [Synchronize.md#ssh_target_dir_cache_]
     std::map<std::wstring, bool> item_reachable_;  // [Synchronize.md#item_reachable_]
     std::map<std::wstring, std::size_t> known_files_;  // [Synchronize.md#sync-state]
+    struct GenerationsPruned {
+        uint16_t limit;
+        std::chrono::steady_clock::time_point at;
+    };
+    std::map<std::wstring, GenerationsPruned> generations_pruned_;  // [Synchronize.md#prune_generations]
 
     bool has_controler() const;
     bool is_ssh_target_dir(const std::wstring& target);
@@ -90,6 +95,7 @@ class Synchronize {
     void run_sync_item(SyncItem& i);
     void report_unreachable(const SyncItem& i);
     void run_reachable_item(const SyncItem& i);
+    void prune_generations(const SyncItem& i);  // [Synchronize.md#prune_generations]
     bool write_protected(const SyncItem& i) const;  // [Synchronize.md#write-protected]
     void report_protected(const char* message_id, const std::wstring& path) const;  // [Synchronize.md#write-protected]
     bool target_vanished(const SyncItem& i) const;  // [Synchronize.md#vanished-target]

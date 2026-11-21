@@ -70,7 +70,14 @@ deleted files in the target</b>.</p>
 </table>
 
 <p>The <b>Recycle bin</b> field holds the directory for it. It should be on a
-drive with enough space; AutoFileSync does not clean it up by itself.</p>
+drive with enough space;
+without the period below AutoFileSync does not clean it up.</p>
+
+<p><a name="recyclebindays"></a>The field <b>Keep deleted files in the recycle bin, days</b> limits how long
+they are kept: files that have been in the recycle bin for more than the given number
+of days are deleted for good. This is checked about once an hour while the
+synchronisation is running. 0 (the default) keeps everything. Files you put into the
+directory yourself are left alone.</p>
 
 <p>For targets over SSH, files are deleted permanently whatever this setting
 says, see <a href="ssh.html">Synchronising over SSH</a>.</p>

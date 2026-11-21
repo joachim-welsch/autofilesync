@@ -69,6 +69,7 @@ set(TEST_SOURCES
     S3AccountTest.cpp
     OAuthAccountTest.cpp
     ViewsTest.cpp
+    EncryptionTest.cpp
     ConfigFileTest.cpp
     SettingsTest.cpp
     LoggingTest.cpp

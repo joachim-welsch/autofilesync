@@ -57,6 +57,10 @@ private:
     bool Validate() override;
 
     void on_update_ok_button(wxUpdateUIEvent& event);
+    void on_choose_key_file(wxCommandEvent& event);  // [SshAccountDialog.md#key-file]
+    void on_key_file_changed(wxCommandEvent& event);  // [SshAccountDialog.md#key-file]
+    wxString key_file_dir() const;
+    bool key_file_usable();  // [SshAccountDialog.md#key-file]
     void set_data(const SshAccount& account);
     bool host_key_confirmed();  // [SshAccountDialog.md#host-key-confirmation]
 
@@ -65,6 +69,7 @@ private:
     wxString host_;
     int port_ = 22;
     wxString password_;
+    wxString key_file_;  // [SshAccountDialog.md#key-file]
     std::string host_key_;  // [SshAccountDialog.md#host-key-confirmation]
 
     wxTextCtrl* name_box_ = nullptr;
@@ -72,6 +77,8 @@ private:
     wxTextCtrl* host_box_ = nullptr;
     wxSpinCtrl* port_box_ = nullptr;
     wxTextCtrl* password_box_ = nullptr;
+    wxStaticText* password_label_ = nullptr;
+    wxTextCtrl* key_file_box_ = nullptr;
 
     DECLARE_EVENT_TABLE()
 };
@@ -81,5 +88,7 @@ enum {
     ID_SSH_USER_BOX,
     ID_SSH_HOST_BOX,
     ID_SSH_PASSWORD_BOX,
-    ID_SSH_PORT_BOX
+    ID_SSH_PORT_BOX,
+    ID_SSH_KEY_FILE_BOX,
+    ID_SSH_KEY_FILE_BUTTON
 };

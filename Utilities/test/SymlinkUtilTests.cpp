@@ -174,7 +174,7 @@ TEST_F(SymlinkUtilTest, LinkErrorForTestRefusesWithoutCreatingAnything)  // [Sym
 {
     symlink_util::set_link_error_for_test(std::make_error_code(std::errc::operation_not_permitted));
     const fsu::FileInfoResult unsupported = symlink_util::create_link_refusal("da.txt", root_ / "datei", false);
-    symlink_util::set_link_error_for_test(std::make_error_code(std::errc::io_error));
+    symlink_util::set_link_error_for_test(std::make_error_code(std::errc::invalid_argument));
     const fsu::FileInfoResult failed = symlink_util::create_link_refusal("da.txt", root_ / "datei", false);
     symlink_util::set_link_error_for_test(std::nullopt);
 

@@ -74,8 +74,15 @@ cible avec <b>Supprimer aussi dans la cible les fichiers supprimés</b>.</p>
 </table>
 
 <p>Le champ <b>Corbeille</b> contient le dossier prévu à cet effet. Il devrait se
-trouver sur un support disposant de suffisamment de place ; AutoFileSync ne le
-vide pas de lui-même.</p>
+trouver sur un support disposant de suffisamment de place ;
+sans le délai ci-dessous, AutoFileSync ne le vide pas.</p>
+
+<p><a name="recyclebindays"></a>Le champ <b>Conserver les fichiers supprimés dans la corbeille, jours</b>
+limite la conservation : les fichiers restés dans la corbeille plus longtemps que le
+nombre de jours indiqué sont supprimés définitivement. La vérification a lieu environ
+une fois par heure tant que la synchronisation tourne. 0 (valeur par défaut) garde
+tout. Les fichiers que vous avez placés vous-même dans le dossier ne sont pas
+touchés.</p>
 
 <p>Pour les cibles SSH, la suppression est définitive quel que soit ce réglage,
 voir <a href="ssh.html">Synchroniser par SSH</a>.</p>

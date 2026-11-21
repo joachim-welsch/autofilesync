@@ -24,6 +24,7 @@
 #include "HostConnect.h"
 #include "SshFileInspector.h"
 #include "SshHostKeyVerification.h"
+#include "SshLogin.h"
 #include "SshConnectTimeout.h"
 #include "Libssh2Init.h"
 #include "Translation.h"
@@ -228,10 +229,10 @@ SshDirInspector::SshDirInspector(const SshAccount& account)
 
     if (!(account_.host_key().empty() ? verify_ssh_host_key(my_ssh_session_, account_.host(), account_.port()) : verify_pinned_host_key(my_ssh_session_, account_.host_key(), account_.host()))) {
         cleanup();
-        throw std::runtime_error(translation::translate_utf8("host_key_verification_failed"));
+        throw RemoteFailure(Utilities::FilesystemUtil::FileInfoResult::ServerNotTrusted, translation::translate_utf8("host_key_verification_failed"));
     }
 
-    rc = libssh2_userauth_password(my_ssh_session_, account_.user().c_str(), account_.password().c_str());
+    rc = ssh_login::accepted(my_ssh_session_, account_) ? 0 : -1;
     if (rc != 0) {
         cleanup();
         throw std::runtime_error(translation::translate_utf8("ssh_auth_failed"));

@@ -92,6 +92,25 @@ back at the end so that TearDown can remove the file on every platform.
 The three answers the override can provoke: the general one, a reason the system names, and
 "not supported", which is no failure (FilesystemUtil.md#permissions_refusal).
 
+## ANameALengthASizeAndADeviceAreReasonsOfTheirOwn
+
+The four reasons of FilesystemUtil.md#name-size-device, each from the portable condition and,
+on Windows, from the system's own code. None of them can be had from a file system a test may
+count on - no FAT drive, no failing disk - so the codes are fed in, as for the locks. A file
+that is too large must not come out as a full disk.
+
+## AnInvalidArgumentAtCreationIsTheNameIfNotEveryFileSystemTakesIt
+
+FilesystemUtil.md#reason_for_create_failure: "invalid argument" is the name only for a last
+path part a Windows-style file system refuses. A plain name, a strange name of a directory
+above, and an error that names its own reason stay what they were. The backslash is tried on
+Unix only; elsewhere it separates directories and never reaches the name.
+
+## ADirectoryWhoseNameIsTooLongIsRefusedForItsLength
+
+The one of the four reasons a real file system gives on request: a directory name one byte
+longer than the file system says it allows. Unix only, as the length is asked with pathconf().
+
 ## EveryFileInfoResultHasItsOwnMessage
 
 The message is all the user gets to see of a failed fileinfo(). Two results sharing one text - a

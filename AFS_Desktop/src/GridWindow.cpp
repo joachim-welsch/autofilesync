@@ -54,6 +54,11 @@ void GridWindow::update()
 	SetClientSize(GetBestSize());
 }
 
+void GridWindow::refresh_status()
+{
+	grid_ctrl_->refresh_status();
+}
+
 void GridWindow::show_context_menu(const wxPoint& pos)
 {
 	wxMenu menu;

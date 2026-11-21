@@ -51,6 +51,26 @@ reachable, how many errors there were and the first of them go into the live ite
 where the assistant reads them (ConfigSummary). Not persisted - it describes this program's
 runs. The proof is written as before, only for items that ask for one.
 
+## status-of-a-whole-pass
+
+The same outcome is also recorded with the time of day in the item's status file
+(ItemStatus.md#record), which the main window shows and which outlives the process. A pass that
+was stopped half way is not recorded: it found no error, but "synchronised just now" would be
+said of an item whose files were not all looked at.
+
+## prune_generations
+
+After a real pass of an item that limits its earlier versions the whole target is trimmed
+(Generations.md#prune_target), at most once an hour per item: walking a tree, and on a server
+listing every directory, is too much for every pass, and what a pass itself replaces is trimmed
+on the spot anyway. A changed limit is acted on with the next pass. Not after a pass that
+could not reach a side, found the target write-protected or was stopped.
+
+## encryption-refused
+
+An item that asks for an encrypted target but cannot have one (TargetEncryption.md#refusal)
+is not run at all and reports why, as one error of the pass.
+
 ## snapshot-vs-config
 
 i is this pass's snapshot copy (see operator()()), not the item held by Config - update
@@ -66,9 +86,9 @@ always belongs to the file the latest message named.
 ## unreachable-reason
 
 Why a side could not be reached is kept by the check (CheckPath.md#refusal) and stands in
-the message in brackets. Two reasons are not the expected state of a target that is not
-always there: a refused login and an expired sign-in need the user and do not mend
-themselves. They are reported whatever the item says about warnings, where they used to
+the message in brackets. Three reasons are not the expected state of a target that is not
+always there: a refused login, an expired sign-in and a server whose key or certificate is
+not accepted need the user and do not mend themselves. They are reported whatever the item says about warnings, where they used to
 disappear into "not reachable" - with the warning off, in an info line of the log.
 
 ## preview

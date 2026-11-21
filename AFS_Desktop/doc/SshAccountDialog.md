@@ -56,3 +56,17 @@ from a process with no user to ask at all. A changed key for an account that alr
 gets the alarming wording: a reinstalled server is the harmless reason, an attack the other one.
 When the server cannot be reached the user may still save: a connection is often set up before
 the NAS is switched on, and the key is then taken at the first contact as before.
+
+## key-file
+
+One row below the password makes a login with an SSH key possible (SshLogin.md#ssh_login):
+the file with the private key, typed or picked. It comes after the password and its hint
+begins with "optional", because most users log in with a password and must not be made to
+think about keys. The picker opens in the folder of the file that is entered, else in the
+user's `.ssh`, and shows hidden files - that folder is hidden. As soon as a file is entered,
+the label of the password field reads "passphrase": the field then holds the passphrase of
+the key and is never sent to the server as a password. OK checks the file before the server
+is asked for its host key (SshLogin.md#key_file_refusal) and says what is wrong with it; the
+focus goes to the passphrase when that is what does not fit, else to the file. The labels are
+wider than the words of the older rows need, so that "key file" fits in every language and
+the boxes still stand in one line.

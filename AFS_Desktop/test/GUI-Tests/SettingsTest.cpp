@@ -23,6 +23,8 @@
 #include "SandboxTree.h"
 #include "RestoredSettings.h"
 #include "SettingsDialogDriver.h"
+#include "SettingsDialog.h"
+#include <wx/spinctrl.h>
 #include "UserActions.h"
 #include "Config.h"
 #include "FileDelete.h"
@@ -175,6 +177,28 @@ TEST_F(GuiTest, MinimierenStattSchliessenVerstecktAnstattZuBeenden)  // [Setting
     main_window().Show();
     pump();
     EXPECT_TRUE(main_window().IsShown());
+}
+
+TEST_F(GuiTest, PapierkorbFristWirdUebernommenUndGiltNurMitPapierkorb)  // [SettingsTest.md#recycle-bin-days]
+{
+    const RestoredSettings restored;
+    ASSERT_EQ(Config::instance().settings().recycle_bin_days(), 0u) << "Die Vorgabe ist nicht \"unbegrenzt\".";
+    SettingsInput input;
+    input.recycle_bin_days = 90;
+    apply_settings(main_window(), input);
+    EXPECT_EQ(Config::instance().settings().recycle_bin_days(), 90u);
+
+    ModalDialogWatcher::instance().expect(txt::settings(), [](wxDialog& dialog) {
+        wxWindow* days = find(dialog, ID_RECYCLEBIN_DAYS_SPIN);
+        EXPECT_TRUE(wait_until([&dialog] { return dialog.IsShownOnScreen(); }));
+        EXPECT_EQ(static_cast<wxSpinCtrl*>(days)->GetValue(), 90) << "Der Dialog zeigt die gespeicherte Frist nicht.";
+        EXPECT_TRUE(days->IsEnabled());
+        EXPECT_TRUE(select_radio_option(find(dialog, ID_DELETE_MODE_RADIO), 1));
+        EXPECT_FALSE(days->IsEnabled()) << "Die Frist bleibt bei \"Endgültig löschen\" bedienbar.";
+        dialog.EndModal(wxID_CANCEL);
+    });
+    activate_menu_item(main_window(), tul(id::EditSettings));
+    pump();
 }
 
 TEST_F(GuiTest, EndgueltigLoeschenLoeschtOhnePapierkorb)  // [SettingsTest.md#EndgueltigLoeschenLoeschtOhnePapierkorb]

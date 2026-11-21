@@ -30,8 +30,10 @@ public:
     void add_data_items();
     std::wstring get_selected() const;
     void update();
+    void refresh_status();  // [GridCtrl.md#status-column]
     void adjust_column_widths(int window_width);
 private:
+    void show_status(int row);
     void on_cell_value_changed(wxGridEvent&);
     void on_modify_entry(wxGridEvent&);
     wxDECLARE_EVENT_TABLE();

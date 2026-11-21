@@ -29,6 +29,7 @@ struct SshAccountInput {
     wxString user;
     wxString password;
     int port = 22;
+    wxString key_file;
 };
 
 DialogAction fill_ssh_account_dialog(const SshAccountInput& input);  // [SshAccountDialogDriver.md#fill_ssh_account_dialog]

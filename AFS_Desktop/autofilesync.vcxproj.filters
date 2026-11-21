@@ -117,6 +117,24 @@
     <ClInclude Include="..\AFS_Core\include\ConfigSummary.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
+    <ClInclude Include="..\AFS_Core\include\ItemStatus.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AFS_Core\include\Age.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AFS_Core\include\EncryptionKey.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AFS_Core\include\TargetEncryption.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AFS_Core\include\Generations.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AFS_Core\include\BinCleanup.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
     <ClInclude Include="..\Utilities\include\MountedDrives.h">
       <Filter>Utilities</Filter>
     </ClInclude>
@@ -172,6 +190,9 @@
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="..\AFS_Core\include\SshHostKeyVerification.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AFS_Core\include\SshLogin.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="..\AFS_Core\include\SshUnreachable.h">
@@ -277,6 +298,12 @@
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\id.h">
+      <Filter>AFS_Desktop\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ItemStatusView.h">
+      <Filter>AFS_Desktop\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\EncryptionKeyDialog.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\ListCtrl.h">
@@ -485,6 +512,24 @@
     <ClCompile Include="..\AFS_Core\src\ConfigSummary.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="..\AFS_Core\src\ItemStatus.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AFS_Core\src\Age.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AFS_Core\src\EncryptionKey.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AFS_Core\src\TargetEncryption.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AFS_Core\src\Generations.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AFS_Core\src\BinCleanup.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="..\Utilities\src\MountedDrives.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
@@ -537,6 +582,9 @@
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SshHostKeyVerification.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AFS_Core\src\SshLogin.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\Utilities\src\StrUtil.cpp">
@@ -627,6 +675,12 @@
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="src\GridWindow.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ItemStatusView.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="src\EncryptionKeyDialog.cpp">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="src\ListCtrl.cpp">

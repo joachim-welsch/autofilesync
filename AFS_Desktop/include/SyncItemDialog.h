@@ -64,6 +64,8 @@ public:
 private:
     void event_bindings();
     void update_option_locks();
+    void on_encrypt_target(wxCommandEvent&);  // [SyncItemDialog.md#encrypt-target]
+    void add_generations_limit(wxPanel* page, wxSizer* sizer);  // [SyncItemDialog.md#generations-limit]
     void update_symlink_lock();  // [SyncItemDialog.md#symlink-mode]
     void add_symlink_choice(wxPanel* page, wxSizer* sizer);  // [SyncItemDialog.md#symlink-mode]
     SymlinkMode chosen_symlink_mode() const;
@@ -112,6 +114,8 @@ private:
     bool     compare_size_ = false;
     bool     compare_content_ = false;
     uint16_t sync_cycle_ = 1;
+    uint16_t max_generations_ = 0;  // [SyncItemDialog.md#generations-limit]
+    bool     encrypt_target_ = false;  // [SyncItemDialog.md#encrypt-target]
     uint16_t time_tolerance_seconds_ = DEFAULT_TIME_TOLERANCE_SECONDS;
     
     wxTextCtrl* name_box_ = nullptr;
@@ -136,9 +140,13 @@ private:
     wxCheckBox* conflict_copies_check_ = nullptr;
     wxCheckBox* watch_changes_check_ = nullptr;
     wxStaticText* two_way_hint_ = nullptr;  // [SyncItemDialog.md#two-way-hint]
+    wxCheckBox* encrypt_target_check_ = nullptr;
+    wxStaticText* encrypt_hint_ = nullptr;  // [SyncItemDialog.md#encrypt-target]
     wxChoice* symlink_mode_choice_ = nullptr;  // [SyncItemDialog.md#symlink-mode]
     wxStaticText* symlink_hint_ = nullptr;
     wxSpinCtrl* sync_cycle_spin_ = nullptr;
+    wxStaticText* max_generations_label_ = nullptr;
+    wxSpinCtrl* max_generations_spin_ = nullptr;
     wxSpinCtrl* time_tolerance_spin_ = nullptr;
 
     DECLARE_EVENT_TABLE()
@@ -177,5 +185,8 @@ enum {
     ID_SYMLINK_MODE_CHOICE,
     ID_SYMLINK_HINT,
     ID_SYNC_CYCLE_SPIN,
+    ID_MAX_GENERATIONS_SPIN,
+    ID_ENCRYPT_TARGET_CHECK,
+    ID_ENCRYPT_HINT,
     ID_TIME_TOLERANCE_SPIN
 };

@@ -83,9 +83,25 @@ protected:
     {
         fsu::set_write_time_error_for_test(std::nullopt);
         fsu::set_permissions_error_for_test(std::nullopt);
+        fsu::set_rename_error_for_test(std::nullopt);
         set_copy_hooks_for_test(nullptr, nullptr);
         std::error_code ec;
         fs::remove_all(root_, ec);
+    }
+
+    SyncItem dir_item() const
+    {
+        SyncItem si = file_item("");
+        si.sync_item_type(SyncItemType::Dir);
+        si.source(source_dir_.wstring());
+        si.target(target_dir_.wstring());
+        return si;
+    }
+
+    void write_newer_source_and_older_target(const char* name) const
+    {
+        tu::write_text_file(source_dir_ / name, "neu", seconds(60));
+        tu::write_text_file(target_dir_ / name, "alt", seconds(3600));
     }
 
     SyncItem file_item(const std::string& name, bool two_way = false) const
@@ -128,7 +144,7 @@ TEST_F(WriteErrorTest, FileTimeThatCannotBeSetIsAnErrorOfTheReport)  // [WriteEr
     tu::write_text_file(target_dir_ / "a.txt", "alt", seconds(3600));
     Outcome outcome;
     {
-        const WriteTimeError refused(std::errc::io_error);
+        const WriteTimeError refused(std::errc::invalid_argument);
         run(file_item("a.txt"), outcome);
     }
 
@@ -162,7 +178,7 @@ TEST_F(WriteErrorTest, FileTimeThatCannotBeSetOnTheCopyBackNamesTheSourceFile)  
     tu::write_text_file(target_dir_ / "a.txt", "neu", seconds(60));
     Outcome outcome;
     {
-        const WriteTimeError refused(std::errc::io_error);
+        const WriteTimeError refused(std::errc::invalid_argument);
         run(file_item("a.txt", true), outcome);
     }
 
@@ -180,7 +196,7 @@ TEST_F(WriteErrorTest, PassAfterwardsSetsTheFileTimeWithoutCopyingAgain)  // [Wr
     const SyncItem si = file_item("a.txt");
     Outcome failed;
     {
-        const WriteTimeError refused(std::errc::io_error);
+        const WriteTimeError refused(std::errc::invalid_argument);
         run(si, failed);
     }
     ASSERT_FALSE(failed.report.successful());
@@ -199,7 +215,7 @@ TEST_F(WriteErrorTest, FileTimeThatStaysRefusedIsReportedInEveryPass)  // [Write
 {
     tu::write_text_file(source_dir_ / "a.txt", "neu", seconds(60));
     const SyncItem si = file_item("a.txt");
-    const WriteTimeError refused(std::errc::io_error);
+    const WriteTimeError refused(std::errc::invalid_argument);
     Outcome first, second;
     run(si, first);
 
@@ -220,7 +236,7 @@ TEST_F(WriteErrorTest, TwoWayPassAfterwardsSetsTheTargetTimeInsteadOfCopyingBack
     SyncState state(si.source(), si.target());
     Outcome failed;
     {
-        const WriteTimeError refused(std::errc::io_error);
+        const WriteTimeError refused(std::errc::invalid_argument);
         run(si, failed, &state);
     }
     ASSERT_EQ(failed.copies, 1u);
@@ -249,7 +265,7 @@ TEST_F(WriteErrorTest, TwoWayPassAfterAFailedCopyBackSetsTheSourceTime)  // [Wri
     SyncState state(si.source(), si.target());
     Outcome failed;
     {
-        const WriteTimeError refused(std::errc::io_error);
+        const WriteTimeError refused(std::errc::invalid_argument);
         run(si, failed, &state);
     }
     ASSERT_EQ(failed.copies, 1u);
@@ -323,7 +339,7 @@ TEST_F(WriteErrorTest, RightsThatCannotBeSetAreAnErrorOfTheReport)  // [WriteErr
     tu::write_text_file(target_dir_ / "a.txt", "alt", seconds(3600));
     Outcome outcome;
     {
-        const RightsError refused(std::errc::io_error);
+        const RightsError refused(std::errc::invalid_argument);
         run(file_item("a.txt"), outcome);
     }
 
@@ -370,7 +386,7 @@ TEST_F(WriteErrorTest, RightsThatCannotBeSetOnTheCopyBackNameTheSourceFile)  // 
     tu::write_text_file(target_dir_ / "a.txt", "neu", seconds(60));
     Outcome outcome;
     {
-        const RightsError refused(std::errc::io_error);
+        const RightsError refused(std::errc::invalid_argument);
         run(file_item("a.txt", true), outcome);
     }
 
@@ -404,7 +420,7 @@ TEST_F(WriteErrorTest, PassAfterwardsSetsTheRightsWithoutCopyingAgain)  // [Writ
     const SyncItem si = file_item("a.txt");
     Outcome failed, still_failing, caught_up, settled;
     {
-        const RightsError refused(std::errc::io_error);
+        const RightsError refused(std::errc::invalid_argument);
         run(si, failed);
         run(si, still_failing);
     }
@@ -425,25 +441,64 @@ TEST_F(WriteErrorTest, PassAfterwardsSetsTheRightsWithoutCopyingAgain)  // [Writ
     EXPECT_EQ(fs::status(target_dir_ / "a.txt").permissions(), fs::perms::owner_read | fs::perms::owner_write) << "rights that were set once are the user's to change afterwards";
 }
 
-TEST_F(WriteErrorTest, RenameRefusedForAnotherReasonIsAWriteErrorNotAReadError)  // [WriteErrorTests.md#RenameRefusedForAnotherReasonIsAWriteErrorNotAReadError]
+TEST_F(WriteErrorTest, ANameWithoutRoomForTheBackupNameIsRefusedForItsLength)  // [WriteErrorTests.md#ANameWithoutRoomForTheBackupNameIsRefusedForItsLength]
 {
     const long longest = pathconf(target_dir_.c_str(), _PC_NAME_MAX);
     ASSERT_GT(longest, 8);
     const std::string name = std::string(static_cast<std::size_t>(longest) - 4, 'a') + ".txt";
-    tu::write_text_file(source_dir_ / name, "neu", seconds(60));
-    tu::write_text_file(target_dir_ / name, "alt", seconds(3600));
+    write_newer_source_and_older_target(name.c_str());
+    write_newer_source_and_older_target("kurz.txt");
     Outcome outcome;
 
-    run(file_item(name), outcome);
+    run(dir_item(), outcome);
+
+    EXPECT_EQ(outcome.copies, 1u) << "a name that is too long concerns its file, the pass goes on";
+    ASSERT_EQ(outcome.report.errors().size(), 1u);
+    EXPECT_TRUE(says(outcome.report.errors().front(), FileInfoResult::PathTooLong)) << outcome.report.errors().front();
+    EXPECT_FALSE(says(outcome.report.errors().front(), FileInfoResult::ErrorWriteFileInfo)) << "a write error would send the user looking at the drive";
+    EXPECT_TRUE(names(outcome.report.errors().front(), target_dir_ / name));
+    EXPECT_EQ(tu::read_text_file(target_dir_ / name), "alt");
+    EXPECT_EQ(tu::read_text_file(target_dir_ / "kurz.txt"), "neu");
+}
+#endif
+
+TEST_F(WriteErrorTest, RenameRefusedForAnotherReasonIsAWriteErrorNotAReadError)  // [WriteErrorTests.md#RenameRefusedForAnotherReasonIsAWriteErrorNotAReadError]
+{
+    write_newer_source_and_older_target("a.txt");
+    fsu::set_rename_error_for_test(std::make_error_code(std::errc::too_many_files_open));
+    Outcome outcome;
+
+    run(file_item("a.txt"), outcome);
+    fsu::set_rename_error_for_test(std::nullopt);
 
     EXPECT_EQ(outcome.copies, 0u);
     ASSERT_EQ(outcome.report.errors().size(), 1u);
     EXPECT_TRUE(says(outcome.report.errors().front(), FileInfoResult::ErrorWriteFileInfo)) << outcome.report.errors().front();
     EXPECT_FALSE(says(outcome.report.errors().front(), FileInfoResult::ErrorReadFileInfo)) << "the old target was to be moved, not read";
-    EXPECT_TRUE(names(outcome.report.errors().front(), target_dir_ / name));
-    EXPECT_EQ(tu::read_text_file(target_dir_ / name), "alt");
+    EXPECT_TRUE(names(outcome.report.errors().front(), target_dir_ / "a.txt"));
+    EXPECT_EQ(tu::read_text_file(target_dir_ / "a.txt"), "alt");
 }
-#endif
+
+TEST_F(WriteErrorTest, ADamagedDriveAndANameThePlaceDoesNotTakeAreNamedAndThePassGoesOn)  // [WriteErrorTests.md#ADamagedDriveAndANameThePlaceDoesNotTakeAreNamedAndThePassGoesOn]
+{
+    const std::pair<std::errc, FileInfoResult> faults[] = {{std::errc::io_error, FileInfoResult::DeviceError}, {std::errc::illegal_byte_sequence, FileInfoResult::InvalidFileName}};
+    for (const auto& [error, reason] : faults) {
+        write_newer_source_and_older_target("a.txt");
+        write_newer_source_and_older_target("b.txt");
+        fsu::set_rename_error_for_test(std::make_error_code(error));
+        Outcome outcome;
+
+        run(dir_item(), outcome);
+        fsu::set_rename_error_for_test(std::nullopt);
+
+        const std::string a = tu::read_text_file(target_dir_ / "a.txt"), b = tu::read_text_file(target_dir_ / "b.txt");
+        EXPECT_EQ(outcome.copies, 1u) << "the reason concerns one file, the other is still copied";
+        ASSERT_EQ(outcome.report.errors().size(), 1u) << static_cast<int>(reason);
+        EXPECT_TRUE(says(outcome.report.errors().front(), reason)) << outcome.report.errors().front();
+        EXPECT_FALSE(says(outcome.report.errors().front(), FileInfoResult::ErrorWriteFileInfo)) << "the reason the system named is not hidden behind the general one";
+        EXPECT_TRUE((a == "alt" && b == "neu") || (a == "neu" && b == "alt")) << a << " / " << b;
+    }
+}
 
 TEST_F(WriteErrorTest, FileTimeThePlaceCannotStoreIsAHintAndNoError)  // [WriteErrorTests.md#FileTimeThePlaceCannotStoreIsAHintAndNoError]
 {

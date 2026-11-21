@@ -113,6 +113,11 @@ set(TEST_SOURCES
     SyncProposalTests.cpp
     SyncPlanTests.cpp
     ConfigSummaryTests.cpp
+    ItemStatusTests.cpp
+    AgeTests.cpp
+    TargetEncryptionTests.cpp
+    GenerationsTests.cpp
+    BinCleanupTests.cpp
     SyncSshFileTests.cpp
     SyncSshDirTests.cpp
     SyncSshTreeTests.cpp
@@ -135,6 +140,12 @@ set(LIB_SOURCES
     ${LIB_DIR}/../Utilities/src/CpuTopology.cpp
     ${LIB_DIR}/src/SyncProposal.cpp
     ${LIB_DIR}/src/ConfigSummary.cpp
+    ${LIB_DIR}/src/ItemStatus.cpp
+    ${LIB_DIR}/src/Age.cpp
+    ${LIB_DIR}/src/EncryptionKey.cpp
+    ${LIB_DIR}/src/TargetEncryption.cpp
+    ${LIB_DIR}/src/Generations.cpp
+    ${LIB_DIR}/src/BinCleanup.cpp
     ${LIB_DIR}/../Utilities/src/LogCut.cpp
     ${LIB_DIR}/../Utilities/src/Logging.cpp
     ${LIB_DIR}/../Utilities/src/LogEmail.cpp
@@ -154,6 +165,7 @@ set(LIB_SOURCES
     ${LIB_DIR}/src/Config.cpp
     ${LIB_DIR}/src/PasswordCrypto.cpp
     ${LIB_DIR}/src/SshHostKeyVerification.cpp
+    ${LIB_DIR}/src/SshLogin.cpp
     ${LIB_DIR}/src/Libssh2Init.cpp
     ${LIB_DIR}/src/FileDifference.cpp
     ${LIB_DIR}/src/Global.cpp

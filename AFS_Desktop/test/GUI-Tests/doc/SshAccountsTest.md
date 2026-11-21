@@ -20,6 +20,15 @@ The in-place rename in the list has to carry the name into every synchronisation
 (Config::update_ssh_account_references); the target path of the item is what the user would
 otherwise have to fix by hand.
 
+## key-file
+
+An account with a key file instead of a password is saved with the path of the file
+(SshAccountDialog.md#key-file), and the public half of a key - the file next to it, picked by
+mistake - is refused with a message that says so. The private key is a fresh one made by
+libssh, because the dialog opens the file to check it; on Windows, where only the form of the
+file is checked, a file of that form is enough. Both files lie in the sandbox and are removed
+by the test.
+
 ## rejected-input
 
 Validate() rejects a short name, a colon, a name with characters outside letters, digits,

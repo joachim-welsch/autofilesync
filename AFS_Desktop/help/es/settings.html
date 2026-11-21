@@ -71,7 +71,14 @@ destino con <b>Eliminar también en el destino los archivos eliminados</b>.</p>
 </table>
 
 <p>El campo <b>Papelera</b> contiene la carpeta para ello. Debería estar en una
-unidad con espacio suficiente; AutoFileSync no la vacía por sí solo.</p>
+unidad con espacio suficiente;
+sin el plazo siguiente AutoFileSync no la vacía.</p>
+
+<p><a name="recyclebindays"></a>El campo <b>Conservar los archivos eliminados en la papelera, días</b> limita
+la conservación: los archivos que llevan en la papelera más días de los indicados se
+eliminan definitivamente. Se comprueba aproximadamente una vez por hora mientras la
+sincronización está en marcha. 0 (el valor predeterminado) lo conserva todo. Los
+archivos que usted mismo haya puesto en la carpeta no se tocan.</p>
 
 <p>En los destinos por SSH se elimina siempre definitivamente,
 independientemente de esta opción; consulte <a href="ssh.html">Sincronizar por

@@ -26,6 +26,14 @@ Server-Verbindungen…</b> öffnet die Verwaltung. Eine Verbindung besteht aus:<
     <td>Konto auf dem entfernten Rechner.</td></tr>
 <tr><td valign="top"><b>Passwort</b></td>
     <td>Wird verschlüsselt in der Konfiguration abgelegt, nicht im Klartext.</td></tr>
+<tr><td valign="top"><b>Schlüsseldatei</b></td>
+    <td>Nur für die Anmeldung mit einem SSH-Schlüssel statt mit Passwort: die Datei mit dem
+        privaten Schlüssel, meist <tt>id_ed25519</tt> oder <tt>id_rsa</tt> im Ordner <tt>.ssh</tt>.
+        Das Feld <b>Passwort</b> heißt dann <b>Passphrase</b> und nimmt die Passphrase des
+        Schlüssels auf; hat er keine, bleibt es leer. Der zugehörige öffentliche Schlüssel
+        (<tt>.pub</tt>) muss auf dem Server hinterlegt sein. Schlüssel im PuTTY-Format
+        (<tt>.ppk</tt>) vorher in PuTTYgen als OpenSSH-Schlüssel exportieren. Der
+        Hintergrunddienst muss die Datei lesen dürfen.</td></tr>
 </table>
 
 <p>In der Übersicht lassen sich Verbindungen anlegen, bearbeiten, umbenennen und

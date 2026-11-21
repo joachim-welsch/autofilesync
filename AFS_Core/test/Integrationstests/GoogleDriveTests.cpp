@@ -211,6 +211,22 @@ TEST(HttpReasonTests, StatusAndAnswerGiveTheReason)  // [GoogleDriveTests.md#Sta
     EXPECT_EQ(http::reason_of(507, R"({"error":{"code":"quotaLimitReached"}})"), FileInfoResult::RemoteStorageFull) << "OneDrive";
     EXPECT_EQ(http::reason_of(409, R"({"error_summary":"path/conflict/file/.."})"), FileInfoResult::UnknownError) << "ein Konflikt ist kein voller Speicher";
     EXPECT_EQ(http::reason_of(500, ""), FileInfoResult::UnknownError);
+    EXPECT_EQ(http::reason_of(413, ""), FileInfoResult::FileTooLarge) << "zu gross fuer den Server, nicht fuer den freien Platz";
+    EXPECT_EQ(http::reason_of(413, R"({"error":{"errors":[{"reason":"storageQuotaExceeded"}]}})"), FileInfoResult::RemoteStorageFull) << "sagt der Server \"voll\", dann ist er voll";
+    EXPECT_EQ(http::reason_of(414, ""), FileInfoResult::PathTooLong);
+}
+
+TEST(HttpReasonTests, ACertificateThatIsNotAcceptedIsAServerThatIsNotTrusted)  // [GoogleDriveTests.md#ACertificateThatIsNotAcceptedIsAServerThatIsNotTrusted]
+{
+    using fsu::FileInfoResult;
+    EXPECT_EQ(http::transport_reason(60), FileInfoResult::ServerNotTrusted) << "CURLE_PEER_FAILED_VERIFICATION";
+    EXPECT_EQ(http::transport_reason(83), FileInfoResult::ServerNotTrusted) << "CURLE_SSL_ISSUER_ERROR";
+    EXPECT_EQ(http::transport_reason(90), FileInfoResult::ServerNotTrusted) << "CURLE_SSL_PINNEDPUBKEYNOTMATCH";
+    EXPECT_EQ(http::transport_reason(91), FileInfoResult::ServerNotTrusted) << "CURLE_SSL_INVALIDCERTSTATUS";
+    EXPECT_EQ(http::transport_reason(35), FileInfoResult::ServerUnreachable) << "CURLE_SSL_CONNECT_ERROR: kein Handshake ist kein Urteil ueber das Zertifikat";
+    EXPECT_EQ(http::transport_reason(6), FileInfoResult::NetworkUnavailable) << "CURLE_COULDNT_RESOLVE_HOST";
+    EXPECT_EQ(http::transport_reason(28), FileInfoResult::ConnectionTimeout) << "CURLE_OPERATION_TIMEDOUT";
+    EXPECT_EQ(http::transport_reason(56), FileInfoResult::ConnectionLost) << "CURLE_RECV_ERROR";
 }
 
 TEST_F(GoogleDriveTest, AStaleAccessTokenIsRenewedOnceAndTheRequestRepeated)  // [GoogleDriveTests.md#AStaleAccessTokenIsRenewedOnceAndTheRequestRepeated]

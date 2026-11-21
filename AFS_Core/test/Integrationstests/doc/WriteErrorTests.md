@@ -97,12 +97,26 @@ The other direction, where the source is the file that was written.
 The counterpart without the error, and the proof that the rights still travel now that
 copy_local_file() no longer sets them itself. Unix only: Windows knows the read-only bit alone.
 
-## RenameRefusedForAnotherReasonIsAWriteErrorNotAReadError
+## ANameWithoutRoomForTheBackupNameIsRefusedForItsLength
 
 A target whose name is as long as the file system allows cannot be parked as "<name>.bak":
-the rename fails with "file name too long", which is none of the reasons the program knows.
-The length is asked of the file system, since not every one allows 255 bytes. Unix only:
-Windows answers a name of that length differently.
+the rename fails with "file name too long". The error says so and names the target, the old
+content stays, and the second file of the directory is still copied - the length concerns
+one file. The length is asked of the file system, since not every one allows 255 bytes. Unix
+only: Windows answers a name of that length differently.
+
+## RenameRefusedForAnotherReasonIsAWriteErrorNotAReadError
+
+A rename that fails with an error the program has no reason for - set by the test
+(FilesystemUtil.md#rename_refusal) - is a write error with the target's name, never a read
+error.
+
+## ADamagedDriveAndANameThePlaceDoesNotTakeAreNamedAndThePassGoesOn
+
+Two of the reasons of FilesystemUtil.md#name-size-device in a pass over a directory with two
+files: the first rename fails with the error the test sets, the report names the reason
+instead of "write error", and the other file is copied. Which of the two files comes first
+is the directory's business, so the test only asks that exactly one of them is new.
 
 ## PassAfterwardsSetsTheRightsWithoutCopyingAgain
 

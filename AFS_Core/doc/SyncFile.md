@@ -115,10 +115,10 @@ the file time follow separately (attribute-failure, file-time-failure).
 
 ## move_file_to_backup
 
-The father-son principle keeps the replaced target as "<name>.bak.<n>" with the first free n,
-so every generation survives (SyncBase.md#father_son_backup). first_free_generation() only
-knows how to ask whether a name is taken; the local variant asks the filesystem, the remote one
-(below) a directory listing fetched once.
+The father-son principle keeps the replaced target as "<name>.bak.<n>", n being one more than
+the highest in use (Generations.md#next), so every generation survives
+(SyncBase.md#father_son_backup) - unless the item limits them, in which case the oldest are
+removed right after the rename (Generations.md#prune).
 
 ## remote-father-son
 
@@ -126,7 +126,7 @@ A remote target is moved aside through SFTP: one listing of its directory answer
 the target exists and which generations are taken, so a file with many generations costs two
 round trips instead of one stat per generation plus the rename. ssh_rename() refuses an existing
 destination on most servers (SyncFileSsh.md#ssh_rename), which is why a free name is chosen from
-the listing rather than relied upon. A failed rename stops the copy like the local variant: the
+the listing rather than relied upon. An item with a limit lists once more to prune. A failed rename stops the copy like the local variant: the
 upload would otherwise overwrite the generation the user asked to keep. The name begins after the
 last separator of either kind, because a Windows-side target path may still carry backslashes
 that get_remote_path() translates later.
@@ -185,7 +185,9 @@ transfers behind SSH and in a cloud log their own reasons and leave this empty, 
 read-only drive of the server (remote-copy-failure-reason). A write that
 ran out of room is no "copy failed" but a shortage like the one found beforehand (disk-full).
 A failure on the target is judged as a write (FilesystemUtil.md#reason_for_write_failure), one
-on the source as a read.
+on the source as a read. The target that cannot be opened is judged as a creation
+(FilesystemUtil.md#reason_for_create_failure): there a name the drive does not take is told
+from the system's plain "invalid argument".
 
 ## remote-copy-failure-reason
 
@@ -442,3 +444,18 @@ from that side is the same file under a new name: it is renamed on the other sid
 copied and the old one deleted. A one-way item renames only when it deletes in the target,
 since otherwise the old name stays there anyway; a pass-only state never renames
 (SyncState.md#pass-only).
+
+## encrypted-copy
+
+With an encrypted target the copy is an encryption (TargetEncryption.md#encrypt_file): straight
+into a local target, and for a server into a scratch file first, which is then uploaded like
+any local file and removed. The scratch file is given the source's time and rights before the
+upload, because the upload carries those of the file it is handed
+(SyncFileSsh.md#transfer-keeps-the-modification-time). A failure of the encryption itself is
+reported with its own text; read and write failures keep their usual reasons.
+
+## encrypted-copy-verified
+
+After a local encrypted copy the target must have the size foretold for the source and, if this
+machine has the secret key, decrypt to exactly the source (TargetEncryption.md#holds). Without
+the key the size has to do. A remote target is checked by size, as a plain one is.

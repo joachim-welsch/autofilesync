@@ -33,7 +33,7 @@ ListWindow::ListWindow(wxWindow* parent)
 	: wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
 		wxHSCROLL | wxVSCROLL)
 {
-	list_ctrl_ = new ListCtrl(this, tul(id::ListCtrl), wxDefaultPosition, wxDefaultSize, wxLC_LIST | wxBORDER_THEME);
+	list_ctrl_ = new ListCtrl(this, tul(id::ListCtrl), wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL | wxBORDER_THEME);
 	wxBoxSizer* const sizer = new wxBoxSizer(wxVERTICAL);
 	sizer->Add(list_ctrl_, wxSizerFlags(2).Expand().Border());
 	SetSizer(sizer);
@@ -50,6 +50,11 @@ void ListWindow::update()
 {
 	list_ctrl_->update();
 	SetClientSize(GetBestSize());
+}
+
+void ListWindow::refresh_status()
+{
+	list_ctrl_->refresh_status();
 }
 
 void ListWindow::show_context_menu(const wxPoint& pos)

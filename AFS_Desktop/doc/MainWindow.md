@@ -295,3 +295,15 @@ has no length limit. Deleting an entry that is not there counts as done.
 
 Without a client identifier (GoogleAuth.md#client) a sign-in cannot work. The menu entry then
 says so instead of opening a dialog whose button leads to an error page at Google.
+
+## refresh_item_status
+
+Once per timer tick the list or the grid shows the current status of every item
+(ItemStatus.md#ItemStatus). The files are read again each time, since the background service
+may have written them. A hidden window is skipped; the tree view has no status column.
+
+## problems-in-task-bar
+
+While the window is hidden the icon in the notification area is all the user sees, so its
+tooltip names the items whose last pass failed. The icon is only set again when that list
+changes - setting it every second makes some desktops redraw the whole area.

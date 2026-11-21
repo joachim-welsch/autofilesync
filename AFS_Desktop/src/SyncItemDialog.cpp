@@ -31,6 +31,9 @@
 #include "Logging.h"
 #include "SshAccountSelectDialog.h"
 #include "SshDirDialog.h"
+#include "EncryptionKey.h"
+#include "EncryptionKeyDialog.h"
+#include "SyncFileSsh.h"
 #include "PhoneDirDialog.h"
 #include "TextResources.h"
 #include "Translation.h"
@@ -43,6 +46,8 @@ using util::wstring_to_string;
 using util::string_to_wstring;
 using std::wstring;
 
+constexpr int MAX_GENERATIONS_LIMIT = 999;  // [SyncItemDialog.md#generations-limit]
+constexpr int OPTION_INDENT = 20;
 constexpr int MAX_TIME_TOLERANCE_SECONDS = 3600;  // [SyncItemDialog.md#tolerance-beside-time]
 
 BEGIN_EVENT_TABLE(SyncItemDialog, wxDialog)
@@ -208,6 +213,17 @@ void SyncItemDialog::update_symlink_lock()  // [SyncItemDialog.md#symlink-mode]
     symlink_hint_->GetParent()->Layout();
 }
 
+void SyncItemDialog::add_generations_limit(wxPanel* page, wxSizer* sizer)  // [SyncItemDialog.md#generations-limit]
+{
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    max_generations_label_ = new wxStaticText(page, wxID_STATIC, translation::translate("max_generations"));
+    row->Add(max_generations_label_, 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 5);
+    max_generations_spin_ = new wxSpinCtrl(page, ID_MAX_GENERATIONS_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_GENERATIONS_LIMIT, 0);
+    row->Add(max_generations_spin_);
+    sizer->Add(row, 0, wxLEFT, FromDIP(OPTION_INDENT));
+    sizer->AddSpacer(5);
+}
+
 wxPanel* SyncItemDialog::create_options_page(wxNotebook* notebook)  // [SyncItemDialog.md#options-grouped]
 {
     wxPanel* page = new wxPanel(notebook);
@@ -222,7 +238,12 @@ wxPanel* SyncItemDialog::create_options_page(wxNotebook* notebook)  // [SyncItem
     add_option(two_way_sync_check_, ID_TWO_WAY_SYNC_CHECK, "option_two_way_sync");
     add_option(copy_when_target_newer_check_, ID_CPY_WHEN_TARGET_NEWER_CHECK, "option_copy_when_target_newer");
     add_option(father_son_principle_check_, ID_FATHER_SON_PRINCIPLE_CHECK, "option_father_son_principle");
+    add_generations_limit(page, behaviour_sizer);
     add_option(delete_in_target_check_, ID_DELETE_IN_TARGET_CHECK, "option_delete_in_target");
+    add_option(encrypt_target_check_, ID_ENCRYPT_TARGET_CHECK, "option_encrypt_target");
+    encrypt_hint_ = new wxStaticText(page, ID_ENCRYPT_HINT, translation::translate("encrypt_target_hint"));  // [SyncItemDialog.md#encrypt-target]
+    encrypt_hint_->Wrap(FromDIP(HINT_WRAP_WIDTH));
+    behaviour_sizer->Add(encrypt_hint_, 0, wxLEFT | wxBOTTOM, FromDIP(OPTION_INDENT));
     add_option(backup_proof_check_, ID_BACKUP_PROOF_CHECK, "option_backup_proof");
     add_option(sync_empty_files_check_, ID_SYNC_EMPTY_FILES_CHECK, "option_sync_empty_files");
     add_option(warn_if_unreachable_check_, ID_WARN_IF_UNREACHABLE_CHECK, "option_warn_if_unreachable");
@@ -270,28 +291,51 @@ void SyncItemDialog::update_option_locks()  // [SyncItemDialog.md#option-locks]
     update_symlink_lock();
     const bool follow = chosen_symlink_mode() == SymlinkMode::Follow;  // [SyncItemDialog.md#symlink-mode]
     const bool move = del_source_after_check_->GetValue();
-    lock(two_way_sync_check_, move || follow);
+    const bool encrypt = encrypt_target_check_->GetValue();  // [SyncItemDialog.md#encrypt-target]
+    lock(two_way_sync_check_, move || follow || encrypt);
     lock(delete_in_target_check_, move || act_sync_item_type(type_choice_) == SyncItemType::File);
     const bool two_way = two_way_sync_check_->GetValue();
     lock(copy_when_target_newer_check_, two_way || !(compare_date_check_->GetValue() || compare_size_check_->GetValue()));
-    two_way_sync_check_->Enable(!move && !follow && !copy_when_target_newer_check_->GetValue());
+    two_way_sync_check_->Enable(!move && !follow && !encrypt && !copy_when_target_newer_check_->GetValue());
+    encrypt_target_check_->Enable(!two_way);
+    lock(compare_content_check_, encrypt);
+    for (wxCheckBox* criterion : {compare_date_check_, compare_size_check_}) {
+        criterion->SetValue(encrypt || criterion->GetValue());
+        criterion->Enable(!encrypt);
+    }
     del_source_after_check_->Enable(!two_way && !follow && !delete_in_target_check_->GetValue());
     time_tolerance_spin_->Enable(compare_date_check_->GetValue());
+    max_generations_label_->Enable(father_son_principle_check_->GetValue());  // [SyncItemDialog.md#generations-limit]
+    max_generations_spin_->Enable(father_son_principle_check_->GetValue());
     if (two_way)  // [SyncItemDialog.md#track-moves-implied]
         track_moves_check_->SetValue(true);
-    track_moves_check_->Enable(!two_way && act_sync_item_type(type_choice_) != SyncItemType::File);
+    if (encrypt)
+        track_moves_check_->SetValue(false);
+    track_moves_check_->Enable(!two_way && !encrypt && act_sync_item_type(type_choice_) != SyncItemType::File);
     conflict_copies_check_->Enable(two_way);  // [SyncItemDialog.md#conflict-copies-two-way-only]
-    if (two_way_hint_->Show(two_way))  // [SyncItemDialog.md#two-way-hint]
+    const bool hint_changed = encrypt_hint_->Show(encrypt);
+    if (two_way_hint_->Show(two_way) || hint_changed)  // [SyncItemDialog.md#two-way-hint]
         two_way_hint_->GetParent()->Layout();
 }
 
 void SyncItemDialog::event_bindings()
 {
-    for (wxCheckBox* check : {del_source_after_check_, two_way_sync_check_, copy_when_target_newer_check_, delete_in_target_check_,
+    for (wxCheckBox* check : {del_source_after_check_, two_way_sync_check_, copy_when_target_newer_check_, delete_in_target_check_, father_son_principle_check_,
                               compare_date_check_, compare_size_check_, compare_content_check_})
         check->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { update_option_locks(); });
+    encrypt_target_check_->Bind(wxEVT_CHECKBOX, &SyncItemDialog::on_encrypt_target, this);
     type_choice_->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { update_option_locks(); });
     symlink_mode_choice_->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { update_option_locks(); });
+}
+
+void SyncItemDialog::on_encrypt_target(wxCommandEvent&)  // [SyncItemDialog.md#encrypt-target]
+{
+    if (encrypt_target_check_->GetValue() && !encryption_key::recipient()) {
+        EncryptionKeyDialog key_dialog(this, txt::encryption_key());
+        if (key_dialog.ShowModal() != wxID_OK || !encryption_key::recipient())
+            encrypt_target_check_->SetValue(false);
+    }
+    update_option_locks();
 }
 
 SyncItemDialog::~SyncItemDialog()
@@ -319,6 +363,8 @@ void SyncItemDialog::set_data(const SyncItem& si)
     copy_when_target_newer_ = si.copy_when_target_newer();
     compare_content_ = si.compare_items().content();
     father_son_principle_ = si.father_son_principle();
+    max_generations_ = si.max_generations();
+    encrypt_target_ = si.encrypt_target();
     delete_in_target_ = si.delete_in_target();
     backup_proof_ = si.backup_proof();
     sync_empty_files_ = si.sync_empty_files();
@@ -359,6 +405,8 @@ void SyncItemDialog::save_data(SyncItem& si)
     compare_items.content(compare_content_);
     si.compare_items(compare_items);
     si.father_son_principle(father_son_principle_);
+    si.max_generations(max_generations_);
+    si.encrypt_target(encrypt_target_);
     si.delete_in_target(delete_in_target_);
     si.backup_proof(backup_proof_);
     si.sync_empty_files(sync_empty_files_);
@@ -398,6 +446,8 @@ bool SyncItemDialog::TransferDataToWindow()
     copy_when_target_newer_check_->SetValue(copy_when_target_newer_);
     compare_content_check_->SetValue(compare_content_);
     father_son_principle_check_->SetValue(father_son_principle_);
+    max_generations_spin_->SetValue(max_generations_);
+    encrypt_target_check_->SetValue(encrypt_target_);
     delete_in_target_check_->SetValue(delete_in_target_);
     backup_proof_check_->SetValue(backup_proof_);
     sync_empty_files_check_->SetValue(sync_empty_files_);
@@ -415,6 +465,10 @@ bool SyncItemDialog::TransferDataToWindow()
 
 bool SyncItemDialog::TransferDataFromWindow()
 {
+    if (encrypt_target_check_->GetValue() && get_account_from_path(source_dir_box_->GetValue().ToStdWstring()).has_value()) {  // [SyncItemDialog.md#encrypt-target]
+        wxMessageBox(translation::translate("encryption_needs_local_source"), translation::translate("error"), wxOK | wxICON_WARNING, this);
+        return false;
+    }
     name_ = name_box_->GetValue();
     wildcard_ = wildcard_box_->GetValue();
     exclusions_ = exclusions_box_->GetValue();
@@ -433,6 +487,8 @@ bool SyncItemDialog::TransferDataFromWindow()
     copy_when_target_newer_ = copy_when_target_newer_check_->GetValue();
     compare_content_ = compare_content_check_->GetValue();
     father_son_principle_ = father_son_principle_check_->GetValue();
+    max_generations_ = static_cast<uint16_t>(max_generations_spin_->GetValue());
+    encrypt_target_ = encrypt_target_check_->GetValue();
     delete_in_target_ = delete_in_target_check_->GetValue();
     backup_proof_ = backup_proof_check_->GetValue();
     sync_empty_files_ = sync_empty_files_check_->GetValue();

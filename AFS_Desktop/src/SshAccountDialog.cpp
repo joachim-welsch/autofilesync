@@ -19,16 +19,24 @@
 #include "SshAccountDialog.h"
 #include "SshAccount.h"
 #include "SshHostKeyVerification.h"
+#include "SshLogin.h"
 #include "Config.h"
 #include "Translation.h"
 #include "StrUtil.h"
 #include "utilwx.h"
+#include <wx/filedlg.h>
+#include <wx/filename.h>
 
 using namespace AFS_Core;
 
 BEGIN_EVENT_TABLE(SshAccountDialog, wxDialog)
     EVT_UPDATE_UI(wxID_OK, SshAccountDialog::on_update_ok_button)
+    EVT_BUTTON(ID_SSH_KEY_FILE_BUTTON, SshAccountDialog::on_choose_key_file)
+    EVT_TEXT(ID_SSH_KEY_FILE_BOX, SshAccountDialog::on_key_file_changed)
 END_EVENT_TABLE()
+
+constexpr int LABEL_WIDTH = 120;  // [SshAccountDialog.md#key-file] wide enough for the longest label in every language
+constexpr int HINT_WIDTH = 420;
 
 SshAccountDialog::SshAccountDialog(SshAccount* ssh_account, wxWindow* parent, wxWindowID id,
     const wxString& title,
@@ -43,7 +51,7 @@ SshAccountDialog::SshAccountDialog(SshAccount* ssh_account, wxWindow* parent, wx
 
     wxBoxSizer* name_sizer = new wxBoxSizer(wxHORIZONTAL);
     wxStaticText* name_label = new wxStaticText(this, wxID_STATIC, utilwx::field_label("name"));
-    name_label->SetMinSize(wxSize(FromDIP(80), name_label->GetMinSize().y));
+    name_label->SetMinSize(wxSize(FromDIP(LABEL_WIDTH), name_label->GetMinSize().y));
     name_sizer->Add(name_label, 0, wxALIGN_CENTER_VERTICAL);
     name_box_ = new wxTextCtrl(this, ID_SSH_NAME_BOX);
     name_sizer->Add(name_box_, 1);
@@ -51,7 +59,7 @@ SshAccountDialog::SshAccountDialog(SshAccount* ssh_account, wxWindow* parent, wx
 
     wxBoxSizer* host_sizer = new wxBoxSizer(wxHORIZONTAL);
     wxStaticText* host_label = new wxStaticText(this, wxID_STATIC, utilwx::field_label("host"));
-    host_label->SetMinSize(wxSize(FromDIP(80), host_label->GetMinSize().y));
+    host_label->SetMinSize(wxSize(FromDIP(LABEL_WIDTH), host_label->GetMinSize().y));
     host_sizer->Add(host_label, 0, wxALIGN_CENTER_VERTICAL);
     host_box_ = new wxTextCtrl(this, ID_SSH_HOST_BOX);
     host_sizer->Add(host_box_, 1);
@@ -62,26 +70,38 @@ SshAccountDialog::SshAccountDialog(SshAccount* ssh_account, wxWindow* parent, wx
 
     wxBoxSizer* user_sizer = new wxBoxSizer(wxHORIZONTAL);
     wxStaticText* user_label = new wxStaticText(this, wxID_STATIC, utilwx::field_label("user"));
-    user_label->SetMinSize(wxSize(FromDIP(80), user_label->GetMinSize().y));
+    user_label->SetMinSize(wxSize(FromDIP(LABEL_WIDTH), user_label->GetMinSize().y));
     user_sizer->Add(user_label, 0, wxALIGN_CENTER_VERTICAL);
     user_box_ = new wxTextCtrl(this, ID_SSH_USER_BOX);
     user_sizer->Add(user_box_, 1);
     main_sizer->Add(user_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
 
     wxBoxSizer* password_sizer = new wxBoxSizer(wxHORIZONTAL);
-    wxStaticText* password_label = new wxStaticText(this, wxID_STATIC, utilwx::field_label("password"));
-    password_label->SetMinSize(wxSize(FromDIP(80), password_label->GetMinSize().y));
-    password_sizer->Add(password_label, 0, wxALIGN_CENTER_VERTICAL);
+    password_label_ = new wxStaticText(this, wxID_STATIC, utilwx::field_label("password"));
+    password_label_->SetMinSize(wxSize(FromDIP(LABEL_WIDTH), password_label_->GetMinSize().y));
+    password_sizer->Add(password_label_, 0, wxALIGN_CENTER_VERTICAL);
     password_box_ = new wxTextCtrl(this, ID_SSH_PASSWORD_BOX, wxEmptyString, 
         wxDefaultPosition, wxDefaultSize, wxTE_PASSWORD);
     password_sizer->Add(password_box_, 1);
     main_sizer->Add(password_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
 
+    wxBoxSizer* key_file_sizer = new wxBoxSizer(wxHORIZONTAL);  // [SshAccountDialog.md#key-file]
+    wxStaticText* key_file_label = new wxStaticText(this, wxID_STATIC, utilwx::field_label("ssh_key_file"));
+    key_file_label->SetMinSize(wxSize(FromDIP(LABEL_WIDTH), key_file_label->GetMinSize().y));
+    key_file_sizer->Add(key_file_label, 0, wxALIGN_CENTER_VERTICAL);
+    key_file_box_ = new wxTextCtrl(this, ID_SSH_KEY_FILE_BOX);
+    key_file_sizer->Add(key_file_box_, 1);
+    key_file_sizer->Add(new wxButton(this, ID_SSH_KEY_FILE_BUTTON, translation::translate("button_choose")), 0, wxLEFT, 4);
+    main_sizer->Add(key_file_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
+    wxStaticText* key_file_hint = new wxStaticText(this, wxID_STATIC, translation::translate("ssh_key_file_hint"));
+    key_file_hint->Wrap(FromDIP(HINT_WIDTH));
+    main_sizer->Add(key_file_hint, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
+
     wxSizer* button_sizer = CreateButtonSizer(wxOK | wxCANCEL);
     main_sizer->Add(button_sizer, 0, wxALIGN_RIGHT | wxBOTTOM | wxRIGHT, 5);
 
     SetSizer(main_sizer);
-    SetMinSize(FromDIP(wxSize(400, 180)));
+    SetMinSize(FromDIP(wxSize(460, 180)));
     Fit();
     Centre();
 
@@ -105,6 +125,7 @@ void SshAccountDialog::set_data(const SshAccount& account)
     host_ = wxString::FromUTF8(account.host());
     port_ = account.port();
     password_ = password_from_account(account.password());
+    key_file_ = wxString::FromUTF8(account.key_file());
     host_key_ = account.host_key();
 }
 
@@ -115,6 +136,7 @@ void SshAccountDialog::save_data(SshAccount& account)
     account.set_host(std::string(host_.ToUTF8()));
     account.set_port(static_cast<uint16_t>(port_));
     account.set_password(std::string(password_.ToUTF8()));
+    account.set_key_file(std::string(key_file_.ToUTF8()));
     account.set_host_key(host_key_);
 }
 
@@ -125,6 +147,7 @@ bool SshAccountDialog::TransferDataToWindow()
     host_box_->SetValue(host_);
     port_box_->SetValue(port_);
     password_box_->SetValue(password_);
+    key_file_box_->SetValue(key_file_);
     return true;
 }
 
@@ -135,6 +158,7 @@ bool SshAccountDialog::TransferDataFromWindow()
     host_ = host_box_->GetValue();
     port_ = port_box_->GetValue();
     password_ = password_box_->GetValue();
+    key_file_ = key_file_box_->GetValue().Strip(wxString::both);
     return true;
 }
 
@@ -180,7 +204,42 @@ bool SshAccountDialog::Validate()
         user_box_->SetFocus();
         return false;
     }
-    return host_key_confirmed();
+    return key_file_usable() && host_key_confirmed();
+}
+
+bool SshAccountDialog::key_file_usable()  // [SshAccountDialog.md#key-file]
+{
+    SshAccount probe;
+    probe.set_key_file(std::string(key_file_box_->GetValue().Strip(wxString::both).ToUTF8()));
+    probe.set_password(std::string(password_box_->GetValue().ToUTF8()));
+    const std::optional<std::string> refusal = [&] { wxBusyCursor wait; return ssh_login::key_file_refusal(probe); }();
+    if (!refusal)
+        return true;
+    wxMessageBox(translation::translate(refusal->c_str()), translation::translate("validation_error"), wxOK | wxICON_WARNING, this);
+    (*refusal == "ssh_key_passphrase_wrong" ? password_box_ : key_file_box_)->SetFocus();
+    return false;
+}
+
+wxString SshAccountDialog::key_file_dir() const  // [SshAccountDialog.md#key-file]
+{
+    const wxString chosen = wxFileName(key_file_box_->GetValue()).GetPath();
+    const wxString usual = wxFileName(wxGetHomeDir(), ".ssh").GetFullPath();
+    return wxDirExists(chosen) ? chosen : wxDirExists(usual) ? usual : wxGetHomeDir();
+}
+
+void SshAccountDialog::on_choose_key_file(wxCommandEvent&)  // [SshAccountDialog.md#key-file]
+{
+    wxFileDialog dialog(this, translation::translate("ssh_key_file_choose"), key_file_dir(), wxEmptyString, wxFileSelectorDefaultWildcardStr,
+        wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_SHOW_HIDDEN);
+    if (dialog.ShowModal() == wxID_OK)
+        key_file_box_->SetValue(dialog.GetPath());
+}
+
+void SshAccountDialog::on_key_file_changed(wxCommandEvent&)  // [SshAccountDialog.md#key-file]
+{
+    const wxString label = utilwx::field_label(key_file_box_->IsEmpty() ? "password" : "ssh_key_passphrase");
+    if (password_label_->GetLabel() != label)
+        password_label_->SetLabel(label);
 }
 
 bool SshAccountDialog::host_key_confirmed()  // [SshAccountDialog.md#host-key-confirmation]

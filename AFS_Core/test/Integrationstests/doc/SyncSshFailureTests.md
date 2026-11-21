@@ -92,6 +92,25 @@ listens on is ServerUnreachable (SftpConnection.md#connect-refusal). Listing a d
 the second is an error with that reason and abandons the pass. The third case, a connect
 that runs into the timeout, needs an address that swallows packets and is not tested here.
 
+## another_key_than_the_servers
+
+The line of the server's own host key with one character of the key changed: the type still
+fits, the key does not, which is what a pinned key meets when the server was replaced or
+someone stands in between.
+
+## AServerThatShowsAnotherKeyThanThePinnedOneIsNotTrustedAndEndsTheItem
+
+An account that pins another key than the server shows: listing a directory through it is
+one error that names the untrusted server and the skipped rest, the pass is abandoned
+(CopyLog.md#reach), and a removal answers the same reason. The account carries a wrong
+password, and the error is not the refused login: the key is judged before anything is sent.
+
+## AnItemWhoseServerIsNotTrustedIsReportedEvenWithoutTheWarning
+
+One pass of the real Synchronize for an item that does not warn when its target is away: an
+untrusted server is no such absence, so the entry warns all the same and carries the reason
+(Synchronize.md#unreachable-reason).
+
 ## AnItemThatCannotBeReachedSaysWhy
 
 One pass of the real Synchronize for an item whose server name does not resolve: the entry

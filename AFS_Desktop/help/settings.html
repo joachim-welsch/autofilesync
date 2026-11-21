@@ -72,8 +72,14 @@ Quelle bei <b>Quelle nach dem Kopieren löschen</b> und das Ziel bei
 </table>
 
 <p>Im Feld <b>Papierkorb</b> steht das Verzeichnis dafür. Es sollte auf einem
-Datenträger mit genügend Platz liegen; AutoFileSync räumt es nicht selbsttätig
-auf.</p>
+Datenträger mit genügend Platz liegen;
+ohne die folgende Frist räumt AutoFileSync es nicht auf.</p>
+
+<p><a name="recyclebindays"></a>Das Feld <b>Gelöschte Dateien im Papierkorb behalten, Tage</b> begrenzt die
+Aufbewahrung: Dateien, die länger als die angegebene Zahl von Tagen im Papierkorb
+liegen, löscht AutoFileSync endgültig. Geprüft wird etwa einmal pro Stunde, solange
+die Synchronisation läuft. 0 (die Vorgabe) behält alles. Dateien, die Sie selbst in
+das Verzeichnis gelegt haben, bleiben unberührt.</p>
 
 <p>Bei Zielen über SSH wird unabhängig von dieser Einstellung endgültig
 gelöscht, siehe <a href="ssh.html">Über SSH synchronisieren</a>.</p>

@@ -192,6 +192,24 @@
     <ClInclude Include="$(LibDir)\include\ConfigSummary.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
+    <ClInclude Include="$(LibDir)\include\ItemStatus.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\Age.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\EncryptionKey.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\TargetEncryption.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\Generations.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\BinCleanup.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
     <ClInclude Include="$(LibDir)\..\Utilities\include\MountedDrives.h">
       <Filter>Utilities</Filter>
     </ClInclude>
@@ -247,6 +265,9 @@
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\SshHostKeyVerification.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\SshLogin.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\SshUnreachable.h">
@@ -422,6 +443,21 @@
     <ClCompile Include="ConfigSummaryTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="ItemStatusTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
+    <ClCompile Include="AgeTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
+    <ClCompile Include="TargetEncryptionTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
+    <ClCompile Include="GenerationsTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
+    <ClCompile Include="BinCleanupTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\test\MountedDrivesTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
@@ -566,6 +602,9 @@
     <ClCompile Include="SshHostKeyTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="SshLoginTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="SshConnectTimeoutTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
@@ -683,6 +722,24 @@
     <ClCompile Include="$(LibDir)\src\ConfigSummary.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\src\ItemStatus.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\Age.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\EncryptionKey.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\TargetEncryption.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\Generations.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\BinCleanup.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\MountedDrives.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
@@ -735,6 +792,9 @@
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshHostKeyVerification.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\SshLogin.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\StrUtil.cpp">

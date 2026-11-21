@@ -40,7 +40,7 @@ wstring enabled_options(const SyncItem& item)
 {
     const std::pair<bool, const char*> options[] = {
         {item.two_way_sync(), "option_two_way_sync"}, {item.father_son_principle(), "option_father_son_principle"},
-        {item.delete_in_target(), "option_delete_in_target"}, {item.backup_proof(), "option_backup_proof"},
+        {item.delete_in_target(), "option_delete_in_target"}, {item.encrypt_target(), "option_encrypt_target"}, {item.backup_proof(), "option_backup_proof"},
         {item.sync_empty_files(), "option_sync_empty_files"}, {item.del_aftercopy(), "option_delete_source_after_copy"},
         {item.copy_when_target_newer(), "option_copy_when_target_newer"}, {item.track_moves() && !item.two_way_sync(), "option_track_moves"},
         {item.two_way_sync() && item.conflict_copies(), "option_conflict_copies"}, {item.watch_changes(), "option_watch_changes"},
@@ -87,6 +87,8 @@ wstring describe_item(const SyncItem& item)  // [ConfigSummary.md#describe_item]
     parts.push_back(translate("compare_by") + L" " + compared_by(item));
     if (const wstring options = enabled_options(item); !options.empty())
         parts.push_back(translate("tab_options") + L": " + options);
+    if (item.father_son_principle() && item.max_generations() > 0)
+        parts.push_back(translate("config_summary_max_generations", {std::to_wstring(item.max_generations())}));
     if (item.symlink_mode() != SymlinkMode::FileContent)
         parts.push_back(translate("symlink_mode_label") + L": " + symlink_mode_to_str(item.symlink_mode()));
     parts.push_back(last_sync_text(item));

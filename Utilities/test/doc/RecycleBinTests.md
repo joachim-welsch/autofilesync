@@ -84,3 +84,9 @@ the same file goes in (RecycleBin.md#no-room).
 
 The bin on the file's own drive, said to be full: the file is renamed into the bin all the
 same, since that takes no room.
+
+## RemoveItemDeletesTheFileAndTheDirectoriesItLeavesEmpty
+
+The removed file takes its two emptied directories along and leaves the one that still holds
+a file. A missing item and a path out of the bin are refused, and removing the last item
+leaves the bin directory itself (RecycleBin.md#remove_item).

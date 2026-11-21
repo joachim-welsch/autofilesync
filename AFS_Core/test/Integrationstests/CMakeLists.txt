@@ -93,6 +93,11 @@ set(SOURCES
     SyncStateRunTests.cpp
     ChangeWatcherTests.cpp
     ConfigSummaryTests.cpp
+    ItemStatusTests.cpp
+    AgeTests.cpp
+    TargetEncryptionTests.cpp
+    GenerationsTests.cpp
+    BinCleanupTests.cpp
     SyncSshFileTests.cpp
     SyncSshDirTests.cpp
     SyncSshTreeTests.cpp
@@ -100,6 +105,7 @@ set(SOURCES
     SyncSshToSshTests.cpp
     SshPathEncodingTests.cpp
     SshHostKeyTests.cpp
+    SshLoginTests.cpp
     SshConnectTimeoutTests.cpp
     SshDirInspectorTests.cpp
     SshTest.cpp

@@ -98,8 +98,22 @@ enregistrent l'heure avec la même précision.</p>
         <tt>rapport.doc</tt> devient <tt>rapport.doc.bak.1</tt>, la fois
         suivante <tt>.bak.2</tt> et ainsi de suite. Les versions plus anciennes
         sont ainsi conservées. Notez que ces sauvegardes restent dans la cible et
-        occupent de la place – elles ne sont pas nettoyées
-        automatiquement.</td></tr>
+        occupent de la place – sans la
+        limite ci-dessous, elles ne sont pas nettoyées.</td></tr>
+
+<tr><td valign="top"><b>Versions antérieures conservées par fichier</b></td>
+    <td>Complète le principe des générations et limite le nombre de versions
+        gardées : avec 5, les cinq versions <tt>.bak</tt> les plus récentes de
+        chaque fichier restent ; la plus ancienne est supprimée définitivement dès
+        qu'une nouvelle est créée. 0 (valeur par défaut) les garde toutes. Les
+        numéros continuent de croître, le plus élevé est toujours la version la plus
+        récente. Le nettoyage a lieu quand un fichier est de nouveau remplacé et environ
+        une fois par heure dans toute la cible – une limite nouvellement fixée
+        réduit donc aussi les versions des fichiers qui ne changent plus.</td></tr>
+
+<tr><td valign="top"><b>Chiffrer la cible</b></td>
+    <td>Écrit les fichiers chiffrés dans la cible ; les noms et les dossiers restent
+        lisibles. Détails et limites <a href="#encrypt">plus bas</a>.</td></tr>
 
 <tr><td valign="top"><b>Supprimer aussi dans la cible les fichiers supprimés</b></td>
     <td>Un fichier qui n'existe plus que dans la cible y est supprimé – la cible
@@ -186,6 +200,32 @@ enregistrent l'heure avec la même précision.</p>
         système et ceux qui ne mènent nulle part sont toujours ignorés. Avec le
         type Fichier, il n'y a rien à choisir.</td></tr>
 </table>
+
+<h2><a name="encrypt"></a>Chiffrer la cible en détail</h2>
+
+<p>Avec <b>Chiffrer la cible</b>, AutoFileSync écrit chaque fichier chiffré dans la cible –
+sur un support, par SSH ou dans un stockage en nuage. Qui peut consulter la cible voit
+les noms de fichiers et de dossiers, les tailles et les dates, mais pas les contenus. La
+source reste inchangée.</p>
+
+<p>Les fichiers sont au format ouvert <i>age</i> et gardent leur nom. On les récupère par
+<b>Restaurer des fichiers</b> ou, sans AutoFileSync, avec le logiciel libre age, par
+exemple <tt>age -d -i autofilesync-age-key.txt -o lisible.doc rapport.doc</tt>.</p>
+
+<p>La clé est créée à la première activation et elle est affichée. <b>Conservez-en une
+copie ailleurs que sur cet ordinateur</b> – sans elle, personne ne peut lire les
+fichiers de la cible. Sous <b>Édition → Clé de chiffrement…</b>, on peut l'afficher de
+nouveau, l'enregistrer dans un fichier ou la saisir sur un nouvel ordinateur. Une clé
+sert à toutes les synchronisations chiffrées ; une clé saisie ne remplace pas la clé
+actuelle, elle s'y ajoute.</p>
+
+<p>Limites : le chiffrement ne fonctionne que dans un sens – la synchronisation
+bidirectionnelle et <b>Détecter les renommages et déplacements</b> sont verrouillées –,
+la source doit se trouver sur cet ordinateur et la comparaison se fait par date et
+taille. Pour une cible par SSH ou dans le nuage, chaque fichier est d'abord écrit comme
+copie chiffrée provisoire dans le dossier temporaire, qui doit pouvoir contenir le plus
+gros fichier. Si l'option est activée ou désactivée plus tard, le passage suivant
+remplace les fichiers de la cible par la version chiffrée ou lisible.</p>
 
 <h2><a name="twoway"></a>La synchronisation bidirectionnelle en détail</h2>
 

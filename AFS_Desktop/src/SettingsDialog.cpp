@@ -27,6 +27,7 @@
 using namespace AFS_Core;
 
 namespace {
+constexpr int MAX_RECYCLE_BIN_DAYS = 3650;  // [SettingsDialog.md#recycle_bin_days]
 int language_index(const std::string& code)  // [SettingsDialog.md#language_index]
 {
     const auto& languages = languages::LANGUAGES;
@@ -104,6 +105,7 @@ SettingsDialog::SettingsDialog(wxWindow* parent, wxWindowID id,
     recycle_bin_sizer->Add(recycle_bin_path_button_, wxSizerFlags().Border(wxLEFT, 2));
     recycle_bin_path_button_->Bind(wxEVT_BUTTON, &SettingsDialog::on_pick_recycle_bin_path, this);
     main_sizer->Add(recycle_bin_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
+    add_recycle_bin_days(main_sizer);
 
     wxSizer* button_sizer = CreateButtonSizer(wxOK | wxCANCEL);
     main_sizer->Add(button_sizer, 0, wxALIGN_RIGHT | wxBOTTOM, 5);
@@ -116,6 +118,16 @@ SettingsDialog::SettingsDialog(wxWindow* parent, wxWindowID id,
 
 SettingsDialog::~SettingsDialog()
 {}
+
+void SettingsDialog::add_recycle_bin_days(wxSizer* sizer)  // [SettingsDialog.md#recycle_bin_days]
+{
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    recycle_bin_days_label_ = new wxStaticText(this, wxID_STATIC, translation::translate("recycle_bin_days"));
+    row->Add(recycle_bin_days_label_, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+    recycle_bin_days_spin_ = new wxSpinCtrl(this, ID_RECYCLEBIN_DAYS_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_RECYCLE_BIN_DAYS, 0);
+    row->Add(recycle_bin_days_spin_);
+    sizer->Add(row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
+}
 
 void SettingsDialog::add_language_choice(wxSizer* sizer)
 {
@@ -141,6 +153,7 @@ bool SettingsDialog::TransferDataToWindow()
     message_box_info_check_->SetValue(s.show_infos());
     recycle_bin_path_box_->SetValue(RecycleBin::instance().bin_path().wstring());
     delete_mode_radio_->SetSelection(s.delete_mode() == DeleteMode::Permanent ? 1 : 0);
+    recycle_bin_days_spin_->SetValue(s.recycle_bin_days());
     language_choice_->SetSelection(language_index(s.language()));
     enable_recycle_bin_path();
     return true;
@@ -151,6 +164,8 @@ void SettingsDialog::enable_recycle_bin_path()  // [SettingsDialog.md#enable_rec
     const bool uses_bin = delete_mode_radio_->GetSelection() == 0;
     recycle_bin_path_box_->Enable(uses_bin);
     recycle_bin_path_button_->Enable(uses_bin);
+    recycle_bin_days_label_->Enable(uses_bin);
+    recycle_bin_days_spin_->Enable(uses_bin);
 }
 
 void SettingsDialog::on_delete_mode_changed(wxCommandEvent&)
@@ -203,6 +218,10 @@ bool SettingsDialog::TransferDataFromWindow()
     const DeleteMode delete_mode = delete_mode_radio_->GetSelection() == 1 ? DeleteMode::Permanent : DeleteMode::RecycleBin;
     if (s.delete_mode() != delete_mode) {
         s.delete_mode(delete_mode);
+        changed = true;
+    }
+    if (s.recycle_bin_days() != recycle_bin_days_spin_->GetValue()) {
+        s.recycle_bin_days(static_cast<uint16_t>(recycle_bin_days_spin_->GetValue()));
         changed = true;
     }
     const std::wstring recycle_bin_path = recycle_bin_path_box_->GetValue().ToStdWstring();

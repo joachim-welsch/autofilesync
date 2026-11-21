@@ -35,6 +35,7 @@ public:
     GridWindow() {}
     std::wstring get_selected() const;
     void update();
+    void refresh_status();
 
     void on_context_menu(wxContextMenuEvent& event);
     void on_size(wxSizeEvent& event);

@@ -25,18 +25,16 @@
 
 class ListCtrl: public wxListCtrl {
 public:
-    ListCtrl(wxWindow* parent,
-        const wxWindowID id,
-        const wxPoint& pos,
-        const wxSize& size,
-        long style)
-        : wxListCtrl(parent, id, pos, size, style)
-    {}
-
+    ListCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, const wxSize& size, long style);
     void add_data_items();
     std::wstring get_selected() const;
     void update();
+    void refresh_status();  // [ListCtrl.md#refresh_status]
+    static constexpr int NAME_COLUMN = 0;
+    static constexpr int STATUS_COLUMN = 1;
 private:
+    bool show_status(long row);
+    void fit_columns();  // [ListCtrl.md#fit_columns]
     void on_double_click(wxMouseEvent& evt);
     wxDECLARE_EVENT_TABLE();
 };

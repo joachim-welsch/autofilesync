@@ -18,6 +18,9 @@
  */
 #include "pch.h"
 #include "SyncFile.h"
+#include "Generations.h"
+#include "Age.h"
+#include "TargetEncryption.h"
 #include <filesystem>
 #include <fstream>
 #include <mutex>
@@ -134,19 +137,10 @@ void report_kept_instead_of_deleted(const wstring& source, const wstring& destin
 std::atomic<int> wait_for_updated_filetime_call_count{0};  // [SyncFile.md#wait_for_updated_filetime_call_count]
 #endif
 
-static wstring first_free_generation(const wstring& dest_filename, const auto& exists)  // [SyncFile.md#move_file_to_backup]
-{
-    for (int i = 1;; ++i) {
-        const wstring candidate = dest_filename + FATHER_SON_SUFFIX + std::to_wstring(i);
-        if (!exists(candidate))
-            return candidate;
-    }
-}
-
-static void move_file_to_backup(const wstring& dest_filename)  // [SyncFile.md#move_file_to_backup]
+static void move_file_to_backup(const wstring& dest_filename, uint16_t max_generations)  // [SyncFile.md#move_file_to_backup]
 {
     log_debug(L"move_file_to_backup: " + dest_filename);
-    const wstring new_dest_filename = first_free_generation(dest_filename, file_exists);
+    const wstring new_dest_filename = generations::next(dest_filename, false);
     try {
         fs::rename(dest_filename, new_dest_filename);
     }
@@ -154,21 +148,20 @@ static void move_file_to_backup(const wstring& dest_filename)  // [SyncFile.md#m
         throw SyncException(translation::translate("rename_error",
             {string_to_wstring(err.what()), dest_filename, new_dest_filename}));
     }
+    generations::prune(dest_filename, false, max_generations);  // [Generations.md#prune]
 }
 
-static void move_remote_file_to_backup(const wstring& dest_filename)  // [SyncFile.md#remote-father-son]
+static void move_remote_file_to_backup(const wstring& dest_filename, uint16_t max_generations)  // [SyncFile.md#remote-father-son]
 {
     log_debug(L"move_remote_file_to_backup: " + dest_filename);
-    const std::size_t name_begin = dest_filename.find_last_of(L"/\\") + 1;
-    std::set<wstring> siblings;
-    for (const SshDirEntry& entry : ssh_list_dir(dest_filename.substr(0, name_begin)))
-        siblings.insert(entry.name);
-    if (!siblings.contains(dest_filename.substr(name_begin)))
+    const generations::Names siblings = generations::siblings(dest_filename, true);
+    if (!siblings.contains(dest_filename.substr(dest_filename.find_last_of(L"/\\") + 1)))
         return;
-    const wstring new_dest_filename = first_free_generation(dest_filename, [&](const wstring& candidate) { return siblings.contains(candidate.substr(name_begin)); });
+    const wstring new_dest_filename = generations::next(dest_filename, siblings);
     if (!ssh_rename(dest_filename, new_dest_filename))
         throw SyncException(translation::translate("rename_error",
             {translation::translate("remote_rename_error"), dest_filename, new_dest_filename}));
+    generations::prune(dest_filename, true, max_generations);  // [Generations.md#prune]
 }
 
 static void transfer_filename(const wstring& source, wstring& dest)
@@ -258,6 +251,14 @@ static CopyResult write_failed(const wstring& file, CopyFailure& failure)  // [S
     return CopyResult::Error;
 }
 
+static CopyResult create_failed(const wstring& file, CopyFailure& failure)  // [SyncFile.md#copy-failure-reason]
+{
+    const std::error_code ec = fsu::last_stream_error();
+    const fsu::FileInfoResult reason = fsu::reason_for_create_failure(ec, file);
+    failure = {reason, (reason == fsu::FileInfoResult::InvalidFileName ? fsu::make_error_message(reason) : fsu::failure_text(ec)) + L": " + file};
+    return CopyResult::Error;
+}
+
 static CopyResult copy_local_file(const wstring& src, const wstring& dest, CopyFailure& failure)  // [SyncFile.md#copy_local_file]
 {
     std::ifstream in(fs::path(src), std::ios::binary);
@@ -265,7 +266,7 @@ static CopyResult copy_local_file(const wstring& src, const wstring& dest, CopyF
         return read_failed(src, failure);
     std::ofstream out(fs::path(dest), std::ios::binary | std::ios::trunc);
     if (!out)
-        return write_failed(dest, failure);
+        return create_failed(dest, failure);
     std::vector<char> block(COPY_BLOCK_BYTES);
     uint64_t copied = 0;
     while (in.read(block.data(), static_cast<std::streamsize>(block.size())) || in.gcount() > 0) {
@@ -294,11 +295,55 @@ static CopyResult copy_normal_file(const wstring& src, const wstring& dest, Copy
     return copy_local_file(src, dest, failure);
 }
 
+static CopyResult encryption_outcome(age::Result result, const wstring& src, const wstring& dest, CopyFailure& failure)  // [SyncFile.md#encrypted-copy]
+{
+    switch (result) {
+    case age::Result::OK: return CopyResult::OK;
+    case age::Result::Stopped: return CopyResult::Stopped;
+    case age::Result::ReadFailed: return read_failed(src, failure);
+    case age::Result::WriteFailed: return write_failed(dest, failure);
+    default: break;
+    }
+    failure = {fsu::FileInfoResult::UnknownError, target_encryption::message(result) + L": " + src};
+    return CopyResult::Error;
+}
+
+static CopyResult encrypt_local_file(const wstring& src, const wstring& dest, CopyFailure& failure)
+{
+    const age::Progress progress = [](uint64_t done) {
+        Synchronize::report_copied_bytes(done);
+        return !Synchronize::stopping();
+    };
+    return encryption_outcome(target_encryption::encrypt_file(fs::path(src), fs::path(dest), progress), src, dest, failure);
+}
+
+static void take_time_and_rights(const fs::path& from, const fs::path& to)  // [SyncFile.md#encrypted-copy]
+{
+    std::error_code ec;
+    fs::permissions(to, fs::status(from, ec).permissions(), ec);
+    fs::last_write_time(to, fs::last_write_time(from, ec), ec);
+}
+
+static CopyResult copy_encrypted_file(const wstring& src, const wstring& dest, CopyFailure& failure)  // [SyncFile.md#encrypted-copy]
+{
+    if (!get_account_from_path(dest).has_value())
+        return encrypt_local_file(src, dest, failure);
+    const fs::path scratch = target_encryption::scratch_file();
+    CopyResult result = encrypt_local_file(src, scratch.wstring(), failure);
+    if (result == CopyResult::OK) {
+        take_time_and_rights(fs::path(src), scratch);
+        result = copy_fs_to_ssh(scratch.wstring(), dest);
+    }
+    std::error_code ec;
+    fs::remove(scratch, ec);
+    return result;
+}
+
 CopyResult SyncFile::core_copy_function(const wstring& src, const wstring& dest)
 {
     copy_failure_ = {};
     ssh_take_failure_reason();  // [SyncFile.md#remote-copy-failure-reason] what an earlier call left is not this copy's
-    const CopyResult result = copy_normal_file(src, dest, copy_failure_);
+    const CopyResult result = sync_item_.encrypt_target() ? copy_encrypted_file(src, dest, copy_failure_) : copy_normal_file(src, dest, copy_failure_);
     if (result != CopyResult::Error || copy_failure_.reason != fsu::FileInfoResult::OK)
         return result;
     const fsu::FileInfoResult told = ssh_take_failure_reason();
@@ -403,7 +448,7 @@ bool SyncFile::space_short(const wstring& file, uint64_t needed) const  // [Sync
 
 bool SyncFile::copy_refused(const wstring& src, const wstring& dest, uint64_t size) const  // [SyncFile.md#refused]
 {
-    return read_refused(src) || space_short(dest, size);
+    return read_refused(src) || space_short(dest, sync_item_.encrypt_target() ? age::encrypted_size(size) : size);
 }
 
 void SyncFile::report_failed_copy(const wstring& src, const wstring& dest) const  // [SyncFile.md#copy-failure-reason]
@@ -462,14 +507,26 @@ fsu::FileInfoResult SyncFile::copy_fault(const wstring& src, const wstring& dest
     const bool dest_remote = get_account_from_path(dest).has_value();
     if (read && !same_state(read, observe_file(src, src_remote)))
         return fsu::FileInfoResult::SourceFileChanged;
+    const bool encrypted = sync_item_.encrypt_target();
     if (src_remote || dest_remote) {
         const std::optional<ObservedFile> written = observe_file(dest, dest_remote);
-        return !read || (written && written->size == read->size) ? fsu::FileInfoResult::OK : fsu::FileInfoResult::FileSizeMismatch;
+        const bool whole = written && written->size == (encrypted && read ? age::encrypted_size(read->size) : read ? read->size : 0);
+        return !read || whole ? fsu::FileInfoResult::OK : fsu::FileInfoResult::FileSizeMismatch;
     }
+    if (encrypted)
+        return encrypted_copy_fault(src, dest);
     if (files_equal(src, dest))
         return fsu::FileInfoResult::OK;
     std::error_code ec;
     return fs::file_size(src, ec) != fs::file_size(dest, ec) ? fsu::FileInfoResult::FileSizeMismatch : fsu::FileInfoResult::ChecksumMismatch;
+}
+
+fsu::FileInfoResult SyncFile::encrypted_copy_fault(const wstring& src, const wstring& dest) const  // [SyncFile.md#encrypted-copy-verified]
+{
+    std::error_code ec;
+    if (fs::file_size(dest, ec) != age::encrypted_size(fs::file_size(src, ec)) || ec)
+        return fsu::FileInfoResult::FileSizeMismatch;
+    return target_encryption::holds(fs::path(dest), fs::path(src)).value_or(true) ? fsu::FileInfoResult::OK : fsu::FileInfoResult::ChecksumMismatch;
 }
 
 bool SyncFile::save_copy_file(const wstring& src, const wstring& dest)
@@ -518,7 +575,7 @@ void SyncFile::pre_copy(const wstring& dest)  // [SyncFile.md#pre_copy]
 {
     if (get_account_from_path(dest).has_value()) {
         if (sync_item_.father_son_principle())
-            move_remote_file_to_backup(dest);
+            move_remote_file_to_backup(dest, sync_item_.max_generations());
         return;
     }
     if (!file_exists(dest))
@@ -527,7 +584,7 @@ void SyncFile::pre_copy(const wstring& dest)  // [SyncFile.md#pre_copy]
     if (refusal != fsu::FileInfoResult::OK)
         log_error(attribute_message(dest, refusal));
     if (sync_item_.father_son_principle())
-        move_file_to_backup(dest);
+        move_file_to_backup(dest, sync_item_.max_generations());
 }
 
 std::optional<PlannedAction> SyncFile::decide(const FileDifference& fd) const  // [SyncFile.md#decide]
@@ -952,7 +1009,7 @@ void SyncFile::operator()()
             state_->seen(state_key_);
         if (leads_nowhere(source, ssh_source()) || leads_nowhere(destination, ssh_dest()))
             return;
-        FileDifference fd(source, destination, sync_item_.compare_items(), ssh_, sync_item_.two_way_sync(), file_base());
+        FileDifference fd(source, destination, sync_item_.compare_items(), ssh_, sync_item_.two_way_sync(), file_base(), sync_item_.encrypt_target());
         const auto filesize = fd();
         sync_difference(fd, source, destination, filesize);
     } catch (const std::exception& ex) {

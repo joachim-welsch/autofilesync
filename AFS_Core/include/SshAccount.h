@@ -31,6 +31,7 @@ class SshAccount {
     std::string password_;
     uint16_t port_ = 22;
     std::string host_key_;  // [SshAccount.md#host_key_]
+    std::string key_file_;  // [SshAccount.md#key_file_]
     std::string sealed_password_;  // [SshAccount.md#sealed_password_]
     std::string url_;  // [SshAccount.md#url_]
     CloudDrive cloud_drive_ = CloudDrive::None;  // [SshAccount.md#cloud_drive_]
@@ -43,6 +44,7 @@ public:
     const std::string& password() const;
     uint16_t port() const { return port_; }
     const std::string& host_key() const { return host_key_; }
+    const std::string& key_file() const { return key_file_; }
     const std::string& sealed_password() const { return sealed_password_; }
     const std::string& url() const { return url_; }
     bool webdav() const { return !url_.empty() && cloud_drive_ == CloudDrive::None; }  // [SshAccount.md#url_]
@@ -58,6 +60,7 @@ public:
     void set_password(const std::string& password);
     void set_port(uint16_t port) { port_ = port; }
     void set_host_key(const std::string& key) { host_key_ = key; }
+    void set_key_file(const std::string& file) { key_file_ = file; }
     void set_sealed_password(const std::string& ciphertext) { sealed_password_ = ciphertext; }
     void set_url(const std::string& url) { url_ = url; }
     void set_google_drive(bool on) { set_cloud_drive(CloudDrive::GoogleDrive, on); }

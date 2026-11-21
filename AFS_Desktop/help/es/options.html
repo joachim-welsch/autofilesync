@@ -98,8 +98,23 @@ ambos lados guardan la hora con la misma precisión.</p>
         cambia el nombre: <tt>informe.doc</tt> pasa a ser
         <tt>informe.doc.bak.1</tt>, la siguiente vez <tt>.bak.2</tt> y así
         sucesivamente. Así se conservan las versiones anteriores. Tenga en cuenta
-        que estas copias se quedan en el destino y ocupan espacio – no se limpian
-        automáticamente.</td></tr>
+        que estas copias se quedan en el destino y ocupan espacio – sin el
+        límite siguiente no se limpian.</td></tr>
+
+<tr><td valign="top"><b>Versiones anteriores que se conservan por archivo</b></td>
+    <td>Pertenece al principio de generaciones y limita cuántas versiones se
+        guardan: con 5 se conservan las cinco versiones <tt>.bak</tt> más recientes
+        de cada archivo; la más antigua se elimina definitivamente en cuanto se crea
+        una nueva. 0 (el valor predeterminado) las conserva todas. Los números
+        siguen contando, el más alto es siempre la versión más reciente. La
+        limpieza se hace cuando un archivo vuelve a ser reemplazado y aproximadamente
+        una vez por hora en todo el destino; un límite recién fijado recorta así
+        también las versiones de archivos que ya no cambian.</td></tr>
+
+<tr><td valign="top"><b>Cifrar el destino</b></td>
+    <td>Escribe los archivos cifrados en el destino; los nombres y las carpetas siguen
+        siendo legibles. Los detalles y las limitaciones están <a href="#encrypt">más
+        abajo</a>.</td></tr>
 
 <tr><td valign="top"><b>Eliminar también en el destino los archivos eliminados</b></td>
     <td>Un archivo que ya solo existe en el destino se elimina allí – el destino
@@ -183,6 +198,31 @@ ambos lados guardan la hora con la misma precisión.</p>
         llevan a ninguna parte se omiten siempre. Con el tipo Archivo no hay nada
         que elegir.</td></tr>
 </table>
+
+<h2><a name="encrypt"></a>Cifrar el destino en detalle</h2>
+
+<p>Con <b>Cifrar el destino</b>, AutoFileSync escribe cada archivo cifrado en el destino:
+en una unidad, por SSH o en un almacenamiento en la nube. Quien pueda ver el destino ve
+nombres de archivos y carpetas, tamaños y fechas, pero no el contenido. El origen no
+cambia.</p>
+
+<p>Los archivos están en el formato abierto <i>age</i> y conservan su nombre. Se recuperan
+con <b>Restaurar archivos</b> o, sin AutoFileSync, con el programa libre age, por
+ejemplo <tt>age -d -i autofilesync-age-key.txt -o legible.doc informe.doc</tt>.</p>
+
+<p>La clave se crea al activar la opción por primera vez y se muestra. <b>Guarde una copia
+fuera de este equipo</b>: sin ella nadie puede leer los archivos del destino. En
+<b>Editar → Clave de cifrado…</b> se puede volver a mostrar, guardar en un archivo o
+introducir en un equipo nuevo. Una clave sirve para todas las sincronizaciones cifradas;
+una clave introducida no sustituye a la actual, sino que se añade.</p>
+
+<p>Limitaciones: solo se cifra en una dirección –la sincronización bidireccional y
+<b>Detectar cambios de nombre y movimientos</b> quedan bloqueadas–, el origen debe estar
+en este equipo y se compara por fecha y tamaño. Para un destino por SSH o en la nube,
+cada archivo se escribe primero como copia cifrada temporal en la carpeta temporal, que
+necesita espacio para el archivo más grande. Si la opción se activa o desactiva más
+tarde, la siguiente pasada sustituye los archivos del destino por la versión cifrada o
+legible.</p>
 
 <h2><a name="twoway"></a>La sincronización bidireccional en detalle</h2>
 

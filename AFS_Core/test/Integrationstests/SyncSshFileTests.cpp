@@ -17,6 +17,12 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
+#include "Generations.h"
+#include "Age.h"
+#include "EncryptionKey.h"
+#include "FileTime.h"
+#include <sstream>
+#include <atomic>
 #include "SshFileInspector.h"
 #include "SftpConnection.h"
 #include "SshAccount.h"
@@ -558,6 +564,82 @@ TEST_F(SyncSshFlagTest, MoveLeavesTheSshSourceInPlace)  // [SyncSshFileTests.md#
 
     EXPECT_EQ(tu::read_text_file(target), "Inhalt");
     EXPECT_TRUE(ssh_exists(remote(source))) << "eine SSH-Quelle wird nicht geloescht - das Verschieben endet als Kopie";
+}
+
+TEST_F(SyncSshFlagTest, FatherSonWithALimitKeepsTheNewestGenerationsOnTheSshTarget)  // [SyncSshFileTests.md#FatherSonWithALimitKeepsTheNewestGenerationsOnTheSshTarget]
+{
+    const std::filesystem::path source = local_dir_ / "daten.txt";
+    const std::filesystem::path target = shared_dir_ / "daten.txt";
+    SyncItem si;
+    si.sync_cycle(0);
+    si.sync_item_type(SyncItemType::File);
+    si.source(source.wstring());
+    si.target(remote(target));
+    si.father_son_principle(true);
+    si.max_generations(1);
+    int age = 40;
+    for (const char* content : {"Urgrossvater", "Grossvater", "Vater", "Sohn"}) {
+        tu::write_text_file(source, content, std::chrono::seconds(age -= 10));
+        ASSERT_EQ(tu::run_sync(si), 1u) << content;
+    }
+
+    EXPECT_EQ(tu::read_text_file(target), "Sohn");
+    EXPECT_EQ(tu::read_text_file(target.string() + ".bak.3"), "Vater");
+    EXPECT_FALSE(std::filesystem::exists(target.string() + ".bak.1"));
+    EXPECT_FALSE(std::filesystem::exists(target.string() + ".bak.2"));
+}
+
+TEST_F(SyncSshFlagTest, AnEncryptedFileReachesTheServerAsAnAgeFileAndIsNotSentTwice)  // [SyncSshFileTests.md#AnEncryptedFileReachesTheServerAsAnAgeFileAndIsNotSentTwice]
+{
+    std::filesystem::remove(encryption_key::identity_file());
+    ASSERT_TRUE(encryption_key::create());
+    const std::filesystem::path source = local_dir_ / "brief.txt";
+    const std::filesystem::path target = shared_dir_ / "brief.txt";
+    tu::write_text_file(source, "streng geheim", std::chrono::seconds(3600));
+    SyncItem si;
+    si.sync_cycle(0);
+    si.sync_item_type(SyncItemType::File);
+    si.source(source.wstring());
+    si.target(remote(target));
+    si.encrypt_target(true);
+
+    EXPECT_EQ(tu::run_sync(si), 1u);
+
+    const std::string sent = tu::read_text_file(target);
+    EXPECT_TRUE(sent.starts_with("age-encryption.org/v1\n")) << sent.substr(0, 30);
+    EXPECT_EQ(sent.find("geheim"), std::string::npos);
+    EXPECT_EQ(sent.size(), age::encrypted_size(13));
+    std::istringstream in(sent);
+    std::ostringstream out;
+    EXPECT_EQ(age::decrypt(in, out, *encryption_key::identity()), age::Result::OK);
+    EXPECT_EQ(out.str(), "streng geheim");
+    EXPECT_EQ(file_time::to_time_t(std::filesystem::last_write_time(target)), file_time::to_time_t(std::filesystem::last_write_time(source))) << "the time is the source's, not that of the encrypted scratch copy";
+    EXPECT_EQ(tu::run_sync(si), 0u);
+    Config::instance().settings().encryption_recipient("");
+    std::filesystem::remove(encryption_key::identity_file());
+}
+
+TEST_F(SyncSshFlagTest, TheWholeSshTargetIsTrimmedToTheLimit)  // [SyncSshFileTests.md#TheWholeSshTargetIsTrimmedToTheLimit]
+{
+    for (const char* name : {"a.txt", "a.txt.bak.1", "a.txt.bak.2", "a.txt.bak.3", "sub/b.txt.bak.1", "sub/b.txt.bak.2", "fremd.bak.x"})
+        tu::write_text_file(shared_dir_ / name, name);
+    std::filesystem::permissions(shared_dir_ / "sub", std::filesystem::perms::all);  // the SSH test user removes files in it
+    SyncItem si;
+    si.sync_item_type(SyncItemType::Tree);
+    si.source(local_dir_.wstring());
+    si.target(remote(shared_dir_));
+    si.father_son_principle(true);
+    si.max_generations(1);
+    const std::atomic<bool> stop{false};
+
+    EXPECT_EQ(generations::prune_target(si, stop), 3u);
+
+    EXPECT_TRUE(std::filesystem::exists(shared_dir_ / "a.txt.bak.3"));
+    EXPECT_FALSE(std::filesystem::exists(shared_dir_ / "a.txt.bak.2"));
+    EXPECT_FALSE(std::filesystem::exists(shared_dir_ / "a.txt.bak.1"));
+    EXPECT_TRUE(std::filesystem::exists(shared_dir_ / "sub" / "b.txt.bak.2"));
+    EXPECT_FALSE(std::filesystem::exists(shared_dir_ / "sub" / "b.txt.bak.1"));
+    EXPECT_TRUE(std::filesystem::exists(shared_dir_ / "fremd.bak.x"));
 }
 
 TEST_F(SyncSshFlagTest, FatherSonKeepsEveryGenerationOnTheSshTarget)  // [SyncSshFileTests.md#FatherSonKeepsEveryGenerationOnTheSshTarget]

@@ -189,6 +189,29 @@ TEST_F(CopyFailureTest, NewFileThatCannotBeWrittenLeavesNoHalfFile)  // [CopyFai
     EXPECT_FALSE(fs::exists(target_dir_ / "a.bin")) << "eine halbe Datei wuerde beim naechsten Lauf als vollstaendig gelten";
 }
 
+TEST_F(CopyFailureTest, AFileThePlaceCannotHoldIsNamedSoAndTheNextFileIsCopied)  // [CopyFailureTests.md#AFileThePlaceCannotHoldIsNamedSoAndTheNextFileIsCopied]
+{
+    tu::write_large_file(source_dir_ / "gross.bin", 3 * MEBIBYTE);
+    tu::write_text_file(source_dir_ / "klein.txt", "passt");
+    SyncItem si = two_way_dir_item();
+    si.two_way_sync(false);
+    const tu::ScopedLog small_log(root_ / "copy_failure.log");  // [CopyFailureTests.md#log-below-the-limit]
+    Outcome outcome;
+    {
+        const FileSizeLimit largest_file(MEBIBYTE);
+        outcome = run(si);
+    }
+
+    EXPECT_EQ(outcome.copies, 1u);
+    ASSERT_EQ(outcome.report.errors().size(), 1u);
+    const std::wstring& error = outcome.report.errors().front();
+    EXPECT_NE(error.find(fsu::make_error_message(fsu::FileInfoResult::FileTooLarge)), std::wstring::npos) << error;
+    EXPECT_EQ(error.find(fsu::make_error_message(fsu::FileInfoResult::DiskFull)), std::wstring::npos) << "Platz schaffen hilft hier nicht: " << error;
+    EXPECT_NE(error.find((target_dir_ / "gross.bin").wstring()), std::wstring::npos) << error;
+    EXPECT_EQ(tu::read_text_file(target_dir_ / "klein.txt"), "passt");
+    EXPECT_FALSE(fs::exists(target_dir_ / "gross.bin")) << "eine halbe Datei wuerde beim naechsten Lauf als vollstaendig gelten";
+}
+
 TEST_F(CopyFailureTest, SourceChangedDuringTheCopyRestoresTheOldTarget)  // [CopyFailureTests.md#SourceChangedDuringTheCopyRestoresTheOldTarget]
 {
     tu::write_large_file(source_dir_ / "a.bin", 16 * MEBIBYTE);

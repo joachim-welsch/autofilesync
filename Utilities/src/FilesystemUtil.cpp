@@ -22,6 +22,7 @@
 #include "MountedDrives.h"
 #include "Translation.h"
 #include <StrUtil.h>
+#include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
@@ -29,6 +30,7 @@
 #include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #ifdef _MACOS
     #include <sys/param.h>
     #include <sys/mount.h>
@@ -165,6 +167,16 @@ wstring make_error_message(FileInfoResult result)  // [FilesystemUtil.md#make_er
         return translation::translate("checksum_mismatch");
     case FileInfoResult::UnsupportedOperation:
         return translation::translate("unsupported_operation");
+    case FileInfoResult::ServerNotTrusted:
+        return translation::translate("server_not_trusted");
+    case FileInfoResult::InvalidFileName:
+        return translation::translate("file_name_invalid");
+    case FileInfoResult::PathTooLong:
+        return translation::translate("path_too_long");
+    case FileInfoResult::FileTooLarge:
+        return translation::translate("file_too_large");
+    case FileInfoResult::DeviceError:
+        return translation::translate("device_error");
     case FileInfoResult::OK:
     case FileInfoResult::UnknownError:
         break;
@@ -202,6 +214,34 @@ static bool read_only_error(const std::error_code& ec)  // [FilesystemUtil.md#re
     return ec == std::errc::read_only_file_system;
 }
 
+#ifdef WIN32
+static bool system_error_among(const std::error_code& ec, std::initializer_list<int> codes)
+{
+    return ec.category() == std::system_category() && std::ranges::find(codes, ec.value()) != codes.end();
+}
+#endif
+
+static FileInfoResult reason_of_name_size_or_device(const std::error_code& ec)  // [FilesystemUtil.md#name-size-device]
+{
+#ifdef WIN32
+    if (system_error_among(ec, {ERROR_INVALID_NAME}))
+        return FileInfoResult::InvalidFileName;
+    if (system_error_among(ec, {ERROR_FILENAME_EXCED_RANGE}))
+        return FileInfoResult::PathTooLong;
+    if (system_error_among(ec, {ERROR_FILE_TOO_LARGE}))
+        return FileInfoResult::FileTooLarge;
+    if (system_error_among(ec, {ERROR_CRC, ERROR_IO_DEVICE, ERROR_READ_FAULT, ERROR_WRITE_FAULT}))
+        return FileInfoResult::DeviceError;
+#endif
+    if (ec == std::errc::illegal_byte_sequence)
+        return FileInfoResult::InvalidFileName;
+    if (ec == std::errc::filename_too_long)
+        return FileInfoResult::PathTooLong;
+    if (ec == std::errc::file_too_large)
+        return FileInfoResult::FileTooLarge;
+    return ec == std::errc::io_error ? FileInfoResult::DeviceError : FileInfoResult::OK;
+}
+
 FileInfoResult reason_for_failure(const std::error_code& ec)  // [FilesystemUtil.md#reason_for_failure]
 {
     if (lock_error(ec))
@@ -210,6 +250,8 @@ FileInfoResult reason_for_failure(const std::error_code& ec)  // [FilesystemUtil
         return FileInfoResult::ReadOnlyFilesystem;
     if (space_error(ec))
         return FileInfoResult::DiskFull;
+    if (const FileInfoResult named = reason_of_name_size_or_device(ec); named != FileInfoResult::OK)  // [FilesystemUtil.md#name-size-device] the system's own codes before the portable ones
+        return named;
     if (ec == std::errc::permission_denied)
         return FileInfoResult::PermissionDenied;
     if (ec == std::errc::not_supported || ec == std::errc::operation_not_supported || ec == std::errc::function_not_supported)  // [FilesystemUtil.md#unsupported]
@@ -221,6 +263,19 @@ FileInfoResult reason_for_write_failure(const std::error_code& ec)  // [Filesyst
 {
     const FileInfoResult reason = reason_for_failure(ec);
     return reason == FileInfoResult::ErrorReadFileInfo ? FileInfoResult::ErrorWriteFileInfo : reason;
+}
+
+static bool taken_by_every_filesystem(const std::wstring& name)  // [FilesystemUtil.md#reason_for_create_failure]
+{
+    constexpr std::wstring_view REFUSED_BY_SOME = L"<>:\"\\|?*";
+    const bool plain = std::ranges::none_of(name, [&](wchar_t c) { return c < L' ' || REFUSED_BY_SOME.find(c) != std::wstring_view::npos; });
+    return plain && !name.empty() && name.back() != L'.' && name.back() != L' ';
+}
+
+FileInfoResult reason_for_create_failure(const std::error_code& ec, const fs::path& created)  // [FilesystemUtil.md#reason_for_create_failure]
+{
+    const bool name_refused = ec == std::errc::invalid_argument && !taken_by_every_filesystem(created.filename().wstring());
+    return name_refused ? FileInfoResult::InvalidFileName : reason_for_write_failure(ec);
 }
 
 std::wstring failure_text(const std::error_code& ec)  // [FilesystemUtil.md#failure_text]
@@ -238,10 +293,10 @@ FileInfoResult create_directory_refusal(const fs::path& directory, std::error_co
         return FileInfoResult::OK;
     if (!ec)
         ec = std::make_error_code(std::errc::not_a_directory);
-    const FileInfoResult reason = reason_for_failure(ec);
-    const bool told = reason == FileInfoResult::PermissionDenied || reason == FileInfoResult::FileLocked || reason == FileInfoResult::DiskFull
-        || reason == FileInfoResult::ReadOnlyFilesystem;
-    return told ? reason : FileInfoResult::CannotCreateDirectory;
+    const FileInfoResult reason = reason_for_create_failure(ec, directory);
+    constexpr FileInfoResult TOLD[] = {FileInfoResult::PermissionDenied, FileInfoResult::FileLocked, FileInfoResult::DiskFull, FileInfoResult::ReadOnlyFilesystem,
+        FileInfoResult::InvalidFileName, FileInfoResult::PathTooLong, FileInfoResult::DeviceError};
+    return std::ranges::find(TOLD, reason) != std::end(TOLD) ? reason : FileInfoResult::CannotCreateDirectory;
 }
 
 #ifdef _TEST

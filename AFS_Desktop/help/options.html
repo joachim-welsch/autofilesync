@@ -95,8 +95,21 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
         AutoFileSync sie um: aus <tt>bericht.doc</tt> wird
         <tt>bericht.doc.bak.1</tt>, beim nächsten Mal <tt>.bak.2</tt> und so
         fort. Ältere Stände bleiben damit erhalten. Beachten Sie, dass die
-        Sicherungen im Ziel liegen bleiben und Platz belegen – sie werden nicht
-        automatisch aufgeräumt.</td></tr>
+        Sicherungen im Ziel liegen bleiben und Platz belegen – ohne
+        die folgende Grenze werden sie nicht aufgeräumt.</td></tr>
+
+<tr><td valign="top"><b>Ältere Stände je Datei behalten</b></td>
+    <td>Gehört zum Generationenprinzip und begrenzt, wie viele Stände aufgehoben
+        werden: Mit 5 bleiben je Datei die fünf jüngsten <tt>.bak</tt>-Stände; der
+        älteste wird endgültig gelöscht, sobald ein neuer entsteht. 0 (die Vorgabe)
+        behält alle. Die Nummern zählen weiter, die höchste ist immer der jüngste
+        Stand. Aufgeräumt wird, wenn eine Datei erneut ersetzt wird, und
+        etwa einmal pro Stunde im ganzen Ziel – eine neu gesetzte Grenze kürzt
+        also auch die Stände von Dateien, die sich nicht mehr ändern.</td></tr>
+
+<tr><td valign="top"><b>Ziel verschlüsseln</b></td>
+    <td>Schreibt die Dateien verschlüsselt ins Ziel; Namen und Ordner bleiben lesbar.
+        Einzelheiten und Einschränkungen stehen <a href="#encrypt">weiter unten</a>.</td></tr>
 
 <tr><td valign="top"><b>Gelöschte Dateien im Ziel ebenfalls löschen</b></td>
     <td>Eine Datei, die es nur noch im Ziel gibt, wird dort gelöscht – das Ziel
@@ -179,6 +192,33 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
         Links in Systemverzeichnisse und Links ins Leere werden in jeder
         Einstellung übersprungen. Beim Typ Datei gibt es nichts zu wählen.</td></tr>
 </table>
+
+<h2><a name="encrypt"></a>Ziel verschlüsseln im Einzelnen</h2>
+
+<p>Mit <b>Ziel verschlüsseln</b> schreibt AutoFileSync jede Datei verschlüsselt ins Ziel –
+auf einen Datenträger, über SSH oder in einen Cloud-Speicher. Wer das Ziel einsehen
+kann, sieht Datei- und Ordnernamen, Größen und Zeiten, aber keine Inhalte. Die Quelle
+bleibt unverändert.</p>
+
+<p>Die Dateien liegen im offenen Format <i>age</i> und behalten ihren Namen. Zurückholen
+lassen sie sich über <b>Dateien wiederherstellen</b> oder ohne AutoFileSync mit dem
+freien Programm age, zum Beispiel <tt>age -d -i autofilesync-age-key.txt -o lesbar.doc
+bericht.doc</tt>.</p>
+
+<p>Der Schlüssel entsteht beim ersten Einschalten und wird angezeigt. <b>Bewahren Sie eine
+Kopie außerhalb dieses Rechners auf</b> – ohne ihn sind die Dateien im Ziel für
+niemanden lesbar. Unter <b>Bearbeiten → Verschlüsselungsschlüssel…</b> lässt er sich
+erneut anzeigen, in eine Datei speichern oder auf einem neuen Rechner einsetzen. Ein
+Schlüssel gilt für alle verschlüsselten Synchronisationen; ein eingesetzter Schlüssel
+ersetzt den bisherigen nicht, sondern kommt hinzu.</p>
+
+<p>Einschränkungen: Verschlüsselt wird nur in eine Richtung – Zwei-Wege-Synchronisation und
+<b>Umbenennen und Verschieben erkennen</b> sind dann gesperrt –, die Quelle muss auf
+diesem Rechner liegen, und verglichen wird nach Zeit und Größe. Für ein Ziel über SSH
+oder in der Cloud entsteht jede Datei zuerst als verschlüsselte Zwischenkopie im
+temporären Verzeichnis; dort muss Platz für die größte Datei sein. Wird die Option
+später ein- oder ausgeschaltet, ersetzt der nächste Durchlauf die Dateien im Ziel durch
+die verschlüsselte beziehungsweise lesbare Fassung.</p>
 
 <h2><a name="twoway"></a>Zwei-Wege-Synchronisation im Einzelnen</h2>
 

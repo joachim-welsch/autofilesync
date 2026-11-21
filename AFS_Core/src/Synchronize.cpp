@@ -41,6 +41,10 @@
 #include "SyncFileSsh.h"
 #include "SyncFile.h"
 #include "SyncState.h"
+#include "ItemStatus.h"
+#include "BinCleanup.h"
+#include "Generations.h"
+#include "TargetEncryption.h"
 #include "SyncTree.h"
 #include "SyncDir.h"
 #include "SyncControler.h"
@@ -235,6 +239,7 @@ bool Synchronize::is_ssh_target_dir(const std::wstring& target)
 namespace {
     constexpr std::chrono::seconds SETTLE_TIME{2};  // [Synchronize.md#due]
     constexpr std::chrono::seconds WATCHED_SCAN_INTERVAL{600};
+    constexpr std::chrono::hours GENERATIONS_PRUNE_INTERVAL{1};  // [Synchronize.md#prune_generations]
 
     bool follows_links(const SyncItem& item)  // [SyncBase.md#follows_links]
     {
@@ -347,7 +352,7 @@ void Synchronize::report_unreachable(const SyncItem& i)
         return;
     const fsu::FileInfoResult why = check_path_.refusal(i.source(), i.target());  // [Synchronize.md#unreachable-reason]
     const bool told = why != fsu::FileInfoResult::OK && why != fsu::FileInfoResult::UnknownError;
-    const bool needs_the_user = why == fsu::FileInfoResult::AuthenticationFailed || why == fsu::FileInfoResult::AccessTokenExpired;
+    const bool needs_the_user = why == fsu::FileInfoResult::AuthenticationFailed || why == fsu::FileInfoResult::AccessTokenExpired || why == fsu::FileInfoResult::ServerNotTrusted;
     const wstring message = translation::translate("source_or_target_not_reachable") + i.source() + L" -> " + i.target() + (told ? L" (" + fsu::make_error_message(why) + L")" : wstring());
     if (i.warn_if_unreachable() || needs_the_user) {  // [Synchronize.md#unreachable_]
         log_warning(message);
@@ -448,7 +453,10 @@ void Synchronize::report_sync_item(SyncItem& i)
         log_warning(line);
         note(LogLevel::Warning, line);
     }
-    Config::instance().record_last_run(i.name(), last_run_of(i, report));  // [Synchronize.md#record_last_run]
+    const LastRun run = last_run_of(i, report);
+    Config::instance().record_last_run(i.name(), run);  // [Synchronize.md#record_last_run]
+    if (!stop_request_.load())  // [Synchronize.md#status-of-a-whole-pass]
+        item_status::record(i, run);
     if (!i.backup_proof() || Config::instance().settings().backup_proof_path().empty() || (files == 0 && report.empty()))
         return;
     write_copy_log(Config::instance().settings().backup_proof_path(), i, files, report);
@@ -495,8 +503,15 @@ void Synchronize::run_sync_item(SyncItem& i)
             return;
         }
         item_reachable_[i.name()] = true;
-        if (sync_type_ == SyncType::CountFiles || !write_protected(i))
+        if (const std::optional<wstring> refused = target_encryption::refusal(i)) {  // [Synchronize.md#encryption-refused]
+            log_error(*refused, i.name());
+            report_sync_error(*refused + L" " + i.name());
+            return;
+        }
+        if (sync_type_ == SyncType::CountFiles || !write_protected(i)) {
             run_reachable_item(i);
+            prune_generations(i);
+        }
     }
     catch (std::filesystem::filesystem_error const& ex) {
         fsu::handle_last_error(ex);
@@ -516,6 +531,20 @@ void Synchronize::run_sync_item(SyncItem& i)
     }
     if (!touches_nothing())
         Config::instance().refresh_last_sync(i.name());  // [Synchronize.md#snapshot-vs-config]
+}
+
+void Synchronize::prune_generations(const SyncItem& i)  // [Synchronize.md#prune_generations]
+{
+    if (touches_nothing() || !i.father_son_principle() || i.max_generations() == 0 || stop_request_.load())
+        return;
+    const auto now = std::chrono::steady_clock::now();
+    const auto last = generations_pruned_.find(i.name());
+    if (last != generations_pruned_.end() && last->second.limit == i.max_generations() && now - last->second.at < GENERATIONS_PRUNE_INTERVAL)
+        return;
+    generations_pruned_[i.name()] = {i.max_generations(), now};
+    const std::size_t count = generations::prune_target(i, stop_request_);
+    if (count > 0)
+        log_info(translation::translate("generations_pruned", {std::to_wstring(count), i.name()}));
 }
 
 void Synchronize::run_reachable_item(const SyncItem& i)
@@ -569,6 +598,8 @@ void Synchronize::operator()()
             if (!arbiter_.acquire(stop_request_))
                 break;
             sync_items();
+            if (!touches_nothing())
+                bin_cleanup::run_if_due();  // [BinCleanup.md#run_if_due]
             if (role_ == SyncRole::Background)
                 arbiter_.release();
             if (sync_type_ == SyncType::Continuous && !stop_) {

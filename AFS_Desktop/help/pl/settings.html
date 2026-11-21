@@ -71,7 +71,14 @@ usunięte pliki</b>.</p>
 </table>
 
 <p>W polu <b>Kosz</b> podaje się folder kosza. Powinien leżeć na nośniku z
-wystarczającą ilością miejsca; AutoFileSync nie opróżnia go samodzielnie.</p>
+wystarczającą ilością miejsca;
+bez poniższego terminu AutoFileSync go nie opróżnia.</p>
+
+<p><a name="recyclebindays"></a>Pole <b>Przechowuj usunięte pliki w koszu, dni</b> ogranicza czas
+przechowywania: pliki leżące w koszu dłużej niż podana liczba dni są usuwane trwale.
+Sprawdzenie odbywa się mniej więcej raz na godzinę, gdy działa synchronizacja.
+0 (wartość domyślna) zachowuje wszystko. Pliki, które sami włożyliście do tego
+folderu, pozostają nietknięte.</p>
 
 <p>Przy celach dostępnych przez SSH pliki są usuwane trwale niezależnie od tego
 ustawienia, zobacz <a href="ssh.html">Synchronizacja przez SSH</a>.</p>

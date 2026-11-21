@@ -112,8 +112,9 @@ once for the whole pass. Every other refusal is an error with the link's name an
 
 What the link replaces - a file or another link - is renamed, not deleted, until the new link
 is in place: to the first free "<name>.bak", ".bak1", ... which is removed afterwards, or with
-the generation principle to the next "<name>.bak.<n>", which stays as with a replaced file
-(SyncFile.md#move_file_to_backup). "Free" asks for the name itself, so a dangling link of that
+the generation principle to the next "<name>.bak.<n>" (Generations.md#next), which stays as
+with a replaced file (SyncFile.md#move_file_to_backup) and counts towards the item's limit
+(Generations.md#prune). "Free" asks for the name itself, so a dangling link of that
 name counts as taken.
 
 ## stranded

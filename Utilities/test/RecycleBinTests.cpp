@@ -327,6 +327,22 @@ TEST_F(RecycleBinOnAnotherFilesystemTest, AFileTheBinHasNoRoomForStaysAndNothing
     EXPECT_EQ(content_of(other_ / "data.txt"), "content");
 }
 
+TEST_F(RecycleBinTest, RemoveItemDeletesTheFileAndTheDirectoriesItLeavesEmpty)  // [RecycleBinTests.md#RemoveItemDeletesTheFileAndTheDirectoriesItLeavesEmpty]
+{
+    fs::create_directories(bin_ / "a" / "b" / "c");
+    std::ofstream(bin_ / "a" / "b" / "c" / "alt.txt") << "alt";
+    std::ofstream(bin_ / "a" / "bleibt.txt") << "bleibt";
+
+    EXPECT_TRUE(RecycleBin::instance().remove_item(fs::path("a") / "b" / "c" / "alt.txt"));
+
+    EXPECT_FALSE(fs::exists(bin_ / "a" / "b"));
+    EXPECT_TRUE(fs::exists(bin_ / "a" / "bleibt.txt"));
+    EXPECT_FALSE(RecycleBin::instance().remove_item(fs::path("a") / "fehlt.txt"));
+    EXPECT_FALSE(RecycleBin::instance().remove_item(fs::path("..") / "work"));
+    EXPECT_TRUE(RecycleBin::instance().remove_item(fs::path("a") / "bleibt.txt"));
+    EXPECT_TRUE(fs::exists(bin_)) << "the bin itself stays";
+}
+
 TEST_F(RecycleBinTest, RoomIsNotAskedForWhereTheFileIsOnlyRenamed)  // [RecycleBinTests.md#RoomIsNotAskedForWhereTheFileIsOnlyRenamed]
 {
     create_file("data.txt");

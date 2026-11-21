@@ -33,3 +33,9 @@ renamed it).
 SyncItemDialog disables its OK button while source/target are empty (on_update_ok_button); the
 grid's inline cell edit has no such gate, so it must reject the same case explicitly instead of
 silently saving it.
+
+## status-column
+
+The last column shows the item's status (ItemStatusView.md#item_status_view) and is read-only:
+it reports, the other cells configure. refresh_status() updates it in place on the timer tick
+of the main window, so an edit in progress in another cell is not disturbed.

@@ -22,6 +22,8 @@
 #include "FileUtil.h"
 #include "SshTest.h"
 #include "SshHostKeyVerification.h"
+#include "ItemStatus.h"
+#include "EncryptionKey.h"
 #include <cstdlib>
 #include <filesystem>
 #include <set>
@@ -115,6 +117,8 @@ public:
         std::error_code ec;
         fs::remove_all(TestPaths::scratch_dir(), ec);
         fs::remove_all(fs::path(tu::test_source_dir()).parent_path(), ec);
+        fs::remove_all(AFS_Core::item_status::directory(), ec);  // [TestMain.md#item-status]
+        fs::remove(AFS_Core::encryption_key::identity_file(), ec);
         remove_arbiter_locks();
     }
 };

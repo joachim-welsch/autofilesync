@@ -28,7 +28,8 @@ Kod źródłowy i zgłaszanie błędów: <https://github.com/joachim-welsch/auto
   do kosza, odłączony dysk nigdy nie jest traktowany jako „wszystko usunięte”,
   a masowe usuwanie następuje dopiero po potwierdzeniu w podglądzie.
 - Źródło lub cel przez SSH na serwerze NAS, serwerze lub komputerze w sieci
-  domowej; hasła są przechowywane w postaci zaszyfrowanej.
+  domowej, z hasłem lub kluczem SSH; hasła są przechowywane w postaci
+  zaszyfrowanej.
 - Telefony z Androidem łączy się za pomocą kodu QR; szablony zapisują zdjęcia
   na komputerze, utrzymują folder w tym samym stanie lub przenoszą muzykę na
   telefon. Aplikacja (`AFS_Android/`) synchronizuje w tle, opcjonalnie tylko

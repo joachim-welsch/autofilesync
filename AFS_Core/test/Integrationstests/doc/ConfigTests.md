@@ -288,6 +288,12 @@ anything over.
 The host key the account dialog pins (Config.md#ssh-host-key) must survive a save and a reload,
 otherwise every restart would fall back to trust-on-first-use.
 
+## SshAccountKeyFileRoundTripsAndItsPassphraseIsStoredEncrypted
+
+The path of a key file comes back as it was written, with an umlaut in it, and an account
+without one comes back without (Config.md#ssh-key-file). The passphrase is the account's
+password and must be in the file as ciphertext only.
+
 ## SymlinkModeIsFileContentByDefaultAndRoundTrips
 
 All three values, the default included: an item that was set back to the default must not come
@@ -309,3 +315,10 @@ and the text the dialog shows is read back to the mode it stands for.
 The same for the configuration (SyncStateTests.md#AStateThatDoesNotReachTheDiskLeavesTheOldOneInPlace):
 with its ".tmp" name leading to /dev/full, write() answers false and the configuration that
 was there keeps its content. A full disk used to leave an empty file in its place.
+
+## cleanup-limits
+
+The limit on earlier versions of an item and the period of the recycle bin are written and
+read back. With both keys replaced by unknown ones the file reads like one from before the
+options: no limit and no period, so nothing starts to be deleted after an update
+(SyncItem.md#max_generations_, Settings.md#recycle_bin_days_).

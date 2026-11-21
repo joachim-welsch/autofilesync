@@ -42,6 +42,10 @@ bool enter_values(wxDialog& dialog, const SettingsInput& input)  // [SettingsDia
         ADD_FAILURE() << "Der Löschmodus konnte im Dialog nicht ausgewählt werden.";
         return false;
     }
+    if (input.recycle_bin_days && !set_spin_value(find(dialog, ID_RECYCLEBIN_DAYS_SPIN), *input.recycle_bin_days)) {
+        ADD_FAILURE() << "Die Aufbewahrungsfrist des Papierkorbs konnte nicht eingegeben werden.";
+        return false;
+    }
     if (input.language && !select_entry(find(dialog, ID_LANGUAGE_CHOICE), *input.language)) {
         ADD_FAILURE() << "Die Sprache \"" << *input.language << "\" steht nicht in der Auswahl.";
         return false;

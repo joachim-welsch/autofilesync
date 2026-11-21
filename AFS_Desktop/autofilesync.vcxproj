@@ -133,6 +133,12 @@
     <ClInclude Include="..\Utilities\include\CpuTopology.h" />
     <ClInclude Include="..\AFS_Core\include\SyncProposal.h" />
     <ClInclude Include="..\AFS_Core\include\ConfigSummary.h" />
+    <ClInclude Include="..\AFS_Core\include\ItemStatus.h" />
+    <ClInclude Include="..\AFS_Core\include\Age.h" />
+    <ClInclude Include="..\AFS_Core\include\EncryptionKey.h" />
+    <ClInclude Include="..\AFS_Core\include\TargetEncryption.h" />
+    <ClInclude Include="..\AFS_Core\include\Generations.h" />
+    <ClInclude Include="..\AFS_Core\include\BinCleanup.h" />
     <ClInclude Include="..\Utilities\include\MountedDrives.h" />
     <ClInclude Include="..\AFS_Core\include\PasswordCrypto.h" />
     <ClInclude Include="..\AFS_Core\include\SecretBlob.h" />
@@ -152,6 +158,7 @@
     <ClInclude Include="..\AFS_Core\include\SshDirInspector.h" />
     <ClInclude Include="..\AFS_Core\include\SshFileInspector.h" />
     <ClInclude Include="..\AFS_Core\include\SshHostKeyVerification.h" />
+    <ClInclude Include="..\AFS_Core\include\SshLogin.h" />
     <ClInclude Include="..\AFS_Core\include\SshUnreachable.h" />
     <ClInclude Include="..\Utilities\include\StrUtil.h" />
     <ClInclude Include="..\Utilities\include\Base64.h" />
@@ -187,6 +194,8 @@
     <ClInclude Include="include\GridCtrl.h" />
     <ClInclude Include="include\GridWindow.h" />
     <ClInclude Include="include\id.h" />
+    <ClInclude Include="include\ItemStatusView.h" />
+    <ClInclude Include="include\EncryptionKeyDialog.h" />
     <ClInclude Include="include\ListCtrl.h" />
     <ClInclude Include="include\ListWindow.h" />
     <ClInclude Include="include\LoggingDialog.h" />
@@ -268,6 +277,12 @@
     <ClCompile Include="..\Utilities\src\CpuTopology.cpp" />
     <ClCompile Include="..\AFS_Core\src\SyncProposal.cpp" />
     <ClCompile Include="..\AFS_Core\src\ConfigSummary.cpp" />
+    <ClCompile Include="..\AFS_Core\src\ItemStatus.cpp" />
+    <ClCompile Include="..\AFS_Core\src\Age.cpp" />
+    <ClCompile Include="..\AFS_Core\src\EncryptionKey.cpp" />
+    <ClCompile Include="..\AFS_Core\src\TargetEncryption.cpp" />
+    <ClCompile Include="..\AFS_Core\src\Generations.cpp" />
+    <ClCompile Include="..\AFS_Core\src\BinCleanup.cpp" />
     <ClCompile Include="..\AFS_Core\src\LogAnalysis.cpp" />
     <ClCompile Include="..\AFS_Core\src\Config.cpp" />
     <ClCompile Include="..\AFS_Core\src\ChangeWatcher.cpp" />
@@ -279,6 +294,8 @@
     <ClCompile Include="..\AFS_Core\src\Global.cpp" />
     <ClCompile Include="src\GridCtrl.cpp" />
     <ClCompile Include="src\GridWindow.cpp" />
+    <ClCompile Include="src\ItemStatusView.cpp" />
+    <ClCompile Include="src\EncryptionKeyDialog.cpp" />
     <ClCompile Include="src\ListCtrl.cpp" />
     <ClCompile Include="src\ListWindow.cpp" />
     <ClCompile Include="src\LoggingDialog.cpp" />
@@ -319,6 +336,7 @@
     <ClCompile Include="..\AFS_Core\src\SftpConnection.cpp" />
     <ClCompile Include="..\AFS_Core\src\SshConnectTimeout.cpp" />
     <ClCompile Include="..\AFS_Core\src\SshHostKeyVerification.cpp" />
+    <ClCompile Include="..\AFS_Core\src\SshLogin.cpp" />
     <ClCompile Include="..\AFS_Core\src\SyncArbiter.cpp" />
     <ClCompile Include="..\AFS_Core\src\SyncBase.cpp" />
     <ClCompile Include="..\AFS_Core\src\SyncControler.cpp" />

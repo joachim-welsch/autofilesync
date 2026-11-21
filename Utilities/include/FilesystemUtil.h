@@ -39,6 +39,11 @@ namespace FilesystemUtil
         FileSizeMismatch,  // file sizes do not match after copying
         ChecksumMismatch,  // contents do not match after copying
         UnsupportedOperation,  // this operation is not supported by the file system
+        ServerNotTrusted,  // the server showed a host key or certificate that was not accepted
+        InvalidFileName,  // the place does not take a file of this name
+        PathTooLong,
+        FileTooLarge,  // larger than a single file may be there, however much room is left
+        DeviceError,  // the drive itself failed to read or write
         UnknownError };  // [FilesystemUtil.md#FileInfoResult] stays the last value
 
     bool file_exists(const std::wstring& filename);
@@ -60,6 +65,7 @@ namespace FilesystemUtil
     };
     FileInfoResult reason_for_failure(const std::error_code& ec);  // [FilesystemUtil.md#reason_for_failure]
     FileInfoResult reason_for_write_failure(const std::error_code& ec);  // [FilesystemUtil.md#reason_for_write_failure]
+    FileInfoResult reason_for_create_failure(const std::error_code& ec, const std::filesystem::path& created);  // [FilesystemUtil.md#reason_for_create_failure]
     std::error_code last_stream_error();  // [FilesystemUtil.md#last_stream_error]
     std::wstring failure_text(const std::error_code& ec);  // [FilesystemUtil.md#failure_text]
     FileInfoResult create_directory_refusal(const std::filesystem::path& directory, std::error_code& ec);  // [FilesystemUtil.md#create_directory_refusal]

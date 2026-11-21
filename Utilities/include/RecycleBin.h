@@ -47,6 +47,7 @@ public:
 	bool has_item(const std::filesystem::path& item) const;
 	bool restore_item(const std::filesystem::path& item);
 	bool take_item(const std::filesystem::path& item, const std::filesystem::path& destination);  // [RecycleBin.md#take_item]
+	bool remove_item(const std::filesystem::path& item);  // [RecycleBin.md#remove_item]
 	ItemList list_items() const;  // by value: a reference would outlive the lock that protects the bin
 };
 

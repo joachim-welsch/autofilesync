@@ -21,6 +21,7 @@
 #include "CopyLog.h"
 #include "Logging.h"
 #include "SyncFile.h"
+#include "Generations.h"
 #include "SyncFileSsh.h"
 #include "SyncPlan.h"
 #include "Synchronize.h"
@@ -218,7 +219,7 @@ std::optional<wstring> SyncLink::park(const Place& at) const  // [SyncLink.md#pa
 {
     if (!taken(at.path, at.ssh))
         return wstring();
-    const wstring parked = sync_item_.father_son_principle() ? free_name(at.path + FATHER_SON_SUFFIX, 1, at.ssh) : free_name(at.path + PARKED_SUFFIX, 0, at.ssh);
+    const wstring parked = sync_item_.father_son_principle() ? generations::next(at.path, at.ssh) : free_name(at.path + PARKED_SUFFIX, 0, at.ssh);
     const FileInfoResult refusal = renamed(at.path, parked, at.ssh);
     if (refusal == FileInfoResult::OK)
         return parked;
@@ -240,6 +241,8 @@ bool SyncLink::put_in_place(const wstring& prepared, const Place& at) const
     }
     if (!parked->empty() && !sync_item_.father_son_principle())
         discard(*parked, at.ssh);
+    else if (!parked->empty())
+        generations::prune(at.path, at.ssh, sync_item_.max_generations());  // [Generations.md#prune]
     return true;
 }
 

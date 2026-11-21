@@ -46,6 +46,7 @@ private:
     CompareItems        ci_;
     SSHPATH             ssh_ {SSHPATH::none};
     bool                two_way_sync_ = false;
+    bool                dest_encrypted_ = false;  // [FileDifference.md#encrypted-target]
     const FileState*    base_ = nullptr;  // [FileDifference.md#three-way]
     Result              result_ = Result::Equal;
     std::wstring        read_error_;  // [FileDifference.md#not-readable]
@@ -53,6 +54,7 @@ private:
     bool newer(std::filesystem::file_time_type a, std::filesystem::file_time_type b) const;
     bool unchanged(uint64_t size, std::filesystem::file_time_type time, std::filesystem::file_time_type base_time) const;  // [FileDifference.md#unchanged]
     bool alike() const;
+    bool left_encrypted() const;  // [FileDifference.md#left-encrypted]
     Result source_missing(bool dest_absent) const;
     Result dest_missing() const;
     Result compare_with_base() const;
@@ -60,7 +62,7 @@ private:
     void compare_content(std::filesystem::file_time_type sourcetime, std::filesystem::file_time_type desttime);
 public:
     FileDifference(const std::wstring& source, const std::wstring& dest, const CompareItems& ci, SSHPATH ssh = SSHPATH::none,
-        bool two_way_sync = false, const FileState* base = nullptr);
+        bool two_way_sync = false, const FileState* base = nullptr, bool dest_encrypted = false);
     uint64_t operator()();
     Result result() const { return result_; }
     const std::wstring& read_error() const { return read_error_; }  // [FileDifference.md#not-readable]

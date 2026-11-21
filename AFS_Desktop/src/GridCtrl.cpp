@@ -21,6 +21,7 @@
 
 #include "AutoSave.h"
 #include "Config.h"
+#include "ItemStatusView.h"
 #include "SyncItemDialog.h"
 #include "TextResources.h"
 #include "Translation.h"
@@ -32,6 +33,8 @@ using std::nullopt;
 
 namespace {
 	constexpr int MIN_ROW_LABEL_SIZE = 150;  // [GridCtrl.md#MIN_ROW_LABEL_SIZE]
+	constexpr int STATUS_COLUMN = 3;  // [GridCtrl.md#status-column]
+	constexpr int PATH_COLUMNS = 3;
 }
 
 wxBEGIN_EVENT_TABLE(GridCtrl, wxGrid)
@@ -46,14 +49,16 @@ GridCtrl::GridCtrl(wxWindow* parent,
 	: wxGrid(parent, id, pos, size)
 {
 	CreateGrid(0, 0);
-	AppendCols(3);
+	AppendCols(4);
 	SetCornerLabelValue(translation::translate("name"));
 	SetColLabelValue(0, translation::translate("active"));
 	SetColLabelValue(1, translation::translate("source"));
 	SetColLabelValue(2, translation::translate("target"));
+	SetColLabelValue(STATUS_COLUMN, translation::translate("column_status"));
 	SetColSize(0, FromDIP(40));
 	SetColSize(1, FromDIP(200));
 	SetColSize(2, FromDIP(200));
+	SetColSize(STATUS_COLUMN, FromDIP(200));
 	SetColLabelSize(FromDIP(25));
 	SetRowLabelSize(FromDIP(MIN_ROW_LABEL_SIZE));
 	SetRowLabelAlignment(wxALIGN_LEFT, wxALIGN_CENTRE);  // [GridCtrl.md#row-label-alignment]
@@ -73,7 +78,8 @@ void GridCtrl::add_data_items()
 
 		SetCellValue(index, 1, display_path(i.source()));  // [PhoneDirDialog.md#display_path]
 		SetCellValue(index, 2, display_path(i.target()));
-
+		SetReadOnly(index, STATUS_COLUMN);
+		show_status(index);
 		index++;
 	}
 	SetRowLabelSize(wxGRID_AUTOSIZE);  // [GridCtrl.md#autosize-row-label]
@@ -104,6 +110,24 @@ void GridCtrl::update()
 			}
 		}
 	}
+}
+
+void GridCtrl::show_status(int row)
+{
+	const std::optional<SyncItem> item = Config::instance().find_by_name(GetRowLabelValue(row).ToStdWstring());
+	if (!item)
+		return;
+	const item_status_view::Cell cell = item_status_view::cell(*item);
+	if (GetCellValue(row, STATUS_COLUMN) == cell.text)
+		return;
+	SetCellValue(row, STATUS_COLUMN, cell.text);
+	SetCellTextColour(row, STATUS_COLUMN, cell.colour.value_or(GetDefaultCellTextColour()));
+}
+
+void GridCtrl::refresh_status()  // [GridCtrl.md#status-column]
+{
+	for (int row = 0; row < GetNumberRows(); ++row)
+		show_status(row);
 }
 
 void GridCtrl::on_modify_entry(wxGridEvent& ev)
@@ -160,9 +184,10 @@ void GridCtrl::adjust_column_widths(int window_width)
 	
 	const int aktiv_width = 50;
 	int remaining_width = available_width - aktiv_width;
-	int col_width = remaining_width / 2;
+	int col_width = remaining_width / PATH_COLUMNS;
 	
 	SetColSize(0, aktiv_width);
 	SetColSize(1, col_width);
 	SetColSize(2, col_width);
+	SetColSize(STATUS_COLUMN, col_width);
 }

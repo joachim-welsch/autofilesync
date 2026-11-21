@@ -107,6 +107,16 @@ protected:
                 Config::instance().remove_ssh_account(i);
     }
 
+    static std::string another_key_than_the_servers()  // [SyncSshFailureTests.md#another_key_than_the_servers]
+    {
+        std::string error;
+        std::string line = fetch_ssh_host_key(account("", ""), error).value_or("");
+        const std::size_t inside_the_key = line.find(' ') + 30;
+        if (inside_the_key < line.size())
+            line[inside_the_key] = line[inside_the_key] == 'A' ? 'B' : 'A';
+        return line;
+    }
+
     std::wstring on_server(const std::string& account_name) const
     {
         return util::string_to_wstring(account_name + ":" + server_dir_.string());
@@ -320,6 +330,48 @@ TEST_F(SyncSshFailureTest, ARefusedLoginIsNamedOnceAndEndsTheItem)  // [SyncSshF
     const std::wstring& error = report.errors().front();
     EXPECT_NE(error.find(fsu::make_error_message(fsu::FileInfoResult::AuthenticationFailed)), std::wstring::npos) << error;
     EXPECT_NE(error.find(translation::translate("remaining_files_skipped")), std::wstring::npos) << error;
+}
+
+TEST_F(SyncSshFailureTest, AServerThatShowsAnotherKeyThanThePinnedOneIsNotTrustedAndEndsTheItem)  // [SyncSshFailureTests.md#AServerThatShowsAnotherKeyThanThePinnedOneIsNotTrustedAndEndsTheItem]
+{
+    SshAccount other = account("afs_failure_other_key", another_key_than_the_servers());
+    other.set_password("wird-nicht-gesendet");
+    Config::instance().add(other);
+    SyncReport report;
+    {
+        SyncReportGuard guard(&report);
+        EXPECT_TRUE(ssh_list_dir(on_server("afs_failure_other_key")).empty());
+        EXPECT_TRUE(sync_abandoned()) << "einem Server, der nicht der erwartete ist, wird nichts weiter anvertraut";
+    }
+    const fsu::FileInfoResult removal = ssh_remove_refusal(on_server("afs_failure_other_key") + L"/a.txt");
+    remove_account("afs_failure_other_key");
+
+    ASSERT_EQ(report.errors().size(), 1u);
+    const std::wstring& error = report.errors().front();
+    EXPECT_NE(error.find(fsu::make_error_message(fsu::FileInfoResult::ServerNotTrusted)), std::wstring::npos) << error;
+    EXPECT_EQ(error.find(fsu::make_error_message(fsu::FileInfoResult::AuthenticationFailed)), std::wstring::npos) << "das Passwort darf diesen Server nie erreichen: " << error;
+    EXPECT_NE(error.find(translation::translate("remaining_files_skipped")), std::wstring::npos) << error;
+    EXPECT_EQ(removal, fsu::FileInfoResult::ServerNotTrusted);
+}
+
+TEST_F(SyncSshFailureTest, AnItemWhoseServerIsNotTrustedIsReportedEvenWithoutTheWarning)  // [SyncSshFailureTests.md#AnItemWhoseServerIsNotTrustedIsReportedEvenWithoutTheWarning]
+{
+    Config::instance().add(account("afs_failure_other_key", another_key_than_the_servers()));
+    SyncItem si(L"fremder-schluessel", SyncItemType::Dir, local_dir_.wstring(), on_server("afs_failure_other_key"), L"*");
+    si.sync_cycle(0);
+    si.warn_if_unreachable(false);
+    Config::instance().add(si);
+
+    Synchronize* sync = Synchronize::create(SyncType::Single);
+    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+    const std::vector<UnreachableItem> unreachable = sync->unreachable();
+    Synchronize::destroy();
+    Config::instance().erase_by_name(L"fremder-schluessel");
+    remove_account("afs_failure_other_key");
+
+    ASSERT_EQ(unreachable.size(), 1u);
+    EXPECT_NE(unreachable.front().message.find(fsu::make_error_message(fsu::FileInfoResult::ServerNotTrusted)), std::wstring::npos) << unreachable.front().message;
+    EXPECT_TRUE(unreachable.front().warn) << "ein fremder Schluessel behebt sich nicht von selbst";
 }
 
 TEST_F(SyncSshFailureTest, AHostThatCannotBeResolvedOrDoesNotListenIsToldApart)  // [SyncSshFailureTests.md#AHostThatCannotBeResolvedOrDoesNotListenIsToldApart]

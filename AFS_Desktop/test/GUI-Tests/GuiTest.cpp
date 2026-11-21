@@ -18,6 +18,7 @@
  */
 #include "GuiTest.h"
 #include "SyncState.h"
+#include "ItemStatus.h"
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
 #ifdef _MACOS
@@ -96,6 +97,7 @@ void GuiTest::TearDown()
     Config::instance().read(GuiTestSandbox::config_file().wstring());
     std::error_code ignored;
     std::filesystem::remove_all(sync_state_dir(), ignored);  // [GuiTest.md#sync-state-removed]
+    std::filesystem::remove_all(item_status::directory(), ignored);
     show_view(main_window(), id::View_List);  // [GuiTest.md#list-view-restored]
     if (ListCtrl* list = sync_item_list())
         list->update();

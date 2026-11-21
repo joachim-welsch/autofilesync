@@ -47,7 +47,14 @@ fails because there is nothing to remove.
 ## StatusAndAnswerGiveTheReason
 
 The table of HttpClient.md#reason_of by itself, with the answers the three services give for
-a full store, and a conflict that must not be taken for one.
+a full store, and a conflict that must not be taken for one. A 413 is a file that is too
+large unless the answer says the store is full.
+
+## ACertificateThatIsNotAcceptedIsAServerThatIsNotTrusted
+
+The codes libcurl gives for a certificate it does not accept, as numbers, next to the ones
+for a server that was not reached at all (HttpClient.md#errors). A server with such a
+certificate is not set up for the tests.
 
 ## AStaleAccessTokenIsRenewedOnceAndTheRequestRepeated
 

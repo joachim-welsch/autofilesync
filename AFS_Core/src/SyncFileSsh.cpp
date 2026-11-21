@@ -22,6 +22,7 @@
 #include "Translation.h"
 #include "HostConnect.h"
 #include "SshHostKeyVerification.h"
+#include "SshLogin.h"
 #include "SshConnectTimeout.h"
 #include "Libssh2Init.h"
 #include "SftpConnection.h"
@@ -190,7 +191,10 @@ namespace {
 
     bool verify_host_key(LIBSSH2_SESSION* session, const SshAccount& account)  // [SshHostKeyVerification.md#verify_pinned_host_key]
     {
-        return account.host_key().empty() ? verify_ssh_host_key(session, account.host(), account.port()) : verify_pinned_host_key(session, account.host_key(), account.host());
+        const bool trusted = account.host_key().empty() ? verify_ssh_host_key(session, account.host(), account.port()) : verify_pinned_host_key(session, account.host_key(), account.host());
+        if (!trusted)
+            note_reason(fsu::FileInfoResult::ServerNotTrusted);  // [SyncFileSsh.md#failure-reason]
+        return trusted;
     }
 }
 #endif
@@ -890,7 +894,7 @@ CopyResult copy_ssh_to_fs(const wstring& src, const wstring& dest)
         return CopyResult::Error;
     }
 
-    if (libssh2_userauth_password(session, account.user().c_str(), account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(session, account)) {
         log_error(translation::translate("ssh_auth_failed"));
         libssh2_session_disconnect(session, "Normal Shutdown");
         libssh2_session_free(session);
@@ -1023,7 +1027,7 @@ CopyResult copy_ssh_to_ssh(const wstring& src, const wstring& dest)
         return CopyResult::Error;
     }
 
-    if (libssh2_userauth_password(src_session, src_account.user().c_str(), src_account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(src_session, src_account)) {
         log_error(translation::translate("ssh_auth_error_source"));
         libssh2_session_disconnect(src_session, "Normal Shutdown");
         libssh2_session_free(src_session);
@@ -1093,7 +1097,7 @@ CopyResult copy_ssh_to_ssh(const wstring& src, const wstring& dest)
         return CopyResult::Error;
     }
 
-    if (libssh2_userauth_password(dest_session, dest_account.user().c_str(), dest_account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(dest_session, dest_account)) {
         log_error(translation::translate("ssh_auth_error_target"));
         libssh2_session_disconnect(dest_session, "Normal Shutdown");
         libssh2_session_free(dest_session);
@@ -1244,7 +1248,7 @@ CopyResult copy_fs_to_ssh(const wstring& src, const wstring& dest)
         return CopyResult::Error;
     }
 
-    if (libssh2_userauth_password(session, account.user().c_str(), account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(session, account)) {
         log_error(translation::translate("ssh_auth_failed"));
         libssh2_session_disconnect(session, "Normal Shutdown");
         libssh2_session_free(session);
@@ -1353,7 +1357,7 @@ bool ssh_exists(const std::wstring& path)
         return false;
     }
 
-    if (libssh2_userauth_password(session, account.user().c_str(), account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(session, account)) {
         log_error(translation::translate("ssh_auth_failed"));
         libssh2_session_disconnect(session, "Normal Shutdown");
         libssh2_session_free(session);
@@ -1431,7 +1435,7 @@ bool ssh_is_directory(const std::wstring& path)
         return false;
     }
 
-    if (libssh2_userauth_password(session, account.user().c_str(), account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(session, account)) {
         log_error(translation::translate("ssh_auth_failed"));
         libssh2_session_disconnect(session, "Normal Shutdown");
         libssh2_session_free(session);
@@ -1505,7 +1509,7 @@ bool ssh_mkdir(const std::wstring& path)
         return false;
     }
 
-    if (libssh2_userauth_password(session, account.user().c_str(), account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(session, account)) {
         log_error(translation::translate("ssh_auth_failed"));
         libssh2_session_disconnect(session, "Normal Shutdown");
         libssh2_session_free(session);
@@ -1582,7 +1586,7 @@ static bool ssh_sftp_call(const std::wstring& path, const std::function<int(LIBS
         return false;
     }
 
-    if (libssh2_userauth_password(session, account.user().c_str(), account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(session, account)) {
         log_error(translation::translate("ssh_auth_failed"));
         libssh2_session_disconnect(session, "Normal Shutdown");
         libssh2_session_free(session);
@@ -1736,7 +1740,7 @@ std::vector<SshDirEntry> ssh_list_dir(const std::wstring& path)
         return entries;
     }
 
-    if (libssh2_userauth_password(session, account.user().c_str(), account.password().c_str()) != 0) {
+    if (!ssh_login::accepted(session, account)) {
         log_error(translation::translate("ssh_auth_failed"));
         libssh2_session_disconnect(session, "Normal Shutdown");
         libssh2_session_free(session);

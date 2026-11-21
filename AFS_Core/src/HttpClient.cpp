@@ -106,9 +106,15 @@ bool unreachable(CURLcode code)  // [HttpClient.md#errors]
         || code == CURLE_OPERATION_TIMEDOUT || code == CURLE_SSL_CONNECT_ERROR;
 }
 
-fsu::FileInfoResult transport_reason(CURLcode code)  // [HttpClient.md#errors]
+}
+
+fsu::FileInfoResult transport_reason(int curl_code)  // [HttpClient.md#errors]
 {
-    switch (code) {
+    switch (curl_code) {
+    case CURLE_PEER_FAILED_VERIFICATION:
+    case CURLE_SSL_ISSUER_ERROR:
+    case CURLE_SSL_PINNEDPUBKEYNOTMATCH:
+    case CURLE_SSL_INVALIDCERTSTATUS: return fsu::FileInfoResult::ServerNotTrusted;
     case CURLE_COULDNT_RESOLVE_HOST:
     case CURLE_COULDNT_RESOLVE_PROXY: return fsu::FileInfoResult::NetworkUnavailable;
     case CURLE_OPERATION_TIMEDOUT: return fsu::FileInfoResult::ConnectionTimeout;
@@ -122,6 +128,7 @@ fsu::FileInfoResult transport_reason(CURLcode code)  // [HttpClient.md#errors]
     }
 }
 
+namespace {
 bool names_a_full_store(const std::string& answer)  // [HttpClient.md#reason_of]
 {
     const std::string text = util::lowercase(answer);
@@ -281,7 +288,7 @@ std::optional<std::time_t> Request::file_time() const
 
 fsu::FileInfoResult reason_of(long status, const std::string& answer)  // [HttpClient.md#reason_of]
 {
-    constexpr long FORBIDDEN = 403, CONFLICT = 409, METHOD_NOT_ALLOWED = 405, TOO_LARGE = 413, TOO_MANY_REQUESTS = 429, NOT_IMPLEMENTED = 501,
+    constexpr long FORBIDDEN = 403, CONFLICT = 409, METHOD_NOT_ALLOWED = 405, TOO_LARGE = 413, URI_TOO_LONG = 414, TOO_MANY_REQUESTS = 429, NOT_IMPLEMENTED = 501,
         BAD_GATEWAY = 502, SERVICE_UNAVAILABLE = 503, GATEWAY_TIMEOUT = 504, INSUFFICIENT_STORAGE = 507;
     if (status == INSUFFICIENT_STORAGE || ((status == FORBIDDEN || status == CONFLICT || status == TOO_LARGE) && names_a_full_store(answer)))
         return fsu::FileInfoResult::RemoteStorageFull;
@@ -291,6 +298,8 @@ fsu::FileInfoResult reason_of(long status, const std::string& answer)  // [HttpC
     case NOT_FOUND: return fsu::FileInfoResult::FileNotExist;
     case METHOD_NOT_ALLOWED:
     case NOT_IMPLEMENTED: return fsu::FileInfoResult::UnsupportedOperation;
+    case TOO_LARGE: return fsu::FileInfoResult::FileTooLarge;
+    case URI_TOO_LONG: return fsu::FileInfoResult::PathTooLong;
     case TOO_MANY_REQUESTS:
     case BAD_GATEWAY:
     case SERVICE_UNAVAILABLE:

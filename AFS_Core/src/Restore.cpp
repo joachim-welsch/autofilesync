@@ -25,6 +25,7 @@
 #include "StrUtil.h"
 #include "SyncBase.h"
 #include "Translation.h"
+#include "TargetEncryption.h"
 #include <algorithm>
 #include <ctime>
 #include <iomanip>
@@ -222,8 +223,22 @@ fs::path free_name(const fs::path& directory, const Restorable& file)  // [Resto
     return candidate;
 }
 
+std::optional<bool> decrypted(const fs::path& stored, const fs::path& destination)  // [Restore.md#decrypted]
+{
+    if (!target_encryption::encrypted_file(stored))
+        return std::nullopt;
+    const age::Result result = target_encryption::decrypt_file(stored, destination);
+    if (result == age::Result::WrongKey)
+        return std::nullopt;
+    if (result != age::Result::OK)
+        log_error(target_encryption::message(result) + L": " + stored.wstring());
+    return result == age::Result::OK;
+}
+
 bool copy_version(const fs::path& version, const fs::path& destination)  // [Restore.md#copy_version]
 {
+    if (const std::optional<bool> opened = decrypted(version, destination))
+        return *opened;
     std::error_code ec;
     fs::copy_file(version, destination, fs::copy_options::none, ec);
     if (ec) {
@@ -236,8 +251,18 @@ bool copy_version(const fs::path& version, const fs::path& destination)  // [Res
 
 bool take_from_bin(const fs::path& stored, const fs::path& destination)
 {
-    return RecycleBin::instance().take_item(stored.lexically_relative(RecycleBin::instance().bin_path()), destination);
+    const fs::path item = stored.lexically_relative(RecycleBin::instance().bin_path());
+    if (const std::optional<bool> opened = decrypted(stored, destination))  // [Restore.md#decrypted]
+        return *opened && RecycleBin::instance().remove_item(item);
+    return RecycleBin::instance().take_item(item, destination);
 }
+}
+
+std::optional<system_clock::time_point> deleted_at(const fs::path& bin_item)  // [Restore.md#deleted_at]
+{
+    fs::path origin;
+    const std::optional<Stamped> stamp = stamped_origin(bin_item, origin);
+    return stamp ? std::optional(stamp->time) : std::nullopt;
 }
 
 Restorables find(const SyncItems& items, const std::atomic<bool>& stop)

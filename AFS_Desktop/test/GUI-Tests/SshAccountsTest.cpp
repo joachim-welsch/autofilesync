@@ -30,6 +30,10 @@
 #include "TextResources.h"
 #include "Translation.h"
 #include "utilwx.h"
+#include <fstream>
+#ifndef _WIN32
+    #include <libssh/libssh.h>
+#endif
 
 using namespace AFS_Core;
 
@@ -134,6 +138,57 @@ TEST_F(GuiTest, SshVerbindungUmbenennenAktualisiertVerweise)  // [SshAccountsTes
     const auto renamed_item = Config::instance().find_by_name(L"guitest-nutzt-konto");
     ASSERT_TRUE(renamed_item.has_value());
     EXPECT_EQ(renamed_item->target(), L"guitest-neu:/daten") << "Der Verweis in der Synchronisation wurde nicht mitgezogen.";
+}
+
+namespace {
+const char PUBLIC_KEY_LINE[] = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGb0b1pQ8iKNvjN0VcTq6Yj9Bqz2m7u5K8fNvHq6Lk3z guitest\n";
+
+void write_private_key(const std::filesystem::path& file)  // [SshAccountsTest.md#key-file]
+{
+#ifdef _WIN32
+    std::ofstream(file) << "-----BEGIN OPENSSH PRIVATE KEY-----\nkein echter Schluessel\n-----END OPENSSH PRIVATE KEY-----\n";
+#else
+    ssh_key key = nullptr;
+    ASSERT_EQ(ssh_pki_generate(SSH_KEYTYPE_ED25519, 0, &key), SSH_OK);
+    EXPECT_EQ(ssh_pki_export_privkey_file(key, nullptr, nullptr, nullptr, file.c_str()), SSH_OK);
+    ssh_key_free(key);
+#endif
+}
+}
+
+TEST_F(GuiTest, SshVerbindungMitSchluesseldateiWirdGespeichert)  // [SshAccountsTest.md#key-file]
+{
+    const std::filesystem::path key_file = GuiTestSandbox::root() / "id_guitest";
+    write_private_key(key_file);
+    SshAccountInput input = account();
+    input.password = "";
+    input.key_file = key_file.string();
+
+    const bool added = add_account(main_window(), input);
+    std::filesystem::remove(key_file);
+
+    const auto created = account_named(ACCOUNT);
+    ASSERT_TRUE(added && created.has_value());
+    EXPECT_EQ(created->key_file(), key_file.string()) << "Die Schluesseldatei kam nicht in die Konfiguration.";
+    EXPECT_TRUE(created->password().empty());
+}
+
+TEST_F(GuiTest, SshOeffentlicherSchluesselWirdAbgelehnt)  // [SshAccountsTest.md#key-file]
+{
+    const std::filesystem::path public_half = GuiTestSandbox::root() / "id_guitest.pub";
+    std::ofstream(public_half) << PUBLIC_KEY_LINE;
+    SshAccountInput input = account();
+    input.key_file = public_half.string();
+    ModalDialogWatcher::instance().expect(txt::add_ssh_connection(), fill_ssh_account_dialog(input));
+    ModalDialogWatcher::instance().answer(validation_error(), wxID_OK);
+
+    activate_menu_item(main_window(), tul(id::File_new_SshConnection));
+    pump();
+    std::filesystem::remove(public_half);
+
+    ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Der oeffentliche Schluessel wurde angenommen.";
+    EXPECT_EQ(ModalDialogWatcher::instance().answered_messages().front(), translation::translate("ssh_key_file_public"));
+    EXPECT_TRUE(Config::instance().ssh_accounts_snapshot().empty());
 }
 
 TEST_F(GuiTest, SshNameZuKurzWirdAbgelehnt)  // [SshAccountsTest.md#rejected-input]

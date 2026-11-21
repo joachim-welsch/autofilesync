@@ -26,6 +26,8 @@ set(AFS_DESKTOP_SOURCES
     HelpBook.cpp
     GridCtrl.cpp
     GridWindow.cpp
+    EncryptionKeyDialog.cpp
+    ItemStatusView.cpp
     ListCtrl.cpp
     ListWindow.cpp
     LoggingDialog.cpp

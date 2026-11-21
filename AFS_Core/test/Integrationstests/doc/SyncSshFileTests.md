@@ -164,3 +164,22 @@ The mirror image of CopyRemoteFileToLocalKeepsThePermissions: the source gets pe
 umask produces (rwxr-xr--), the upload goes to /tmp where the SSH user may create files, and
 the mode is read back through the filesystem because the server is localhost. The remote file
 is removed as the SSH user, before and after, since it belongs to that user.
+
+## FatherSonWithALimitKeepsTheNewestGenerationsOnTheSshTarget
+
+Four versions with a limit of one: on the server only ".bak.3" is left, the number going on
+after the removed ones (Generations.md#next), and the removal went through SFTP. The versions
+lie more than the time tolerance apart for the reason given under
+#FatherSonKeepsEveryGenerationOnTheSshTarget.
+
+## TheWholeSshTargetIsTrimmedToTheLimit
+
+Piles that lie on the server without any file changing are trimmed through SFTP, in the
+target directory and below it (Generations.md#prune_target); a name that only looks like a
+generation stays.
+
+## AnEncryptedFileReachesTheServerAsAnAgeFileAndIsNotSentTwice
+
+The upload of an encrypted item: what lies on the server is an age file of the foretold size
+that decrypts to the source, it carries the source's time and not that of the scratch copy
+(SyncFile.md#encrypted-copy), and a second pass sends nothing.

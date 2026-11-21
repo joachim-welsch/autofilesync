@@ -148,7 +148,8 @@ gone (ConnectionLost), "permission denied", "no such file", "not supported", "wr
 protect". A write that failed while the drive has less room left than one request carries is
 RemoteStorageFull; OpenSSH answers that with the same plain "failure" as everything else.
 A failure without a known reason notes nothing, and the caller reports it as before. The
-libssh2 branch for Windows notes nothing yet.
+libssh2 branch for Windows notes one reason so far: a host key that is not accepted
+(ServerNotTrusted), where its check is made.
 
 ## no-repeated-logins
 

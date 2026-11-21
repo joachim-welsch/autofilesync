@@ -87,6 +87,13 @@ SyncArbiter never unlinks its lock files, since removing a lock file another
 process may be about to lock would let both hold it. The files of the test scope
 are removed here.
 
+## item-status
+
+Every real pass of Synchronize writes the item's status (ItemStatus.md#directory) into the
+temp directory. Removed here after each test, so that not every test that synchronises has to
+know about it. The key file of the encryption tests (EncryptionKey.md#identity_file) goes the
+same way.
+
 ## unknown-host-keys
 
 Without a registered decision the Windows build refuses an SSH server whose key known_hosts

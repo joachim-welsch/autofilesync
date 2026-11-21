@@ -1738,6 +1738,42 @@ msgstr "Utente"
 msgid "password"
 msgstr "Password"
 
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file"
+msgstr "File della chiave"
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_passphrase"
+msgstr "Passphrase"
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file_hint"
+msgstr "Facoltativo, per accedere con una chiave SSH invece che con una password: il file con la chiave privata, di solito «id_ed25519» o «id_rsa» nella cartella «.ssh». Il campo qui sopra contiene allora la passphrase della chiave e resta vuoto se non ne ha una."
+
+#: AFS_Desktop/src/SshAccountDialog.cpp
+msgid "ssh_key_file_choose"
+msgstr "Scegli il file con la chiave SSH privata"
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_missing"
+msgstr "Il file della chiave non è stato trovato o non è leggibile."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_public"
+msgstr "Questa è la chiave pubblica. Scegli il file con la chiave privata: ha lo stesso nome, senza «.pub»."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_putty"
+msgstr "Le chiavi in formato PuTTY (.ppk) non sono supportate. In PuTTYgen la chiave si può convertire con «Conversions → Export OpenSSH key»."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_file_unknown"
+msgstr "Il file non contiene una chiave SSH privata."
+
+#: AFS_Core/src/SshLogin.cpp
+msgid "ssh_key_passphrase_wrong"
+msgstr "La chiave non si apre con questa passphrase."
+
 #: AFS_Desktop/src/SshAccountDialog.cpp:132
 msgid "ssh_name_too_short"
 msgstr "Il nome deve essere lungo almeno 2 caratteri."
@@ -2989,6 +3025,26 @@ msgstr "Il contenuto non corrisponde dopo la copia"
 msgid "unsupported_operation"
 msgstr "Operazione non supportata in quella posizione"
 
+#: Utilities/src/FilesystemUtil.cpp
+msgid "server_not_trusted"
+msgstr "Il server non è attendibile (chiave o certificato non accettato)"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "file_name_invalid"
+msgstr "Nome file non consentito in quella posizione"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "path_too_long"
+msgstr "Percorso o nome file troppo lungo"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "file_too_large"
+msgstr "File troppo grande per questa posizione"
+
+#: Utilities/src/FilesystemUtil.cpp
+msgid "device_error"
+msgstr "L'unità segnala un errore di input/output"
+
 #: AFS_Core/src/CopyLog.cpp
 msgid "special_files_skipped"
 msgstr "File speciali (dispositivo, socket, FIFO) saltati:"
@@ -2996,3 +3052,171 @@ msgstr "File speciali (dispositivo, socket, FIFO) saltati:"
 #: AFS_Core/src/CopyLog.cpp
 msgid "file_times_not_supported"
 msgstr "Le date dei file non possono essere memorizzate lì; un confronto per data ricopia questi file a ogni esecuzione:"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_never"
+msgstr "Non ancora sincronizzato"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_ok"
+msgstr "Sincronizzato %1"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_unreachable"
+msgstr "Non raggiungibile, ultima sincronizzazione %1"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_unreachable_never"
+msgstr "Non raggiungibile, mai sincronizzato"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_errors"
+msgstr "Errori: %1, ultima volta senza errori %2 – %3"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "item_status_errors_never"
+msgstr "Errori: %1, mai senza errori – %2"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_now"
+msgstr "proprio ora"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_minutes"
+msgstr "%1 min fa"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_hours"
+msgstr "%1 h fa"
+
+#: AFS_Core/src/ItemStatus.cpp
+msgid "age_days"
+msgstr "%1 giorni fa"
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "taskbar_tooltip_problems"
+msgstr "AutoFileSync – problemi con: %1"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "max_generations"
+msgstr "Versioni precedenti conservate per file (0 = tutte):"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "recycle_bin_days"
+msgstr "Conserva i file eliminati nel cestino, giorni (0 = senza limite):"
+
+#: AFS_Core/src/Generations.cpp
+msgid "generation_removed"
+msgstr "Versione precedente rimossa: "
+
+#: AFS_Core/src/Generations.cpp
+msgid "generation_not_removed"
+msgstr "Impossibile rimuovere la versione precedente: "
+
+#: AFS_Core/src/BinCleanup.cpp
+msgid "recycle_bin_expired"
+msgstr "Cestino: %1 file eliminati definitivamente dopo più di %2 giorni"
+
+#: AFS_Core/src/ConfigSummary.cpp
+msgid "config_summary_max_generations"
+msgstr "al massimo %1 versioni precedenti per file"
+
+#: AFS_Core/src/Synchronize.cpp
+msgid "generations_pruned"
+msgstr "%1 versioni precedenti oltre il limite rimosse: %2"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_with_two_way"
+msgstr "Una destinazione cifrata non può essere sincronizzata in entrambe le direzioni:"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_with_track_moves"
+msgstr "Una destinazione cifrata non può essere combinata con «Rileva rinomine e spostamenti»:"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_needs_local_source"
+msgstr "Per una destinazione cifrata l’origine deve trovarsi su questo computer:"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_key_missing"
+msgstr "Nessuna chiave è impostata per la cifratura (Modifica → Chiave di cifratura):"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_key_not_writable"
+msgstr "Impossibile salvare la chiave: "
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_not_encrypted"
+msgstr "Il file non è cifrato"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_wrong_key"
+msgstr "Nessuna delle chiavi presenti apre il file"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_damaged"
+msgstr "Il file cifrato è danneggiato o incompleto"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_read_failed"
+msgstr "Errore di lettura durante la cifratura o decifratura"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_write_failed"
+msgstr "Errore di scrittura durante la cifratura o decifratura"
+
+#: AFS_Core/src/TargetEncryption.cpp
+msgid "encryption_failed"
+msgstr "La cifratura non è riuscita"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "option_encrypt_target"
+msgstr "Cifra la destinazione"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encrypt_target_hint"
+msgstr "I file sono cifrati nella destinazione, nel formato aperto «age»; nomi e cartelle restano leggibili. Il confronto avviene per data e dimensione. Senza la chiave (Modifica → Chiave di cifratura) i file non sono leggibili."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "menu_encryption_key"
+msgstr "Chiave di cifratura…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "title_encryption_key"
+msgstr "Chiave di cifratura"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_explanation"
+msgstr "Con questa chiave le destinazioni cifrate tornano leggibili: tramite «Ripristina file» o senza AutoFileSync, con il programma libero «age». Se va persa, i file nella destinazione non sono più leggibili. Conservatene una copia lontano da questo computer e non divulgatela."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_copy"
+msgstr "Copia"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_save"
+msgstr "Salva su file…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_adopt"
+msgstr "Usa un’altra chiave…"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_adopt_prompt"
+msgstr "Chiave di un altro computer (inizia con AGE-SECRET-KEY-1). Varrà d’ora in poi per i nuovi file; quella attuale resta per la lettura."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_kept"
+msgstr "Ho conservato la chiave in un luogo sicuro"
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_invalid"
+msgstr "Non è una chiave valida."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_secret_missing"
+msgstr "La chiave segreta manca su questo computer. La cifratura continua, ma i file si potranno ripristinare qui solo dopo aver inserito la chiave."
+
+#: AFS_Desktop/src/EncryptionKeyDialog.cpp
+msgid "encryption_key_none"
+msgstr "Nessuna chiave impostata."

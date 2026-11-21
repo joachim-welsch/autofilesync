@@ -21,6 +21,12 @@ but each view answers "what is selected" differently (ListCtrl::get_selected, th
 The grid test moves the cursor through the grid's API: a click on a cell would start the
 in-place editor on some platforms, and the cursor is what GridCtrl::get_selected reads.
 
+## status-column
+
+A new item says that it has not run; after "Einmal" the list shows the pass on its own, through
+the timer tick of the main window, and the grid shows the same text in a cell that cannot be
+edited. The status files are removed with the sync state in TearDown (GuiTest.md#sync-state-removed).
+
 ## grid-editing
 
 The grid writes straight into the configuration when a cell edit ends, so the configuration is

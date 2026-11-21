@@ -27,8 +27,8 @@ Quelltext und Fehlermeldungen: <https://github.com/joachim-welsch/autofilesync>
 - Nichts geht verloren: Generationenprinzip für ältere Stände, Papierkorb für
   Löschungen, ein abgezogenes Laufwerk wird nie als „alles gelöscht“ gedeutet,
   und Massenlöschungen werden erst nach Bestätigung in der Vorschau ausgeführt.
-- Quelle oder Ziel über SSH auf einem NAS, Server oder Rechner im Heimnetz;
-  Passwörter werden verschlüsselt abgelegt.
+- Quelle oder Ziel über SSH auf einem NAS, Server oder Rechner im Heimnetz,
+  mit Passwort oder SSH-Schlüssel; Passwörter werden verschlüsselt abgelegt.
 - Android-Handys werden per QR-Code verbunden; Vorlagen sichern Fotos auf dem
   PC, halten Ordner gleich oder bringen Musik aufs Handy. Die App
   (`AFS_Android/`) synchronisiert im Hintergrund, wahlweise nur im WLAN und

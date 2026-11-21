@@ -35,7 +35,9 @@ class Settings {
     bool show_warnings_              = false;
     bool show_infos_                 = false;
     std::wstring backup_proof_path_;  // [Settings.md#backup_proof_path_]
+    uint16_t recycle_bin_days_       = 0;  // [Settings.md#recycle_bin_days_]
     std::string language_;  // [Settings.md#language_]
+    std::string encryption_recipient_;  // [Settings.md#encryption_recipient_]
 public:
     void set_console_mode() { console_mode_=true; }
     bool console_mode() const { return console_mode_; }
@@ -57,8 +59,12 @@ public:
     void delete_mode(DeleteMode dm) { delete_mode_ = dm; }
     std::wstring backup_proof_path() const { return backup_proof_path_; }
     void backup_proof_path(const std::wstring& path) { backup_proof_path_ = path; }
+    uint16_t recycle_bin_days() const { return recycle_bin_days_; }
+    void recycle_bin_days(uint16_t days) { recycle_bin_days_ = days; }
     const std::string& language() const { return language_; }
     void language(const std::string& code) { language_ = code; }
+    const std::string& encryption_recipient() const { return encryption_recipient_; }
+    void encryption_recipient(const std::string& recipient) { encryption_recipient_ = recipient; }
     void reset();
 };
 

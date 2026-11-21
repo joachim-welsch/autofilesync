@@ -26,6 +26,13 @@ Możliwe są też obie strony jednocześnie.</p>
 <tr><td valign="top"><b>Hasło</b></td>
     <td>Zapisywane w konfiguracji w postaci zaszyfrowanej, nie jawnym
         tekstem.</td></tr>
+<tr><td valign="top"><b>Plik klucza</b></td>
+    <td>Tylko do logowania kluczem SSH zamiast hasłem: plik z kluczem prywatnym, zwykle
+        <tt>id_ed25519</tt> lub <tt>id_rsa</tt> w folderze <tt>.ssh</tt>. Pole <b>Hasło</b>
+        nazywa się wtedy <b>Hasło klucza</b> i przyjmuje hasło klucza; pozostaje puste, jeśli
+        klucz go nie ma. Odpowiadający mu klucz publiczny (<tt>.pub</tt>) musi być umieszczony
+        na serwerze. Klucze w formacie PuTTY (<tt>.ppk</tt>) trzeba najpierw wyeksportować w
+        PuTTYgen jako klucze OpenSSH. Usługa działająca w tle musi mieć prawo odczytu pliku.</td></tr>
 </table>
 
 <p>W przeglądzie można zakładać, edytować, zmieniać nazwy i usuwać połączenia.

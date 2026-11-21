@@ -19,7 +19,8 @@ How far a reason reaches decides what follows from it, and that is laid down onc
 reason (FilesystemUtil.md#FileInfoResult) instead of at each place that meets it. Most reach
 one file: an error, and the pass goes on. Some hold for everything else the item would do
 on that side - the drive takes no writes, the server is gone or does not answer in time or
-says "later", the login is refused or has expired - and end the item's pass (abandon). A
+says "later", the login is refused or has expired, the server shows a key or certificate
+that is not accepted - and end the item's pass (abandon). A
 shortage is a file that does not fit: the pass goes on, and the files are summed up
 (shortage). A hint is no failure at all but something the place cannot do, told once per
 pass with a count (SyncBase.md#report_links). Shortages and hints need more than a message -

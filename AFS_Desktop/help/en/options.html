@@ -93,8 +93,21 @@ succession, it is best to also switch on <b>Size</b>, or to set the tolerance to
     <td>Before an existing target file is overwritten, AutoFileSync renames it:
         <tt>report.doc</tt> becomes <tt>report.doc.bak.1</tt>, the next time
         <tt>.bak.2</tt> and so on. Older versions are kept this way. Note that
-        these backups stay in the target and take up space – they are not
-        cleaned up automatically.</td></tr>
+        these backups stay in the target and take up space – without
+        the limit below they are not cleaned up.</td></tr>
+
+<tr><td valign="top"><b>Earlier versions kept per file</b></td>
+    <td>Belongs to the father-son principle and limits how many versions are kept:
+        with 5, the five newest <tt>.bak</tt> versions of each file stay; the oldest
+        is deleted for good as soon as a new one is made. 0 (the default) keeps
+        all. The numbers keep counting, the highest is always the newest version.
+        The clean-up happens when a file is replaced again and about once an
+        hour for the whole target – a newly set limit therefore also trims the
+        versions of files that no longer change.</td></tr>
+
+<tr><td valign="top"><b>Encrypt the target</b></td>
+    <td>Writes the files into the target encrypted; names and folders stay readable.
+        Details and limits are given <a href="#encrypt">further down</a>.</td></tr>
 
 <tr><td valign="top"><b>Also delete deleted files in the target</b></td>
     <td>A file that exists only in the target any more is deleted there – the
@@ -173,6 +186,29 @@ succession, it is best to also switch on <b>Size</b>, or to set the tolerance to
         are skipped in every setting. With the type File there is nothing to
         choose.</td></tr>
 </table>
+
+<h2><a name="encrypt"></a>Encrypting the target in detail</h2>
+
+<p>With <b>Encrypt the target</b> AutoFileSync writes every file into the target encrypted
+– onto a drive, over SSH or into a cloud store. Whoever can look at the target sees file
+and folder names, sizes and times, but no contents. The source stays as it is.</p>
+
+<p>The files are in the open <i>age</i> format and keep their names. They come back through
+<b>Restore files</b>, or without AutoFileSync with the free program age, for example
+<tt>age -d -i autofilesync-age-key.txt -o readable.doc report.doc</tt>.</p>
+
+<p>The key is made when the option is first switched on, and it is shown. <b>Keep a copy
+away from this computer</b> – without it nobody can read the files in the target. Under
+<b>Edit → Encryption key…</b> it can be shown again, saved to a file or put in on a new
+computer. One key serves all encrypted synchronisations; a key that is put in does not
+replace the present one but is added to it.</p>
+
+<p>Limits: encryption works in one direction only – two-way synchronisation and <b>Detect
+renames and moves</b> are locked –, the source has to be on this computer, and files are
+compared by time and size. For a target over SSH or in the cloud each file is first
+written as an encrypted scratch copy in the temporary directory, which needs room for
+the largest file. If the option is switched on or off later, the next pass replaces the
+files in the target with the encrypted or the readable version.</p>
 
 <h2><a name="twoway"></a>Two-way synchronisation in detail</h2>
 

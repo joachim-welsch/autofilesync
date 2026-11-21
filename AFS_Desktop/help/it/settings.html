@@ -72,7 +72,14 @@ con <b>Elimina anche nella destinazione i file eliminati</b>.</p>
 </table>
 
 <p>Il campo <b>Cestino</b> contiene la cartella da usare. Dovrebbe trovarsi su
-un'unità con spazio sufficiente; AutoFileSync non la svuota da solo.</p>
+un'unità con spazio sufficiente;
+senza il termine seguente AutoFileSync non la svuota.</p>
+
+<p><a name="recyclebindays"></a>Il campo <b>Conserva i file eliminati nel cestino, giorni</b> limita la
+conservazione: i file rimasti nel cestino più a lungo del numero di giorni indicato
+vengono eliminati definitivamente. Il controllo avviene circa una volta all'ora
+mentre la sincronizzazione è in corso. 0 (il valore predefinito) conserva tutto. I
+file che avete messo voi stessi nella cartella non vengono toccati.</p>
 
 <p>Per le destinazioni tramite SSH l'eliminazione è sempre definitiva,
 indipendentemente da questa impostazione, vedere

@@ -16,12 +16,16 @@ switched off. An HTTP status is no error here; the caller judges it, usually wit
 expect_success(). Both exceptions carry the reason (SftpConnection.md#RemoteFailure): a
 name that does not resolve is NetworkUnavailable, a timeout ConnectionTimeout, a refused
 connection or failed TLS handshake ServerUnreachable, and a transfer that broke off -
-nothing received, nothing sent, part of a file - ConnectionLost.
+nothing received, nothing sent, part of a file - ConnectionLost. A certificate that is not
+accepted - unknown issuer, wrong name, expired, not the pinned key - is ServerNotTrusted and
+an `Error`: the server is there, and waiting does not make it the right one.
+transport_reason() takes the code of libcurl as a number, so that the header needs no curl.
 
 ## reason_of
 
 The reason behind an HTTP status, in one place for every store: 401 is a refused login, 403
-a missing right, 404 a missing file, 405 and 501 something the server does not do, and 429,
+a missing right, 404 a missing file, 405 and 501 something the server does not do, 413 a
+file larger than the server takes, 414 a path longer than it takes, and 429,
 502, 503 and 504 a server that says "later". A full store has no status of its own outside
 WebDAV's 507: Google answers 403, Dropbox 409, and say what they mean in the body, so the
 statuses that can mean it are looked at for the words the services use. Everything else is

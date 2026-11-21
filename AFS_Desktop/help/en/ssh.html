@@ -25,6 +25,13 @@ at once are possible as well.</p>
     <td>Account on the remote computer.</td></tr>
 <tr><td valign="top"><b>Password</b></td>
     <td>Stored encrypted in the configuration, not in plain text.</td></tr>
+<tr><td valign="top"><b>Key file</b></td>
+    <td>Only for logging in with an SSH key instead of a password: the file with the private
+        key, usually <tt>id_ed25519</tt> or <tt>id_rsa</tt> in the <tt>.ssh</tt> folder. The
+        <b>Password</b> field is then called <b>Passphrase</b> and takes the passphrase of the
+        key; it stays empty if the key has none. The matching public key (<tt>.pub</tt>) must
+        be installed on the server. Export keys in PuTTY format (<tt>.ppk</tt>) as OpenSSH keys
+        in PuTTYgen first. The background service must be allowed to read the file.</td></tr>
 </table>
 
 <p>In the overview, connections can be created, edited, renamed and deleted. If

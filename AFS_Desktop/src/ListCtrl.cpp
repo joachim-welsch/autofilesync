@@ -19,6 +19,8 @@
 #include "ListCtrl.h"
 #include "AutoSave.h"
 #include "Config.h"
+#include "ItemStatusView.h"
+#include "Translation.h"
 #include "SyncItemDialog.h"
 #include "TextResources.h"
 
@@ -31,6 +33,16 @@ wxBEGIN_EVENT_TABLE(ListCtrl, wxListCtrl)
 EVT_LEFT_DCLICK(ListCtrl::on_double_click)
 wxEND_EVENT_TABLE()
 
+namespace {
+constexpr int MIN_NAME_WIDTH = 150;
+}
+
+ListCtrl::ListCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, const wxSize& size, long style)
+    : wxListCtrl(parent, id, pos, size, style)
+{
+    InsertColumn(NAME_COLUMN, translation::translate("name"));
+    InsertColumn(STATUS_COLUMN, translation::translate("column_status"));
+}
 
 void ListCtrl::add_data_items()
 {
@@ -40,7 +52,37 @@ void ListCtrl::add_data_items()
         InsertItem(index, i.name());
         index++;
     }
+    refresh_status();
+}
 
+bool ListCtrl::show_status(long row)
+{
+    const std::optional<SyncItem> item = Config::instance().find_by_name(GetItemText(row).ToStdWstring());
+    if (!item)
+        return false;
+    const item_status_view::Cell cell = item_status_view::cell(*item);
+    if (GetItemText(row, STATUS_COLUMN) == cell.text)  // [ListCtrl.md#refresh_status]
+        return false;
+    SetItem(row, STATUS_COLUMN, cell.text);
+    SetItemTextColour(row, cell.colour.value_or(GetTextColour()));
+    return true;
+}
+
+void ListCtrl::refresh_status()  // [ListCtrl.md#refresh_status]
+{
+    bool changed = false;
+    for (long row = 0; row < GetItemCount(); ++row)
+        changed = show_status(row) || changed;
+    if (changed)
+        fit_columns();  // [ListCtrl.md#fit_columns]
+}
+
+void ListCtrl::fit_columns()  // [ListCtrl.md#fit_columns]
+{
+    SetColumnWidth(NAME_COLUMN, wxLIST_AUTOSIZE);
+    if (GetColumnWidth(NAME_COLUMN) < FromDIP(MIN_NAME_WIDTH))
+        SetColumnWidth(NAME_COLUMN, FromDIP(MIN_NAME_WIDTH));
+    SetColumnWidth(STATUS_COLUMN, wxLIST_AUTOSIZE_USEHEADER);
 }
 
 wstring ListCtrl::get_selected() const

@@ -61,8 +61,10 @@ callers log it as a warning - while a rejected password or host key needs a pers
 A failure of the other side with its reason (FilesystemUtil.md#FileInfoResult), so that the
 caller can do what the reason calls for (CopyLog.md#reach) instead of only knowing that
 something threw. It is a std::runtime_error, so every place that caught one still does. A
-refused login is AuthenticationFailed; a step without a reason of its own - the host key,
-the SFTP subsystem - carries UnknownError and is reported with its text alone.
+refused login - a password or a key the server does not take (SshLogin.md#ssh_login) - is
+AuthenticationFailed; a host key that is not the pinned or the stored one is
+ServerNotTrusted, and it is found before the password is sent; a step without a reason of its
+own - the SFTP subsystem - carries UnknownError and is reported with its text alone.
 SshUnreachable is a RemoteFailure whose reason says why the host was not reached.
 
 ## connect-refusal

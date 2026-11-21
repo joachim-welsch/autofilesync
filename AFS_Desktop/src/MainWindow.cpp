@@ -20,6 +20,8 @@
 #include "Version.h"
 #include "SplitterWindow.h"
 #include "ListWindow.h"
+#include "ItemStatusView.h"
+#include "EncryptionKeyDialog.h"
 #include "GridWindow.h"
 #include "id.h"
 #include "utilwx.h"
@@ -119,6 +121,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(tul(id::EditSettings), MainWindow::on_edit_settings)
     EVT_MENU(tul(id::EditSshAccounts), MainWindow::on_edit_ssh_accounts)
     EVT_MENU(tul(id::EditLogging), MainWindow::on_edit_logging)
+    EVT_MENU(tul(id::EditEncryptionKey), MainWindow::on_edit_encryption_key)
     EVT_MENU(tul(id::DeleteSync), MainWindow::on_delete_sync)
     EVT_UPDATE_UI(tul(id::DeleteSync), MainWindow::on_update_sync_item_selected)
     EVT_MENU(tul(id::File_new_Synchronization), MainWindow::on_add_sync_item)
@@ -203,6 +206,26 @@ void MainWindow::on_status_timer(wxTimerEvent&)
 void MainWindow::update_sync_state()
 {
     sync_interface_.show_state();
+}
+
+void MainWindow::refresh_item_status()  // [MainWindow.md#refresh_item_status]
+{
+    show_problems_in_task_bar();
+    if (!IsShown())
+        return;
+    if (list_window_ != nullptr)
+        list_window_->refresh_status();
+    else if (grid_window_ != nullptr)
+        grid_window_->refresh_status();
+}
+
+void MainWindow::show_problems_in_task_bar()  // [MainWindow.md#problems-in-task-bar]
+{
+    const wxString problems = item_status_view::problem_names();
+    if (problems == task_bar_problems_)
+        return;
+    task_bar_problems_ = problems;
+    set_task_bar_icon();
 }
 
 void MainWindow::set_title()
@@ -664,6 +687,7 @@ void MainWindow::on_timer(wxTimerEvent&)
 	set_title();
 	sync_interface_.on_timer();
 	update_sync_state();
+	refresh_item_status();
 	if (first_tick_) {
 		first_tick_ = false;
 		resize();  // the toolbar and status bar have their final height only once the window is shown
@@ -819,6 +843,13 @@ void MainWindow::rebuild_view()  // [MainWindow.md#switch_language]
         delete_window(splitter_window_);
         create_splitter_window();
     }
+}
+
+void MainWindow::on_edit_encryption_key(wxCommandEvent&)
+{
+    EncryptionKeyDialog dlg(this, txt::encryption_key());
+    dlg.ShowModal();
+    autosave::after_change(this);  // [EncryptionKey.md#recipient]
 }
 
 void MainWindow::on_edit_logging(wxCommandEvent&)
@@ -1116,7 +1147,9 @@ void MainWindow::set_task_bar_icon()
 #ifndef __WXOSX__
     if (!wxTaskBarIcon::IsAvailable())  // [MainWindow.md#taskbar-icon-without-tray]
         return;
-    if (!task_bar_icon_->SetIcon(wxICON(sample), translation::translate("taskbar_tooltip")))  // [MainWindow.md#taskbar-icon-macos]
+    const wxString tooltip = task_bar_problems_.empty() ? wxString(translation::translate("taskbar_tooltip"))
+        : wxString(translation::translate("taskbar_tooltip_problems", {task_bar_problems_.ToStdWstring()}));  // [MainWindow.md#problems-in-task-bar]
+    if (!task_bar_icon_->SetIcon(wxICON(sample), tooltip))  // [MainWindow.md#taskbar-icon-macos]
         wxLogError("%s", translation::translate("icon_set_failed"));
 #endif
 }

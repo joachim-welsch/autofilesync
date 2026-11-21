@@ -50,3 +50,9 @@ another test does not matter.
 Autostart writes the real HKCU Run key - there is no sandbox for the registry - so the
 entry's previous state is captured and restored, whether the test passed or failed. The
 entry has to point at the running program, which is GuiTests.exe here.
+
+## recycle-bin-days
+
+The period is unlimited by default, a value entered in the dialog reaches the settings and is
+shown when the dialog opens again, and choosing "Endgültig löschen" greys the field out
+(SettingsDialog.md#recycle_bin_days). The second dialog is cancelled, so the delete mode stays.
