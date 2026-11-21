@@ -29,6 +29,13 @@ Quelltext und Fehlermeldungen: <https://github.com/joachim-welsch/autofilesync>
   und Massenlöschungen werden erst nach Bestätigung in der Vorschau ausgeführt.
 - Quelle oder Ziel über SSH auf einem NAS, Server oder Rechner im Heimnetz,
   mit Passwort oder SSH-Schlüssel; Passwörter werden verschlüsselt abgelegt.
+- Ziele auch in der Cloud: WebDAV (Nextcloud und andere), Google Drive, OneDrive,
+  Dropbox und S3-kompatible Speicher.
+- Auf Wunsch verschlüsseltes Ziel im offenen Format age, Zeitplan je
+  Synchronisation, Begrenzung der Übertragungsrate, Größenfilter und
+  automatisches Aufräumen älterer Stände und des Papierkorbs.
+- Status je Synchronisation auf einen Blick: zuletzt erfolgreich, nicht
+  erreichbar oder Fehler; Vorlagen für die häufigsten Fälle.
 - Android-Handys werden per QR-Code verbunden; Vorlagen sichern Fotos auf dem
   PC, halten Ordner gleich oder bringen Musik aufs Handy. Die App
   (`AFS_Android/`) synchronisiert im Hintergrund, wahlweise nur im WLAN und

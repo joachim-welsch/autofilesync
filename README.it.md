@@ -30,6 +30,13 @@ Codice sorgente e segnalazione errori: <https://github.com/joachim-welsch/autofi
   eseguite solo dopo la conferma nell'anteprima.
 - Origine o destinazione via SSH su un NAS, un server o un computer della rete
   domestica, con password o chiave SSH; le password vengono salvate cifrate.
+- Destinazioni anche nel cloud: WebDAV (Nextcloud e altri), Google Drive,
+  OneDrive, Dropbox e archivi compatibili con S3.
+- A scelta, destinazione cifrata nel formato aperto age, orario per
+  sincronizzazione, limite alla velocità di trasferimento, filtro per
+  dimensione e pulizia automatica delle versioni precedenti e del cestino.
+- Lo stato di ogni sincronizzazione a colpo d'occhio: ultima riuscita, non
+  raggiungibile o errori; modelli per i casi più comuni.
 - Gli smartphone Android si associano con un codice QR; i modelli salvano le
   foto sul PC, mantengono allineata una cartella o portano la musica sullo
   smartphone. L'app (`AFS_Android/`) sincronizza in background, a scelta solo

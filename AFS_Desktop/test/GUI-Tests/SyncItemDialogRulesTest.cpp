@@ -17,6 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "GuiTest.h"
+#include "SyncTemplateDialog.h"
+#include <wx/filepicker.h>
 #include "EventPump.h"
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
@@ -253,6 +255,65 @@ TEST_F(GuiTest, ZeitplanWirdGespeichertUndIstOhneHakenGesperrt)  // [SyncItemDia
     EXPECT_EQ(saved.until_minute, 6 * 60);
     EXPECT_FALSE(saved.on(6)) << "Der Sonntag wurde nicht abgewählt.";
     EXPECT_TRUE(saved.on(0));
+}
+
+TEST_F(GuiTest, GroessenfilterWirdGespeichert)  // [SyncItemDialogRulesTest.md#size-filter]
+{
+    SyncItem item(L"guitest-groesse", SyncItemType::Dir, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*.*");
+    Config::instance().add(item);
+    if (ListCtrl* list = sync_item_list())
+        list->update();
+    ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [](wxDialog& dialog) {
+        EXPECT_TRUE(show_notebook_page(dialog, translation::translate("tab_exclusions")));
+        auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_MAX_FILE_MB_SPIN));
+        EXPECT_EQ(spin->GetValue(), 0) << "Die Vorgabe ist nicht \"keine Grenze\".";
+        EXPECT_TRUE(set_spin_value(spin, 250));
+        EXPECT_TRUE(click_when_enabled(find(dialog, wxID_OK)));
+    });
+    ASSERT_TRUE(sync_item_list() != nullptr && click_on(*sync_item_list(), 0));
+    activate_menu_item(main_window(), tul(id::EditSync));
+    pump();
+
+    EXPECT_EQ(Config::instance().find_by_name(L"guitest-groesse")->max_file_mb(), 250u);
+}
+
+TEST_F(GuiTest, VorlagenSetzenDieEinstellungenIhresFalls)  // [SyncItemDialogRulesTest.md#templates]
+{
+    const wxString source = GuiTestSandbox::source_dir().wstring(), target = GuiTestSandbox::target_dir().wstring();
+    const SyncItem backup = *sync_template_item(SyncTemplate::Backup, source, target);
+    const SyncItem mirror = *sync_template_item(SyncTemplate::Mirror, source, target);
+    const SyncItem both = *sync_template_item(SyncTemplate::BothWays, source, target);
+
+    EXPECT_TRUE(backup.father_son_principle() && backup.max_generations() == 5 && !backup.delete_in_target() && !backup.two_way_sync());
+    EXPECT_TRUE(mirror.delete_in_target() && !mirror.father_son_principle() && !mirror.two_way_sync());
+    EXPECT_TRUE(both.two_way_sync() && both.track_moves() && both.conflict_copies() && !both.delete_in_target());
+    for (const SyncItem& item : {backup, mirror, both}) {
+        EXPECT_EQ(item.sync_item_type(), SyncItemType::Tree);
+        EXPECT_TRUE(item.compare_items().time() && item.compare_items().size() && !item.compare_items().content());
+        EXPECT_TRUE(item.watch_changes());
+        EXPECT_FALSE(item.encrypt_target());
+    }
+    EXPECT_NE(backup.name(), mirror.name());
+    EXPECT_FALSE(sync_template_item(SyncTemplate::Backup, source, source).has_value()) << "Quelle und Ziel sind derselbe Ordner.";
+    EXPECT_FALSE(sync_template_item(SyncTemplate::Backup, source, wxEmptyString).has_value());
+}
+
+TEST_F(GuiTest, VorlagenDialogLegtEineSynchronisationAn)  // [SyncItemDialogRulesTest.md#templates]
+{
+    ModalDialogWatcher::instance().expect(txt::sync_templates(), [](wxDialog& dialog) {
+        EXPECT_TRUE(wait_until([&dialog] { return dialog.IsShownOnScreen(); }));
+        EXPECT_TRUE(select_radio_option(find(dialog, ID_SYNC_TEMPLATE_RADIO), 1));
+        static_cast<wxDirPickerCtrl*>(find(dialog, ID_SYNC_TEMPLATE_SOURCE))->SetPath(GuiTestSandbox::source_dir().wstring());
+        static_cast<wxDirPickerCtrl*>(find(dialog, ID_SYNC_TEMPLATE_TARGET))->SetPath(GuiTestSandbox::target_dir().wstring());
+        EXPECT_TRUE(click_when_enabled(find(dialog, wxID_OK)));
+    });
+    activate_menu_item(main_window(), tul(id::File_new_from_template));
+    pump();
+
+    const SyncItems items = Config::instance().syncitems();
+    ASSERT_EQ(items.size(), 1u) << "Die Vorlage hat keine Synchronisation angelegt.";
+    EXPECT_TRUE(items[0].delete_in_target()) << "Es wurde nicht die gewählte Vorlage \"Spiegeln\" angelegt.";
+    EXPECT_TRUE(list_shows(items[0].name())) << "Die neue Synchronisation fehlt in der Liste.";
 }
 
 TEST_F(GuiTest, ZyklusIstAuf1Bis60Begrenzt)

@@ -45,6 +45,7 @@ inline wxString edit_s3_connection() { return Utilities::translation::translate(
 inline wxString restore_files() { return Utilities::translation::translate("title_restore_files"); }
 inline wxString phone_templates() { return Utilities::translation::translate("title_phone_templates"); }
 inline wxString encryption_key() { return Utilities::translation::translate("title_encryption_key"); }
+inline wxString sync_templates() { return Utilities::translation::translate("title_sync_templates"); }
 inline wxString settings() { return Utilities::translation::translate("title_settings"); }
 inline wxString logging_settings() { return Utilities::translation::translate("title_logging_settings"); }
 inline wxString assistant() { return Utilities::translation::translate("title_assistant"); }

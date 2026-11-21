@@ -459,3 +459,11 @@ reported with its own text; read and write failures keep their usual reasons.
 After a local encrypted copy the target must have the size foretold for the source and, if this
 machine has the secret key, decrypt to exactly the source (TargetEncryption.md#holds). Without
 the key the size has to do. A remote target is checked by size, as a plain one is.
+
+## size-filter
+
+A file over the item's size limit is passed over before anything is decided for it: not copied
+in either direction, not deleted, not planned and not counted - the same as a file an
+exclusion names, so the two filters cannot surprise in different ways. The source's size
+decides; where the source is absent, the target's. A file of exactly the limit is kept in.
+Logged at debug level only: it is what the user asked for, in every pass.

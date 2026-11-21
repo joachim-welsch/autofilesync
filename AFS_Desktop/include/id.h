@@ -39,6 +39,7 @@ enum class id {  // [id.md#id]
 	File_new,
 	File_new_SshConnection,
 	File_new_Synchronization,
+	File_new_from_template,
 	File_open,
 	File_save,
 	File_save_as,

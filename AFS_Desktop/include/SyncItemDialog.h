@@ -125,6 +125,7 @@ private:
     uint16_t max_generations_ = 0;  // [SyncItemDialog.md#generations-limit]
     bool     encrypt_target_ = false;  // [SyncItemDialog.md#encrypt-target]
     Schedule schedule_;  // [SyncItemDialog.md#schedule]
+    uint32_t max_file_mb_ = 0;  // [SyncItemDialog.md#size-filter]
     uint16_t time_tolerance_seconds_ = DEFAULT_TIME_TOLERANCE_SECONDS;
     
     wxTextCtrl* name_box_ = nullptr;
@@ -150,6 +151,7 @@ private:
     wxCheckBox* watch_changes_check_ = nullptr;
     wxStaticText* two_way_hint_ = nullptr;  // [SyncItemDialog.md#two-way-hint]
     wxCheckBox* encrypt_target_check_ = nullptr;
+    wxSpinCtrl* max_file_mb_spin_ = nullptr;  // [SyncItemDialog.md#size-filter]
     wxCheckBox* schedule_limited_check_ = nullptr;  // [SyncItemDialog.md#schedule]
     wxSpinCtrl* schedule_from_hour_ = nullptr;
     wxSpinCtrl* schedule_from_minute_ = nullptr;
@@ -203,6 +205,7 @@ enum {
     ID_MAX_GENERATIONS_SPIN,
     ID_ENCRYPT_TARGET_CHECK,
     ID_ENCRYPT_HINT,
+    ID_MAX_FILE_MB_SPIN,
     ID_SCHEDULE_LIMITED_CHECK,
     ID_SCHEDULE_FROM_HOUR,
     ID_SCHEDULE_FROM_MINUTE,

@@ -2,6 +2,11 @@
 
 ## 0.6.0 – in Arbeit
 
+- **Datei → Neue Synchronisation aus Vorlage…** legt die häufigsten Fälle mit
+  passenden Optionen an: Ordner sichern (ältere Fassungen bleiben, höchstens
+  fünf je Datei), Ordner spiegeln, zwei Ordner gleich halten.
+- Neuer **Größenfilter** auf dem Reiter Ausschlüsse: Dateien oberhalb einer
+  Größe in MB werden ausgelassen – weder kopiert noch gelöscht.
 - Neuer Reiter **Zeitplan** je Synchronisation: Sie läuft dann nur in einem
   Zeitraum (auch über Mitternacht) und an gewählten Wochentagen; außerhalb
   zeigt die Statuszeile „Wartet auf den Zeitplan“. Gilt für die laufende

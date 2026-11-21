@@ -55,6 +55,7 @@ class SyncFlags {
     uint16_t sync_cycle_ = 60;
     uint16_t max_generations_ = 0;  // [SyncItem.md#max_generations_]
     Schedule schedule_;  // [SyncItem.md#schedule_]
+    uint32_t max_file_mb_ = 0;  // [SyncItem.md#max_file_mb_]
 public:
     SyncFlags() = default;
     SyncFlags(bool del_aftercopy, bool tws, bool cwtn, bool fsp, bool enabled);
@@ -72,6 +73,8 @@ public:
     void max_generations(uint16_t v);
     bool encrypt_target() const;  // [SyncItem.md#encrypt_target_]
     void encrypt_target(bool v);
+    uint32_t max_file_mb() const { return max_file_mb_; }  // [SyncItem.md#max_file_mb_]
+    void max_file_mb(uint32_t v) { max_file_mb_ = v; }
     const Schedule& schedule() const { return schedule_; }  // [SyncItem.md#schedule_]
     void schedule(const Schedule& v) { schedule_ = v.normalized(); }
     bool backup_proof() const;
@@ -226,6 +229,8 @@ public:
     void max_generations(uint16_t m);
     bool encrypt_target() const;  // [SyncItem.md#encrypt_target_]
     void encrypt_target(bool e);
+    uint32_t max_file_mb() const { return flags_.max_file_mb(); }  // [SyncItem.md#max_file_mb_]
+    void max_file_mb(uint32_t m) { flags_.max_file_mb(m); }
     const Schedule& schedule() const { return flags_.schedule(); }  // [SyncItem.md#schedule_]
     void schedule(const Schedule& s) { flags_.schedule(s); }
     bool backup_proof() const;

@@ -3280,3 +3280,51 @@ msgstr "Обмежити передавання через SSH і хмару, к
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "config_summary_schedule"
 msgstr "лише від %1 до %2"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "max_file_mb"
+msgstr "Пропускати файли, більші за (МБ) (0 = без обмеження):"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "config_summary_max_file_mb"
+msgstr "файли понад %1 МБ пропускаються"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "menu_new_from_template"
+msgstr "Нова синхронізація із шаблону…"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "title_sync_templates"
+msgstr "Синхронізація із шаблону"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_what"
+msgstr "Що має відбуватися?"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_backup"
+msgstr "Резервна копія папки – попередні версії зберігаються, у призначенні нічого не видаляється"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_mirror"
+msgstr "Дзеркало папки – призначення стає точною копією, видалене потрапляє до кошика"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_both_ways"
+msgstr "Тримати дві папки однаковими – зміни йдуть в обох напрямках"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_backup"
+msgstr "Копія %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_mirror"
+msgstr "Дзеркало %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_both_ways"
+msgstr "Синхронізація %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_folders_missing"
+msgstr "Виберіть наявну папку-джерело й іншу папку призначення."

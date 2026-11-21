@@ -357,6 +357,9 @@
     <ClInclude Include="..\..\include\ItemStatusView.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\SyncTemplateDialog.h">
+      <Filter>AFS_Desktop\include</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\EncryptionKeyDialog.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
@@ -849,6 +852,9 @@
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\ItemStatusView.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\SyncTemplateDialog.cpp">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\EncryptionKeyDialog.cpp">

@@ -88,3 +88,10 @@ each other out. Real target-only files must still go.
 
 The same target-only pass copies target-only files back to the source in a two-way sync; the
 generations must not spread to the source that way.
+
+## size-filter
+
+With a limit of one megabyte a file of exactly that size is copied and one a byte larger is
+not; without the limit it follows. A large file that exists only in the target is neither
+deleted by "delete in target" nor carried to the source by a two-way pass, while a small
+target-only file beside it is deleted as usual (SyncFile.md#size-filter).

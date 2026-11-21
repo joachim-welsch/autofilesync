@@ -11,6 +11,11 @@
 It is created with <b>File &rarr; New synchronisation…</b> and changed with
 <b>Edit &rarr; Edit synchronisation…</b> or a double click on the entry.</p>
 
+<p><a name="templates"></a>The quickest way is <b>File → New synchronisation from a template…</b>: choose the case
+(back up a folder, mirror it, or keep two folders the same), give source and target,
+done. The template sets the options that fit the case; afterwards the synchronisation
+can be edited like any other.</p>
+
 <h2>Name</h2>
 
 <p>The name identifies the synchronisation and must be unique. It appears in the
@@ -108,6 +113,10 @@ Thumbs.db</tt></blockquote>
 <p>Exclusions apply to copying as well as to deleting. In a directory tree, an
 excluded directory is not even entered – this saves time and spares checking the
 files inside it one by one.</p>
+
+<p><a name="sizefilter"></a>The field <b>Leave out files larger than (MB)</b> below it passes over files above the
+given size – videos or disk images in a backup to the cloud, for example. 0 means no
+limit. Files left out are treated like excluded ones: neither copied nor deleted.</p>
 
 <h2>Active</h2>
 

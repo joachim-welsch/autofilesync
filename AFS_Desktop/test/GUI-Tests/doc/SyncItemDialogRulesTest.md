@@ -64,3 +64,14 @@ shows it when edited, and a changed value reaches the configuration with OK.
 On the schedule tab the times and days are locked without the tick; with it a new schedule
 covers all days, and a window, with one day taken out, reaches the configuration with OK
 (SyncItemDialog.md#schedule).
+
+## size-filter
+
+The limit on the exclusions tab is 0 for an item without one, and a value entered reaches the
+configuration with OK.
+
+## templates
+
+Each template gives the settings of its case (SyncTemplateDialog.md#templates) and a name of
+its own, and refuses one folder for both sides. Through the menu, choosing "Spiegeln" and two
+folders adds that item to the configuration and to the list.

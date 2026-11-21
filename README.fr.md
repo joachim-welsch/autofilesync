@@ -33,6 +33,13 @@ Code source et signalement des erreurs : <https://github.com/joachim-welsch/auto
 - Source ou cible par SSH sur un NAS, un serveur ou un ordinateur du réseau
   domestique, avec mot de passe ou clé SSH ; les mots de passe sont enregistrés
   chiffrés.
+- Cibles également dans le nuage : WebDAV (Nextcloud et autres), Google Drive,
+  OneDrive, Dropbox et stockages compatibles S3.
+- En option, cible chiffrée au format ouvert age, horaires par
+  synchronisation, limite de débit, filtre par taille et nettoyage automatique
+  des versions antérieures et de la corbeille.
+- L'état de chaque synchronisation en un coup d'œil : dernière réussite,
+  inaccessible ou erreurs ; modèles pour les cas les plus courants.
 - Les téléphones Android sont associés par code QR ; des modèles sauvegardent
   les photos sur le PC, maintiennent un dossier synchronisé ou mettent de la
   musique sur le téléphone. L'application (`AFS_Android/`) synchronise en

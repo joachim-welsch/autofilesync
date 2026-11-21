@@ -3279,3 +3279,51 @@ msgstr ""
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "config_summary_schedule"
 msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "max_file_mb"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "config_summary_max_file_mb"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "menu_new_from_template"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "title_sync_templates"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_what"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_backup"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_mirror"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_both_ways"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_backup"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_mirror"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_both_ways"
+msgstr ""
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_folders_missing"
+msgstr ""

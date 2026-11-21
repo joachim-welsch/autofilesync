@@ -31,6 +31,13 @@ Código fuente e informes de errores: <https://github.com/joachim-welsch/autofil
   confirmarlas en la vista previa.
 - Origen o destino por SSH en un NAS, un servidor o un ordenador de la red
   doméstica, con contraseña o clave SSH; las contraseñas se guardan cifradas.
+- Destinos también en la nube: WebDAV (Nextcloud y otros), Google Drive,
+  OneDrive, Dropbox y almacenamientos compatibles con S3.
+- Opcionalmente, destino cifrado en el formato abierto age, horario por
+  sincronización, límite de velocidad de transferencia, filtro por tamaño y
+  limpieza automática de versiones anteriores y de la papelera.
+- El estado de cada sincronización de un vistazo: última vez correcta, no
+  accesible o errores; plantillas para los casos más habituales.
 - Los móviles Android se vinculan con un código QR; las plantillas guardan las
   fotos en el PC, mantienen una carpeta sincronizada o llevan música al móvil.
   La app (`AFS_Android/`) sincroniza en segundo plano, si se desea solo con

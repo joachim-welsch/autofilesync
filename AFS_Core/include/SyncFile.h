@@ -55,6 +55,7 @@ class SyncFile: public SyncBase {
     std::optional<Compared> compared_;  // [SyncFile.md#compared]
     const std::optional<ObservedFile>* seen(const std::wstring& file) const;  // [SyncFile.md#compared]
     bool target_changed(const std::wstring& dest) const;  // [SyncFile.md#target-changed]
+    bool too_large(const FileDifference& fd, const std::wstring& source) const;  // [SyncFile.md#size-filter]
     fsu::FileInfoResult encrypted_copy_fault(const std::wstring& src, const std::wstring& dest) const;  // [SyncFile.md#encrypted-copy-verified]
     fsu::FileInfoResult copy_fault(const std::wstring& src, const std::wstring& dest, const std::optional<ObservedFile>& read) const;  // [SyncFile.md#copy-verified]
     CopyResult core_copy_function(const std::wstring& src, const std::wstring& dest);

@@ -3280,3 +3280,51 @@ msgstr "Limitar las transferencias por SSH y nube, kB/s (0 = sin límite):"
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "config_summary_schedule"
 msgstr "solo de %1 a %2"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "max_file_mb"
+msgstr "Omitir archivos mayores de (MB) (0 = sin límite):"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "config_summary_max_file_mb"
+msgstr "se omiten los archivos de más de %1 MB"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "menu_new_from_template"
+msgstr "Nueva sincronización desde plantilla…"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "title_sync_templates"
+msgstr "Sincronización desde plantilla"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_what"
+msgstr "¿Qué debe ocurrir?"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_backup"
+msgstr "Copia de seguridad de una carpeta: se conservan las versiones anteriores y no se borra nada en el destino"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_mirror"
+msgstr "Reflejar una carpeta: el destino es una copia exacta, lo eliminado va a la papelera"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_both_ways"
+msgstr "Mantener dos carpetas iguales: los cambios van en ambas direcciones"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_backup"
+msgstr "Copia %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_mirror"
+msgstr "Reflejo %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_both_ways"
+msgstr "Sincronización %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_folders_missing"
+msgstr "Elija una carpeta de origen existente y una carpeta de destino distinta."

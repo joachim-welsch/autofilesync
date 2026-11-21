@@ -134,3 +134,8 @@ configuration from before the option.
 
 When the item is synchronised on its own (Schedule.md). Stored normalised
 (Schedule.md#normalized); not limited by default and for a configuration from before the option.
+
+## max_file_mb_
+
+Files larger than this many megabytes are left out by the item (SyncFile.md#size-filter);
+0 is no limit and the default.

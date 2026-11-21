@@ -27,6 +27,13 @@ Source code and bug reports: <https://github.com/joachim-welsch/autofilesync>
   mass deletions only run after they have been confirmed in the preview.
 - Source or target over SSH on a NAS, a server or a computer in your home
   network, with a password or an SSH key; passwords are stored encrypted.
+- Targets in the cloud as well: WebDAV (Nextcloud and others), Google Drive,
+  OneDrive, Dropbox and S3-compatible stores.
+- Optionally an encrypted target in the open age format, a schedule per
+  synchronisation, a transfer rate limit, a size filter and automatic clean-up
+  of earlier versions and of the recycle bin.
+- The status of every synchronisation at a glance: last successful, not
+  reachable or errors; templates for the most common cases.
 - Android phones are paired with a QR code; templates back up photos to the
   PC, keep a folder in sync or put music on the phone. The app
   (`AFS_Android/`) syncs in the background, optionally only on Wi-Fi and while

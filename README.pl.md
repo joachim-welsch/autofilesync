@@ -30,6 +30,13 @@ Kod źródłowy i zgłaszanie błędów: <https://github.com/joachim-welsch/auto
 - Źródło lub cel przez SSH na serwerze NAS, serwerze lub komputerze w sieci
   domowej, z hasłem lub kluczem SSH; hasła są przechowywane w postaci
   zaszyfrowanej.
+- Cele także w chmurze: WebDAV (Nextcloud i inne), Google Drive, OneDrive,
+  Dropbox oraz magazyny zgodne z S3.
+- Opcjonalnie zaszyfrowany cel w otwartym formacie age, harmonogram dla
+  synchronizacji, ograniczenie szybkości transferu, filtr rozmiaru oraz
+  automatyczne porządkowanie wcześniejszych wersji i kosza.
+- Stan każdej synchronizacji na pierwszy rzut oka: ostatnio pomyślna,
+  niedostępna lub błędy; szablony dla najczęstszych przypadków.
 - Telefony z Androidem łączy się za pomocą kodu QR; szablony zapisują zdjęcia
   na komputerze, utrzymują folder w tym samym stanie lub przenoszą muzykę na
   telefon. Aplikacja (`AFS_Android/`) synchronizuje w tle, opcjonalnie tylko

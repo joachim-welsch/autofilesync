@@ -95,6 +95,8 @@ wstring describe_item(const SyncItem& item)  // [ConfigSummary.md#describe_item]
         parts.push_back(translate("tab_options") + L": " + options);
     if (item.father_son_principle() && item.max_generations() > 0)
         parts.push_back(translate("config_summary_max_generations", {std::to_wstring(item.max_generations())}));
+    if (item.max_file_mb() > 0)
+        parts.push_back(translate("config_summary_max_file_mb", {std::to_wstring(item.max_file_mb())}));
     if (item.schedule().limited)
         parts.push_back(translate("config_summary_schedule", {clock_text(item.schedule().from_minute), clock_text(item.schedule().until_minute)}));
     if (item.symlink_mode() != SymlinkMode::FileContent)

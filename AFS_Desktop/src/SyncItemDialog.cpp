@@ -48,6 +48,7 @@ using std::wstring;
 
 constexpr int MAX_GENERATIONS_LIMIT = 999;  // [SyncItemDialog.md#generations-limit]
 constexpr int OPTION_INDENT = 20;
+constexpr int MAX_FILE_MB_LIMIT = 10000000;  // [SyncItemDialog.md#size-filter]
 constexpr int LAST_HOUR = 23;
 constexpr int LAST_MINUTE = 59;
 constexpr int MINUTES_PER_HOUR = 60;
@@ -149,6 +150,11 @@ SyncItemDialog::SyncItemDialog(SyncItem* sync_item, wxWindow* parent, wxWindowID
     exclusions_box_ = new wxTextCtrl(tab3, ID_EXCLUSIONS_BOX, wxEmptyString,
         wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE);
     tab3_sizer->Add(exclusions_box_, 1, wxEXPAND | wxALL, 5);
+    wxBoxSizer* max_file_sizer = new wxBoxSizer(wxHORIZONTAL);  // [SyncItemDialog.md#size-filter]
+    max_file_sizer->Add(new wxStaticText(tab3, wxID_STATIC, translation::translate("max_file_mb")), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 5);
+    max_file_mb_spin_ = new wxSpinCtrl(tab3, ID_MAX_FILE_MB_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_FILE_MB_LIMIT, 0);
+    max_file_sizer->Add(max_file_mb_spin_);
+    tab3_sizer->Add(max_file_sizer, 0, wxALL, 5);
     tab3->SetSizer(tab3_sizer);
     notebook->AddPage(tab3, translation::translate("tab_exclusions"));
     notebook->AddPage(create_schedule_page(notebook), translation::translate("tab_schedule"));
@@ -450,6 +456,7 @@ void SyncItemDialog::set_data(const SyncItem& si)
     max_generations_ = si.max_generations();
     encrypt_target_ = si.encrypt_target();
     schedule_ = si.schedule();
+    max_file_mb_ = si.max_file_mb();
     delete_in_target_ = si.delete_in_target();
     backup_proof_ = si.backup_proof();
     sync_empty_files_ = si.sync_empty_files();
@@ -493,6 +500,7 @@ void SyncItemDialog::save_data(SyncItem& si)
     si.max_generations(max_generations_);
     si.encrypt_target(encrypt_target_);
     si.schedule(schedule_);
+    si.max_file_mb(max_file_mb_);
     si.delete_in_target(delete_in_target_);
     si.backup_proof(backup_proof_);
     si.sync_empty_files(sync_empty_files_);
@@ -535,6 +543,7 @@ bool SyncItemDialog::TransferDataToWindow()
     max_generations_spin_->SetValue(max_generations_);
     encrypt_target_check_->SetValue(encrypt_target_);
     show_schedule();
+    max_file_mb_spin_->SetValue(static_cast<int>(max_file_mb_));
     delete_in_target_check_->SetValue(delete_in_target_);
     backup_proof_check_->SetValue(backup_proof_);
     sync_empty_files_check_->SetValue(sync_empty_files_);
@@ -577,6 +586,7 @@ bool SyncItemDialog::TransferDataFromWindow()
     max_generations_ = static_cast<uint16_t>(max_generations_spin_->GetValue());
     encrypt_target_ = encrypt_target_check_->GetValue();
     read_schedule();
+    max_file_mb_ = static_cast<uint32_t>(max_file_mb_spin_->GetValue());
     delete_in_target_ = delete_in_target_check_->GetValue();
     backup_proof_ = backup_proof_check_->GetValue();
     sync_empty_files_ = sync_empty_files_check_->GetValue();

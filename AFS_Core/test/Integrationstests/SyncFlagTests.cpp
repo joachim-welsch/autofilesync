@@ -296,3 +296,41 @@ TEST_F(SyncFlagTest, FatherSonBackupsAreNotCopiedBackByTwoWaySync)  // [SyncFlag
     EXPECT_EQ(tu::read_text_file(target_dir_ / "daten.txt.bak.1"), "Vater");
     EXPECT_FALSE(fs::exists(source_dir_ / "daten.txt.bak.1")) << "Generationen gehoeren ins Ziel, nicht zurueck in die Quelle";
 }
+
+TEST_F(SyncFlagTest, FilesOverTheSizeLimitAreLeftOutAndTheRestIsCopied)  // [SyncFlagTests.md#size-filter]
+{
+    constexpr std::size_t MB = 1024 * 1024;
+    tu::write_text_file(source_dir_ / "klein.txt", "klein");
+    tu::write_text_file(source_dir_ / "genau.bin", std::string(MB, 'x'));
+    tu::write_text_file(source_dir_ / "gross.bin", std::string(MB + 1, 'x'));
+    SyncItem si = dir_item();
+    si.max_file_mb(1);
+
+    EXPECT_EQ(tu::run_sync(si), 2u);
+
+    EXPECT_TRUE(fs::exists(target_dir_ / "klein.txt"));
+    EXPECT_TRUE(fs::exists(target_dir_ / "genau.bin")) << "a file of exactly the limit is not over it";
+    EXPECT_FALSE(fs::exists(target_dir_ / "gross.bin"));
+    si.max_file_mb(0);
+    EXPECT_EQ(tu::run_sync(si), 1u) << "without the limit the large file follows";
+}
+
+TEST_F(SyncFlagTest, AFileOverTheSizeLimitIsNeitherDeletedNorCopiedBack)  // [SyncFlagTests.md#size-filter]
+{
+    const tu::ScopedDeleteMode permanent(DeleteMode::Permanent);
+    constexpr std::size_t MB = 1024 * 1024;
+    tu::write_text_file(target_dir_ / "nur-im-ziel.bin", std::string(MB + 1, 'x'));
+    tu::write_text_file(target_dir_ / "kleiner-rest.txt", "weg");
+    SyncItem deleting = dir_item();
+    deleting.delete_in_target(true);
+    deleting.max_file_mb(1);
+    SyncItem both_ways = dir_item();
+    both_ways.two_way_sync(true);
+    both_ways.max_file_mb(1);
+
+    tu::run_sync(deleting);
+    EXPECT_TRUE(fs::exists(target_dir_ / "nur-im-ziel.bin")) << "left out means left alone, like an excluded file";
+    EXPECT_FALSE(fs::exists(target_dir_ / "kleiner-rest.txt"));
+    tu::run_sync(both_ways);
+    EXPECT_FALSE(fs::exists(source_dir_ / "nur-im-ziel.bin")) << "not carried to the source either";
+}

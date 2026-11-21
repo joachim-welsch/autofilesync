@@ -22,6 +22,7 @@
 #include "ListWindow.h"
 #include "ItemStatusView.h"
 #include "EncryptionKeyDialog.h"
+#include "SyncTemplateDialog.h"
 #include "GridWindow.h"
 #include "id.h"
 #include "utilwx.h"
@@ -125,6 +126,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(tul(id::DeleteSync), MainWindow::on_delete_sync)
     EVT_UPDATE_UI(tul(id::DeleteSync), MainWindow::on_update_sync_item_selected)
     EVT_MENU(tul(id::File_new_Synchronization), MainWindow::on_add_sync_item)
+    EVT_MENU(tul(id::File_new_from_template), MainWindow::on_add_from_template)
     EVT_MENU(tul(id::File_new_SshConnection), MainWindow::on_add_ssh_connection)
     EVT_MENU(tul(id::File_connect_phone), MainWindow::on_connect_phone)
     EVT_MENU(tul(id::EditDevices), MainWindow::on_edit_devices)
@@ -843,6 +845,15 @@ void MainWindow::rebuild_view()  // [MainWindow.md#switch_language]
         delete_window(splitter_window_);
         create_splitter_window();
     }
+}
+
+void MainWindow::on_add_from_template(wxCommandEvent&)  // [SyncTemplateDialog.md#SyncTemplateDialog]
+{
+    SyncTemplateDialog dlg(this, txt::sync_templates());
+    if (dlg.ShowModal() != wxID_OK || !dlg.created())
+        return;
+    autosave::after_change(this);
+    update();
 }
 
 void MainWindow::on_edit_encryption_key(wxCommandEvent&)

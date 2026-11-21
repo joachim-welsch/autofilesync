@@ -642,9 +642,19 @@ bool SyncFile::restamped(const FileDifference& fd, const wstring& source, const 
     return true;
 }
 
+bool SyncFile::too_large(const FileDifference& fd, const wstring& source) const  // [SyncFile.md#size-filter]
+{
+    constexpr uint64_t BYTES_PER_MB = 1024 * 1024;
+    const uint64_t size = fd.source_size() > 0 ? fd.source_size() : fd.dest_size();
+    if (sync_item_.max_file_mb() == 0 || size <= sync_item_.max_file_mb() * BYTES_PER_MB)
+        return false;
+    log_debug(L"left out, larger than the item's limit: " + source);
+    return true;
+}
+
 void SyncFile::sync_difference(const FileDifference& fd, const wstring& source, const wstring& destination, uint64_t filesize)
 {
-    if (not_readable(fd) || restamped(fd, source, destination))
+    if (not_readable(fd) || too_large(fd, source) || restamped(fd, source, destination))
         return;
     const std::optional<PlannedAction> action = decide(fd);
     if (!action) {

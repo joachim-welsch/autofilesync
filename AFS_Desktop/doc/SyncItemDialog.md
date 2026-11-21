@@ -143,3 +143,8 @@ options page for everyone. Hours and minutes are spin controls that wrap around,
 check boxes in the order of the week; all are greyed out while "Nur zu bestimmten Zeiten" is
 off. A hint says what the schedule does not hold back and how a window across midnight counts,
 the two things a user cannot guess.
+
+## size-filter
+
+The size limit stands on the exclusions tab below the patterns, because both answer the same
+question - what this synchronisation leaves out. 0 means no limit, which the label says.

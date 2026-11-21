@@ -3313,3 +3313,51 @@ msgstr "Limit transfers over SSH and cloud, kB/s (0 = unlimited):"
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "config_summary_schedule"
 msgstr "only from %1 until %2"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "max_file_mb"
+msgstr "Leave out files larger than (MB) (0 = no limit):"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "config_summary_max_file_mb"
+msgstr "files over %1 MB are left out"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "menu_new_from_template"
+msgstr "New synchronisation from a template…"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "title_sync_templates"
+msgstr "Synchronisation from a template"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_what"
+msgstr "What should happen?"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_backup"
+msgstr "Back up a folder – earlier versions are kept, nothing is deleted in the target"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_mirror"
+msgstr "Mirror a folder – the target becomes an exact image, deleted files go to the recycle bin"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_both_ways"
+msgstr "Keep two folders the same – changes go both ways"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_backup"
+msgstr "Backup %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_mirror"
+msgstr "Mirror %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_both_ways"
+msgstr "Sync %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_folders_missing"
+msgstr "Please choose an existing source folder and a different target folder."

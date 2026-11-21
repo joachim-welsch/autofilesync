@@ -3280,3 +3280,51 @@ msgstr "Limiter les transferts par SSH et nuage, ko/s (0 = sans limite) :"
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "config_summary_schedule"
 msgstr "seulement de %1 à %2"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "max_file_mb"
+msgstr "Ignorer les fichiers de plus de (Mo) (0 = sans limite) :"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "config_summary_max_file_mb"
+msgstr "les fichiers de plus de %1 Mo sont ignorés"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "menu_new_from_template"
+msgstr "Nouvelle synchronisation à partir d’un modèle…"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "title_sync_templates"
+msgstr "Synchronisation à partir d’un modèle"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_what"
+msgstr "Que faut-il faire ?"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_backup"
+msgstr "Sauvegarder un dossier – les versions antérieures sont conservées, rien n’est supprimé dans la cible"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_mirror"
+msgstr "Dupliquer un dossier – la cible devient une copie exacte, les fichiers supprimés vont à la corbeille"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_both_ways"
+msgstr "Garder deux dossiers identiques – les modifications vont dans les deux sens"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_backup"
+msgstr "Sauvegarde %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_mirror"
+msgstr "Miroir %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_both_ways"
+msgstr "Synchronisation %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_folders_missing"
+msgstr "Veuillez choisir un dossier source existant et un dossier cible différent."

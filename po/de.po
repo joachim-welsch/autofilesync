@@ -3313,3 +3313,51 @@ msgstr "Übertragung über SSH und Cloud begrenzen, kB/s (0 = unbegrenzt):"
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "config_summary_schedule"
 msgstr "nur von %1 bis %2 Uhr"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "max_file_mb"
+msgstr "Dateien größer als (MB) auslassen (0 = keine Grenze):"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "config_summary_max_file_mb"
+msgstr "Dateien über %1 MB werden ausgelassen"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "menu_new_from_template"
+msgstr "Neue Synchronisation aus Vorlage…"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "title_sync_templates"
+msgstr "Synchronisation aus Vorlage"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_what"
+msgstr "Was soll geschehen?"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_backup"
+msgstr "Ordner sichern – ältere Fassungen bleiben erhalten, im Ziel wird nichts gelöscht"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_mirror"
+msgstr "Ordner spiegeln – das Ziel wird ein genaues Abbild, Gelöschtes wandert in den Papierkorb"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_both_ways"
+msgstr "Zwei Ordner gleich halten – Änderungen gehen in beide Richtungen"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_backup"
+msgstr "Sicherung %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_mirror"
+msgstr "Spiegel %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_name_both_ways"
+msgstr "Abgleich %1"
+
+#: AFS_Desktop/src/SyncTemplateDialog.cpp
+msgid "template_folders_missing"
+msgstr "Bitte einen vorhandenen Quellordner und einen anderen Zielordner wählen."

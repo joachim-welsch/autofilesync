@@ -44,6 +44,7 @@ set(AFS_DESKTOP_SOURCES
     SshDirDialog.cpp
     SyncInterface.cpp
     SyncItemDialog.cpp
+    SyncTemplateDialog.cpp
     TargetCanvas.cpp
     TaskBarIcon.cpp
     Toolbar.cpp

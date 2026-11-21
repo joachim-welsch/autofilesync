@@ -248,6 +248,7 @@ SyncFlags get_sync_flags(boost::property_tree::wptree& sf)
     retval.encrypt_target(sf.get<wstring>(L"encryptTarget", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
     retval.schedule(Schedule{sf.get<wstring>(L"scheduleLimited", L"false") == L"true", to_uint16_t(sf.get<wstring>(L"scheduleFrom", L"0")),
         to_uint16_t(sf.get<wstring>(L"scheduleUntil", L"0")), static_cast<uint8_t>(to_uint16_t(sf.get<wstring>(L"scheduleDays", L"127")) & Schedule::EVERY_DAY)});  // [Config.md#defaulted-flag-reads]
+    retval.max_file_mb(static_cast<uint32_t>(std::stoul(sf.get<wstring>(L"maxFileMB", L"0"))));  // [Config.md#defaulted-flag-reads]
     retval.delete_in_target(sf.get<wstring>(L"syncDeletions", L"false") == L"true");
     retval.backup_proof(sf.get<wstring>(L"backupProof", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
     retval.sync_empty_files(sf.get<wstring>(L"syncEmptyFiles", L"false") == L"true");  // [Config.md#defaulted-flag-reads]
@@ -566,6 +567,7 @@ void Config::write_sync_item(const SyncItem& inode, boost::property_tree::wptree
     sync_flags_node.put(wstring(L"fatherSonPrinciple"), to_string(inode.father_son_principle()));
     sync_flags_node.put(wstring(L"maxGenerations"), std::to_wstring(inode.max_generations()));
     sync_flags_node.put(wstring(L"encryptTarget"), to_string(inode.encrypt_target()));
+    sync_flags_node.put(wstring(L"maxFileMB"), std::to_wstring(inode.max_file_mb()));
     sync_flags_node.put(wstring(L"scheduleLimited"), to_string(inode.schedule().limited));
     sync_flags_node.put(wstring(L"scheduleFrom"), std::to_wstring(inode.schedule().from_minute));
     sync_flags_node.put(wstring(L"scheduleUntil"), std::to_wstring(inode.schedule().until_minute));

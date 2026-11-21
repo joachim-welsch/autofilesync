@@ -197,6 +197,7 @@
     <ClInclude Include="include\GridWindow.h" />
     <ClInclude Include="include\id.h" />
     <ClInclude Include="include\ItemStatusView.h" />
+    <ClInclude Include="include\SyncTemplateDialog.h" />
     <ClInclude Include="include\EncryptionKeyDialog.h" />
     <ClInclude Include="include\ListCtrl.h" />
     <ClInclude Include="include\ListWindow.h" />
@@ -299,6 +300,7 @@
     <ClCompile Include="src\GridCtrl.cpp" />
     <ClCompile Include="src\GridWindow.cpp" />
     <ClCompile Include="src\ItemStatusView.cpp" />
+    <ClCompile Include="src\SyncTemplateDialog.cpp" />
     <ClCompile Include="src\EncryptionKeyDialog.cpp" />
     <ClCompile Include="src\ListCtrl.cpp" />
     <ClCompile Include="src\ListWindow.cpp" />

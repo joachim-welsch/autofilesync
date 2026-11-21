@@ -1124,6 +1124,8 @@ TEST_F(ConfigPathTest, CleanupLimitsRoundTripAndAnOlderFileHasNone)  // [ConfigT
     Config::instance().reset();
     SyncItem si(L"item", SyncItemType::Tree, L"/src", L"/dst", L"", Exclusions(), SyncFlags(false, false, false, true, true), CompareItems());
     ASSERT_EQ(si.max_generations(), 0u);
+    ASSERT_EQ(si.max_file_mb(), 0u);
+    si.max_file_mb(4096);
     si.max_generations(7);
     Config::instance().add(si);
     ASSERT_EQ(Config::instance().settings().recycle_bin_days(), 0u);
@@ -1134,6 +1136,7 @@ TEST_F(ConfigPathTest, CleanupLimitsRoundTripAndAnOlderFileHasNone)  // [ConfigT
     ASSERT_TRUE(Config::instance().read(target_path.wstring()));
     ASSERT_EQ(Config::instance().syncitems().size(), 1u);
     EXPECT_EQ(Config::instance().syncitems()[0].max_generations(), 7u);
+    EXPECT_EQ(Config::instance().syncitems()[0].max_file_mb(), 4096u);
     EXPECT_EQ(Config::instance().settings().recycle_bin_days(), 90u);
 
     std::string text = (std::stringstream() << std::ifstream(target_path).rdbuf()).str();
