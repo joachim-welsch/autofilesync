@@ -1,0 +1,401 @@
+/*
+ * Copyright (C) 2026 Joachim Welsch <https://welsch-software.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * This file is part of AFS_Core, the synchronisation engine of AutoFileSync.
+ *
+ * AutoFileSync is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
+ * version.
+ *
+ * AutoFileSync is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
+ */
+#include "pch.h"
+#include "Age.h"
+#include "Config.h"
+#include "EncryptionKey.h"
+#include "FileTime.h"
+#include "FileUtil.h"
+#include "Restore.h"
+#include "ScopedDeleteMode.h"
+#include "ScopedRecycleBin.h"
+#include "SyncRunner.h"
+#include "Synchronize.h"
+#include "TargetEncryption.h"
+#include "TestPaths.h"
+#include "Translation.h"
+#include <atomic>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <vector>
+
+using namespace AFS_Core;
+
+namespace {
+
+namespace fs = std::filesystem;
+using std::string;
+using std::chrono::seconds;
+
+class TargetEncryptionTest: public ::testing::Test {  // [TargetEncryptionTests.md#TargetEncryptionTest]
+protected:
+    const fs::path root_ = fs::path(TestPaths::scratch_dir()) / "target_encryption";
+    const fs::path source_dir_ = root_ / "source";
+    const fs::path target_dir_ = root_ / "target";
+
+    void SetUp() override
+    {
+        fs::remove_all(root_);
+        fs::create_directories(source_dir_);
+        fs::create_directories(target_dir_);
+        fs::remove(encryption_key::identity_file());
+        Config::instance().reset();
+        Synchronize::start();
+        ASSERT_TRUE(encryption_key::create());
+    }
+    void TearDown() override
+    {
+        Synchronize::destroy();
+        Config::instance().reset();
+        fs::remove(encryption_key::identity_file());
+        std::error_code ec;
+        fs::remove_all(root_, ec);
+    }
+    SyncItem encrypted_dir() const
+    {
+        SyncItem si;
+        si.name(L"verschluesselt");
+        si.sync_cycle(0);
+        si.sync_item_type(SyncItemType::Dir);
+        si.source(source_dir_.wstring());
+        si.target(target_dir_.wstring());
+        si.encrypt_target(true);
+        return si;
+    }
+    static string read(const fs::path& file)
+    {
+        return (std::ostringstream() << std::ifstream(file, std::ios::binary).rdbuf()).str();
+    }
+    static string opened(const fs::path& file)  // [TargetEncryptionTests.md#opened]
+    {
+        std::ifstream in(file, std::ios::binary);
+        std::ostringstream out;
+        EXPECT_EQ(age::decrypt(in, out, *encryption_key::identity()), age::Result::OK) << file;
+        return out.str();
+    }
+};
+
+}
+
+TEST_F(TargetEncryptionTest, TheKeyIsMadeOnceAndKeptInAFileTheAgeToolReads)  // [TargetEncryptionTests.md#key]
+{
+    const std::optional<string> identity = encryption_key::identity();
+    ASSERT_TRUE(identity.has_value());
+    EXPECT_EQ(encryption_key::recipient(), age::recipient_of(*identity));
+    EXPECT_EQ(Config::instance().settings().encryption_recipient(), *encryption_key::recipient());
+    const string text = read(encryption_key::identity_file());
+    EXPECT_NE(text.find("# public key: " + *encryption_key::recipient() + "\n"), string::npos) << text;
+    EXPECT_TRUE(text.ends_with(*identity + "\n"));
+#ifndef _WIN32
+    EXPECT_EQ(fs::status(encryption_key::identity_file()).permissions() & (fs::perms::group_all | fs::perms::others_all), fs::perms::none);
+#endif
+
+    EXPECT_FALSE(encryption_key::create()) << "a second key would lock out every file encrypted so far";
+    EXPECT_EQ(encryption_key::identity(), identity);
+}
+
+TEST_F(TargetEncryptionTest, AKeyFromAnotherComputerIsAdoptedAndAMistypedOneIsNot)  // [TargetEncryptionTests.md#adopt]
+{
+    const string mine = *encryption_key::identity();
+    const string other = *age::generate_identity();
+    string lower = other;
+    std::ranges::transform(lower, lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    EXPECT_FALSE(encryption_key::adopt(other.substr(0, 40)));
+    EXPECT_FALSE(encryption_key::adopt("age1keinschluessel"));
+    EXPECT_EQ(encryption_key::identity(), mine) << "a refused key changes nothing";
+    EXPECT_TRUE(encryption_key::adopt("  " + lower + " \r"));
+
+    EXPECT_EQ(encryption_key::identity(), other);
+    EXPECT_EQ(encryption_key::recipient(), age::recipient_of(other));
+}
+
+TEST_F(TargetEncryptionTest, AnAdoptedKeyDoesNotLockOutTheFilesOfTheEarlierOne)  // [TargetEncryptionTests.md#earlier-keys]
+{
+    const string first = *encryption_key::identity();
+    tu::write_text_file(source_dir_ / "alt.txt", "unter dem ersten Schluessel");
+    ASSERT_EQ(target_encryption::encrypt_file(source_dir_ / "alt.txt", target_dir_ / "alt.age"), age::Result::OK);
+    const string second = *age::generate_identity();
+
+    ASSERT_TRUE(encryption_key::adopt(second));
+    tu::write_text_file(source_dir_ / "neu.txt", "unter dem zweiten");
+    ASSERT_EQ(target_encryption::encrypt_file(source_dir_ / "neu.txt", target_dir_ / "neu.age"), age::Result::OK);
+
+    EXPECT_EQ(encryption_key::identities(), (std::vector<string>{second, first}));
+    EXPECT_EQ(target_encryption::decrypt_file(target_dir_ / "alt.age", root_ / "alt.txt"), age::Result::OK);
+    EXPECT_EQ(read(root_ / "alt.txt"), "unter dem ersten Schluessel");
+    EXPECT_EQ(target_encryption::decrypt_file(target_dir_ / "neu.age", root_ / "neu.txt"), age::Result::OK);
+    EXPECT_EQ(target_encryption::holds(target_dir_ / "alt.age", source_dir_ / "alt.txt"), true);
+    ASSERT_TRUE(encryption_key::adopt(second));
+    EXPECT_EQ(encryption_key::identities().size(), 2u) << "adopting the same key again adds nothing";
+}
+
+TEST_F(TargetEncryptionTest, AFileThatCannotBeOpenedLeavesAnExistingFileAlone)
+{
+    tu::write_text_file(root_ / "schon-da.txt", "bleibt");
+    tu::write_text_file(source_dir_ / "a.txt", "eins");
+    ASSERT_EQ(target_encryption::encrypt_file(source_dir_ / "a.txt", target_dir_ / "a.age"), age::Result::OK);
+    fs::remove(encryption_key::identity_file());
+
+    EXPECT_EQ(target_encryption::decrypt_file(target_dir_ / "a.age", root_ / "schon-da.txt"), age::Result::WrongKey);
+
+    EXPECT_EQ(read(root_ / "schon-da.txt"), "bleibt");
+}
+
+TEST_F(TargetEncryptionTest, TheTargetHoldsAgeFilesWithTheTimeOfTheSourceAndASecondPassCopiesNothing)  // [TargetEncryptionTests.md#pass]
+{
+    tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
+    tu::write_text_file(source_dir_ / "leer.txt", "", seconds(3600));
+    SyncItem si = encrypted_dir();
+    si.sync_empty_files(true);
+
+    EXPECT_EQ(tu::run_sync(si), 2u);
+
+    EXPECT_TRUE(target_encryption::encrypted_file(target_dir_ / "brief.txt"));
+    EXPECT_EQ(read(target_dir_ / "brief.txt").find("geheim"), string::npos);
+    EXPECT_EQ(fs::file_size(target_dir_ / "brief.txt"), age::encrypted_size(13));
+    EXPECT_EQ(opened(target_dir_ / "brief.txt"), "streng geheim");
+    EXPECT_EQ(opened(target_dir_ / "leer.txt"), "");
+    EXPECT_TRUE(file_time::equal(fs::last_write_time(target_dir_ / "brief.txt"), fs::last_write_time(source_dir_ / "brief.txt")));
+    EXPECT_EQ(tu::run_sync(si), 0u) << "an encrypted target that is up to date is left alone";
+}
+
+TEST_F(TargetEncryptionTest, EveryComparisonCriterionLeavesAnUpToDateTargetAlone)  // [TargetEncryptionTests.md#criteria]
+{
+    tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
+    SyncItem si = encrypted_dir();
+    ASSERT_EQ(tu::run_sync(si), 1u);
+    for (const auto& [time, size, content] : {std::tuple{true, false, false}, std::tuple{false, true, false}, std::tuple{false, false, true}, std::tuple{true, true, true}}) {
+        CompareItems criteria;
+        criteria.time(time);
+        criteria.size(size);
+        criteria.content(content);
+        si.compare_items(criteria);
+        EXPECT_EQ(tu::run_sync(si), 0u) << time << size << content;
+    }
+}
+
+TEST_F(TargetEncryptionTest, APlainFileLeftInTheTargetIsReplacedByAnEncryptedOne)  // [TargetEncryptionTests.md#plain-leftover]
+{
+    tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
+    fs::copy_file(source_dir_ / "brief.txt", target_dir_ / "brief.txt");
+    fs::last_write_time(target_dir_ / "brief.txt", fs::last_write_time(source_dir_ / "brief.txt"));
+
+    EXPECT_EQ(tu::run_sync(encrypted_dir()), 1u) << "same size, same time, same content - and still not encrypted";
+
+    EXPECT_EQ(opened(target_dir_ / "brief.txt"), "streng geheim");
+}
+
+TEST_F(TargetEncryptionTest, SwitchingTheOptionOffPutsPlainFilesBackIntoTheTarget)  // [TargetEncryptionTests.md#switched-off]
+{
+    tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
+    SyncItem si = encrypted_dir();
+    ASSERT_EQ(tu::run_sync(si), 1u);
+    si.encrypt_target(false);
+    for (const auto& [time, size, content] : {std::tuple{true, false, false}, std::tuple{false, true, false}, std::tuple{false, false, true}}) {
+        CompareItems criteria;
+        criteria.time(time);
+        criteria.size(size);
+        criteria.content(content);
+        si.compare_items(criteria);
+        ASSERT_EQ(target_encryption::encrypt_file(source_dir_ / "brief.txt", target_dir_ / "brief.txt"), age::Result::OK);
+        fs::last_write_time(target_dir_ / "brief.txt", fs::last_write_time(source_dir_ / "brief.txt"));
+
+        EXPECT_EQ(tu::run_sync(si), 1u) << time << size << content;
+
+        EXPECT_EQ(read(target_dir_ / "brief.txt"), "streng geheim") << time << size << content;
+        EXPECT_EQ(tu::run_sync(si), 0u) << time << size << content;
+    }
+}
+
+TEST_F(TargetEncryptionTest, ALargerTargetFileThatIsNoEncryptedCopyIsNotReplaced)  // [TargetEncryptionTests.md#switched-off]
+{
+    tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
+    const std::string edited(age::encrypted_size(13), 'x');
+    tu::write_text_file(target_dir_ / "brief.txt", edited, seconds(3600));
+    SyncItem si = encrypted_dir();
+    si.encrypt_target(false);
+    CompareItems by_size;
+    by_size.content(false);
+    by_size.size(true);
+    si.compare_items(by_size);
+
+    EXPECT_EQ(tu::run_sync(si), 0u) << "the same size as an encrypted copy, but not one";
+
+    EXPECT_EQ(read(target_dir_ / "brief.txt"), edited);
+}
+
+TEST_F(TargetEncryptionTest, AChangedSourceIsEncryptedAgainAndTheEarlierVersionComesBackReadable)  // [TargetEncryptionTests.md#version]
+{
+    tu::write_text_file(source_dir_ / "brief.txt", "erste Fassung", seconds(3600));
+    SyncItem si = encrypted_dir();
+    si.father_son_principle(true);
+    ASSERT_EQ(tu::run_sync(si), 1u);
+    tu::write_text_file(source_dir_ / "brief.txt", "zweite Fassung, laenger");
+    ASSERT_EQ(tu::run_sync(si), 1u);
+    EXPECT_EQ(opened(target_dir_ / "brief.txt"), "zweite Fassung, laenger");
+    EXPECT_EQ(opened(target_dir_ / "brief.txt.bak.1"), "erste Fassung");
+    const std::atomic<bool> stop{false};
+
+    const Restorables found = restore::find({si}, stop);
+    ASSERT_EQ(found.size(), 1u);
+    const std::optional<fs::path> back = restore::put_back(found[0], root_ / "zurueck");
+
+    ASSERT_TRUE(back.has_value());
+    EXPECT_EQ(read(*back), "erste Fassung") << "an earlier version is handed back decrypted";
+    EXPECT_TRUE(fs::exists(target_dir_ / "brief.txt.bak.1")) << "and stays in the target";
+}
+
+TEST_F(TargetEncryptionTest, AFileDeletedFromTheTargetComesBackFromTheBinReadable)  // [TargetEncryptionTests.md#bin]
+{
+    const tu::ScopedRecycleBin bin;
+    const tu::ScopedDeleteMode to_bin(DeleteMode::RecycleBin);
+    tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
+    SyncItem si = encrypted_dir();
+    si.delete_in_target(true);
+    ASSERT_EQ(tu::run_sync(si), 1u);
+    fs::remove(source_dir_ / "brief.txt");
+    tu::run_sync(si);
+    ASSERT_FALSE(fs::exists(target_dir_ / "brief.txt"));
+    const std::atomic<bool> stop{false};
+
+    const Restorables found = restore::find({si}, stop);
+    ASSERT_EQ(found.size(), 1u);
+    const std::optional<fs::path> back = restore::put_back(found[0], root_ / "zurueck");
+
+    ASSERT_TRUE(back.has_value());
+    EXPECT_EQ(read(*back), "streng geheim");
+    EXPECT_TRUE(RecycleBin::instance().list_items().empty()) << "the file left the bin";
+}
+
+TEST_F(TargetEncryptionTest, AnAgeFileOfTheUserIsRestoredAsItIs)  // [TargetEncryptionTests.md#foreign-age-file]
+{
+    const string foreign_identity = *age::generate_identity();
+    std::istringstream plain("gehoert jemand anderem");
+    std::ostringstream box;
+    ASSERT_EQ(age::encrypt(plain, box, *age::recipient_of(foreign_identity)), age::Result::OK);
+    tu::write_text_file(target_dir_ / "fremd.age.bak.1", box.str());
+    SyncItem si = encrypted_dir();
+    si.father_son_principle(true);
+    const std::atomic<bool> stop{false};
+
+    const Restorables found = restore::find({si}, stop);
+    ASSERT_EQ(found.size(), 1u);
+    const std::optional<fs::path> back = restore::put_back(found[0], root_ / "zurueck");
+
+    ASSERT_TRUE(back.has_value());
+    EXPECT_EQ(read(*back), box.str());
+}
+
+TEST_F(TargetEncryptionTest, WithoutTheSecretKeyFilesAreStillEncryptedAndTheSizeIsChecked)  // [TargetEncryptionTests.md#recipient-only]
+{
+    const string identity = *encryption_key::identity();
+    fs::remove(encryption_key::identity_file());
+    tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
+
+    EXPECT_EQ(tu::run_sync(encrypted_dir()), 1u);
+
+    EXPECT_FALSE(target_encryption::holds(target_dir_ / "brief.txt", source_dir_ / "brief.txt").has_value()) << "nothing can be said without the key";
+    EXPECT_EQ(target_encryption::decrypt_file(target_dir_ / "brief.txt", root_ / "offen.txt"), age::Result::WrongKey);
+    EXPECT_FALSE(fs::exists(root_ / "offen.txt"));
+    ASSERT_TRUE(encryption_key::adopt(identity));
+    EXPECT_EQ(opened(target_dir_ / "brief.txt"), "streng geheim");
+}
+
+TEST_F(TargetEncryptionTest, HoldsTellsWhetherTheEncryptedFileIsThePlainOne)
+{
+    tu::write_text_file(source_dir_ / "a.txt", "eins zwei drei");
+    tu::write_text_file(source_dir_ / "anders.txt", "eins zwei vier");
+    tu::write_text_file(source_dir_ / "kuerzer.txt", "eins zwei");
+    tu::write_text_file(source_dir_ / "laenger.txt", "eins zwei drei vier");
+    ASSERT_EQ(target_encryption::encrypt_file(source_dir_ / "a.txt", target_dir_ / "a.age"), age::Result::OK);
+
+    EXPECT_EQ(target_encryption::holds(target_dir_ / "a.age", source_dir_ / "a.txt"), true);
+    EXPECT_EQ(target_encryption::holds(target_dir_ / "a.age", source_dir_ / "anders.txt"), false);
+    EXPECT_EQ(target_encryption::holds(target_dir_ / "a.age", source_dir_ / "kuerzer.txt"), false);
+    EXPECT_EQ(target_encryption::holds(target_dir_ / "a.age", source_dir_ / "laenger.txt"), false);
+    EXPECT_EQ(target_encryption::holds(source_dir_ / "a.txt", source_dir_ / "a.txt"), false) << "a plain file is not an encrypted copy";
+}
+
+TEST_F(TargetEncryptionTest, ADamagedFileIsNotHandedOutHalfDecrypted)
+{
+    tu::write_text_file(source_dir_ / "gross.bin", string(3 * age::CHUNK_BYTES, 'x'));
+    ASSERT_EQ(target_encryption::encrypt_file(source_dir_ / "gross.bin", target_dir_ / "gross.age"), age::Result::OK);
+    fs::resize_file(target_dir_ / "gross.age", fs::file_size(target_dir_ / "gross.age") - 5);
+
+    EXPECT_EQ(target_encryption::decrypt_file(target_dir_ / "gross.age", root_ / "offen.bin"), age::Result::Damaged);
+
+    EXPECT_FALSE(fs::exists(root_ / "offen.bin")) << "two whole chunks were written before the damage showed";
+}
+
+TEST_F(TargetEncryptionTest, WhatCannotBeEncryptedIsRefusedWithItsReason)  // [TargetEncryptionTests.md#refusal]
+{
+    SyncItem plain = encrypted_dir();
+    plain.encrypt_target(false);
+    plain.two_way_sync(true);
+    SyncItem two_way = encrypted_dir();
+    two_way.two_way_sync(true);
+    SyncItem moves = encrypted_dir();
+    moves.track_moves(true);
+
+    EXPECT_FALSE(target_encryption::refusal(plain).has_value());
+    EXPECT_FALSE(target_encryption::refusal(encrypted_dir()).has_value());
+    EXPECT_EQ(target_encryption::refusal(two_way), translation::translate("encryption_not_with_two_way"));
+    EXPECT_EQ(target_encryption::refusal(moves), translation::translate("encryption_not_with_track_moves"));
+    Config::instance().settings().encryption_recipient("");
+    EXPECT_EQ(target_encryption::refusal(encrypted_dir()), translation::translate("encryption_key_missing"));
+}
+
+TEST_F(TargetEncryptionTest, APassWithoutAKeyCopiesNothingAndSaysWhy)  // [TargetEncryptionTests.md#pass-refused]
+{
+    tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
+    Config::instance().add(encrypted_dir());
+    Config::instance().settings().encryption_recipient("");
+
+    Synchronize::create(SyncType::Single);
+    for (int i = 0; i < 500 && !Config::instance().syncitems()[0].last_run(); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    Synchronize::destroy();
+
+    EXPECT_FALSE(fs::exists(target_dir_ / "brief.txt")) << "never as a plain file instead";
+    ASSERT_TRUE(Config::instance().syncitems()[0].last_run().has_value());
+    EXPECT_EQ(Config::instance().syncitems()[0].last_run()->errors, 1u);
+    EXPECT_NE(Config::instance().syncitems()[0].last_run()->first_error.find(translation::translate("encryption_key_missing")), std::wstring::npos);
+}
+
+TEST_F(TargetEncryptionTest, TheOptionAndTheRecipientSurviveSavingAndLoading)
+{
+    const fs::path file = root_ / "autofilesync.json";
+    const string recipient = *encryption_key::recipient();
+    Config::instance().add(encrypted_dir());
+    ASSERT_TRUE(Config::instance().write(file.wstring()));
+
+    Config::instance().reset();
+    ASSERT_TRUE(Config::instance().read(file.wstring()));
+
+    ASSERT_EQ(Config::instance().syncitems().size(), 1u);
+    EXPECT_TRUE(Config::instance().syncitems()[0].encrypt_target());
+    EXPECT_EQ(encryption_key::recipient(), recipient);
+    EXPECT_EQ(read(file).find("AGE-SECRET-KEY"), string::npos) << "the secret key is not part of the configuration";
+}
