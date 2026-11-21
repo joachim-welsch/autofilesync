@@ -117,6 +117,7 @@ set(TEST_SOURCES
     ScheduleTests.cpp
     AgeTests.cpp
     TargetEncryptionTests.cpp
+    RestoreTreeTests.cpp
     GenerationsTests.cpp
     BinCleanupTests.cpp
     SyncSshFileTests.cpp
@@ -147,6 +148,7 @@ set(LIB_SOURCES
     ${LIB_DIR}/src/Age.cpp
     ${LIB_DIR}/src/EncryptionKey.cpp
     ${LIB_DIR}/src/TargetEncryption.cpp
+    ${LIB_DIR}/src/RestoreTree.cpp
     ${LIB_DIR}/src/Generations.cpp
     ${LIB_DIR}/src/BinCleanup.cpp
     ${LIB_DIR}/../Utilities/src/LogCut.cpp

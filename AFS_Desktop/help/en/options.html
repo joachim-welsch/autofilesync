@@ -210,6 +210,14 @@ written as an encrypted scratch copy in the temporary directory, which needs roo
 the largest file. If the option is switched on or off later, the next pass replaces the
 files in the target with the encrypted or the readable version.</p>
 
+<p><a name="restoretree"></a>A whole encrypted target is brought back with <b>Synchronisation → Restore an encrypted
+target…</b>, after losing the source, say, or on a new computer (put the key in there
+first): choose the encrypted folder – on a drive or through <b>Server…</b> –, give a
+folder for the readable files, <b>Restore</b>. The target is not changed, files already
+in the chosen folder are never replaced, and files of the target that are not encrypted
+come along. Earlier versions (<tt>.bak</tt>) come along only if asked for. Whatever
+could not be decrypted is listed at the end.</p>
+
 <h2><a name="schedule"></a>Schedule</h2>
 
 <p>On the <b>Schedule</b> tab a synchronisation can be limited to certain times:

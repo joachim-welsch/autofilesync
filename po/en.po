@@ -3361,3 +3361,67 @@ msgstr "Sync %1"
 #: AFS_Desktop/src/SyncTemplateDialog.cpp
 msgid "template_folders_missing"
 msgstr "Please choose an existing source folder and a different target folder."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_no_source"
+msgstr "The encrypted folder was not found, or the folder to restore into is missing."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_folders_overlap"
+msgstr "One folder lies inside the other. Please choose a folder outside the encrypted target."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_download_failed"
+msgstr "The file or folder could not be fetched from the server"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "menu_restore_tree"
+msgstr "Restore an encrypted target…"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "menu_restore_tree_help"
+msgstr "Brings a whole encrypted folder back readable into another folder"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "title_restore_tree"
+msgstr "Restore an encrypted target"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_explanation"
+msgstr "Brings all files of an encrypted target back, decrypted, into a folder on this computer – after losing the source, say, or on a new computer. The target itself is not changed, and nothing that already lies in the chosen folder is replaced."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_encrypted"
+msgstr "Encrypted folder"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_destination"
+msgstr "Restore into"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_with_versions"
+msgstr "Also restore earlier versions (.bak)"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_start"
+msgstr "Restore"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_starting"
+msgstr "Preparing …"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_stopping"
+msgstr "Stopping …"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_done"
+msgstr "Done: %1 files restored, %2 already there and left as they are, %3 failed."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_stopped"
+msgstr "Stopped: %1 files restored, %2 already there, %3 failed."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_failures"
+msgstr "%1 files could not be restored:"

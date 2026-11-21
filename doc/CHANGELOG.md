@@ -2,6 +2,13 @@
 
 ## 0.6.0 – in Arbeit
 
+- **Synchronisation → Verschlüsseltes Ziel zurückholen…** holt ein ganzes
+  verschlüsseltes Ziel – von einem Laufwerk, über SSH oder aus der Cloud –
+  entschlüsselt in einen Ordner. Das Ziel bleibt unverändert, im gewählten
+  Ordner wird nichts ersetzt, ältere Stände kommen nur auf Wunsch mit, und was
+  sich nicht entschlüsseln ließ, wird am Ende genannt.
+- Behoben: In der Listenansicht blieb die Kopfzeile nach einer Änderung der
+  Spaltenbreiten stehen und passte nicht mehr zu den Spalten.
 - **Datei → Neue Synchronisation aus Vorlage…** legt die häufigsten Fälle mit
   passenden Optionen an: Ordner sichern (ältere Fassungen bleiben, höchstens
   fünf je Datei), Ordner spiegeln, zwei Ordner gleich halten.

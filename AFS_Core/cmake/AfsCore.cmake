@@ -50,6 +50,7 @@ set(AFS_CORE_SOURCES
     ModelLocation.cpp
     CloudFolders.cpp
     Restore.cpp
+    RestoreTree.cpp
     WebDav.cpp
     HttpClient.cpp
     ItemStatus.cpp

@@ -26,5 +26,13 @@ the list from flickering.
 
 ## fit_columns
 
-The name column fits the longest name, the status column its longest text. Refitted whenever a
-status text changed, because an error line is much longer than "synchronised".
+The name column fits the longest name, the status column its longest text, each with a lower
+bound. Refitted whenever a status text changed, because an error line is much longer than
+"synchronised". The widths are measured from the texts here: the control's own automatic width
+is worked out only when it paints and came out too narrow for a longer name, so that the name
+ran into the status.
+
+## header-repaint
+
+After the widths were set, the header kept showing the old ones until something else made it
+repaint, so the titles stood beside their columns. The control's parts are refreshed explicitly.

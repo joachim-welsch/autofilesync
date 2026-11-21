@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "ListCtrl.h"
+#include <algorithm>
 #include "AutoSave.h"
 #include "Config.h"
 #include "ItemStatusView.h"
@@ -35,6 +36,8 @@ wxEND_EVENT_TABLE()
 
 namespace {
 constexpr int MIN_NAME_WIDTH = 150;
+constexpr int MIN_STATUS_WIDTH = 200;
+constexpr int CELL_PADDING = 24;  // [ListCtrl.md#fit_columns]
 }
 
 ListCtrl::ListCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, const wxSize& size, long style)
@@ -77,12 +80,20 @@ void ListCtrl::refresh_status()  // [ListCtrl.md#refresh_status]
         fit_columns();  // [ListCtrl.md#fit_columns]
 }
 
+int ListCtrl::fitting_width(int column, int minimum) const  // [ListCtrl.md#fit_columns]
+{
+    int width = FromDIP(minimum);
+    for (long row = 0; row < GetItemCount(); ++row)
+        width = std::max(width, GetTextExtent(GetItemText(row, column)).x + FromDIP(CELL_PADDING));
+    return width;
+}
+
 void ListCtrl::fit_columns()  // [ListCtrl.md#fit_columns]
 {
-    SetColumnWidth(NAME_COLUMN, wxLIST_AUTOSIZE);
-    if (GetColumnWidth(NAME_COLUMN) < FromDIP(MIN_NAME_WIDTH))
-        SetColumnWidth(NAME_COLUMN, FromDIP(MIN_NAME_WIDTH));
-    SetColumnWidth(STATUS_COLUMN, wxLIST_AUTOSIZE_USEHEADER);
+    SetColumnWidth(NAME_COLUMN, fitting_width(NAME_COLUMN, MIN_NAME_WIDTH));
+    SetColumnWidth(STATUS_COLUMN, fitting_width(STATUS_COLUMN, MIN_STATUS_WIDTH));
+    for (wxWindow* part : GetChildren())  // [ListCtrl.md#header-repaint]
+        part->Refresh();
 }
 
 wstring ListCtrl::get_selected() const

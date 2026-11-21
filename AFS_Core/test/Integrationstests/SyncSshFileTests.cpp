@@ -20,6 +20,8 @@
 #include "Generations.h"
 #include "Age.h"
 #include "EncryptionKey.h"
+#include "RestoreTree.h"
+#include "StrUtil.h"
 #include "FileTime.h"
 #include <sstream>
 #include <atomic>
@@ -615,6 +617,34 @@ TEST_F(SyncSshFlagTest, AnEncryptedFileReachesTheServerAsAnAgeFileAndIsNotSentTw
     EXPECT_EQ(out.str(), "streng geheim");
     EXPECT_EQ(file_time::to_time_t(std::filesystem::last_write_time(target)), file_time::to_time_t(std::filesystem::last_write_time(source))) << "the time is the source's, not that of the encrypted scratch copy";
     EXPECT_EQ(tu::run_sync(si), 0u);
+    Config::instance().settings().encryption_recipient("");
+    std::filesystem::remove(encryption_key::identity_file());
+}
+
+TEST_F(SyncSshFlagTest, AnEncryptedTargetOnAServerComesBackWhole)  // [SyncSshFileTests.md#AnEncryptedTargetOnAServerComesBackWhole]
+{
+    std::filesystem::remove(encryption_key::identity_file());
+    ASSERT_TRUE(encryption_key::create());
+    tu::write_text_file(local_dir_ / "brief.txt", "streng geheim", std::chrono::seconds(3600));
+    tu::write_text_file(local_dir_ / "unterordner" / "tief.txt", "auch geheim", std::chrono::seconds(3600));
+    SyncItem si;
+    si.sync_cycle(0);
+    si.sync_item_type(SyncItemType::Tree);
+    si.source(local_dir_.wstring());
+    si.target(remote(shared_dir_));
+    si.encrypt_target(true);
+    ASSERT_EQ(tu::run_sync(si), 2u);
+    const std::filesystem::path back = local_dir_.parent_path() / "zurueck-vom-server";
+    const std::atomic<bool> stop{false};
+
+    const TreeRestoreResult result = restore_tree::run(remote(shared_dir_), back, false, stop);
+
+    EXPECT_TRUE(result.complete()) << (result.failures.empty() ? std::string() : util::wstring_to_string(result.failures[0]));
+    EXPECT_EQ(result.decrypted, 2u);
+    EXPECT_EQ(tu::read_text_file(back / "brief.txt"), "streng geheim");
+    EXPECT_EQ(tu::read_text_file(back / "unterordner" / "tief.txt"), "auch geheim");
+    EXPECT_EQ(file_time::to_time_t(std::filesystem::last_write_time(back / "brief.txt")), file_time::to_time_t(std::filesystem::last_write_time(local_dir_ / "brief.txt")));
+    std::filesystem::remove_all(back);
     Config::instance().settings().encryption_recipient("");
     std::filesystem::remove(encryption_key::identity_file());
 }

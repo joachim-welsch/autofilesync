@@ -69,8 +69,24 @@ bool Synchronize::has_instance()
     return this_.load() != nullptr;
 }
 
+namespace {
+thread_local const std::atomic<bool>* own_stop = nullptr;  // [Synchronize.md#StopOverride]
+}
+
+Synchronize::StopOverride::StopOverride(const std::atomic<bool>& stop)
+    : previous_(std::exchange(own_stop, &stop))
+{
+}
+
+Synchronize::StopOverride::~StopOverride()
+{
+    own_stop = previous_;
+}
+
 bool Synchronize::stopping()
 {
+    if (own_stop != nullptr)  // [Synchronize.md#StopOverride]
+        return own_stop->load();
     return stop_ || sync_abandoned();  // [CopyLog.md#abandon]
 }
 

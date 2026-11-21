@@ -79,6 +79,15 @@ run the same loop. A pass the user starts by hand, a preview and a count are not
 they are what the user asked for just now. The check stands before everything else, so an item
 outside its schedule is neither probed for reachability nor reported.
 
+## StopOverride
+
+stopping() answers for the synchronisation: it is true whenever none is running, and every
+transfer loop asks it. Work that transfers files outside a synchronisation - restoring an
+encrypted target (RestoreTree.md) - would therefore stop before its first block, and it must
+not borrow the synchronisation's flag, which a running synchronisation owns. While a
+StopOverride lives on a thread, stopping() answers on that thread from the flag it was given
+instead. Thread-local, so a synchronisation running at the same time is not affected.
+
 ## snapshot-vs-config
 
 i is this pass's snapshot copy (see operator()()), not the item held by Config - update

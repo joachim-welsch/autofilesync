@@ -23,6 +23,7 @@
 #include "ItemStatusView.h"
 #include "EncryptionKeyDialog.h"
 #include "SyncTemplateDialog.h"
+#include "RestoreTreeDialog.h"
 #include "GridWindow.h"
 #include "id.h"
 #include "utilwx.h"
@@ -131,6 +132,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(tul(id::File_connect_phone), MainWindow::on_connect_phone)
     EVT_MENU(tul(id::EditDevices), MainWindow::on_edit_devices)
     EVT_MENU(tul(id::RestoreFiles), MainWindow::on_restore_files)
+    EVT_MENU(tul(id::RestoreEncryptedTarget), MainWindow::on_restore_encrypted_target)
     EVT_MENU(tul(id::File_new_WebDavConnection), MainWindow::on_add_webdav_connection)
     EVT_MENU(tul(id::File_new_GoogleDriveConnection), MainWindow::on_add_google_drive_connection)
     EVT_MENU(tul(id::File_new_OneDriveConnection), MainWindow::on_add_one_drive_connection)
@@ -777,6 +779,12 @@ void MainWindow::on_edit_devices(wxCommandEvent&)
 void MainWindow::on_restore_files(wxCommandEvent&)
 {
     RestoreDialog dlg(this, wxID_ANY, txt::restore_files());
+    dlg.ShowModal();
+}
+
+void MainWindow::on_restore_encrypted_target(wxCommandEvent&)
+{
+    RestoreTreeDialog dlg(this, txt::restore_tree());
     dlg.ShowModal();
 }
 

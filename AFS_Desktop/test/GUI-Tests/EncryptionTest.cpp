@@ -28,6 +28,8 @@
 #include "Config.h"
 #include "EncryptionKey.h"
 #include "EncryptionKeyDialog.h"
+#include "RestoreTreeDialog.h"
+#include <wx/filepicker.h>
 #include "ListCtrl.h"
 #include "SyncItemDialog.h"
 #include "TargetEncryption.h"
@@ -179,5 +181,37 @@ TEST_F(GuiTest, MenueZeigtDenVorhandenenSchluessel)  // [EncryptionTest.md#menu]
     pump();
 
     EXPECT_EQ(wxString::FromUTF8(*encryption_key::identity()), identity) << "Das Öffnen des Dialogs hat den Schlüssel verändert.";
+}
+
+TEST_F(GuiTest, VerschluesseltesZielWirdGanzZurueckgeholt)  // [EncryptionTest.md#restore-tree]
+{
+    const RestoredKey restored;
+    ASSERT_TRUE(encryption_key::create());
+    const SandboxTree tree(GuiTestSandbox::root() / "zurueckholen", {{"quelle/brief.txt", "streng geheim"}, {"quelle/sub/tief.txt", "auch geheim"}, {"ziel/", ""}});
+    SyncItem item(L"guitest-zurueckholen", SyncItemType::Tree, tree.path("quelle").wstring(), tree.path("ziel").wstring(), L"*");
+    item.encrypt_target(true);
+    Config::instance().add(item);
+    if (ListCtrl* list = sync_item_list())
+        list->update();
+    ASSERT_TRUE(sync_once(main_window())) << "Die Synchronisation ist nicht zu Ende gelaufen.";
+    ASSERT_TRUE(target_encryption::encrypted_file(tree.path("ziel/sub/tief.txt")));
+    const wxString target = tree.path("ziel").wstring(), back = tree.path("zurueck").wstring();
+    ModalDialogWatcher::instance().expect(txt::restore_tree(), [target, back](wxDialog& dialog) {
+        EXPECT_TRUE(shown(dialog));
+        EXPECT_EQ(static_cast<wxComboBox*>(find(dialog, ID_RESTORE_TREE_ENCRYPTED))->GetValue(), target) << "Das verschlüsselte Ziel der Synchronisation ist nicht vorgeschlagen.";
+        static_cast<wxDirPickerCtrl*>(find(dialog, ID_RESTORE_TREE_DESTINATION))->SetPath(back);
+        EXPECT_TRUE(click_when_enabled(find(dialog, ID_RESTORE_TREE_START)));
+        auto* state = static_cast<wxStaticText*>(find(dialog, ID_RESTORE_TREE_STATE));
+        const wxString done = translation::translate("restore_tree_done", {L"2", L"0", L"0"});
+        EXPECT_TRUE(wait_until([&] { return state->GetLabel() == done; }, 15000)) << "Der Dialog meldet: " << state->GetLabel();
+        EXPECT_TRUE(find(dialog, ID_RESTORE_TREE_START)->IsEnabled()) << "Nach dem Lauf bleibt der Dialog gesperrt.";
+        dialog.EndModal(wxID_CANCEL);
+    });
+
+    activate_menu_item(main_window(), tul(id::RestoreEncryptedTarget));
+    pump();
+
+    EXPECT_EQ(tree.read("zurueck/brief.txt"), "streng geheim");
+    EXPECT_EQ(tree.read("zurueck/sub/tief.txt"), "auch geheim");
 }
 }

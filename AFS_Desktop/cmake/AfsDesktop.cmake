@@ -15,6 +15,7 @@ set(AFS_DESKTOP_SOURCES
     ChatDialog.cpp
     DevicesDialog.cpp
     RestoreDialog.cpp
+    RestoreTreeDialog.cpp
     WebDavAccountDialog.cpp
     S3AccountDialog.cpp
     OAuthAccountDialog.cpp

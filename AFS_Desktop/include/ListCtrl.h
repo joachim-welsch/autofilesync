@@ -35,6 +35,7 @@ public:
 private:
     bool show_status(long row);
     void fit_columns();  // [ListCtrl.md#fit_columns]
+    int fitting_width(int column, int minimum) const;
     void on_double_click(wxMouseEvent& evt);
     wxDECLARE_EVENT_TABLE();
 };

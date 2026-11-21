@@ -97,6 +97,7 @@ set(SOURCES
     ScheduleTests.cpp
     AgeTests.cpp
     TargetEncryptionTests.cpp
+    RestoreTreeTests.cpp
     GenerationsTests.cpp
     BinCleanupTests.cpp
     SyncSshFileTests.cpp

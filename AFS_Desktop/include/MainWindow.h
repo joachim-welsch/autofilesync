@@ -125,6 +125,7 @@ private:
     void on_connect_phone(wxCommandEvent& event);  // [MainWindow.md#phones]
     void on_edit_devices(wxCommandEvent& event);
     void on_restore_files(wxCommandEvent& event);
+    void on_restore_encrypted_target(wxCommandEvent& event);
     void on_add_webdav_connection(wxCommandEvent& event);
     void on_add_google_drive_connection(wxCommandEvent& event);
     void on_add_one_drive_connection(wxCommandEvent& event);

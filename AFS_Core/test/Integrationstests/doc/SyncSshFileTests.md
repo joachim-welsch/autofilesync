@@ -188,3 +188,11 @@ that decrypts to the source, it carries the source's time and not that of the sc
 
 300 kB at a limit of 150 kB/s take about two seconds over SFTP, and the file arrives whole
 (TransferLimit.md#pace). The bound leaves some slack for the last block.
+
+## AnEncryptedTargetOnAServerComesBackWhole
+
+An encrypted tree on the server is restored through SFTP with its subdirectory, contents and
+times (RestoreTree.md#fetched). This also shows that the downloads run outside a
+synchronisation (Synchronize.md#StopOverride). The subdirectory has a name no other test of the
+fixture uses: the server's user creates it, and a test that later sets rights on a directory
+of the same name would be refused.

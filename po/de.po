@@ -3361,3 +3361,67 @@ msgstr "Abgleich %1"
 #: AFS_Desktop/src/SyncTemplateDialog.cpp
 msgid "template_folders_missing"
 msgstr "Bitte einen vorhandenen Quellordner und einen anderen Zielordner wählen."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_no_source"
+msgstr "Der verschlüsselte Ordner wurde nicht gefunden oder es fehlt der Ordner, in den zurückgeholt werden soll."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_folders_overlap"
+msgstr "Der eine Ordner liegt im anderen. Bitte einen Ordner außerhalb des verschlüsselten Ziels wählen."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_download_failed"
+msgstr "Die Datei oder der Ordner konnte nicht vom Server geholt werden"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "menu_restore_tree"
+msgstr "Verschlüsseltes Ziel zurückholen…"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "menu_restore_tree_help"
+msgstr "Holt einen ganzen verschlüsselten Ordner lesbar in einen anderen Ordner"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "title_restore_tree"
+msgstr "Verschlüsseltes Ziel zurückholen"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_explanation"
+msgstr "Holt alle Dateien eines verschlüsselten Ziels entschlüsselt in einen Ordner auf diesem Rechner – etwa nach dem Verlust der Quelle oder auf einem neuen Rechner. Das Ziel selbst bleibt unverändert, und im gewählten Ordner wird nichts ersetzt, was dort schon liegt."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_encrypted"
+msgstr "Verschlüsselter Ordner"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_destination"
+msgstr "Zurückholen nach"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_with_versions"
+msgstr "Auch ältere Stände (.bak) zurückholen"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_start"
+msgstr "Zurückholen"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_starting"
+msgstr "Wird vorbereitet …"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_stopping"
+msgstr "Wird abgebrochen …"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_done"
+msgstr "Fertig: %1 Dateien zurückgeholt, %2 schon vorhanden und unverändert gelassen, %3 fehlgeschlagen."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_stopped"
+msgstr "Abgebrochen: %1 Dateien zurückgeholt, %2 schon vorhanden, %3 fehlgeschlagen."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_failures"
+msgstr "%1 Dateien konnten nicht zurückgeholt werden:"

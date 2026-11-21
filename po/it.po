@@ -3328,3 +3328,67 @@ msgstr "Sincronizzazione %1"
 #: AFS_Desktop/src/SyncTemplateDialog.cpp
 msgid "template_folders_missing"
 msgstr "Scegliere una cartella di origine esistente e una cartella di destinazione diversa."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_no_source"
+msgstr "La cartella cifrata non è stata trovata oppure manca la cartella in cui recuperare."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_folders_overlap"
+msgstr "Una cartella si trova dentro l’altra. Scegliere una cartella fuori dalla destinazione cifrata."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_download_failed"
+msgstr "Impossibile scaricare il file o la cartella dal server"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "menu_restore_tree"
+msgstr "Recupera una destinazione cifrata…"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "menu_restore_tree_help"
+msgstr "Riporta un’intera cartella cifrata, leggibile, in un’altra cartella"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "title_restore_tree"
+msgstr "Recupera una destinazione cifrata"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_explanation"
+msgstr "Riporta tutti i file di una destinazione cifrata, decifrati, in una cartella di questo computer: per esempio dopo la perdita dell’origine o su un nuovo computer. La destinazione non viene modificata e nulla di ciò che si trova già nella cartella scelta viene sostituito."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_encrypted"
+msgstr "Cartella cifrata"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_destination"
+msgstr "Recupera in"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_with_versions"
+msgstr "Recupera anche le versioni precedenti (.bak)"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_start"
+msgstr "Recupera"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_starting"
+msgstr "Preparazione…"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_stopping"
+msgstr "Annullamento…"
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_done"
+msgstr "Fatto: %1 file recuperati, %2 già presenti e lasciati invariati, %3 non riusciti."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_stopped"
+msgstr "Annullato: %1 file recuperati, %2 già presenti, %3 non riusciti."
+
+#: AFS_Desktop/src/RestoreTreeDialog.cpp
+msgid "restore_tree_failures"
+msgstr "Impossibile recuperare %1 file:"

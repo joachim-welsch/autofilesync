@@ -142,6 +142,14 @@ public:
     uint64_t copied_bytes() const;
     SyncControler& sync_controler() const;
     static bool stopping();
+    class StopOverride {  // [Synchronize.md#StopOverride]
+        const std::atomic<bool>* previous_;
+    public:
+        explicit StopOverride(const std::atomic<bool>& stop);
+        ~StopOverride();
+        StopOverride(const StopOverride&) = delete;
+        StopOverride& operator=(const StopOverride&) = delete;
+    };
     friend class SyncControler;
 };
 

@@ -120,6 +120,9 @@
     <ClInclude Include="..\AFS_Core\include\ItemStatus.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
+    <ClInclude Include="..\AFS_Core\include\RestoreTree.h">
+      <Filter>AFS_Core\include</Filter>
+    </ClInclude>
     <ClInclude Include="..\AFS_Core\include\Schedule.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
@@ -307,6 +310,9 @@
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\ItemStatusView.h">
+      <Filter>AFS_Desktop\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\RestoreTreeDialog.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\SyncTemplateDialog.h">
@@ -524,6 +530,9 @@
     <ClCompile Include="..\AFS_Core\src\ItemStatus.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="..\AFS_Core\src\RestoreTree.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="..\AFS_Core\src\Schedule.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
@@ -693,6 +702,9 @@
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="src\ItemStatusView.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="src\RestoreTreeDialog.cpp">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="src\SyncTemplateDialog.cpp">

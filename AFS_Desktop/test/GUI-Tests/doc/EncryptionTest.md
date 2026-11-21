@@ -36,3 +36,9 @@ move tracking and content comparison and sets time and size. Unticked, the locks
 ## menu
 
 The menu entry shows the present key and changes nothing.
+
+## restore-tree
+
+After "Einmal" on an encrypted tree item the menu entry opens the dialog with that item's
+target already chosen; with a destination given, "Zurückholen" reports two restored files and
+both lie readable in the destination. The dialog is usable again afterwards.
