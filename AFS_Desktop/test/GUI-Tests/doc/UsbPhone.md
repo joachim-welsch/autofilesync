@@ -99,6 +99,16 @@ adb is taken from the Android SDK if one is found (ANDROID_HOME, ANDROID_SDK_ROO
 default location of Android Studio), otherwise from the PATH, because Android Studio installs
 the platform-tools without putting them on the PATH.
 
+## developer-home
+
+adb runs with the developer's home directory, not the sandbox (GuiTestSandbox.md#developer_home).
+The first adb command starts the adb server, which keeps its key in .android of its home and
+stays running after the tests. Started in the sandbox it made a new key there with every run:
+the phone, which had confirmed the developer's key, reported "unauthorized", every phone test
+was skipped, and the key left in the sandbox failed the first of them. The SDK of Android
+Studio is looked for in the same home. Linux and macOS only; on Windows adb is started as
+before.
+
 ## translations_of
 
 AFS_ANDROID_RES_DIR comes from the GUI tests' CMakeLists.txt, GuiTests.vcxproj or

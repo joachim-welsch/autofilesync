@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "UsbPhone.h"
+#include "GuiTestSandbox.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -74,10 +75,8 @@ std::string adb_program()  // [UsbPhone.md#adb_program]
         sdks.push_back(std::filesystem::path(local) / "Android" / "Sdk");
     constexpr const char* ADB_FILE = "adb.exe";
 #else
-    if (const char* home = std::getenv("HOME")) {
-        sdks.push_back(std::filesystem::path(home) / "Android" / "Sdk");
-        sdks.push_back(std::filesystem::path(home) / "Library" / "Android" / "sdk");
-    }
+    sdks.push_back(GuiTestSandbox::developer_home() / "Android" / "Sdk");  // [UsbPhone.md#developer-home]
+    sdks.push_back(GuiTestSandbox::developer_home() / "Library" / "Android" / "sdk");
     constexpr const char* ADB_FILE = "adb";
 #endif
     for (const auto& sdk : sdks)
@@ -88,11 +87,11 @@ std::string adb_program()  // [UsbPhone.md#adb_program]
 
 #ifndef _WIN32
 
-std::string command_line(const Command& command)
+std::string command_line(const Command& command)  // [UsbPhone.md#developer-home]
 {
-    std::string line;
+    std::string line = "HOME=" + shell_quoted(utf8_of(GuiTestSandbox::developer_home()));
     for (const auto& argument : command)
-        line += (line.empty() ? "" : " ") + shell_quoted(argument);
+        line += " " + shell_quoted(argument);
     return line;
 }
 

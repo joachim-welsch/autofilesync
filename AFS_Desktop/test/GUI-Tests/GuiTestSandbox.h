@@ -31,6 +31,7 @@ public:
     static void isolate_preferences();  // [GuiTestSandbox.md#isolate_preferences]
     static void remove();
     static const std::filesystem::path& root();
+    static const std::filesystem::path& developer_home();  // [GuiTestSandbox.md#developer_home]
     static std::filesystem::path config_file();
     static std::filesystem::path source_dir();
     static std::filesystem::path target_dir();

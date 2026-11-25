@@ -86,7 +86,12 @@ that keeps one.
 Besides source and target the names of everything else in the sandbox are compared: a tree a
 test built and did not remove, a recycle bin it filled, the files of a pretended phone. Left
 out is what belongs to the run and changes with it by design - the configuration directory, the
-redirected temp and local directories, known_hosts, the preferences file and the logs.
+redirected temp and local directories, known_hosts, the preferences file and the logs. The
+configuration directory is AppData on Windows, Library on macOS and .config on Linux; the
+application puts its keys there with the first password and the first pairing. On Linux GTK
+and GIO add .cache and .local with the first file dialog and the first image, and rename their
+metadata journal now and then. Without these names the test that happened to be first at each
+of them failed, a different one with every order or filter.
 
 ## sync-stopped
 

@@ -65,6 +65,12 @@ Throw-away HOME/XDG_CONFIG_HOME for the whole test run, so a GUI test can never 
 the developer's real configuration. create() must run before wxWidgets starts: Config and
 wxStandardPaths resolve their paths from the environment as soon as the application initialises.
 
+## developer_home
+
+The home directory the test program was started with, remembered before the redirection. Only
+for a tool of the developer's machine that a test starts and that must keep its own identity
+there, not for anything of the application under test: adb (UsbPhone.md#developer-home).
+
 ## use_private_scope
 
 Keeps the sync arbiter of the application under test away from a backgroundsync daemon of the

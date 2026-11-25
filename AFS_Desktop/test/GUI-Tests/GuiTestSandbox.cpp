@@ -38,6 +38,17 @@ namespace guitest {
 namespace {
 
 fs::path sandbox_root;
+fs::path home_before_redirection;
+
+fs::path home_in_environment()
+{
+#ifdef _WIN32
+    const wchar_t* home = _wgetenv(L"USERPROFILE");
+#else
+    const char* home = std::getenv("HOME");
+#endif
+    return home != nullptr ? fs::path(home) : fs::path();
+}
 
 #ifdef _WIN32
 void set_environment_variable(const wchar_t* name, const fs::path& value)  // [GuiTestSandbox.md#set_environment_variable]
@@ -202,6 +213,7 @@ void GuiTestSandbox::create()
 {
     const std::optional<fs::path> given = sandbox_of_the_starter();
     sandbox_root = given ? *given : new_sandbox_dir();
+    home_before_redirection = home_in_environment();
     redirect_user_directories();
     isolate_input_method();
     AFS_Core::SyncArbiter::use_private_scope();  // [GuiTestSandbox.md#use_private_scope]
@@ -234,6 +246,11 @@ void GuiTestSandbox::remove()
 const fs::path& GuiTestSandbox::root()
 {
     return sandbox_root;
+}
+
+const fs::path& GuiTestSandbox::developer_home()  // [GuiTestSandbox.md#developer_home]
+{
+    return home_before_redirection;
 }
 
 fs::path GuiTestSandbox::config_file()

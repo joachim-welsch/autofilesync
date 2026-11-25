@@ -75,7 +75,7 @@ std::vector<std::string> entries_of(const fs::path& directory)  // [GuiTest.md#e
 
 bool belongs_to_the_run(const fs::path& entry)  // [GuiTest.md#sandbox-entries]
 {
-    static const std::vector<std::string> OF_THE_RUN = {"AppData", "Local", "tmp", ".ssh", "GuiTests.ini", "quelle", "ziel"};
+    static const std::vector<std::string> OF_THE_RUN = {"AppData", "Local", "Library", ".config", ".cache", ".local", "tmp", ".ssh", "GuiTests.ini", "quelle", "ziel"};
     const std::string name = entry.filename().string();
     return std::ranges::find(OF_THE_RUN, name) != OF_THE_RUN.end() || entry.extension() == ".log";
 }
