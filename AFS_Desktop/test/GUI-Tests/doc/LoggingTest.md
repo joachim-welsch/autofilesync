@@ -42,3 +42,8 @@ from copy_log_file_path so a renaming of the file stays a single change.
 Reads the status the way any JSON reader does instead of searching the text, so the test holds
 whether a character stands in the file as itself or as a \uXXXX escape - proofs written before
 json::to_text() escaped everything above U+00FF.
+
+## tree-before-logging
+
+The tree is made before RestoredLogging and therefore removed after it: while the log still
+points into the tree the log file is open, and Windows removes neither it nor its directory.

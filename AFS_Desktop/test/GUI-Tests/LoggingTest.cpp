@@ -128,8 +128,8 @@ std::string read_file(const fs::path& pathname)
 
 TEST_F(GuiTest, LogPfadUndLevelWerdenUebernommen)
 {
+    const SandboxTree tree(GuiTestSandbox::root() / "logging");  // [LoggingTest.md#tree-before-logging]
     const RestoredLogging restored;
-    const SandboxTree tree(GuiTestSandbox::root() / "logging");
     LoggingInput input;
     input.log_path = tree.path("neu.log").string();
     input.log_level = "Debug";
@@ -146,8 +146,8 @@ TEST_F(GuiTest, LogPfadUndLevelWerdenUebernommen)
 
 TEST_F(GuiTest, KuerzereHistorieKuerztLogSofort)  // [LoggingTest.md#KuerzereHistorieKuerztLogSofort]
 {
+    const SandboxTree tree(GuiTestSandbox::root() / "historie");  // [LoggingTest.md#tree-before-logging]
     const RestoredLogging restored;
-    const SandboxTree tree(GuiTestSandbox::root() / "historie");
     std::ofstream(tree.path("alt.log")) << log_line_days_ago(10, "zehn Tage alt") << '\n' << log_line_days_ago(0, "von heute") << '\n';
     LoggingInput to_new_log;
     to_new_log.log_path = tree.path("alt.log").string();
@@ -220,8 +220,8 @@ TEST_F(GuiTest, EmailMitAllenAngabenWirdUebernommen)
 
 TEST_F(GuiTest, BackupNachweisWirdNachLaufGeschrieben)  // [LoggingTest.md#BackupNachweisWirdNachLaufGeschrieben]
 {
+    const SandboxTree tree(GuiTestSandbox::root() / "nachweis", {{"quelle/bericht.txt", "Bericht"}, {"ziel/", ""}, {"nachweise/", ""}});  // [LoggingTest.md#tree-before-logging]
     const RestoredLogging restored;
-    const SandboxTree tree(GuiTestSandbox::root() / "nachweis", {{"quelle/bericht.txt", "Bericht"}, {"ziel/", ""}, {"nachweise/", ""}});
     LoggingInput logging;
     logging.backup_proof_path = tree.path("nachweise").string();
     apply_logging(main_window(), logging);

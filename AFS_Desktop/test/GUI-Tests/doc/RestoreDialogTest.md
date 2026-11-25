@@ -34,3 +34,10 @@ The synchronisation is only added, never run: the earlier version is laid into t
 the test. What counts is that the dialog finds it through the item's father-son option and
 copies it into the source, beside the current file, leaving both that file and the version in
 the target as they were.
+
+## bin-before-snapshot
+
+The fixture points the recycle bin to a directory of its own before the base fixture takes its
+snapshot, and RestoredSettings, a member, puts the path back when the fixture ends. Set after
+the snapshot, the path would be a change the base fixture reports for every test
+(GuiTest.md#compared-before-restored).

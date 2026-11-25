@@ -20,3 +20,11 @@ once and redirects to the dialog's port.
 OK must be locked before the sign-in and free after it; the test waits for it to become free,
 which is the moment the dialog's timer has seen the browser come back and exchanged the code.
 The saved connection is then opened in the directory dialog to see a folder of the drive.
+
+## token-forgotten
+
+The access token of a connection is kept for the process under the name of the connection
+(GoogleAuth.md#expired), and the three sign-in tests give their connection the same name. The
+token one test obtained was therefore presented to the stand-in server of the next: in the
+order the tests are written in that happened to work, in another order the folder list stayed
+empty. The fixture forgets the token of the connection it saved before the connection goes.

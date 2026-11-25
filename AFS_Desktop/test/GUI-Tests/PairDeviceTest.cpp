@@ -20,6 +20,7 @@
 #include "EventPump.h"
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
+#include "SandboxTree.h"
 #include "UserActions.h"
 #include "Config.h"
 #include "DeviceLink.h"
@@ -73,6 +74,8 @@ protected:
     {
         DeviceLink::instance().stop();
         Config::instance().remove_device(PHONE_ID);
+        std::error_code ignored;
+        std::filesystem::remove_all(GuiTestSandbox::root() / "phone", ignored);  // [PairDeviceTest.md#phone-identity-removed]
         GuiTest::TearDown();
     }
 };
@@ -145,7 +148,8 @@ TEST_F(PairDeviceTest, FirewallHinweisErscheintOhneHandy)  // [PairDeviceTest.md
 
 TEST(FirewallHint, ErkenntUfwAusSeinenEinstellungen)  // [PairDeviceTest.md#ufw-settings]
 {
-    const auto etc = std::filesystem::temp_directory_path() / "afs-firewallhint-test";
+    const SandboxTree tree(GuiTestSandbox::root() / "firewallhint", {});  // [PairDeviceTest.md#ufw-settings]
+    const auto etc = tree.path("etc");
     std::filesystem::create_directories(etc / "ufw");
     std::filesystem::create_directories(etc / "default");
     const auto write = [](const std::filesystem::path& file, const std::string& text) { std::ofstream(file) << text; };
@@ -157,7 +161,6 @@ TEST(FirewallHint, ErkenntUfwAusSeinenEinstellungen)  // [PairDeviceTest.md#ufw-
     EXPECT_FALSE(ufw_blocks_incoming(etc)) << "Alles erlaubt: nichts zu tun.";
     write(etc / "ufw" / "ufw.conf", "ENABLED=no\n");
     EXPECT_FALSE(ufw_blocks_incoming(etc));
-    std::filesystem::remove_all(etc);
 
     EXPECT_EQ(ufw_allow_command({}, 52381), "sudo ufw allow 52381");
     EXPECT_EQ(ufw_allow_command({"192.168.1.0/24", "10.0.0.0/8"}, 52381),

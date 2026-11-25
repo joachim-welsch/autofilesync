@@ -22,6 +22,7 @@
 #include "SshAccount.h"
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace guitest {  // [SshTestServer.md#SshTestServer]
 
@@ -45,7 +46,13 @@ public:
     bool exists(const std::string& path) const;
     void remove_file(const std::string& path) const;
     void remove_dir(const std::string& path) const;
+    void remove_tree(const std::string& path) const;  // [SshTestServer.md#remove_tree]
 private:
+    struct Entry {
+        std::string name;
+        bool directory = false;
+    };
+    std::vector<Entry> entries(const std::string& path) const;
     struct Session;
     std::unique_ptr<Session> session;
 };

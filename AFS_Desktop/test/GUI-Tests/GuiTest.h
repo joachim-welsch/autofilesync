@@ -20,6 +20,7 @@
 
 #include "MainWindow.h"
 #include <gtest/gtest.h>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -34,6 +35,10 @@ struct ApplicationState {  // snapshot of everything a GUI test is required to l
     std::string config_file;
     std::vector<std::string> source_entries;
     std::vector<std::string> target_entries;
+    std::vector<std::string> sandbox_entries;
+    std::filesystem::path recycle_bin;
+    std::wstring config_pathname;
+    std::string language;
 };
 
 class GuiTest: public ::testing::Test {  // [GuiTest.md#GuiTest]

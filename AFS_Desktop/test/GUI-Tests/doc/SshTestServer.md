@@ -32,5 +32,11 @@ directory per process.
 
 Own directory per process, distinct from the fixtures the Integrationtests project keeps under
 the same account, so the two suites cannot collide. A leftover from an interrupted run is
-removed before creation. The fixture removes only the directory itself at the end: every test
-removes what it put inside, so a file a test forgot shows up as a directory that stays.
+removed before creation.
+
+## remove_tree
+
+The fixture removes the directory with everything in it, before and after each test. It used
+to remove only the empty directory: a test that failed before its last lines left its files on
+the server, the directory stayed, and since its name holds nothing but the process id every
+later SSH test of the run failed when it tried to create it.

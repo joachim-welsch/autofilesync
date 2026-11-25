@@ -87,6 +87,8 @@ protected:
     {
         if (browser_.joinable())
             browser_.join();
+        if (const auto account = saved())
+            oauth::forget_access_token(*account);  // [OAuthAccountTest.md#token-forgotten]
         OAuthAccountDialog::open_browser_with([](const wxString& url) { wxLaunchDefaultBrowser(url); });
         google_auth::settings() = real_settings_;
         microsoft_auth::settings() = real_microsoft_settings_;

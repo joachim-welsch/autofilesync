@@ -66,3 +66,8 @@ afterwards. Either way the file content proves that the save came first. An inst
 that cannot start on this machine - RestoredBackgroundService.md#start_obstacle - would end the
 start in the same error box; the test skips with its message rather than report the machine's
 flaw as a GUI failure.
+
+## cancel-guarded
+
+The test of the cancelled start holds the guards of the other one as well: if Cancel ever went
+on to start the service, it would stay started, and the title kept the "unsaved" marker.

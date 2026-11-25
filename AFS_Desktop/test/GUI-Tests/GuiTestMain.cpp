@@ -48,6 +48,8 @@ void wait_until_placed(wxWindow& window)  // [GuiTestMain.md#wait_until_placed]
 
 int main(int argc, char** argv)
 {
+    if (const std::optional<int> exit_code = guitest::GuiTestSandbox::run_in_own_process(argv))  // [GuiTestSandbox.md#own-process]
+        return *exit_code;
     ::testing::InitGoogleTest(&argc, argv);  // [GuiTestMain.md#gtest-switches-removed-first]
     guitest::GuiTestSandbox::create();
     if (!wxEntryStart(argc, argv))

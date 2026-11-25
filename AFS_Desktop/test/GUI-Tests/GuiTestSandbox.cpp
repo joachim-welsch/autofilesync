@@ -28,6 +28,7 @@
     #include <process.h>
     #include <windows.h>
 #else
+    #include <sys/wait.h>
     #include <unistd.h>
 #endif
 
@@ -63,6 +64,10 @@ int current_process_id()
 void redirect_user_directories()
 {
 #ifdef _WIN32
+    fs::create_directories(GuiTestSandbox::root() / "tmp");
+    set_environment_variable(L"TMP", GuiTestSandbox::root() / "tmp");  // [GuiTestSandbox.md#temp-and-local]
+    set_environment_variable(L"TEMP", GuiTestSandbox::root() / "tmp");
+    set_environment_variable(L"LOCALAPPDATA", GuiTestSandbox::root() / "Local");
     set_environment_variable(L"APPDATA", GuiTestSandbox::root() / "AppData");  // [GuiTestSandbox.md#which-variables-matter]
     set_environment_variable(L"USERPROFILE", GuiTestSandbox::root());
     set_environment_variable(L"HOME", GuiTestSandbox::root());
@@ -100,18 +105,116 @@ std::string minimal_config()  // [GuiTestSandbox.md#minimal_config]
         + "\", \"RetentionDays\": \"1\", \"EditorPathName\": \"true\"}\n}\n";
 }
 
+fs::path new_sandbox_dir()
+{
+    const fs::path dir = fs::temp_directory_path() / ("autofilesync-guitest-" + std::to_string(current_process_id()));
+    std::error_code ignored;
+    fs::remove_all(dir, ignored);
+    fs::create_directories(dir);
+    return dir;
+}
+
+#ifdef _WIN32
+constexpr wchar_t SANDBOX_VARIABLE[] = L"AFS_GUITEST_SANDBOX";  // [GuiTestSandbox.md#own-process]
+
+std::optional<fs::path> sandbox_of_the_starter()
+{
+    const wchar_t* dir = _wgetenv(SANDBOX_VARIABLE);
+    return dir != nullptr && *dir != 0 ? std::optional<fs::path>(dir) : std::nullopt;
+}
+
+bool debugger_attached()
+{
+    return IsDebuggerPresent() != 0;
+}
+
+HANDLE job_ending_with_this_process()  // [GuiTestSandbox.md#job]
+{
+    const HANDLE job = CreateJobObjectW(nullptr, nullptr);
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if (job != nullptr)
+        SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+    return job;
+}
+
+int run_again(char**)
+{
+    STARTUPINFOW startup{};
+    startup.cb = sizeof(startup);
+    PROCESS_INFORMATION child{};
+    std::wstring command_line = GetCommandLineW();
+    const HANDLE job = job_ending_with_this_process();
+    if (!CreateProcessW(nullptr, command_line.data(), nullptr, nullptr, TRUE, CREATE_SUSPENDED, nullptr, nullptr, &startup, &child))
+        return EXIT_FAILURE;
+    AssignProcessToJobObject(job, child.hProcess);
+    ResumeThread(child.hThread);
+    WaitForSingleObject(child.hProcess, INFINITE);
+    DWORD exit_code = EXIT_FAILURE;
+    GetExitCodeProcess(child.hProcess, &exit_code);
+    CloseHandle(child.hThread);
+    CloseHandle(child.hProcess);
+    CloseHandle(job);
+    return static_cast<int>(exit_code);
+}
+#else
+constexpr char SANDBOX_VARIABLE[] = "AFS_GUITEST_SANDBOX";  // [GuiTestSandbox.md#own-process]
+
+std::optional<fs::path> sandbox_of_the_starter()
+{
+    const char* dir = std::getenv(SANDBOX_VARIABLE);
+    return dir != nullptr && *dir != 0 ? std::optional<fs::path>(dir) : std::nullopt;
+}
+
+bool debugger_attached()
+{
+    return false;
+}
+
+int run_again(char** argv)
+{
+    const pid_t child = fork();
+    if (child == 0) {
+        execvp(argv[0], argv);
+        _exit(127);
+    }
+    int status = 0;
+    waitpid(child, &status, 0);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : EXIT_FAILURE;
+}
+#endif
+
+}
+
+std::optional<int> GuiTestSandbox::run_in_own_process(char** argv)  // [GuiTestSandbox.md#own-process]
+{
+    if (sandbox_of_the_starter() || debugger_attached())
+        return std::nullopt;
+    const fs::path dir = new_sandbox_dir();
+    set_environment_variable(SANDBOX_VARIABLE, dir);
+    const int exit_code = run_again(argv);
+    std::error_code ignored;
+    fs::remove_all(dir, ignored);
+    return exit_code;
 }
 
 void GuiTestSandbox::create()
 {
-    sandbox_root = fs::temp_directory_path() / ("autofilesync-guitest-" + std::to_string(current_process_id()));
-    fs::remove_all(sandbox_root);
-    fs::create_directories(sandbox_root);
+    const std::optional<fs::path> given = sandbox_of_the_starter();
+    sandbox_root = given ? *given : new_sandbox_dir();
     redirect_user_directories();
     isolate_input_method();
     AFS_Core::SyncArbiter::use_private_scope();  // [GuiTestSandbox.md#use_private_scope]
     AFS_Core::DeviceLink::use_private_scope();  // same reason: the device link must not take the user program's role
     write_file(config_file(), minimal_config());
+    reset_source_and_target();
+}
+
+void GuiTestSandbox::reset_source_and_target()  // [GuiTestSandbox.md#reset_source_and_target]
+{
+    std::error_code ignored;
+    fs::remove_all(source_dir(), ignored);
+    fs::remove_all(target_dir(), ignored);
     write_file(source_dir() / "beispiel.txt", "Inhalt der Quelldatei\n");
     fs::create_directories(target_dir());
 }
@@ -123,7 +226,9 @@ void GuiTestSandbox::isolate_preferences()  // [GuiTestSandbox.md#isolate_prefer
 
 void GuiTestSandbox::remove()
 {
-    fs::remove_all(sandbox_root);
+    std::error_code ignored;
+    if (!sandbox_of_the_starter())
+        fs::remove_all(sandbox_root, ignored);
 }
 
 const fs::path& GuiTestSandbox::root()

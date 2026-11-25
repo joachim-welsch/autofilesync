@@ -72,6 +72,8 @@ public:
     {
         if (chat_.send != nullptr)
             wait_until([this] { return chat_.send->IsEnabled(); }, REPLY_TIMEOUT_MILLISECONDS);
+        if (auto* input = dynamic_cast<wxTextCtrl*>(chat_.input))
+            input->Clear();  // [ChatDialogTest.md#input-cleared]
         if (chat_.dialog != nullptr)
             chat_.dialog->Hide();
     }

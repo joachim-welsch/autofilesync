@@ -298,7 +298,18 @@ the window at the target point therefore has to be the control's own top-level w
 other window gets one attempt at activating and raising the target; then the click is refused
 with a failure that names the target and what lies in front of it, so the test fails for the
 visible reason, and no text is typed into another application's window. Under Xvfb no window
-covers another, and on Windows the check is not implemented.
+covers another.
+
+## windows-foreground
+
+On Windows the click and the keystrokes go through SendInput to whatever lies at the pointer
+and to the window in the foreground. Before a click the window at the point has to belong to
+the test process, and before a text is typed the foreground window has to; otherwise the
+target's window is brought to the front once, and if that does not help the click or the text
+is refused with a failure. Without the check a test whose window was covered - by the terminal
+it was started from, by a window the user opened - clicked and typed into that other program.
+Windows lets a process take the foreground only when it already has the input, so the thread of
+the foreground window is attached for the moment of the request.
 
 ## window-number-not-pointer
 

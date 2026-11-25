@@ -60,3 +60,10 @@ shown when the dialog opens again, and choosing "Endgültig löschen" greys the 
 ## transfer-limit
 
 The limit is unlimited by default and a value entered in the dialog reaches the settings.
+
+## RestoredLanguage
+
+The test switches back to the language of the system in its last lines. If it ends before
+that, the settings are put back but menu, tool bar and help stay English for every later test,
+because only the settings dialog rebuilds them. The guard goes through the dialog once more
+when the language is still set at the end.

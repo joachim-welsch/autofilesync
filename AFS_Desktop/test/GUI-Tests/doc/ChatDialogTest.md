@@ -123,3 +123,9 @@ the button must carry the menu's name for the command and run it like the menu d
 
 All tests of this file are chat tests, the quick ones under ChatGuiTest and the ones that wait
 for the model under SlowGuiTest; both fixtures are disabled (GuiTest.md#ChatGuiTest).
+
+## input-cleared
+
+HiddenChat empties the input before it hides the dialog. A new conversation clears the
+transcript but not the input, so the draft of one test was sent by the next one that expected
+an empty field.

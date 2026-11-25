@@ -43,12 +43,15 @@ namespace {
 
 class RestoredState {  // [SettingsRecycleBinTest.md#RestoredState]
 public:
-    RestoredState(): bin_path_(RecycleBin::instance().bin_path()) {}
+    explicit RestoredState(fs::path bin_of_the_test): bin_path_(RecycleBin::instance().bin_path()), bin_of_the_test_(std::move(bin_of_the_test)) {}
     ~RestoredState() {
         RecycleBin::instance().bin_path(bin_path_);
+        std::error_code ignored;
+        fs::remove_all(bin_of_the_test_, ignored);
     }
 private:
     fs::path bin_path_;
+    fs::path bin_of_the_test_;
 };
 
 std::string read_file(const fs::path& pathname)
@@ -62,8 +65,8 @@ std::string read_file(const fs::path& pathname)
 
 TEST_F(GuiTest, NeuerPapierkorbPfadWirdUebernommenUndDateiDorthinVerschoben)
 {
-    const RestoredState restored_state;
     const fs::path bin_path = GuiTestSandbox::root() / "papierkorb";
+    const RestoredState restored_state(bin_path);
     const fs::path deleted_file = GuiTestSandbox::source_dir() / "beispiel.txt";
     const std::string content_before = read_file(deleted_file);
     ASSERT_FALSE(fs::exists(bin_path)) << "Der Papierkorb existiert schon vor dem Test.";

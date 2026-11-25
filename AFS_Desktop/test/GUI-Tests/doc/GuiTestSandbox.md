@@ -70,3 +70,34 @@ wxStandardPaths resolve their paths from the environment as soon as the applicat
 Keeps the sync arbiter of the application under test away from a backgroundsync daemon of the
 developer: with the shared lock names a GUI test's synchronisation waits until the daemon's pass
 ends, which can take longer than the tests wait for a copy. See SyncArbiter.md#use_private_scope.
+
+## own-process
+
+The test program starts itself a second time: the first process creates the sandbox, hands its
+path over in an environment variable and waits; the second one runs the tests in it. When the
+second has ended - also after a crash, when it would have removed nothing - the first removes
+the sandbox. Before that, every run that was interrupted left its directory in the temp
+directory, with up to a gigabyte of the huge-file test in it. Under a debugger the program runs
+the tests itself, so that the breakpoints are in the process the debugger started; it then
+creates and removes the sandbox itself, as it always did.
+
+## job
+
+On Windows the second process belongs to a job that ends with the first. Stopping the test
+program from outside would otherwise stop the process that only waits, and the tests would go
+on clicking.
+
+## temp-and-local
+
+TMP and TEMP point into the sandbox, so that what the application or a test puts into the temp
+directory - the scratch files of an encrypted target, the lock files, a directory a test makes
+there - goes with the sandbox and cannot meet the leftovers of another run. LOCALAPPDATA does
+as well: the default log lies there, and the search for cloud folders reads the Dropbox client's
+file from it, which made two tests depend on whether the developer uses Dropbox. Windows only;
+elsewhere the temp directory is left alone, as the X server and the SSH test user work in it.
+
+## reset_source_and_target
+
+The source with its one file and the empty target, as create() made them. GuiTest puts them
+back when a test left them changed, so that the tests after a failed one find the file they
+read.

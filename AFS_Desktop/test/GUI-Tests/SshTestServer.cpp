@@ -195,6 +195,23 @@ void RemoteSftp::remove_dir(const std::string& path) const
     libssh2_sftp_rmdir(session->sftp, path.c_str());
 }
 
+std::vector<RemoteSftp::Entry> RemoteSftp::entries(const std::string& path) const
+{
+    std::vector<Entry> found;
+    LIBSSH2_SFTP_HANDLE* dir = libssh2_sftp_opendir(session->sftp, path.c_str());
+    if (dir == nullptr)
+        return found;
+    char name[512];
+    LIBSSH2_SFTP_ATTRIBUTES attributes;
+    while (libssh2_sftp_readdir(dir, name, sizeof(name), &attributes) > 0) {
+        const std::string entry = name;
+        if (entry != "." && entry != "..")
+            found.push_back({entry, LIBSSH2_SFTP_S_ISDIR(attributes.permissions)});
+    }
+    libssh2_sftp_closedir(dir);
+    return found;
+}
+
 #else
 
 struct RemoteSftp::Session {  // [SshTestServer.md#RemoteSftp]
@@ -292,11 +309,39 @@ void RemoteSftp::remove_dir(const std::string& path) const
     sftp_rmdir(session->sftp, path.c_str());
 }
 
+std::vector<RemoteSftp::Entry> RemoteSftp::entries(const std::string& path) const
+{
+    std::vector<Entry> found;
+    sftp_dir dir = sftp_opendir(session->sftp, path.c_str());
+    if (dir == nullptr)
+        return found;
+    while (sftp_attributes attributes = sftp_readdir(session->sftp, dir)) {
+        const std::string entry = attributes->name;
+        if (entry != "." && entry != "..")
+            found.push_back({entry, attributes->type == SSH_FILEXFER_TYPE_DIRECTORY});
+        sftp_attributes_free(attributes);
+    }
+    sftp_closedir(dir);
+    return found;
+}
+
 #endif
 
 RemoteSftp::RemoteSftp(): session(std::make_unique<Session>()) {}
 
 RemoteSftp::~RemoteSftp() = default;
+
+void RemoteSftp::remove_tree(const std::string& path) const  // [SshTestServer.md#remove_tree]
+{
+    for (const Entry& entry : entries(path)) {
+        const std::string child = path + "/" + entry.name;
+        if (entry.directory)
+            remove_tree(child);
+        else
+            remove_file(child);
+    }
+    remove_dir(path);
+}
 
 namespace {
 
@@ -320,7 +365,7 @@ void SshGuiTest::SetUp()
         GTEST_SKIP() << "Kein SSH-Testserver auf " << SSH_TEST_HOST << " erreichbar: " << ex.what();
     }
     probe_dir_ = sftp_->scratch_dir() + "/autofilesync_guitest_" + std::to_string(current_process_id());  // [SshTestServer.md#probe_dir]
-    sftp_->remove_dir(probe_dir_);
+    sftp_->remove_tree(probe_dir_);
     if (!sftp_->make_dir(probe_dir_))
         FAIL() << "Das Testverzeichnis auf dem Server ließ sich nicht anlegen: " << probe_dir_;
 }
@@ -328,7 +373,7 @@ void SshGuiTest::SetUp()
 void SshGuiTest::TearDown()
 {
     if (sftp_ != nullptr && !probe_dir_.empty())
-        sftp_->remove_dir(probe_dir_);  // [SshTestServer.md#probe_dir]
+        sftp_->remove_tree(probe_dir_);  // [SshTestServer.md#probe_dir]
     sftp_.reset();
     GuiTest::TearDown();
 }

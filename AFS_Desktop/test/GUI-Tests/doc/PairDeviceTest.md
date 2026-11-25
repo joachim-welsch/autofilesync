@@ -55,3 +55,9 @@ The background service is simulated by holding the role lock and writing its por
 dialog must then show a code with the service's port and open the token in the shared
 directory, without taking the role itself (PairDeviceDialog.md#hosted-elsewhere). Linux and
 macOS only; the role is a named mutex on Windows.
+
+## phone-identity-removed
+
+The pretended phone writes its identity into the sandbox; the fixture removes it with the
+pairing, so that no test meets the phone of another. The ufw test builds its settings in a tree
+in the sandbox instead of a directory with a fixed name in the temp directory.

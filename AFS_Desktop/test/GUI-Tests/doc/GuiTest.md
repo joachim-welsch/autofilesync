@@ -4,8 +4,10 @@ Module comment for GuiTest.h / GuiTest.cpp.
 
 ## entries_of
 
-Names and sizes are enough to spot every change a synchronisation could cause: a copied, deleted
-or overwritten file changes one of them.
+Name, size, a hash of the content and the time of the last write: a file overwritten with other
+content of the same length, or copied over with a new time, is a change as well. The walk
+goes on without the directory, so that a test that removed it is reported and TearDown still
+runs to its end.
 
 ## autosave-undone
 
@@ -78,3 +80,30 @@ test that creates an item of the same name over the same paths would inherit the
 test's view of the sides - with a state, a missing file reads as a deletion. The whole state
 directory is therefore removed after every test; the sandbox's own configuration has no item
 that keeps one.
+
+## sandbox-entries
+
+Besides source and target the names of everything else in the sandbox are compared: a tree a
+test built and did not remove, a recycle bin it filled, the files of a pretended phone. Left
+out is what belongs to the run and changes with it by design - the configuration directory, the
+redirected temp and local directories, known_hosts, the preferences file and the logs.
+
+## sync-stopped
+
+A synchronisation that is still running when the test ends is stopped and reported. A test
+that gave up waiting for its pass used to leave it running: the pass went on copying while the
+next test deleted its directories, and the next test could not start a pass of its own.
+
+## compared-before-restored
+
+The path of the recycle bin, the file name of Config and the language are read before TearDown
+puts them back, and compared afterwards. The comparison of items, accounts and devices comes
+after the configuration was read again and therefore only tells that restoring worked; the
+configuration itself is restored here for every test (#autosave-undone), which is the clean-up
+of the test through its fixture.
+
+## title-follows
+
+Reading the configuration again clears the "unsaved" state, but the title of the window is
+only set when the application is told to; without this the marker of a test stayed in the
+title until a later test happened to refresh it.

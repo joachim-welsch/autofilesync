@@ -356,8 +356,59 @@ bool reaches(wxWindow& target, const wxPoint& screen_point)  // [UserActions.md#
                       << "\", davor liegt: " << window_at_point(screen_point.x, screen_point.y);
     return false;
 }
+#elif defined(_WIN32)
+constexpr int RAISE_TIMEOUT_MILLISECONDS = 500;
+
+bool of_this_process(HWND window)
+{
+    DWORD process = 0;
+    return window != nullptr && GetWindowThreadProcessId(window, &process) != 0 && process == GetCurrentProcessId();
+}
+
+void bring_to_front(wxWindow& target)  // [UserActions.md#windows-foreground]
+{
+    const HWND top = wxGetTopLevelParent(&target)->GetHWND();
+    const DWORD front_thread = GetWindowThreadProcessId(GetForegroundWindow(), nullptr);
+    const DWORD own_thread = GetCurrentThreadId();
+    AttachThreadInput(front_thread, own_thread, TRUE);
+    SetWindowPos(top, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+    SetWindowPos(top, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+    SetForegroundWindow(top);
+    AttachThreadInput(front_thread, own_thread, FALSE);
+}
+
+bool reaches(wxWindow& target, const wxPoint& screen_point)  // [UserActions.md#click-must-reach-us]
+{
+    const auto ours = [screen_point] { return of_this_process(WindowFromPoint(POINT{screen_point.x, screen_point.y})); };
+    if (ours())
+        return true;
+    bring_to_front(target);
+    if (wait_until(ours, RAISE_TIMEOUT_MILLISECONDS))
+        return true;
+    ADD_FAILURE() << "Der Klickpunkt " << screen_point.x << "," << screen_point.y << " liegt in einem fremden Fenster; der Klick unterbleibt.";
+    return false;
+}
+
+bool keys_reach_us(wxWindow& field)  // [UserActions.md#windows-foreground]
+{
+    const auto ours = [] { return of_this_process(GetForegroundWindow()); };
+    if (ours())
+        return true;
+    bring_to_front(field);
+    if (wait_until(ours, RAISE_TIMEOUT_MILLISECONDS))
+        return true;
+    ADD_FAILURE() << "Ein fremdes Fenster ist im Vordergrund; der Text wird nicht getippt.";
+    return false;
+}
 #else
 bool reaches(wxWindow&, const wxPoint&)  // [UserActions.md#click-must-reach-us]
+{
+    return true;
+}
+#endif
+
+#ifndef _WIN32
+bool keys_reach_us(wxWindow&)
 {
     return true;
 }
@@ -486,7 +537,7 @@ bool click_into_field(wxWindow& field)  // [UserActions.md#click-until-focused]
         wxGetTopLevelParent(&field)->Raise();  // [UserActions.md#raise-when-not-focused]
         pump();
     }
-    return true;
+    return keys_reach_us(field);
 }
 
 bool typed_and_shown(wxTextEntry& field, const wxString& wanted, const std::function<bool()>& type)  // [UserActions.md#retype-once]

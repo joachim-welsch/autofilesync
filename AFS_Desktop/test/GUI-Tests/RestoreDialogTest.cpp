@@ -110,9 +110,9 @@ protected:
 
     void SetUp() override
     {
-        GuiTest::SetUp();
         fs::remove_all(bin_);
-        RecycleBin::instance().bin_path(bin_);
+        RecycleBin::instance().bin_path(bin_);  // [RestoreDialogTest.md#bin-before-snapshot]
+        GuiTest::SetUp();
         Config::instance().settings().delete_mode(DeleteMode::RecycleBin);
     }
 

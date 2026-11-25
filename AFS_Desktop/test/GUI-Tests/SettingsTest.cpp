@@ -61,8 +61,25 @@ void apply_settings(MainWindow& window, const SettingsInput& input)
     pump();
 }
 
+class RestoredLanguage {  // [SettingsTest.md#RestoredLanguage]
+public:
+    explicit RestoredLanguage(MainWindow& window): window_(window) {}
+    ~RestoredLanguage()
+    {
+        if (Config::instance().settings().language().empty())
+            return;
+        SettingsInput system;
+        system.language = translation::translate("language_system");
+        apply_settings(window_, system);
+    }
+    RestoredLanguage(const RestoredLanguage&) = delete;
+    RestoredLanguage& operator=(const RestoredLanguage&) = delete;
+private:
+    MainWindow& window_;
+};
+
 #ifdef _WIN32
-const wxString RUN_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+const wxString RUN_KEY ="HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 const wxString RUN_VALUE = "AutoFileSync";
 
 class RestoredRunEntry {  // [SettingsTest.md#RestoredRunEntry]
@@ -124,6 +141,7 @@ TEST_F(GuiTest, SpracheSchaltetSofortUmUndKommtInDieKonfiguration)  // [Settings
 {
     const RestoredSettings restored;
     ASSERT_TRUE(Config::instance().settings().language().empty());
+    const RestoredLanguage system_language(main_window());
     const wxString book_before = help_book_title(main_window());
     SettingsInput english;
     english.language = "English";

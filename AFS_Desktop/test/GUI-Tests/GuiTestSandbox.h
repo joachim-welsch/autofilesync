@@ -19,12 +19,15 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 
 namespace guitest {
 
 class GuiTestSandbox {  // [GuiTestSandbox.md#GuiTestSandbox]
 public:
+    static std::optional<int> run_in_own_process(char** argv);  // [GuiTestSandbox.md#own-process]
     static void create();
+    static void reset_source_and_target();  // [GuiTestSandbox.md#reset_source_and_target]
     static void isolate_preferences();  // [GuiTestSandbox.md#isolate_preferences]
     static void remove();
     static const std::filesystem::path& root();

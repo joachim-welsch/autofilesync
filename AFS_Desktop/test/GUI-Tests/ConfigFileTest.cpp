@@ -163,6 +163,8 @@ TEST_F(GuiTest, FehlgeschlagenesSchreibenZeigtSichImTitelUndSpeichernHoltNach)  
 
 TEST_F(GuiTest, DienststartAbbrechenBeiUngespeicherterKonfigurationStartetNicht)  // [ConfigFileTest.md#background-service]
 {
+    const RestoredConfigFile restored(main_window());  // [ConfigFileTest.md#cancel-guarded]
+    const RestoredBackgroundService service;
     ASSERT_TRUE(add_unsaved_sync_item(main_window(), sandbox_sync()));
     ModalDialogWatcher::instance().answer(not_saved_title(), wxID_CANCEL);
 
