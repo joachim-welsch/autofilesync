@@ -27,3 +27,9 @@ gives each run a temp directory of its own, watches it for leftovers and removes
 it at the end. The SSH tests reach these directories through the local SSH
 server as another user, which is why the tests open up the permissions of the
 directories they share with it.
+
+## binary
+
+Both helpers work in binary mode. In text mode Windows writes "\r\n" for every "\n" and stops
+reading at the byte 0x1A, so a file read back was not the file written: an encrypted file,
+whose bytes are random, came back shorter in about one run out of six.

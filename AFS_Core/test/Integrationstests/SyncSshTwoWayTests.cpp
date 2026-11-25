@@ -79,6 +79,7 @@ protected:
     void SetUp() override
     {
         SKIP_WITHOUT_SSH_SERVER();
+        Config::instance().reset();
         Config::instance().add(test_account());
         remote_dir_ = tu::concat_path(remote_base_dir_, ::testing::UnitTest::GetInstance()->current_test_info()->name());  // [SyncSshTwoWayTests.md#remote-dir-per-test]
         remote_dir_w_ = string_to_wstring(ACCOUNT_NAME + ":" + remote_dir_);
@@ -89,7 +90,13 @@ protected:
         Synchronize::start();
     }
 
-    void TearDown() override { clean_up(); }
+    void TearDown() override
+    {
+        clean_up();
+        Config::instance().reset();
+        std::error_code ec;
+        fs::remove_all(remote_base_dir_, ec);  // [SyncSshTwoWayTests.md#empty-directories-stay]
+    }
 
     void clean_up() const
     {

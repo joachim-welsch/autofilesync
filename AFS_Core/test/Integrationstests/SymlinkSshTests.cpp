@@ -67,12 +67,14 @@ protected:
         account.set_user(SSHTest::SSH_USER);
         account.set_host(SSHTest::SSH_HOST);
         account.set_password(SSHTest::SSH_PASSWORD);
+        Config::instance().reset();
         Config::instance().add(account);
         Synchronize::start();
     }
 
     void TearDown() override
     {
+        Config::instance().reset();
         if (SSHTest::ssh_available())
             SSHTest::remove_remote_tree(root_.string());  // [SymlinkSshTests.md#teardown]
         std::error_code ec;

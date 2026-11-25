@@ -22,6 +22,7 @@
 #include "SshTest.h"
 #include "FileUtil.h"
 #include "DirUtil.h"
+#include "ScopedConfig.h"
 #include "TestPaths.h"
 #include <StrUtil.h>
 #include <SystemInfo.h>
@@ -36,7 +37,30 @@
 
 using namespace AFS_Core;  // [SynchronizeTests.md#stop-flag-regression]
 
-TEST(SynchronizeTests, ContinuousSyncKeepsRunningPastFirstPass)
+namespace {
+class SynchronizeTests : public ::testing::Test {  // [SynchronizeTests.md#left-as-found]
+protected:
+    const std::filesystem::path root_ = std::filesystem::temp_directory_path() / ("autofilesync_synchronize_test_" + std::to_string(system_info::current_pid()));
+    const std::filesystem::path ssh_dir_ = std::filesystem::path(tu::test_temp_dir()) / "afx_sshcache";
+    const std::wstring log_ = Logging::instance().get_log_file_path_name();
+    const LogLevel log_level_ = Logging::instance().get_log_level();
+    const tu::ScopedConfig config_;
+
+    void TearDown() override
+    {
+        if (Synchronize::has_instance())
+            Synchronize::destroy();
+        Logging::instance().set_log_level(log_level_);
+        Logging::instance().set_log_file_path_name(log_);
+        std::error_code ec;
+        std::filesystem::permissions(root_ / "blocked", std::filesystem::perms::owner_all, ec);
+        std::filesystem::remove_all(root_, ec);
+        std::filesystem::remove_all(ssh_dir_, ec);
+    }
+};
+}
+
+TEST_F(SynchronizeTests, ContinuousSyncKeepsRunningPastFirstPass)
 {
     Synchronize* sync = Synchronize::create(SyncType::Continuous);
     ASSERT_TRUE(sync != nullptr);
@@ -47,10 +71,10 @@ TEST(SynchronizeTests, ContinuousSyncKeepsRunningPastFirstPass)
     Synchronize::destroy(); // stops and joins the worker thread
 }
 
-TEST(SynchronizeTests, OneItemFilesystemErrorDoesNotStopOtherItems)  // [SynchronizeTests.md#OneItemFilesystemErrorDoesNotStopOtherItems]
+TEST_F(SynchronizeTests,OneItemFilesystemErrorDoesNotStopOtherItems)  // [SynchronizeTests.md#OneItemFilesystemErrorDoesNotStopOtherItems]
 {
     namespace fs = std::filesystem;
-    const fs::path test_dir = fs::temp_directory_path() / ("autofilesync_syncitem_test_" + std::to_string(getpid()));
+    const fs::path test_dir = root_;
     fs::remove_all(test_dir);
     fs::create_directories(test_dir / "blocked" / "child");
     fs::create_directories(test_dir / "goodSource");
@@ -75,7 +99,7 @@ TEST(SynchronizeTests, OneItemFilesystemErrorDoesNotStopOtherItems)  // [Synchro
     Config::instance().reset();
 }
 
-TEST(SynchronizeTests, CheckDestruction)
+TEST_F(SynchronizeTests,CheckDestruction)
 {
     Synchronize* sync=Synchronize::create(SyncType::Single);
     EXPECT_TRUE(sync != nullptr);
@@ -83,7 +107,7 @@ TEST(SynchronizeTests, CheckDestruction)
     EXPECT_FALSE(Synchronize::has_instance());
 }
 
-TEST(SynchronizeTests, CheckPathExists)
+TEST_F(SynchronizeTests,CheckPathExists)
 {
     EXPECT_FALSE(Synchronize::create(SyncType::Single)->path_exists(TestPaths::scratch_dir() + L"/notexisting"));
     Synchronize::destroy();
@@ -91,7 +115,7 @@ TEST(SynchronizeTests, CheckPathExists)
 
 #include "SyncFileSsh.h"
 
-TEST(SynchronizeTests, SshTargetDirCheckIsCachedAcrossPasses)  // [SynchronizeTests.md#SshTargetDirCheckIsCachedAcrossPasses]
+TEST_F(SynchronizeTests,SshTargetDirCheckIsCachedAcrossPasses)  // [SynchronizeTests.md#SshTargetDirCheckIsCachedAcrossPasses]
 {
     SKIP_WITHOUT_SSH_SERVER();  // [SynchronizeTests.md#needs-reachable-server]
     Config::instance().reset();
@@ -102,7 +126,7 @@ TEST(SynchronizeTests, SshTargetDirCheckIsCachedAcrossPasses)  // [SynchronizeTe
     acc.set_password(SSHTest::SSH_PASSWORD);
     Config::instance().add(acc, true);
 
-    const std::string dir = tu::concat_path(tu::test_temp_dir(), "afx_sshcache");  // [SynchronizeTests.md#preconditions-for-check]
+    const std::string dir = ssh_dir_.string();  // [SynchronizeTests.md#preconditions-for-check]
     std::filesystem::create_directories(dir);
     const std::string src_file = tu::concat_path(dir, "quelle.txt");
     std::ofstream(src_file) << "Inhalt";
@@ -138,11 +162,11 @@ int count_lines_containing(const std::filesystem::path& file, const std::string&
 }
 }
 
-TEST(SynchronizeTests, NewerTargetIsLoggedExactlyOnceAcrossPasses)  // [SynchronizeTests.md#NewerTargetIsLoggedExactlyOnceAcrossPasses]
+TEST_F(SynchronizeTests,NewerTargetIsLoggedExactlyOnceAcrossPasses)  // [SynchronizeTests.md#NewerTargetIsLoggedExactlyOnceAcrossPasses]
 {
     namespace fs = std::filesystem;
     using namespace std::chrono;
-    const fs::path test_dir = fs::temp_directory_path() / ("autofilesync_newertarget_passes_" + std::to_string(getpid()));
+    const fs::path test_dir = root_;
     fs::remove_all(test_dir);
     fs::create_directories(test_dir / "source");
     fs::create_directories(test_dir / "target");
@@ -188,11 +212,11 @@ TEST(SynchronizeTests, NewerTargetIsLoggedExactlyOnceAcrossPasses)  // [Synchron
     fs::remove_all(test_dir, ec);
 }
 
-TEST(SynchronizeTests, ContentConflictIsLoggedExactlyOnceAcrossPasses)  // [SynchronizeTests.md#ContentConflictIsLoggedExactlyOnceAcrossPasses]
+TEST_F(SynchronizeTests,ContentConflictIsLoggedExactlyOnceAcrossPasses)  // [SynchronizeTests.md#ContentConflictIsLoggedExactlyOnceAcrossPasses]
 {
     namespace fs = std::filesystem;
     using namespace std::chrono;
-    const fs::path test_dir = fs::temp_directory_path() / ("autofilesync_contentconflict_passes_" + std::to_string(getpid()));
+    const fs::path test_dir = root_;
     fs::remove_all(test_dir);
     fs::create_directories(test_dir / "source");
     fs::create_directories(test_dir / "target");
@@ -258,9 +282,9 @@ std::optional<LastRun> last_run_after_one_pass(const std::wstring& source, const
 }
 }
 
-TEST(SynchronizeTests, LastRunIsRecordedInTheConfiguration)  // [SynchronizeTests.md#LastRunIsRecordedInTheConfiguration]
+TEST_F(SynchronizeTests,LastRunIsRecordedInTheConfiguration)  // [SynchronizeTests.md#LastRunIsRecordedInTheConfiguration]
 {
-    const std::filesystem::path root = std::filesystem::temp_directory_path() / ("afs_lastrun_" + std::to_string(system_info::current_pid()));
+    const std::filesystem::path root = root_;
     std::filesystem::create_directories(root / "quelle");
     std::filesystem::create_directories(root / "ziel");
     std::ofstream(root / "quelle" / "a.txt") << "a";
@@ -273,9 +297,9 @@ TEST(SynchronizeTests, LastRunIsRecordedInTheConfiguration)  // [SynchronizeTest
     EXPECT_EQ(run->errors, 0u);
 }
 
-TEST(SynchronizeTests, UnreachableSourceIsRecordedAsSuch)
+TEST_F(SynchronizeTests,UnreachableSourceIsRecordedAsSuch)
 {
-    const std::filesystem::path root = std::filesystem::temp_directory_path() / ("afs_lastrun_" + std::to_string(system_info::current_pid()));
+    const std::filesystem::path root = root_;
     std::filesystem::create_directories(root / "ziel");
 
     const std::optional<LastRun> run = last_run_after_one_pass((root / "gibt-es-nicht").wstring(), (root / "ziel").wstring());
@@ -287,7 +311,7 @@ TEST(SynchronizeTests, UnreachableSourceIsRecordedAsSuch)
 
 TEST(SyncControlerTests, RequestStopReturnsImmediatelyUnlikeStopSync)
 {
-    Config::instance().reset();
+    const tu::ScopedConfig config;
     auto& sc = SyncControler::instance();
     sc.reset_state();
     ASSERT_TRUE(sc.start_sync(SyncType::Continuous));
@@ -480,7 +504,7 @@ namespace {
     };
 }
 
-TEST(SynchronizeTests, AWatchedItemSyncsANewFileLongBeforeItsPause)  // [SynchronizeTests.md#watched-run]
+TEST_F(SynchronizeTests,AWatchedItemSyncsANewFileLongBeforeItsPause)  // [SynchronizeTests.md#watched-run]
 {
     const WatchedRun run(true);
     Synchronize::create(SyncType::Continuous);
@@ -491,7 +515,7 @@ TEST(SynchronizeTests, AWatchedItemSyncsANewFileLongBeforeItsPause)  // [Synchro
     EXPECT_TRUE(run.appears("zweite.txt", 8000)) << "the change must trigger a pass within the settle time, not after the 60 s pause";
 }
 
-TEST(SynchronizeTests, AChangeDuringAPassOfAWatchedItemIsNotLost)  // [SynchronizeTests.md#AChangeDuringAPassOfAWatchedItemIsNotLost]
+TEST_F(SynchronizeTests,AChangeDuringAPassOfAWatchedItemIsNotLost)  // [SynchronizeTests.md#AChangeDuringAPassOfAWatchedItemIsNotLost]
 {
     constexpr std::size_t LARGE_FILE_BYTES = 64u << 20;
     const WatchedRun run(true);
@@ -506,7 +530,7 @@ TEST(SynchronizeTests, AChangeDuringAPassOfAWatchedItemIsNotLost)  // [Synchroni
     EXPECT_TRUE(run.appears("zweite.txt", 8000)) << "a change during a pass must lead to one more pass, not wait for the ten-minute scan";
 }
 
-TEST(SynchronizeTests, AWatchedRunComesToRestAfterAChange)  // [SynchronizeTests.md#comes_to_rest]
+TEST_F(SynchronizeTests,AWatchedRunComesToRestAfterAChange)  // [SynchronizeTests.md#comes_to_rest]
 {
     const WatchedRun run(true);
     Synchronize::create(SyncType::Continuous);
@@ -517,7 +541,7 @@ TEST(SynchronizeTests, AWatchedRunComesToRestAfterAChange)  // [SynchronizeTests
     EXPECT_TRUE(WatchedRun::comes_to_rest(5000, 20000)) << "the passes after a change must stop once there is nothing left to do";
 }
 
-TEST(SynchronizeTests, AnUnwatchedItemWaitsForItsPause)  // [SynchronizeTests.md#watched-run]
+TEST_F(SynchronizeTests,AnUnwatchedItemWaitsForItsPause)  // [SynchronizeTests.md#watched-run]
 {
     const WatchedRun run(false);
     Synchronize::create(SyncType::Continuous);

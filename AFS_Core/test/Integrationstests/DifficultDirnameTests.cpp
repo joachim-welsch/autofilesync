@@ -22,6 +22,7 @@
 #include "Synchronize.h"
 #include "TestPaths.h"
 #include "StrUtil.h"
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -36,8 +37,19 @@ using std::string;
 namespace {
     const wstring BASE_DIR = TestPaths::scratch_dir() + L"/difficult_dirnames";
 
+    std::size_t long_name_length()  // [DifficultDirnameTests.md#long-name]
+    {
+#ifdef _WIN32
+        constexpr std::size_t LONGEST_DIRECTORY_PATH = 247;
+        constexpr std::size_t LONGEST_ROOT_NAME = sizeof("/sync_tree_quelle/") - 1;
+        return std::min<std::size_t>(150, LONGEST_DIRECTORY_PATH - BASE_DIR.size() - LONGEST_ROOT_NAME);
+#else
+        return 150;
+#endif
+    }
+
     const std::vector<string> DIFFICULT_DIR_NAMES = {  // [DifficultDirnameTests.md#DIFFICULT_DIR_NAMES]
-        string(150, 'b'),
+        string(long_name_length(), 'b'),
         "Verzeichnis mit Leerzeichen",
         ".verstecktes_verzeichnis",
         "Ünïcödé_日本語_😀_Verzeichnis",

@@ -9,6 +9,11 @@ copy (SyncFile.md#encrypted-copy), the comparison (FileDifference.md#encrypted-t
 restoring (Restore.md#decrypted). Each test starts with a fresh key; the key file of the test
 build lies in the temp directory and is removed with the test.
 
+### bin-of-its-own
+
+restore::find lists the recycle bin whatever the item, so the tests that count what can be
+restored need a bin that holds nothing but their own files.
+
 ## opened
 
 Decrypts with the age module itself rather than through TargetEncryption, so the tests of the

@@ -68,24 +68,19 @@ protected:
         acc.set_user(SSH_USER);
         acc.set_host(SSH_HOST);
         acc.set_password(SSH_PASSWORD);
+        Config::instance().reset();
         Config::instance().add(acc);
-
-        static bool ssh_dest_cleaned = false;  // [SyncSshDirTests.md#remote-cleanup-once-per-process]
-        if (!ssh_dest_cleaned) {
-            tu::erase_ssh_test_dir_variants(
-                L"localhost:" + std::wstring(SyncSshDirTestConfig::DEST_TEST_DIR.begin(), SyncSshDirTestConfig::DEST_TEST_DIR.end()),
-                { L"_empty", L"_many", L"_mixed", L"_overwrite" });
-            ssh_dest_cleaned = true;
-        }
 
         Synchronize::start();  // [SyncSshDirTests.md#reset-synchronize]
         }
 
     void TearDown() override {
         namespace fs = std::filesystem;
-        
+
+        Config::instance().reset();
         std::error_code ec;
         fs::remove_all(SyncSshDirTestConfig::SRC_TEST_DIR, ec);
+        tu::remove_dirs_starting_with(SyncSshDirTestConfig::DEST_TEST_DIR);  // [SyncSshDirTests.md#remote-cleanup-after-each-test]
     }
 };
 

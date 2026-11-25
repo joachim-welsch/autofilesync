@@ -73,6 +73,7 @@ TEST(LoggingConcurrencyTest, ConcurrentRotationAndLoggingDoesNotCrash)  // [Logg
         t.join();
 }
 
+#ifdef __linux__
 TEST(LoggingTests, WriteFailureDoesNotThrow)  // [LoggingConcurrencyTests.md#WriteFailureDoesNotThrow]
 {
     const std::wstring previous_path = Logging::instance().get_log_file_path_name();
@@ -84,6 +85,7 @@ TEST(LoggingTests, WriteFailureDoesNotThrow)  // [LoggingConcurrencyTests.md#Wri
     if (!previous_path.empty())
         Logging::instance().set_log_file_path_name(previous_path);
 }
+#endif
 
 TEST(LoggingTests, OpenFileOnUnwritablePathDoesNotThrow)  // [LoggingConcurrencyTests.md#OpenFileOnUnwritablePathDoesNotThrow]
 {

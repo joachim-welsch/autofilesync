@@ -53,6 +53,7 @@ protected:
     const fs::path root_ = fs::path(TestPaths::scratch_dir()) / "target_encryption";
     const fs::path source_dir_ = root_ / "source";
     const fs::path target_dir_ = root_ / "target";
+    const tu::ScopedRecycleBin bin_;  // [TargetEncryptionTests.md#bin-of-its-own]
 
     void SetUp() override
     {
@@ -269,7 +270,6 @@ TEST_F(TargetEncryptionTest, AChangedSourceIsEncryptedAgainAndTheEarlierVersionC
 
 TEST_F(TargetEncryptionTest, AFileDeletedFromTheTargetComesBackFromTheBinReadable)  // [TargetEncryptionTests.md#bin]
 {
-    const tu::ScopedRecycleBin bin;
     const tu::ScopedDeleteMode to_bin(DeleteMode::RecycleBin);
     tu::write_text_file(source_dir_ / "brief.txt", "streng geheim", seconds(3600));
     SyncItem si = encrypted_dir();

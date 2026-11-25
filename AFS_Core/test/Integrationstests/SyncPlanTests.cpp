@@ -19,6 +19,7 @@
 #include "pch.h"
 #include "Config.h"
 #include "FileUtil.h"
+#include "ScopedConfig.h"
 #include "SyncDir.h"
 #include "SyncFile.h"
 #include "SyncPlan.h"
@@ -253,7 +254,7 @@ TEST_F(SyncPlanTest, CountingWithoutAPlanStillCountsEveryFile)  // [SyncPlanTest
 TEST_F(SyncPlanTest, PreviewPassNamesTheUnreachableItems)  // [SyncPlanTests.md#PreviewPassNamesTheUnreachableItems]
 {
     tu::write_text_file(source_dir_ / "a.txt", "a");
-    Config::instance().reset();
+    const tu::ScopedConfig config;
     Config::instance().add(SyncItem(L"unplugged", SyncItemType::Dir, source_dir_.wstring(), unmounted_dir_.wstring(), L"*"));
     Config::instance().add(SyncItem(L"same", SyncItemType::Dir, source_dir_.wstring(), target_dir_.wstring(), L"*"));
     tu::write_text_file(target_dir_ / "a.txt", "a");
@@ -273,7 +274,7 @@ TEST_F(SyncPlanTest, PreviewPassNamesTheUnreachableItems)  // [SyncPlanTests.md#
 
 TEST_F(SyncPlanTest, UnreachableItemCarriesItsWarningChoice)
 {
-    Config::instance().reset();
+    const tu::ScopedConfig config;
     SyncItem backup(L"backup", SyncItemType::Dir, source_dir_.wstring(), unmounted_dir_.wstring(), L"*");
     backup.warn_if_unreachable(false);
     Config::instance().add(backup);

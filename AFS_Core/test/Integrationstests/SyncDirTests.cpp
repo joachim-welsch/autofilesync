@@ -63,7 +63,7 @@ TEST(SyncDirTests, /*DISABLED_*/CheckSyncExistingFiles)
 TEST(SyncDirTests, SyncEmptySourceDir)
 {
     tu::erase_test_dir(SOURCE_PATH, true);
-    std::filesystem::create_directory(SOURCE_PATH);
+    std::filesystem::create_directories(SOURCE_PATH);
     tu::erase_test_dir(TARGET_PATH, false);
     Synchronize::start();
     SyncItem si;

@@ -23,11 +23,6 @@
 
 namespace SyncDirTests
 {
-#ifdef _UNIX
-    const std::wstring SOURCE_PATH = TestPaths::repo_dir() + L"/test/resources/dir/";
-    const std::wstring TARGET_PATH = TestPaths::scratch_dir() + L"/dir";
-#else
-    const std::wstring SOURCE_PATH = L"C:\\Entwicklung\\autofilesync\\AFS_Core\\test\\resources\\dir\\";
-    const std::wstring TARGET_PATH = L"C:\\temp\\test\\dir";
-#endif
+    const std::wstring SOURCE_PATH = TestPaths::in_scratch(L"dir_source/");  // [SyncDirTests.md#source-in-scratch]
+    const std::wstring TARGET_PATH = TestPaths::in_scratch(L"dir");
 }

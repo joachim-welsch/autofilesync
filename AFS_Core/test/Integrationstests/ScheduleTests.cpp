@@ -20,6 +20,7 @@
 #include "Config.h"
 #include "FileUtil.h"
 #include "Schedule.h"
+#include "ScopedConfig.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
 #include "TransferLimit.h"
@@ -152,8 +153,8 @@ TEST(ScheduleTests, AScheduleWithoutDaysOrWithTimesOutOfRangeIsMadeValid)  // [S
 
 TEST(ScheduleTests, TheScheduleSurvivesSavingAndLoadingAndAnOlderFileHasNone)
 {
-    const fs::path file = fs::temp_directory_path() / "autofilesync_schedule_test.json";
-    Config::instance().reset();
+    const fs::path file = fs::path(TestPaths::scratch_dir()) / "schedule_test.json";  // [ScheduleTests.md#left-as-found]
+    const tu::ScopedConfig config;
     SyncItem si(L"item", SyncItemType::Tree, L"/src", L"/dst", L"");
     const Schedule nightly{true, at(22, 15), at(5, 45), days({MON, FRI})};
     si.schedule(nightly);
@@ -171,7 +172,6 @@ TEST(ScheduleTests, TheScheduleSurvivesSavingAndLoadingAndAnOlderFileHasNone)
     EXPECT_EQ(Config::instance().settings().transfer_limit_kb(), 512u);
     Config::instance().reset();
     EXPECT_EQ(Config::instance().settings().transfer_limit_kb(), 0u);
-    fs::remove(file);
 }
 
 TEST_F(ScheduleRunTest, TheRunningSynchronisationWaitsForTheSchedule)  // [ScheduleTests.md#continuous]
@@ -202,7 +202,7 @@ TEST(TransferLimitTests, TheTimeForBytesFollowsTheLimit)  // [ScheduleTests.md#t
 
 TEST(TransferLimitTests, EveryFileIsHeldBackWhateverCameBefore)  // [ScheduleTests.md#pace]
 {
-    Config::instance().reset();
+    const tu::ScopedConfig config;  // [ScheduleTests.md#left-as-found]
     Config::instance().settings().transfer_limit_kb(100);
     Synchronize::start();
     const auto timed = [](std::initializer_list<uint64_t> kilobytes) {
@@ -219,5 +219,4 @@ TEST(TransferLimitTests, EveryFileIsHeldBackWhateverCameBefore)  // [ScheduleTes
     EXPECT_GE(timed({60}), milliseconds(180)) << "a pause earns no credit for a burst";
     Config::instance().settings().transfer_limit_kb(0);
     EXPECT_LT(timed({5000}), milliseconds(50)) << "without a limit nothing waits";
-    Config::instance().reset();
 }

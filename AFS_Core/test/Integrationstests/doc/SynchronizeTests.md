@@ -139,3 +139,12 @@ A pass sets the item's last_sync, so a last_sync that stays the same for five se
 longer than the settle time plus the loop's tick - means no pass followed. The passes after a
 change (the one that copies, the one its own writes cause) must end there; an endless chain
 would keep last_sync moving and run into the timeout.
+
+## left-as-found
+
+The tests of Synchronize fill Config, start a pass, redirect the log and work in a directory
+of their own, and used to undo all of that in the last lines of the test - which an assertion
+that fails skips. The fixture holds the directory, the log and its level, and Config
+(ScopedConfig.md#ScopedConfig); its TearDown ends a pass that is still alive, gives the log
+back before the directory with the log file in it is removed, and makes the directory without
+rights accessible again so that it can be removed.

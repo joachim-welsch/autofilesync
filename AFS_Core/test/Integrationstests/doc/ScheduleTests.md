@@ -45,3 +45,9 @@ counts are smaller or larger than the last file's, which is the case an earlier 
 through unlimited; a pause before a block earns no credit; without a limit nothing waits.
 Synchronize::start() clears a stop request an earlier test may have left, which would end
 every wait at once.
+
+## left-as-found
+
+The two tests without a fixture fill Config. ScopedConfig.md#ScopedConfig empties it before and
+after them also when an assertion ends the test early, and the file of the round trip lies in
+the scratch directory, which is removed after every test.

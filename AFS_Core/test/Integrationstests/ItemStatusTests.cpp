@@ -20,6 +20,7 @@
 #include "Config.h"
 #include "FileUtil.h"
 #include "ItemStatus.h"
+#include "ScopedConfigHome.h"
 #include "ScopedDeleteMode.h"
 #include "Synchronize.h"
 #include "Translation.h"
@@ -48,6 +49,7 @@ protected:
     const fs::path root_ = fs::temp_directory_path() / "autofilesync_item_status_test";
     const fs::path source_dir_ = root_ / "source";
     const fs::path target_dir_ = root_ / "target";
+    const tu::ScopedConfigHome config_home_{root_ / "config"};  // [ItemStatusTests.md#config-home]
     std::unique_ptr<tu::ScopedDeleteMode> delete_mode_;
 
     void SetUp() override

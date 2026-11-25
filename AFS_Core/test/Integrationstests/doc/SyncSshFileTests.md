@@ -196,3 +196,11 @@ times (RestoreTree.md#fetched). This also shows that the downloads run outside a
 synchronisation (Synchronize.md#StopOverride). The subdirectory has a name no other test of the
 fixture uses: the server's user creates it, and a test that later sets rights on a directory
 of the same name would be refused.
+
+## config-emptied
+
+SyncSshStopTest empties Config before it adds its account and after the test. The tests of the
+encrypted target make a key, which is refused while an earlier recipient is still configured
+(EncryptionKey.md#create), and a test that fails half-way must not hand its recipient, its
+limit or its account to the next one. The directory an encrypted target is brought back into
+is removed with the others.

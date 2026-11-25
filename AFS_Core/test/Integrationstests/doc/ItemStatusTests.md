@@ -5,10 +5,15 @@ Module comment for ItemStatusTests.cpp.
 ## ItemStatusTest
 
 The status of an item (ItemStatus.md) as a file, as a text and as Synchronize records it. The
-test build keeps the files in the temp directory (ItemStatus.md#directory), so no configuration
-directory has to be redirected; the fixture removes the directory, the files written with an
-explicit path lie in the test's own tree. Times are passed in, so no test waits for a minute
-to pass.
+test build keeps the files in the temp directory (ItemStatus.md#directory); the fixture removes
+the directory, the files written with an explicit path lie in the test's own tree. Times are
+passed in, so no test waits for a minute to pass.
+
+### config-home
+
+Removing an item from Config removes its sync state as well, which lies next to the
+configuration - without a configuration directory of its own the test would delete the state
+of the user's items "Fotos" and "Briefe" (ScopedConfigHome.md#ScopedConfigHome).
 
 ## run_single_pass
 

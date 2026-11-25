@@ -96,3 +96,10 @@ every run and the item never synced.
 ## platform-separators
 
 Built through fs::path so the separators are the platform's own.
+
+## source-in-scratch
+
+The source directory the tests fill lies in the scratch directory, not below test/resources in
+the working tree: a test that stopped half-way left an untracked directory in the repository,
+which nothing removes, while the scratch directory is removed after every test
+(TestMain.md#ScratchDirCleaner).

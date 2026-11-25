@@ -13,8 +13,14 @@ separator handling instead of name handling - a different subject from this one.
 
 Same restriction as DifficultFilenameTests.md#windows-names: Win32 forbids `<>?*` and line
 breaks and strips trailing spaces and dots from directory names, so only the representable
-variants remain. The 150 characters of the long name already fit below MAX_PATH together with
-the temp directory and "/datei.txt".
+variants remain.
+
+## long-name
+
+Win32 creates no directory whose whole path has 248 characters or more, and the path starts
+with the temp directory, whose length depends on the name of the user and on the private
+directory of the run (TestMain.md#private-temp-dir). The long name is therefore as long as
+the place allows, at most the 150 characters it has elsewhere.
 
 ## utf8-paths
 

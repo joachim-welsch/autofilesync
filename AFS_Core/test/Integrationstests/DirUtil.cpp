@@ -72,6 +72,17 @@ namespace tu {
             erase_ssh_test_dir(ssh_base_path + suffix);
     }
 
+    void remove_dirs_starting_with(const std::filesystem::path& base)  // [DirUtil.md#remove_dirs_starting_with]
+    {
+        std::vector<std::filesystem::path> found;
+        std::error_code ec;
+        for (std::filesystem::directory_iterator it(base.parent_path(), ec), end; !ec && it != end; it.increment(ec))
+            if (it->path().filename().wstring().starts_with(base.filename().wstring()))
+                found.push_back(it->path());
+        for (const std::filesystem::path& dir : found)
+            std::filesystem::remove_all(dir, ec);
+    }
+
     bool check_copied_files(const std::wstring& source_dir, const std::wstring& dest_dir)
     {
         for (const auto& entry : std::filesystem::directory_iterator(source_dir)) {
@@ -156,26 +167,13 @@ namespace tu {
     {
         return concat_path(temp_dir_w(), path);
     }
-#ifdef _UNIX
-    std::wstring concat_ssh_temp(const std::wstring& path)
+    std::wstring concat_ssh_temp(const std::wstring& path)  // [DirUtil.md#concat_ssh_temp]
     {
-        return concat_path(L"/tmp", path);
-	}
-#else
-    std::wstring concat_ssh_temp(const std::wstring& path)
-    {
-        return concat_path(L"\\tmp", path);
-	}
-#endif
-#ifdef _UNIX
-    std::string concat_ssh_temp(const std::string& path)
-    {
-        return concat_path("/tmp", path);
+        return concat_path(util::string_to_wstring(test_temp_dir()), path);
     }
-#else
-    std::string concat_ssh_temp(const std::string& path)
+
+    std::string concat_ssh_temp(const std::string& path)  // [DirUtil.md#concat_ssh_temp]
     {
-        return concat_path("\\tmp", path);
+        return concat_path(test_temp_dir(), path);
     }
-#endif
 } // namespace tu

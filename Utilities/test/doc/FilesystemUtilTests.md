@@ -106,6 +106,12 @@ path part a Windows-style file system refuses. A plain name, a strange name of a
 above, and an error that names its own reason stay what they were. The backslash is tried on
 Unix only; elsewhere it separates directories and never reaches the name.
 
+### drive-like-name
+
+The path is put together as text. Appending "a:b.txt" to a path makes Windows read "a:" as a
+drive: the directory in front is dropped and the name left is "b.txt", which every file system
+takes.
+
 ## ADirectoryWhoseNameIsTooLongIsRefusedForItsLength
 
 The one of the four reasons a real file system gives on request: a directory name one byte

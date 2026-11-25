@@ -283,6 +283,7 @@ protected:
 
     void TearDown() override {
         namespace fs = std::filesystem;
+        Config::instance().reset();
         std::error_code ec;
         fs::remove_all(LOCAL_TEST_DIR, ec);
     }
@@ -472,6 +473,7 @@ protected:
     void SetUp() override
     {
         SKIP_WITHOUT_SSH_SERVER();
+        Config::instance().reset();
         Config::instance().add(SyncSshFileTestConfig::create_test_account());
         clean_up();
         std::filesystem::create_directories(shared_dir_);
@@ -483,6 +485,7 @@ protected:
     void TearDown() override
     {
         Synchronize::start();
+        Config::instance().reset();  // [SyncSshFileTests.md#config-emptied]
         clean_up();
     }
 
@@ -491,6 +494,7 @@ protected:
         std::error_code ec;
         std::filesystem::remove_all(shared_dir_, ec);
         std::filesystem::remove_all(local_dir_, ec);
+        std::filesystem::remove_all(local_dir_.parent_path() / "zurueck-vom-server", ec);
     }
 
     std::wstring remote(const std::filesystem::path& file) const

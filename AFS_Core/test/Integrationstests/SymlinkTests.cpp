@@ -21,6 +21,7 @@
 #include "Config.h"
 #include "CopyLog.h"
 #include "FileUtil.h"
+#include "ScopedConfig.h"
 #include "ScopedLog.h"
 #include "SshTest.h"
 #include "SyncRunner.h"
@@ -133,6 +134,7 @@ TEST_F(SymlinkTest, DirSyncCopiesAFileSymlinkAndIgnoresADirectorySymlink)  // [S
 TEST_F(SymlinkTest, TreeSyncFromSshSkipsEverySymlink)  // [SymlinkTests.md#TreeSyncFromSshSkipsEverySymlink]
 {
     SKIP_WITHOUT_SSH_SERVER();
+    const tu::ScopedConfig config;
     SshAccount account;
     account.set_name("localhost");
     account.set_user(SSHTest::SSH_USER);

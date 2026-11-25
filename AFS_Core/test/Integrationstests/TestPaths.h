@@ -41,6 +41,21 @@ namespace TestPaths  // [TestPaths.md#TestPaths]
         return dir;
     }
 
+    inline std::wstring native(const std::wstring& path)  // [TestPaths.md#native]
+    {
+        return std::filesystem::path(path).make_preferred().wstring();
+    }
+
+    inline std::wstring in_repo(const std::wstring& path)
+    {
+        return native(repo_dir() + L"/" + path);
+    }
+
+    inline std::wstring in_scratch(const std::wstring& path)
+    {
+        return native(scratch_dir() + L"/" + path);
+    }
+
     inline int process_id()  // [TestPaths.md#process_id]
     {
 #ifdef _WIN32

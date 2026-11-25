@@ -27,6 +27,9 @@
 #include <fstream>
 #include "ScopedFstab.h"
 #include "TestPaths.h"
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 using namespace Utilities;
 
@@ -40,21 +43,39 @@ TEST(MountedDrivesTests, /*DISABLED_*/testGetMountPoint)
 	EXPECT_EQ(mount_point, TESTMOUNT2);
 }
 
-TEST(MountedDrivesTests, /*DISABLED_*/CheckDriveMounted)
+#ifdef _WIN32
+namespace {
+std::wstring volume_name(const std::wstring& drive)
+{
+    std::wstring name(MAX_PATH, L'\0');
+    if (!GetVolumeInformationW(drive.c_str(), name.data(), static_cast<DWORD>(name.size()), nullptr, nullptr, nullptr, nullptr, 0))
+        return L"";
+    name.resize(wcslen(name.c_str()));
+    return name;
+}
+}
+#endif
+
+TEST(MountedDrivesTests, /*DISABLED_*/CheckDriveMounted)  // [MountedDrivesTests.md#CheckDriveMounted]
 {
     auto& md = MountedDrives::instance();
+    md.set_test_time(-11s);
 #ifdef _UNIX
     EXPECT_TRUE(md.drive_mounted(TESTMOUNT));
 #else
-	EXPECT_TRUE(md.drive_mounted(TESTMOUNT, L"winuser"));
+    EXPECT_TRUE(md.drive_mounted(TESTMOUNT, volume_name(TESTMOUNT)));
+    md.set_test_time(-11s);
+    EXPECT_FALSE(md.drive_mounted(TESTMOUNT, volume_name(TESTMOUNT) + L" of another drive"));
+    md.set_test_time(-11s);
 #endif
 }
 
-TEST(MountedDrivesTests, /*DISABLED_*/CheckTimeNotElapsed)
+TEST(MountedDrivesTests, /*DISABLED_*/CheckTimeNotElapsed)  // [MountedDrivesTests.md#stale-at-the-end]
 {
     auto& md = MountedDrives::instance();
     md.set_test_time(1s);
     EXPECT_FALSE(md.time_elapsed_test());
+    md.set_test_time(-11s);
 }
 
 TEST(MountedDrivesTests, /*DISABLED_*/CheckTimeElapsed)

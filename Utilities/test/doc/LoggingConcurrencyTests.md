@@ -15,7 +15,9 @@ multiple threads must not crash.
 Fehler 4 (round 5): write() threw std::runtime_error when fprintf/fflush failed (e.g. disk
 full). LOG_ macros run inside catch handlers and worker threads, so that exception escaped them
 and terminated the process exactly when something was already going wrong. Logging to /dev/full
-makes the flush fail deterministically; it must be swallowed, not thrown.
+makes the flush fail deterministically; it must be swallowed, not thrown. Linux only: nowhere
+else is /dev/full a device, and on Windows the name made an ordinary file C:\dev\full that
+took the line and stayed.
 
 ## OpenFileOnUnwritablePathDoesNotThrow
 

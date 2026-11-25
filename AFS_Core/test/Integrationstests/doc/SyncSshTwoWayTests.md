@@ -117,3 +117,9 @@ server that does not answer is ServerUnreachable and never "not there"
 SyncSshFailureTests, whose directory the test can write-protect. A deferred deletion on a
 server that does not answer is one error and abandons the pass, so that the files after it
 do not each wait for the connect timeout (CopyLog.md#reach).
+
+## empty-directories-stay
+
+erase_ssh_test_dir removes files only, since the core has no remote rmdir, so the directories
+of the test stayed behind. The server is this computer: the rest is removed through the local
+file system, as far as the user running the tests may (DirUtil.md#remove_dirs_starting_with).

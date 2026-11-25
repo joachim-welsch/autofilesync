@@ -45,6 +45,9 @@
     <ClInclude Include="ScopedRecycleBin.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>
+    <ClInclude Include="ScopedConfig.h">
+      <Filter>Integrationtests\include</Filter>
+    </ClInclude>
     <ClInclude Include="ScopedDeleteMode.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>

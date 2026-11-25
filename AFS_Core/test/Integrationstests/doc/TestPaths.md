@@ -20,3 +20,8 @@ user's real configuration to the tests (TestMain.md#config-of-the-user).
 Tests that create scratch files name them after the process id so that two test runs
 on the same machine do not disturb each other. The CRT only offers `_getpid` and POSIX
 only `getpid`; the single wrapper here saves every fixture its own `#ifdef`.
+
+## native
+
+Paths are put together with '/' and handed out with the separator of the platform, because
+tests compare them as text with what the synchronisation reports.

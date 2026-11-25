@@ -364,6 +364,7 @@
     <ClInclude Include="ScopedEnv.h" />
     <ClInclude Include="ScopedLog.h" />
     <ClInclude Include="ScopedRecycleBin.h" />
+    <ClInclude Include="ScopedConfig.h" />
     <ClInclude Include="ScopedDeleteMode.h" />
     <ClInclude Include="ScopedLoggingSetup.h" />
     <ClInclude Include="SmtpSink.h" />

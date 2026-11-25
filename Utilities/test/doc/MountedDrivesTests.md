@@ -3,6 +3,20 @@
 Module comment for MountedDrivesTests.cpp. What the synchronisation makes of an unplugged drive is
 tested in AFS_Core (UnpluggedDriveTests.md).
 
+## CheckDriveMounted
+
+On Windows the drive is the system drive under the volume name it really has, and the same
+drive under another name is not the one asked for. A mapped drive Z: with a certain name
+exists on one machine only. The time of the last look is set back first: within ten seconds
+of an earlier refresh drive_mounted() answers without comparing the name at all, so the test
+passed after other tests and failed alone.
+
+## stale-at-the-end
+
+MountedDrives is one object for the whole process. A test that makes its last look seem
+recent would keep the next ten seconds of other tests from looking at the drives, so the
+time is set back before the test ends.
+
 ## concurrent-singleton
 
 MountedDrives is a process-wide singleton called concurrently from the sync worker thread for

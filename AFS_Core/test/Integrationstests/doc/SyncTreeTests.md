@@ -56,3 +56,8 @@ ssh_list_dir() cannot distinguish "connection failed" from "empty directory", so
 pass runs over the whole target at every recursion level. FileDifference's per-file check is
 what keeps the files - assert it holds for the nested level too, where a tree has most of its
 data.
+
+## source-in-scratch
+
+As SyncDirTests.md#source-in-scratch: the tree the tests build lies in the scratch directory.
+The files checked in below test/tree/source are only read.

@@ -12,6 +12,13 @@ USERPROFILE for the legacy location on Windows, HOME (and XDG_CONFIG_HOME on Lin
 Points the environment at a fresh temp directory so Config::get_root_pathname() can be exercised
 without touching the real user configuration.
 
+### what-a-read-changes
+
+Config::read() does not stop at Config: it sets the path of the recycle bin and the whole
+logging setup from the file, and the tests give Config a file name. The fixture therefore
+holds the bin, the logging setup and the file name and puts them back, and empties Config
+before and after each test.
+
 ## write_legacy_plaintext_config
 
 Writes a config file in the pre-encryption format (plaintext "password" field) to verify

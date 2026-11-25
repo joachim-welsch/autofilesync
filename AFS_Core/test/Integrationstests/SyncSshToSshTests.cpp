@@ -67,6 +67,7 @@ protected:
     void SetUp() override
     {
         SKIP_WITHOUT_SSH_SERVER();
+        Config::instance().reset();
         Config::instance().add(test_account());
         fs::remove_all(root_);
         for (const fs::path& dir : {root_.parent_path(), root_, source_, target_}) {
@@ -79,6 +80,7 @@ protected:
     void TearDown() override
     {
         Synchronize::start();
+        Config::instance().reset();
         SSHTest::remove_remote_tree(target_.string());  // [SyncSshToSshTests.md#clean-up-as-the-ssh-user]
         std::error_code ec;
         fs::remove_all(root_.parent_path(), ec);

@@ -21,6 +21,7 @@
 #include "Config.h"
 #include "Logging.h"
 #include "ScopedLoggingSetup.h"
+#include "ScopedRecycleBin.h"
 #include <filesystem>
 #include <fstream>
 #include <cstdlib>
@@ -77,6 +78,9 @@ class ConfigPathTest : public ::testing::Test {  // [ConfigTests.md#ConfigPathTe
 protected:
     fs::path test_home_;
     std::vector<std::pair<const char*, std::optional<std::string>>> saved_variables_;
+    const tu::ScopedRecycleBin bin_;  // [ConfigTests.md#what-a-read-changes]
+    const tu::ScopedLoggingSetup logging_;
+    const std::wstring config_file_ = Config::instance().pathname();
 
     fs::path expected_config_path() const  // where get_root_pathname() puts the file once the environment is redirected
     {
@@ -97,6 +101,7 @@ protected:
         test_home_ = fs::temp_directory_path() / ("autofilesync_configtest_" + test_name + "_" + std::to_string(TestPaths::process_id()));
         fs::remove_all(test_home_);
         fs::create_directories(test_home_);
+        Config::instance().reset();
 #ifdef _WIN32
         set_env_var("APPDATA", (test_home_ / "AppData").string());
         set_env_var("USERPROFILE", test_home_.string());
@@ -114,6 +119,8 @@ protected:
             else
                 unset_env_var(name);
         }
+        Config::instance().reset();
+        Config::instance().pathname(config_file_);
         fs::remove_all(test_home_);
     }
 };

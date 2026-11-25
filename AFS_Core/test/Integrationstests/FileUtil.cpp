@@ -37,14 +37,14 @@ namespace tu {
 	void write_text_file(const fs::path& file, const std::string& content, std::chrono::seconds age)
 	{
 		fs::create_directories(file.parent_path());
-		std::ofstream(file) << content;
+		std::ofstream(file, std::ios::binary) << content;  // [FileUtil.md#binary]
 		if (age != std::chrono::seconds(0))  // [FileUtil.md#write_text_file]
 			fs::last_write_time(file, fs::file_time_type::clock::now() - age);
 	}
 
 	std::string read_text_file(const fs::path& file)
 	{
-		std::ifstream in(file);
+		std::ifstream in(file, std::ios::binary);  // [FileUtil.md#binary]
 		return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 	}
 
@@ -111,14 +111,9 @@ namespace tu {
 
 	std::string test_temp_dir()
 	{
-#ifdef _UNIX
-		return temp_dir();  // [FileUtil.md#test-dirs-follow-the-temp-dir]
-#else
-		return "C:\\temp";
-#endif
+		return (fs::temp_directory_path() / "").parent_path().string();  // [FileUtil.md#test-dirs-follow-the-temp-dir]
 	}
 
-#ifdef _UNIX
 	std::string test_source_dir()
 	{
 		return (fs::path(test_temp_dir()) / "test" / "source").string();
@@ -128,17 +123,6 @@ namespace tu {
 	{
 		return (fs::path(test_temp_dir()) / "test" / "dest").string();
 	}
-#else
-	std::string test_source_dir()
-	{
-		return "C:\\temp\\test\\source";
-	}
-
-	std::string test_dest_dir()
-	{
-		return "C:\\temp\\test\\dest";
-	}
-#endif
 
 	bool path_contains(std::wstring haystack, std::wstring needle)  // [FileUtil.md#path_contains]
 	{

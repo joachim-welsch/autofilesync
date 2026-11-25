@@ -2,12 +2,11 @@
 
 Module comment for SyncSshTreeTests.h / SyncSshTreeTests.cpp.
 
-## remote-cleanup-once-per-process
+## remote-cleanup-after-each-test
 
-Remove remote target directories left over from earlier runs: they belong to the SSH test
-account, so the local fs::remove_all() above cannot touch them - and a target left standing
-would pass as "already synchronised". Every call connects over SSH anew, hence once per process
-instead of before every single test.
+Each test removes the remote target directories it filled (DirUtil.md#remove_dirs_starting_with):
+a target left standing would pass as "already synchronised" for the next test. Config is emptied
+before the test adds its account and after the test.
 
 ## ssh-cleanup-needed
 

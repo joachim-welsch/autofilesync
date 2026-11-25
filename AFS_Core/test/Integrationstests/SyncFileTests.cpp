@@ -22,6 +22,7 @@
 #include "FileUtil.h"
 #include "FilesystemUtil.h"
 #include "SyncFileTests.h"
+#include "ScopedConfig.h"
 #include "SyncRunner.h"
 #include "Config.h"
 #include "StrUtil.h"
@@ -44,7 +45,6 @@ namespace fs = std::filesystem;
 
 TEST(SyncFileTests, CheckSyncNotExistingFile)
 {
-	Synchronize::create(SyncType::Single);
     log_debug(L"~~~ Start test: CheckSyncNotExistingFile");
 	SyncItem si;
     si.sync_cycle(0);
@@ -173,6 +173,7 @@ TEST(SyncFileTests, CheckOnlyCountDoesNotCopy)  // [SyncFileTests.md#CheckOnlyCo
 TEST(SyncFileTests, FailedSshCopyRestoresBackupAndReportsFailure)  // [SyncFileTests.md#FailedSshCopyRestoresBackupAndReportsFailure]
 {
     Synchronize::start();
+    const tu::ScopedConfig config;
     SshAccount acc;  // [SyncFileTests.md#empty-host-fails-locally]
     acc.set_name("afx_bad_ssh");
     acc.set_host("");
@@ -221,7 +222,7 @@ TEST(SyncFileTests, SetLastWriteTimeGivesUpOnPersistentError)  // [SyncFileTests
 TEST(SyncFileTests, CopyDestToSourceDoesNotDoubleWaitForFiletime)  // [SyncFileTests.md#CopyDestToSourceDoesNotDoubleWaitForFiletime]
 {
     Synchronize::start();
-    const fs::path base = fs::temp_directory_path() / ("autofilesync_synctest_" + std::to_string(TestPaths::process_id()));
+    const fs::path base = fs::path(TestPaths::scratch_dir()) / "filetime_wait";
     fs::remove_all(base);
     fs::create_directories(base);
     const std::wstring src_path = (base / "src.txt").wstring();

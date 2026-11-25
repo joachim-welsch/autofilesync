@@ -482,7 +482,7 @@ TEST(FilesystemUtilTests, AnInvalidArgumentAtCreationIsTheNameIfNotEveryFileSyst
     using fsu::FileInfoResult;
     const std::error_code invalid = std::make_error_code(std::errc::invalid_argument);
     for (const char* name : {"a:b.txt", "was?.txt", "stern*.txt", "a|b", "a<b", "a>b", "zitat\".txt", "zeile\numbruch", "punkt.", "leer "})
-        EXPECT_EQ(fsu::reason_for_create_failure(invalid, fs::path("/ziel") / name), FileInfoResult::InvalidFileName) << name;
+        EXPECT_EQ(fsu::reason_for_create_failure(invalid, std::string("/ziel/") + name), FileInfoResult::InvalidFileName) << name;  // [FilesystemUtilTests.md#drive-like-name]
 #ifdef _UNIX
     EXPECT_EQ(fsu::reason_for_create_failure(invalid, "/ziel/back\\slash"), FileInfoResult::InvalidFileName) << "a separator elsewhere, a character of the name here";
 #endif
