@@ -36,7 +36,7 @@ namespace symlink_util {
         FilesystemUtil::FileInfoResult refusal = FilesystemUtil::FileInfoResult::OK;  // [SymlinkUtil.md#link_info-refusal]
     };
 
-    inline constexpr int MAX_FOLLOWED_LINKS = 16;  // [SymlinkUtil.md#LinkTrail]
+    inline constexpr int MAX_FOLLOWED_LINKS = 8;  // [SymlinkUtil.md#MAX_FOLLOWED_LINKS]
     enum class FollowRefusal { None, Unresolved, Loop, IntoTarget, TooManyLinks };  // [SymlinkUtil.md#LinkTrail]
 
     class LinkTrail {  // [SymlinkUtil.md#LinkTrail]

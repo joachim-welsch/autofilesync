@@ -85,6 +85,15 @@ link above both trees is foremost a loop. Directories entered by name cost no ca
 system; only a link is resolved. A target that is not on this machine is given as none; a link
 cannot lead into it.
 
+## MAX_FOLLOWED_LINKS
+
+The limit must stay well below what the operating system resolves in one path, because the walk
+opens each directory by its path through all links on the way: macOS gives up after 32 links
+(Linux after 40) with "Too many levels of symbolic links". A link whose text passes through
+another link costs more than one - on macOS /tmp and /var are links themselves, so a link to
+/tmp/x costs two. With 16 a chain of such links failed with that error instead of being cut;
+8 leaves room for up to three links per step.
+
 ## LinkTrail-resolved
 
 The same guard for a tree this machine cannot resolve, such as one behind SFTP: the caller
