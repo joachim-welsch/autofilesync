@@ -82,6 +82,13 @@ directory lies in /tmp with permissions for everyone, because the SSH test user 
 the upload target in it and read the download source from it; the test process itself cleans
 it up, which works because it owns the directory.
 
+## clean_up
+
+A file the SSH user uploads into the shared directory can be removed by the test process,
+because it owns that directory. A subdirectory the server creates (a tree as target) belongs
+to the SSH user, and so does what lies in it; that is why the tree is first removed through
+the server and then locally (SshTest.md#remove_remote_tree).
+
 ## sync_and_stop_when
 
 The target is checked through the local filesystem, not through SFTP: the server is localhost,

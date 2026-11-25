@@ -9,7 +9,8 @@ skipped without the SSH test server (SshTest.md#SKIP_WITHOUT_SSH_SERVER). Unix o
 
 The tree of SymlinkAsLinkTests, with directories open to everyone and readable files, because
 the same paths are reached once as the test's user and once through "localhost" as the SSH
-user. Deletions are permanent; the recycle bin of the test would outlive it.
+user. Deletions are permanent; the recycle bin of the test would outlive it. The mode is set
+only after `Config::reset()`, which would otherwise put the recycle bin back.
 
 ## teardown
 

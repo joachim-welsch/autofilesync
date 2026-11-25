@@ -64,6 +64,24 @@ echo "testuser:testpassword" | sudo chpasswd
 ssh testuser@localhost
 ```
 
+### Strafen des sshd für localhost abschalten (OpenSSH ab 9.8)
+
+Ab OpenSSH 9.8 sperrt der sshd eine Absenderadresse vorübergehend aus, die
+wiederholt Verbindungen ohne Anmeldeversuch aufbaut oder sich falsch anmeldet
+(`PerSourcePenalties`). Genau das tun die Tests absichtlich (Host-Key abfragen,
+abgelehnte Anmeldung prüfen). Ohne Ausnahme für localhost scheitern in einem
+vollständigen Lauf ganze Blöcke von SSH-Tests, obwohl jeder einzeln besteht.
+
+```bash
+echo "PerSourcePenaltyExemptList 127.0.0.1,::1" | sudo tee /etc/ssh/sshd_config.d/afs-tests.conf
+sudo sshd -t && sudo systemctl reload ssh
+
+# Prüfen
+sudo sshd -T | grep -i persourcepenaltyexemptlist
+```
+
+Rückgängig machen: `sudo rm /etc/ssh/sshd_config.d/afs-tests.conf && sudo systemctl reload ssh`.
+
 ## Verfügbare Tests
 
 | Test | Beschreibung |
@@ -118,6 +136,19 @@ cd ~/Entwicklung/autofilesync/build
 - Prüfen Sie, ob der SSH-Server läuft: `sudo systemctl status ssh`
 - Prüfen Sie die Firewall-Einstellungen
 - Prüfen Sie den Hostnamen/IP in der Konfiguration
+
+### "Socket error: Connection reset by peer" in vielen SSH-Tests hintereinander
+
+Die Tests bestehen einzeln, scheitern aber im vollständigen Lauf in 0–1 ms
+schon im `SetUp`. Der sshd hat 127.0.0.1 gesperrt; im Journal steht es:
+
+```bash
+journalctl -u ssh --since "-15 min" | grep -i penalty
+```
+
+Abhilfe: siehe „Strafen des sshd für localhost abschalten“. Eine laufende
+Sperre endet von selbst (höchstens 10 Minuten) oder sofort mit
+`sudo systemctl restart ssh`.
 
 ### "Authentifizierungsfehler"
 

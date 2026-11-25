@@ -491,6 +491,8 @@ protected:
 
     void clean_up() const
     {
+        if (SSHTest::ssh_available())
+            SSHTest::remove_remote_tree(shared_dir_.string());  // [SyncSshFileTests.md#clean_up]
         std::error_code ec;
         std::filesystem::remove_all(shared_dir_, ec);
         std::filesystem::remove_all(local_dir_, ec);

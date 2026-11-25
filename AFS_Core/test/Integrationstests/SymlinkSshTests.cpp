@@ -31,6 +31,7 @@
 #include "TestPaths.h"
 #include "Logging.h"
 #include <filesystem>
+#include <optional>
 #include <set>
 
 using namespace AFS_Core;
@@ -49,7 +50,7 @@ protected:
     const fs::path root_ = fs::path(tu::test_temp_dir()) / ("afs_sshlink_" + std::to_string(TestPaths::process_id()));
     const fs::path source_ = root_ / "quelle";
     const fs::path target_ = root_ / "ziel";
-    const tu::ScopedDeleteMode delete_mode_{DeleteMode::Permanent};
+    std::optional<tu::ScopedDeleteMode> delete_mode_;
 
     void SetUp() override
     {
@@ -68,12 +69,14 @@ protected:
         account.set_host(SSHTest::SSH_HOST);
         account.set_password(SSHTest::SSH_PASSWORD);
         Config::instance().reset();
+        delete_mode_.emplace(DeleteMode::Permanent);  // [SymlinkSshTests.md#SymlinkSshTest]
         Config::instance().add(account);
         Synchronize::start();
     }
 
     void TearDown() override
     {
+        delete_mode_.reset();
         Config::instance().reset();
         if (SSHTest::ssh_available())
             SSHTest::remove_remote_tree(root_.string());  // [SymlinkSshTests.md#teardown]
