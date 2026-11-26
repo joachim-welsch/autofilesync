@@ -1,6 +1,6 @@
 # Änderungen
 
-## 0.6.0 – in Arbeit
+## 0.6.0 – 2026-11-26
 
 - **Synchronisation → Verschlüsseltes Ziel zurückholen…** holt ein ganzes
   verschlüsseltes Ziel – von einem Laufwerk, über SSH oder aus der Cloud –
