@@ -6,5 +6,6 @@ rem Argumente werden durchgereicht; Gruppen und einzelne Tests direkt als Namen:
 rem   run_GUI_Tests.bat UsbPhoneSyncTest GuiTest.AenderungWirdSofortGespeichert
 rem   run_GUI_Tests.bat -Filter *Papierkorb* -NoBuild
 rem   run_GUI_Tests.bat -List -NoBuild
+rem Gebaut wird nur, was sich geaendert hat; -Rebuild baut alles neu.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0run_GUI_Tests.ps1" %*
 exit /b %ERRORLEVEL%

@@ -27,6 +27,7 @@ param(
     [string]$Filter = '',
     [switch]$List,
     [switch]$NoBuild,
+    [switch]$Rebuild,
     [string]$WxDir = 'C:\Entwicklung\extlib\wxWidgets-3.3.1',
     [string]$GTestDir = 'C:\Entwicklung\extlib\vcpkg\packages\gtest_x64-windows',
     [string]$VcpkgDir = 'C:\Entwicklung\extlib\vcpkg\installed\x64-windows',
@@ -135,6 +136,58 @@ function Get-ProjectSources {
     return $sources
 }
 
+$stamps = @{}
+function Get-Stamp([string]$path) {
+    if (-not $stamps.ContainsKey($path)) {
+        # Ein verschwundener Header zaehlt als geaendert, damit die Quelle neu uebersetzt wird.
+        $stamps[$path] = if ([IO.File]::Exists($path)) { [IO.File]::GetLastWriteTimeUtc($path) } else { [datetime]::MaxValue }
+    }
+    return $stamps[$path]
+}
+
+# Die Header werden ueber alle Quellen gut hundertfach geprueft; der Cache wird
+# deshalb direkt gelesen, ein Funktionsaufruf je Header kostet Sekunden.
+function Test-Outdated([string]$target, [string[]]$inputs) {
+    if (-not [IO.File]::Exists($target)) { return $true }
+    $built = [IO.File]::GetLastWriteTimeUtc($target)
+    foreach ($i in $inputs) {
+        $stamp = $stamps[$i]
+        if ($null -eq $stamp) { $stamp = Get-Stamp $i }
+        if ($stamp -gt $built) { return $true }
+    }
+    return $false
+}
+
+# Antwortdateien werden nur bei geaendertem Inhalt geschrieben: ihr Zeitstempel
+# steht so fuer die Optionen, mit denen Objekte und Programm gebaut wurden.
+function Set-ContentIfChanged([string]$path, [string[]]$lines) {
+    $text = ($lines -join "`r`n") + "`r`n"
+    if ((Test-Path $path) -and [IO.File]::ReadAllText($path) -eq $text) { return }
+    [IO.File]::WriteAllText($path, $text, [Text.Encoding]::ASCII)
+}
+
+function Get-ObjectPath([string]$source) {
+    return Join-Path $buildDir ([IO.Path]::GetFileNameWithoutExtension($source) + '.obj')
+}
+
+# cl /sourceDependencies legt je Quelle <Name>.cpp.json mit allen Headern ab,
+# die sie beim letzten Uebersetzen eingebunden hat.
+function Test-ObjectOutdated([string]$source, [string]$flagsFile, [string]$depDir) {
+    $deps = Join-Path $depDir ([IO.Path]::GetFileName($source) + '.json')
+    if (-not (Test-Path $deps)) { return $true }
+    $includes = @((Get-Content $deps -Raw | ConvertFrom-Json).Data.Includes)
+    $fullSource = [IO.Path]::GetFullPath((Join-Path $guiDir $source))
+    return Test-Outdated (Get-ObjectPath $source) (@($flagsFile, $fullSource) + $includes)
+}
+
+function Get-ResourceInputs {
+    $desktop = Join-Path $root 'AFS_Desktop'
+    $files = @(Join-Path $desktop 'autofilesync.rc'), (Join-Path $desktop 'include\Version.h')
+    $files += Get-ChildItem (Join-Path $desktop 'bitmaps'), (Join-Path $desktop 'icons') -File |
+        Select-Object -ExpandProperty FullName
+    return $files
+}
+
 if (-not $NoBuild) {
     # Die Release-Bibliotheken von wxWidgets sind in manchen Baeumen als x86
     # abgelegt; ohne diese Pruefung endet das in ueber tausend offenen Symbolen.
@@ -175,23 +228,34 @@ if (-not $NoBuild) {
     # Doppelter Abschluss-Backslash: einfach wuerde in der Antwortdatei das
     # schliessende Anfuehrungszeichen entwerten, cl sieht dann eine Datei statt
     # eines Verzeichnisses und lehnt mehrere Quellen ab (D8036).
-    $clArgs += "/Fo`"$buildDir\\`"", "/Fd`"$buildDir\vc.pdb`""
-    foreach ($s in (Get-ProjectSources)) { $clArgs += "`"$s`"" }
+    $depDir = Join-Path $buildDir 'deps'
+    if ($Rebuild) { Remove-Item -LiteralPath $depDir, (Join-Path $buildDir 'autofilesync.res') -Recurse -Force -ErrorAction SilentlyContinue }
+    $clArgs += "/Fo`"$buildDir\\`"", "/Fd`"$buildDir\vc.pdb`"", "/sourceDependencies `"$depDir\\`""
+    $flagsFile = Join-Path $buildDir 'cl.flags'
+    Set-ContentIfChanged $flagsFile $clArgs
+    $sources = Get-ProjectSources
+    $outdated = @($sources | Where-Object { Test-ObjectOutdated $_ $flagsFile $depDir })
 
-    # Antwortdateien: die Kommandozeile aus ~70 Quellen und ebenso vielen
-    # Objekten sprengt das Laengenlimit von cmd.
-    $clRsp = Join-Path $buildDir 'cl.rsp'
-    Set-Content -Path $clRsp -Value $clArgs -Encoding ascii
-    Write-Host "Uebersetze GUI-Tests ($Configuration)..."
-    Push-Location $guiDir
-    try { Invoke-InVcEnv "cl @`"$clRsp`"" } finally { Pop-Location }
+    if ($outdated.Count -gt 0) {
+        New-Item -ItemType Directory -Force $depDir | Out-Null
+        # Ein Objekt, dessen Uebersetzung scheitert, darf nicht als aktuell durchgehen.
+        foreach ($s in $outdated) { Remove-Item -LiteralPath (Get-ObjectPath $s) -ErrorAction SilentlyContinue }
+        # Antwortdateien: die Kommandozeile aus ~70 Quellen und ebenso vielen
+        # Objekten sprengt das Laengenlimit von cmd.
+        $clRsp = Join-Path $buildDir 'cl.rsp'
+        Set-Content -Path $clRsp -Value ($clArgs + ($outdated | ForEach-Object { "`"$_`"" })) -Encoding ascii
+        Write-Host "Uebersetze $($outdated.Count) von $($sources.Count) Quellen der GUI-Tests ($Configuration)..."
+        Push-Location $guiDir
+        try { Invoke-InVcEnv "cl @`"$clRsp`"" } finally { Pop-Location }
+    }
     # wxBITMAP() und wxICON() lesen unter Windows aus dem Ressourcenabschnitt; ohne
     # ihn meldet wxWidgets bei jedem Toolbar-Aufbau Assertions und das Fenster hat
     # kein Symbol. Die Pfade in der .rc sind relativ zu AFS_Desktop.
     $res = Join-Path $buildDir 'autofilesync.res'
-    Push-Location (Join-Path $root 'AFS_Desktop')
-    try { Invoke-InVcEnv "rc /nologo /fo `"$res`" autofilesync.rc" } finally { Pop-Location }
-
+    if (Test-Outdated $res (Get-ResourceInputs)) {
+        Push-Location (Join-Path $root 'AFS_Desktop')
+        try { Invoke-InVcEnv "rc /nologo /fo `"$res`" autofilesync.rc" } finally { Pop-Location }
+    }
 
     $wxLibs = "wxmsw33${wxSuffix}_html.lib", "wxmsw33${wxSuffix}_core.lib", "wxmsw33${wxSuffix}_adv.lib",
               "wxbase33${wxSuffix}.lib", "wxtiff$(if ($debug) {'d'}).lib", "wxjpeg$(if ($debug) {'d'}).lib",
@@ -205,9 +269,8 @@ if (-not $NoBuild) {
                   "/LIBPATH:`"$llamaLibDir`"", "/LIBPATH:`"$ggmlLibDir`"", "/LIBPATH:`"$curlLibDir`"")
     # Nur die Objekte der Projektquellen: im Verzeichnis liegen noch die Objekte
     # inzwischen entfernter Quellen, deren Verweise niemand mehr aufloest.
-    foreach ($s in (Get-ProjectSources)) {
-        $linkArgs += "`"$(Join-Path $buildDir ([IO.Path]::GetFileNameWithoutExtension($s) + '.obj'))`""
-    }
+    $objects = @($sources | ForEach-Object { Get-ObjectPath $_ })
+    foreach ($o in $objects) { $linkArgs += "`"$o`"" }
     $linkArgs += "`"$res`""
     $linkArgs += 'gtest.lib', 'libssh2.lib', 'libssl.lib', 'libcrypto.lib', 'ws2_32.lib', 'iphlpapi.lib', 'crypt32.lib', 'intl.lib'
     $linkArgs += 'llama.lib', 'ggml.lib', 'ggml-cpu.lib', 'ggml-base.lib'
@@ -217,9 +280,11 @@ if (-not $NoBuild) {
                  'shell32.lib', 'shlwapi.lib', 'comctl32.lib', 'ole32.lib', 'oleaut32.lib', 'uuid.lib',
                  'rpcrt4.lib', 'advapi32.lib', 'version.lib', 'wsock32.lib', 'wininet.lib'
     $linkRsp = Join-Path $buildDir 'link.rsp'
-    Set-Content -Path $linkRsp -Value $linkArgs -Encoding ascii
-    Write-Host "Linke $exe..."
-    Invoke-InVcEnv "link /nologo @`"$linkRsp`""
+    Set-ContentIfChanged $linkRsp $linkArgs
+    if (Test-Outdated $exe ($objects + $res + $linkRsp)) {
+        Write-Host "Linke $exe..."
+        Invoke-InVcEnv "link /nologo @`"$linkRsp`""
+    } else { Write-Host "GUI-Tests sind aktuell, kein Bau noetig." }
     Compile-MessageCatalogues
     Copy-HelpBooks
 }
