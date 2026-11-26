@@ -71,8 +71,7 @@ std::string adb_program()  // [UsbPhone.md#adb_program]
         if (const char* dir = std::getenv(variable))
             sdks.emplace_back(dir);
 #ifdef _WIN32
-    if (const char* local = std::getenv("LOCALAPPDATA"))
-        sdks.push_back(std::filesystem::path(local) / "Android" / "Sdk");
+    sdks.push_back(GuiTestSandbox::developer_home() / "AppData" / "Local" / "Android" / "Sdk");  // [UsbPhone.md#adb_program]
     constexpr const char* ADB_FILE = "adb.exe";
 #else
     sdks.push_back(GuiTestSandbox::developer_home() / "Android" / "Sdk");  // [UsbPhone.md#developer-home]

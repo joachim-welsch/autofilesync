@@ -97,7 +97,9 @@ therefore gets a handle list naming its own input and output and nothing else.
 
 adb is taken from the Android SDK if one is found (ANDROID_HOME, ANDROID_SDK_ROOT, then the
 default location of Android Studio), otherwise from the PATH, because Android Studio installs
-the platform-tools without putting them on the PATH.
+the platform-tools without putting them on the PATH. On Windows that default location is
+AppData\Local in the developer's home, not LOCALAPPDATA: the sandbox points LOCALAPPDATA into
+itself (GuiTestSandbox.md#temp-and-local), and adb looked for there was reported as missing.
 
 ## developer-home
 
