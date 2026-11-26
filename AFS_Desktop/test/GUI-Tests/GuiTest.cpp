@@ -38,6 +38,7 @@
 #include "utilwx.h"
 #include <wx/app.h>
 #include <algorithm>
+#include <chrono>
 #include <fstream>
 #include <sstream>
 
@@ -59,7 +60,7 @@ std::string read_file(const fs::path& pathname)
 std::string fingerprint(const fs::directory_entry& file)  // [GuiTest.md#entries_of]
 {
     std::error_code ignored;
-    const auto written = file.last_write_time(ignored).time_since_epoch().count();
+    const auto written = std::chrono::duration_cast<std::chrono::nanoseconds>(file.last_write_time(ignored).time_since_epoch()).count();  // libc++ counts file time in __int128
     return ":" + std::to_string(file.file_size(ignored)) + ":" + std::to_string(std::hash<std::string>()(read_file(file.path()))) + ":" + std::to_string(written);
 }
 
