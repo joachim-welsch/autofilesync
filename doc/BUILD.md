@@ -447,6 +447,16 @@ scripts\run_Tests.cmd                              :: beide, Debug
 scripts\run_Tests.cmd integration --filter *Ssh*   :: nur Integrationstests, gtest-Filter
 scripts\run_Tests.cmd gui --no-build -r            :: nur GUI-Tests, vorhandener Release-Build
 ```
+Einzelne Gruppen oder Tests startet `run_GUI_Tests.bat` direkt über ihre Namen;
+ein Name ohne Punkt wählt die Gruppe und jeden gleichnamigen Test. Deaktivierte
+Gruppen laufen, wenn man sie mit vollem Namen nennt. `-List` zeigt die Auswahl,
+ohne sie zu starten.
+```cmd
+scriptsun_GUI_Tests.bat UsbPhoneSyncTest                         :: eine Gruppe
+scriptsun_GUI_Tests.bat GuiTest.AenderungWirdSofortGespeichert -NoBuild
+scriptsun_GUI_Tests.bat DISABLED_SlowGuiTest                     :: deaktivierte Gruppe
+scriptsun_GUI_Tests.bat -List -NoBuild                           :: alle Namen
+```
 Die GUI-Tests übernehmen auch hier Maus und Tastatur des aktiven Desktops.
 
 ## Installation

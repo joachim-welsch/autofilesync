@@ -6,14 +6,26 @@
     auf das Projekt loszulassen: dessen Google Test kommt aus einem NuGet-Paket,
     das erst von Visual Studio wiederhergestellt werden muss. Die Dateiliste
     stammt trotzdem aus dem Projekt, damit es nur eine Quelle dafuer gibt.
+.PARAMETER Tests
+    Gruppen oder einzelne Tests. Ein Name ohne Punkt waehlt die Gruppe dieses
+    Namens und jeden Test dieses Namens in allen Gruppen; Gruppe.Test und Muster
+    mit * gehen unveraendert an --gtest_filter. Deaktivierte Gruppen laufen nur
+    mit ihrem vollen Namen (DISABLED_SlowGuiTest).
 .EXAMPLE
     .\run_GUI_Tests.ps1
 .EXAMPLE
+    .\run_GUI_Tests.ps1 UsbPhoneSyncTest GuiTest.AenderungWirdSofortGespeichert -NoBuild
+.EXAMPLE
     .\run_GUI_Tests.ps1 -Filter *Papierkorb* -NoBuild
+.EXAMPLE
+    .\run_GUI_Tests.ps1 -List -NoBuild
 #>
+[CmdletBinding(PositionalBinding = $false)]
 param(
+    [Parameter(ValueFromRemainingArguments = $true)][string[]]$Tests = @(),
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
     [string]$Filter = '',
+    [switch]$List,
     [switch]$NoBuild,
     [string]$WxDir = 'C:\Entwicklung\extlib\wxWidgets-3.3.1',
     [string]$GTestDir = 'C:\Entwicklung\extlib\vcpkg\packages\gtest_x64-windows',
@@ -99,6 +111,17 @@ function Copy-HelpBooks {
     $helpDir = Join-Path $buildDir 'help'
     New-Item -ItemType Directory -Force $helpDir | Out-Null
     Copy-Item -Path (Join-Path $root 'AFS_Desktop\help\*') -Destination $helpDir -Recurse -Force
+}
+
+function Get-TestPattern([string]$name) {
+    if ($name.Contains('.')) { return $name }
+    return "$name.*:*.$name"
+}
+
+function Get-TestFilter {
+    $patterns = @($Tests | Where-Object { $_ } | ForEach-Object { Get-TestPattern $_ })
+    if ($Filter) { $patterns += $Filter }
+    return $patterns -join ':'
 }
 
 function Get-ProjectSources {
@@ -208,9 +231,14 @@ $llamaBinDir = Join-Path $llamaPkgDir "$(if ($debug) {'debug\'})bin"
 $ggmlBinDir = Join-Path $ggmlPkgDir "$(if ($debug) {'debug\'})bin"
 $curlBinDir = Join-Path $curlPkgDir "$(if ($debug) {'debug\'})bin"
 $env:PATH = "$vcpkgBinDir;$gtestBinDir;$llamaBinDir;$ggmlBinDir;$curlBinDir;$env:PATH"
-Write-Host ''
-Write-Host 'GUI-Tests laufen auf dem aktiven Desktop - bitte Maus und Tastatur nicht benutzen.' -ForegroundColor Yellow
 $testArgs = @()
-if ($Filter) { $testArgs += "--gtest_filter=$Filter" }
+$testFilter = Get-TestFilter
+if ($testFilter) { $testArgs += "--gtest_filter=$testFilter" }
+# Wer eine deaktivierte Gruppe ausdruecklich nennt, will sie laufen sehen.
+if ($Tests -match 'DISABLED_') { $testArgs += '--gtest_also_run_disabled_tests' }
+if ($List) { $testArgs += '--gtest_list_tests' } else {
+    Write-Host ''
+    Write-Host 'GUI-Tests laufen auf dem aktiven Desktop - bitte Maus und Tastatur nicht benutzen.' -ForegroundColor Yellow
+}
 & $exe @testArgs
 exit $LASTEXITCODE
