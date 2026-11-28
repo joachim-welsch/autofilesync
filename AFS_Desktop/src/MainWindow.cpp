@@ -34,6 +34,7 @@
 #include "LoggingDialog.h"
 #include "SshAccountDialog.h"
 #include "SshAccountsDialog.h"
+#include "PairComputerDialog.h"
 #include "PairDeviceDialog.h"
 #include "PhoneTemplatesDialog.h"
 #include "DevicesDialog.h"
@@ -130,6 +131,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(tul(id::File_new_from_template), MainWindow::on_add_from_template)
     EVT_MENU(tul(id::File_new_SshConnection), MainWindow::on_add_ssh_connection)
     EVT_MENU(tul(id::File_connect_phone), MainWindow::on_connect_phone)
+    EVT_MENU(tul(id::File_connect_computer), MainWindow::on_connect_computer)
     EVT_MENU(tul(id::EditDevices), MainWindow::on_edit_devices)
     EVT_MENU(tul(id::RestoreFiles), MainWindow::on_restore_files)
     EVT_MENU(tul(id::RestoreEncryptedTarget), MainWindow::on_restore_encrypted_target)
@@ -766,6 +768,21 @@ void MainWindow::on_connect_phone(wxCommandEvent&)  // [MainWindow.md#phones]
     autosave::after_change(this);
     if (templates.created())
         update();
+}
+
+void MainWindow::on_connect_computer(wxCommandEvent&)  // [MainWindow.md#computers]
+{
+    PairComputerDialog dlg(this, wxID_ANY, txt::connect_computer());
+    dlg.ShowModal();
+    if (!dlg.paired())
+        return;
+    autosave::after_change(this);
+    const wxString name = wxString::FromUTF8(dlg.paired()->name);
+    if (!utilwx::confirm(this, translation::translate("computer_setup_question", {name.ToStdWstring()}), translation::translate("title_computer_connected"), translation::translate("button_setup_sync")))
+        return;
+    SyncItem preset(name.ToStdWstring(), SyncItemType::Tree, L"", util::string_to_wstring(dlg.paired()->id) + L":/", L"*");  // [MainWindow.md#computers]
+    preset.warn_if_unreachable(false);  // [MainWindow.md#computers] a computer that is switched off is the normal case
+    run_add_sync_item_dialog(&preset);
 }
 
 void MainWindow::on_edit_devices(wxCommandEvent&)

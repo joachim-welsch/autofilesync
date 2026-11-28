@@ -30,3 +30,12 @@ list and message shows for the device.
 "Synchronisation einrichten…" opens the template page (PhoneTemplatesDialog.md) for the
 selected phone, or for the only one: the page is otherwise reachable only right after a
 pairing, and a user who chose "later" then needs a way back to it.
+
+## computers
+
+Paired computers are listed with the phones; a column says which is which. A computer that
+has not called since the program started shows the address it paired at instead of "not
+reported yet", which for a computer would sound like a fault. Unpairing a computer also drops
+its open connections (PeerClient.md#pool) and asks the user to unpair on the other computer
+too, since this one cannot do that for it. "Set up synchronisation" has no templates for a
+computer and says where the button "Rechner…" is.

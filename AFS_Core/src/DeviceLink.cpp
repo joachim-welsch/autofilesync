@@ -20,6 +20,10 @@
 #include "DeviceLink.h"
 #include "UserObject.h"
 #include "Config.h"
+#include "PeerChannel.h"
+#include "PeerClient.h"
+#include "PeerProtocol.h"
+#include "PeerServer.h"
 #include "Synchronize.h"
 #include "SyncItem.h"
 #include <algorithm>
@@ -91,44 +95,12 @@ void set_timeouts(Socket s, int seconds)
     setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, value, size);
 }
 
-std::string json_string(const std::string& text)  // [DeviceLink.md#json-output]
-{
-    std::string out = "\"";
-    for (const unsigned char c : text) {
-        switch (c) {
-        case '"': out += "\\\""; break;
-        case '\\': out += "\\\\"; break;
-        case '\n': out += "\\n"; break;
-        case '\r': out += "\\r"; break;
-        case '\t': out += "\\t"; break;
-        default:
-            if (c < 0x20) {
-                char escaped[8];
-                std::snprintf(escaped, sizeof escaped, "\\u%04x", c);
-                out += escaped;
-            } else
-                out += static_cast<char>(c);
-        }
-    }
-    return out + "\"";
-}
+using peer_protocol::json_string;
+using peer_protocol::parse;
 
 std::string error_line(const std::string& reason)
 {
     return "{\"type\":\"error\",\"reason\":" + json_string(reason) + "}\n";
-}
-
-std::optional<pt::ptree> parse(const std::string& line)
-{
-    pt::ptree tree;
-    try {
-        std::istringstream in(line);
-        pt::read_json(in, tree);
-    }
-    catch (const std::exception&) {
-        return std::nullopt;
-    }
-    return tree;
 }
 
 uint16_t port_of(const pt::ptree& tree, const char* key)
@@ -163,6 +135,11 @@ constexpr const char* PAIRED_FILE = "pairing.done";
 constexpr const char* PRESENCE_FILE = "devices.presence";
 constexpr const char* DISCOVER = "AFS-DISCOVER 1 ";  // [DeviceLink.md#discovery]
 constexpr const char* HERE = "AFS-HERE 1 ";
+constexpr const char* PAIRING_ASKED = "AFS-PAIRING 1";  // [DeviceLink.md#pairing-discovery]
+constexpr const char* PAIRING_HERE = "AFS-PAIRING-HERE 1 ";
+constexpr const char* COMPUTER_KIND = "computer";
+constexpr size_t FILE_SESSION_LIMIT = 16;  // [DeviceLink.md#files]
+constexpr int FILE_SESSION_TIMEOUT_SECONDS = 30;
 
 void write_file(const std::filesystem::path& file, const std::string& text)
 {
@@ -319,6 +296,7 @@ bool DeviceLink::start(const std::filesystem::path& dir, uint16_t port, uint16_t
         return false;
     }
     role_taken_logged = false;
+    ignore_broken_pipes();  // [PeerChannel.md#broken-pipes]
 #ifdef _WIN32
     WSADATA data;
     WSAStartup(MAKEWORD(2, 2), &data);
@@ -374,10 +352,48 @@ void DeviceLink::answer_discovery()  // [DeviceLink.md#discovery]
     if (n <= 0)
         return;
     const std::string request(buffer, static_cast<size_t>(n));
+    if (request == PAIRING_ASKED) {
+        answer_pairing_search(request, &peer, static_cast<int>(length));
+        return;
+    }
     if (request.rfind(DISCOVER, 0) != 0 || request.substr(std::strlen(DISCOVER), 64) != fingerprint())
         return;  // only a phone that already knows this PC gets an answer
     const std::string reply = HERE + fingerprint() + " " + std::to_string(port_);
     sendto(static_cast<Socket>(discovery_), reply.data(), static_cast<int>(reply.size()), 0, reinterpret_cast<sockaddr*>(&peer), length);
+}
+
+void DeviceLink::answer_pairing_search(const std::string&, const void* peer, int peer_length)  // [DeviceLink.md#pairing-discovery]
+{
+    if (!pairing_.open())
+        return;
+    const std::string reply = PAIRING_HERE + std::to_string(port_) + " " + pc_name();
+    sendto(static_cast<Socket>(discovery_), reply.data(), static_cast<int>(reply.size()), 0, static_cast<const sockaddr*>(peer), static_cast<socklen_t>(peer_length));
+}
+
+uint16_t DeviceLink::reachable_port() const  // [DeviceLink.md#shared-files]
+{
+    if (running_ || dir_.empty())
+        return port_;
+    const auto lines = read_lines(dir_ / PORT_FILE);
+    const int port = lines.empty() ? 0 : std::atoi(lines.front().c_str());
+    return port > 0 && port < 65536 ? static_cast<uint16_t>(port) : 0;
+}
+
+void DeviceLink::end_file_sessions(bool all)  // [DeviceLink.md#files]
+{
+    std::list<FileSession> ended;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        for (auto it = file_sessions_.begin(); it != file_sessions_.end();) {
+            const auto session = it++;
+            if (all)
+                session->channel->interrupt();
+            if (all || *session->done)
+                ended.splice(ended.end(), file_sessions_, session);
+        }
+    }
+    for (FileSession& session : ended)
+        session.thread.join();
 }
 
 void DeviceLink::stop()
@@ -385,6 +401,7 @@ void DeviceLink::stop()
     stop_ = true;
     if (thread_.joinable())
         thread_.join();
+    end_file_sessions(true);
     if (listener_ >= 0) {
         close_socket(static_cast<Socket>(listener_));
         listener_ = -1;
@@ -483,7 +500,11 @@ void DeviceLink::session(std::intptr_t client_handle, const std::string& peer_ad
         std::string line;
         if (read_line(ssl, line)) {
             set_timeouts(client, SESSION_TIMEOUT_SECONDS);
-            handle(line, peer_fingerprint, peer_address, [ssl](const std::string& text) { return write_all(ssl, text); });
+            const FileSessionAnswer answer = file_session(ssl, client_handle, line, peer_fingerprint, peer_address);
+            if (answer == FileSessionAnswer::Taken)
+                return;  // [DeviceLink.md#files] the session's thread owns the connection now
+            if (answer == FileSessionAnswer::NotAsked)
+                handle(line, peer_fingerprint, peer_address, [ssl](const std::string& text) { return write_all(ssl, text); });
         }
         SSL_shutdown(ssl);
     } else {
@@ -519,6 +540,10 @@ void DeviceLink::handle(const std::string& line, const std::string& peer_fingerp
         send(pair(pair_request, peer_fingerprint, peer_address));
         return;
     }
+    if (type == "pairComputer") {
+        send(pair_computer({request->get<std::string>("proof", ""), request->get<std::string>("device.name", ""), port_of(*request, "device.port")}, peer_fingerprint, peer_address));
+        return;
+    }
     if (type == "hello") {
         HelloRequest hello_request;
         hello_request.device_id = request->get<std::string>("deviceId", "");
@@ -545,20 +570,96 @@ std::string DeviceLink::pair(const PairRequest& request, const std::string& peer
         log_warning(translation::translate("device_pairing_rejected", {string_to_wstring(peer_address), L"token_invalid"}));
         return error_line("token_invalid");
     }
-    Device device = request.device;
+    register_paired(request.device, DevicePresence{peer_address, request.sftp_port, "", "", request.app_version, std::time(nullptr), false});
+    log_info(translation::translate("device_paired", {string_to_wstring(request.device.name), string_to_wstring(peer_address)}));
+    return "{\"type\":\"paired\",\"pc\":" + pc_json() + "}\n";
+}
+
+void DeviceLink::register_paired(const Device& device, const DevicePresence& presence)
+{
     Config& config = Config::instance();
     if (config.find_device(device.id))
         config.update_device(device);  // [DeviceLink.md#repaired-device]
     else
         config.add(device);
-    write_file(dir_ / PAIRED_FILE, device.id + "\n" + device.name + "\n" + device.cert_fingerprint + "\n" + device.ssh_host_key + "\n");  // [DeviceLink.md#shared-files]
+    write_file(dir_ / PAIRED_FILE, device.id + "\n" + device.name + "\n" + device.cert_fingerprint + "\n" + device.ssh_host_key + "\n"
+        + (device.computer() ? COMPUTER_KIND : "") + "\n" + device.address + "\n" + std::to_string(device.port) + "\n");  // [DeviceLink.md#shared-files]
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        presence_[device.id] = DevicePresence{peer_address, request.sftp_port, "", "", request.app_version, std::time(nullptr), false};
+        presence_[device.id] = presence;
     }
     write_presence_file();
-    log_info(translation::translate("device_paired", {string_to_wstring(device.name), string_to_wstring(peer_address)}));
-    return "{\"type\":\"paired\",\"pc\":" + pc_json() + "}\n";
+}
+
+std::string DeviceLink::pair_computer(const ComputerPairRequest& request, const std::string& peer_fingerprint, const std::string& peer_address)  // [DeviceLink.md#pair-computer]
+{
+    if (!pairing_.open()) {
+        log_warning(translation::translate("device_pairing_rejected", {string_to_wstring(peer_address), L"pairing_closed"}));
+        return error_line("pairing_closed");
+    }
+    if (peer_fingerprint == fingerprint())
+        return error_line("same_computer");
+    if (!valid_device_name(request.name))
+        return error_line("bad_request");
+    std::string code;
+    const bool proven = pairing_.redeem_if([&](const std::string& token) {
+        code = pairing_code(token);
+        return !request.proof.empty() && request.proof == pairing_proof(code, PairingRole::Client, peer_fingerprint, fingerprint());
+    });
+    if (!proven) {
+        log_warning(translation::translate("device_pairing_rejected", {string_to_wstring(peer_address), L"token_invalid"}));
+        return error_line("token_invalid");
+    }
+    Device device;
+    device.id = computer_id(peer_fingerprint);
+    device.name = request.name;
+    device.cert_fingerprint = peer_fingerprint;
+    device.kind = DeviceKind::Computer;
+    device.address = peer_address;
+    device.port = request.port ? request.port : DEFAULT_PORT;
+    register_paired(device, DevicePresence{peer_address, 0, "", "", "", std::time(nullptr), false});
+    peer::forget(device.id);
+    log_info(translation::translate("computer_paired", {string_to_wstring(device.name), string_to_wstring(peer_address)}));
+    return "{\"type\":\"paired\",\"pc\":" + pc_json() + ",\"proof\":" + json_string(pairing_proof(code, PairingRole::Server, peer_fingerprint, fingerprint())) + "}\n";
+}
+
+DeviceLink::FileSessionAnswer DeviceLink::file_session(ssl_st* ssl, std::intptr_t client, const std::string& line, const std::string& peer_fingerprint, const std::string& peer_address)  // [DeviceLink.md#files]
+{
+    const auto request = parse(line);
+    if (!request || request->get<std::string>("type", "") != "files")
+        return FileSessionAnswer::NotAsked;
+    end_file_sessions(false);
+    const auto device = Config::instance().find_device(computer_id(peer_fingerprint));
+    const bool known = device && device->computer() && device->cert_fingerprint == peer_fingerprint;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!known || file_sessions_.size() >= FILE_SESSION_LIMIT) {
+            write_all(ssl, error_line(known ? "busy" : "unknown_device"));
+            if (!known)
+                log_warning(translation::translate("device_hello_rejected", {string_to_wstring(peer_address)}));
+            return FileSessionAnswer::Refused;
+        }
+        presence_[device->id] = DevicePresence{peer_address, 0, "", "", "", std::time(nullptr), false};
+    }
+    write_presence_file();
+    peer::note_address(device->id, peer_address, port_of(*request, "port"));  // [PeerClient.md#addresses]
+    auto channel = std::make_shared<PeerChannel>(ssl, client);
+    channel->set_timeout(FILE_SESSION_TIMEOUT_SECONDS);
+    auto done = std::make_shared<std::atomic_bool>(false);
+    const std::string id = device->id;
+    const auto wanted = [this, id, peer_fingerprint] {
+        const auto paired = Config::instance().find_device(id);
+        return !stop_ && paired && paired->cert_fingerprint == peer_fingerprint;  // [DeviceLink.md#files] unpairing ends the session
+    };
+    std::thread thread([channel, done, wanted] {
+        if (channel->write(peer_server::greeting()))
+            peer_server::serve(*channel, wanted);
+        channel->interrupt();
+        *done = true;
+    });
+    std::lock_guard<std::mutex> lock(mutex_);
+    file_sessions_.push_back({channel, done, std::move(thread)});
+    return FileSessionAnswer::Taken;
 }
 
 namespace {
@@ -735,7 +836,17 @@ std::optional<Device> DeviceLink::take_paired()  // [DeviceLink.md#take_paired]
         return std::nullopt;
     std::error_code ec;
     std::filesystem::remove(dir_ / PAIRED_FILE, ec);
-    Device device{lines[0], lines[1], lines[2], lines[3]};
+    Device device;
+    device.id = lines[0];
+    device.name = lines[1];
+    device.cert_fingerprint = lines[2];
+    device.ssh_host_key = lines[3];
+    constexpr size_t COMPUTER_LINES = 7;
+    if (lines.size() >= COMPUTER_LINES && lines[4] == COMPUTER_KIND) {  // [DeviceLink.md#shared-files]
+        device.kind = DeviceKind::Computer;
+        device.address = lines[5];
+        device.port = static_cast<uint16_t>(std::atoi(lines[6].c_str()));
+    }
     if (!valid_device_id(device.id))
         return std::nullopt;
     if (!Config::instance().find_device(device.id))

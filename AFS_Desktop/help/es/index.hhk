@@ -23,6 +23,10 @@
       <PARAM name="Local" value="assistant.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Conectar ordenador">
+      <PARAM name="Local" value="computer.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Código QR">
       <PARAM name="Local" value="phone.html">
     </OBJECT></LI>
@@ -101,6 +105,10 @@
     <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Registro (archivo de registro)">
       <PARAM name="Local" value="logging.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Segundo ordenador (PC, portátil)">
+      <PARAM name="Local" value="computer.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Servicio en segundo plano">

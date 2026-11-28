@@ -51,6 +51,7 @@ set(SOURCES
     PasswordCryptoTests.cpp
     FakePhone.cpp
     DeviceTests.cpp
+    ComputerLinkTests.cpp
     LlamaClientTests.cpp
     HelpKnowledgeTests.cpp
     ScopedEnv.cpp

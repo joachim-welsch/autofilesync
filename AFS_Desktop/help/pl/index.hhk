@@ -31,6 +31,10 @@
       <PARAM name="Local" value="backupproof.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Drugi komputer (PC, laptop)">
+      <PARAM name="Local" value="computer.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Dziennik (plik dziennika)">
       <PARAM name="Local" value="logging.html">
     </OBJECT></LI>
@@ -53,6 +57,10 @@
     <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Podgląd (próba)">
       <PARAM name="Local" value="preview.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Połącz komputer">
+      <PARAM name="Local" value="computer.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Połączenia SSH">

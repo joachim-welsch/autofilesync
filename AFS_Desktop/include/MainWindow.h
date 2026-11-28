@@ -123,6 +123,7 @@ private:
     void on_update_file_save(wxUpdateUIEvent& event);  // [MainWindow.md#autosave]
     void on_edit_ssh_accounts(wxCommandEvent& event);
     void on_connect_phone(wxCommandEvent& event);  // [MainWindow.md#phones]
+    void on_connect_computer(wxCommandEvent& event);  // [MainWindow.md#computers]
     void on_edit_devices(wxCommandEvent& event);
     void on_restore_files(wxCommandEvent& event);
     void on_restore_encrypted_target(wxCommandEvent& event);

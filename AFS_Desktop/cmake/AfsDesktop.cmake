@@ -20,6 +20,7 @@ set(AFS_DESKTOP_SOURCES
     S3AccountDialog.cpp
     OAuthAccountDialog.cpp
     FirewallHint.cpp
+    PairComputerDialog.cpp
     PairDeviceDialog.cpp
     PhoneDirDialog.cpp
     PhoneTemplatesDialog.cpp

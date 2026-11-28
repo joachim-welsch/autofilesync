@@ -35,8 +35,16 @@
       <PARAM name="Local" value="licensing.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Connecter un ordinateur">
+      <PARAM name="Local" value="computer.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Connexions SSH">
       <PARAM name="Local" value="ssh.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Deuxième ordinateur (PC, portable)">
+      <PARAM name="Local" value="computer.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Démarrage automatique">

@@ -249,6 +249,18 @@
     <ClInclude Include="$(LibDir)\include\DevicePairing.h">
       <Filter>AFS_Core</Filter>
     </ClInclude>
+    <ClInclude Include="$(LibDir)\include\PeerChannel.h">
+      <Filter>AFS_Core</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\PeerClient.h">
+      <Filter>AFS_Core</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\PeerProtocol.h">
+      <Filter>AFS_Core</Filter>
+    </ClInclude>
+    <ClInclude Include="$(LibDir)\include\PeerServer.h">
+      <Filter>AFS_Core</Filter>
+    </ClInclude>
     <ClInclude Include="$(LibDir)\include\pch.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
@@ -507,6 +519,9 @@
       <Filter>Integrationtests</Filter>
     </ClCompile>
     <ClCompile Include="DeviceTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
+    <ClCompile Include="ComputerLinkTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
@@ -792,6 +807,18 @@
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\DevicePairing.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\PeerChannel.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\PeerClient.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\PeerProtocol.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\PeerServer.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\RecycleBin.cpp">

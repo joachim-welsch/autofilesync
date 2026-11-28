@@ -25,7 +25,9 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <list>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <set>
@@ -34,6 +36,7 @@
 #include <vector>
 
 struct ssl_ctx_st;
+struct ssl_st;
 
 namespace AFS_Core {
 
@@ -59,6 +62,14 @@ struct DeviceItem {  // [DeviceLink.md#items]
     bool enabled = true;
 };
 
+struct ComputerPairRequest {  // [DeviceLink.md#pair-computer]
+    std::string proof;
+    std::string name;
+    uint16_t port = 0;
+};
+
+class PeerChannel;
+
 class DeviceLink {  // [DeviceLink.md#DeviceLink]
 public:
     static constexpr uint16_t DEFAULT_PORT = 52381;  // [DeviceLink.md#port]
@@ -73,6 +84,7 @@ public:
     void stop();
     bool running() const { return running_; }
     uint16_t port() const { return port_; }
+    uint16_t reachable_port() const;  // [DeviceLink.md#shared-files] also when another process hosts the link
     std::string fingerprint() const;
     DevicePairing& pairing() { return pairing_; }
     PairingOffer offer();  // [DeviceLink.md#offer] works also when another process hosts the link
@@ -98,6 +110,12 @@ private:
     std::string pair(const PairRequest& request, const std::string& peer_fingerprint, const std::string& peer_address);
     void hello(const HelloRequest& request, const std::string& peer_fingerprint, const std::string& peer_address, const Send& send);
     void serve(const Device& device, const HelloRequest& request, const Send& send);  // [DeviceLink.md#serve]
+    std::string pair_computer(const ComputerPairRequest& request, const std::string& peer_fingerprint, const std::string& peer_address);  // [DeviceLink.md#pair-computer]
+    void register_paired(const Device& device, const DevicePresence& presence);
+    void answer_pairing_search(const std::string& request, const void* peer, int peer_length);  // [DeviceLink.md#pairing-discovery]
+    enum class FileSessionAnswer { NotAsked, Refused, Taken };
+    FileSessionAnswer file_session(ssl_st* ssl, std::intptr_t client, const std::string& line, const std::string& peer_fingerprint, const std::string& peer_address);  // [DeviceLink.md#files]
+    void end_file_sessions(bool all);
     bool wait_for_pass(const std::string& device_id, const std::vector<DeviceItem>& items, const Send& send);
 
     std::optional<DeviceIdentity> identity_;
@@ -116,6 +134,12 @@ private:
     std::condition_variable passed_;  // [DeviceLink.md#serve]
     std::set<std::wstring> pending_items_;
     std::map<std::string, DevicePresence> presence_;
+    struct FileSession {  // [DeviceLink.md#files]
+        std::shared_ptr<PeerChannel> channel;
+        std::shared_ptr<std::atomic_bool> done;
+        std::thread thread;
+    };
+    std::list<FileSession> file_sessions_;
 };
 
 } // namespace AFS_Core

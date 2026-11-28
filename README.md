@@ -34,6 +34,9 @@ Source code and bug reports: <https://github.com/joachim-welsch/autofilesync>
   of earlier versions and of the recycle bin.
 - The status of every synchronisation at a glance: last successful, not
   reachable or errors; templates for the most common cases.
+- Two computers of your own – a PC and a laptop, say – are paired with a short
+  code and keep folders in step directly with each other, without an SSH
+  server and without a network share.
 - Android phones are paired with a QR code; templates back up photos to the
   PC, keep a folder in sync or put music on the phone. The app
   (`AFS_Android/`) syncs in the background, optionally only on Wi-Fi and while

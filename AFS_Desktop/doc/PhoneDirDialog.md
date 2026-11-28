@@ -30,3 +30,9 @@ places that show a path to the user; the configuration and the sync classes keep
 
 Editing an existing phone path preselects its phone and folder, like the SSH dialog keeps the
 remote path that is already configured.
+
+## phones-only
+
+The dialog lists phones only: a paired computer has real folders to browse and its own button
+(SyncItemDialog.md#computer-buttons). display_path() serves both and shows a computer with a
+screen in place of the phone.

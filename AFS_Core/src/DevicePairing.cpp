@@ -25,6 +25,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <openssl/evp.h>
 #include <openssl/rand.h>
 #ifdef _WIN32
 #include <winsock2.h>
@@ -101,12 +102,17 @@ bool DevicePairing::open() const
 
 bool DevicePairing::redeem(const std::string& token)  // [DevicePairing.md#redeem]
 {
+    return redeem_if([&](const std::string& expected) { return token == expected; });
+}
+
+bool DevicePairing::redeem_if(const std::function<bool(const std::string& token)>& matches)  // [DevicePairing.md#redeem_if]
+{
     std::lock_guard<std::mutex> lock(mutex_);
     const auto [expected, expires] = read();
     if (expected.empty())
         return false;
     std::error_code ec;
-    if (token != expected) {
+    if (!matches(expected)) {
         if (++failures_ >= FAILURE_LIMIT)
             std::filesystem::remove(token_file(), ec);
         return false;
@@ -136,8 +142,49 @@ std::string random_hex(size_t bytes)
 }
 
 namespace {
-
+constexpr std::string_view CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";  // [DevicePairing.md#pairing_code]
+constexpr size_t CODE_LENGTH = 8;
+constexpr size_t CODE_GROUP = 4;
+constexpr int PROOF_ITERATIONS = 200000;  // [DevicePairing.md#pairing_proof]
+constexpr int PROOF_BYTES = 32;
 } // namespace
+
+std::string pairing_code(const std::string& token)  // [DevicePairing.md#pairing_code]
+{
+    constexpr size_t HEX_DIGITS = 10;
+    constexpr int BITS_PER_CHARACTER = 5;
+    if (token.size() < HEX_DIGITS)
+        return {};
+    const unsigned long long bits = std::strtoull(token.substr(0, HEX_DIGITS).c_str(), nullptr, 16);
+    std::string code;
+    for (size_t i = 0; i < CODE_LENGTH; ++i)
+        code += CODE_ALPHABET[(bits >> (BITS_PER_CHARACTER * (CODE_LENGTH - 1 - i))) & 0x1f];
+    return code;
+}
+
+std::string normalized_code(const std::string& typed)  // [DevicePairing.md#normalized_code]
+{
+    std::string code;
+    for (const unsigned char c : typed)
+        if (std::isalnum(c))
+            code += static_cast<char>(std::toupper(c));
+    return code;
+}
+
+std::string grouped_code(const std::string& code)
+{
+    return code.size() > CODE_GROUP ? code.substr(0, CODE_GROUP) + "-" + code.substr(CODE_GROUP) : code;
+}
+
+std::string pairing_proof(const std::string& code, PairingRole role, const std::string& client_fingerprint, const std::string& server_fingerprint)  // [DevicePairing.md#pairing_proof]
+{
+    const std::string salt = std::string("AFS-PAIR-1/") + (role == PairingRole::Client ? "client/" : "server/") + client_fingerprint + "/" + server_fingerprint;
+    std::vector<unsigned char> proof(PROOF_BYTES);
+    if (code.empty() || PKCS5_PBKDF2_HMAC(code.data(), static_cast<int>(code.size()), reinterpret_cast<const unsigned char*>(salt.data()), static_cast<int>(salt.size()),
+            PROOF_ITERATIONS, EVP_sha256(), PROOF_BYTES, proof.data()) != 1)
+        return {};
+    return hex::encoded(proof);
+}
 
 std::string qr_content(const PairingOffer& offer)  // [DevicePairing.md#qr_content]
 {
@@ -177,7 +224,52 @@ std::vector<std::string> local_ipv4_addresses()  // [DevicePairing.md#local_ipv4
     return addresses;
 }
 
+std::vector<std::string> local_ipv4_broadcasts()  // [DevicePairing.md#local_ipv4_broadcasts]
+{
+    std::vector<std::string> broadcasts{"255.255.255.255"};
+    ULONG size = 16 * 1024;
+    std::vector<unsigned char> buffer(size);
+    auto* adapters = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data());
+    if (GetAdaptersAddresses(AF_INET, GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER, nullptr, adapters, &size) != NO_ERROR)
+        return broadcasts;
+    for (auto* adapter = adapters; adapter; adapter = adapter->Next) {
+        if (adapter->OperStatus != IfOperStatusUp || adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK)
+            continue;
+        for (auto* unicast = adapter->FirstUnicastAddress; unicast; unicast = unicast->Next) {
+            const auto* in = reinterpret_cast<sockaddr_in*>(unicast->Address.lpSockaddr);
+            const ULONG prefix = unicast->OnLinkPrefixLength;
+            if (prefix == 0 || prefix >= 32)
+                continue;
+            in_addr broadcast = in->sin_addr;
+            broadcast.s_addr |= htonl(0xffffffffu >> prefix);
+            char text[INET_ADDRSTRLEN] = {};
+            if (inet_ntop(AF_INET, &broadcast, text, sizeof text))
+                broadcasts.emplace_back(text);
+        }
+    }
+    return broadcasts;
+}
+
 #else
+
+std::vector<std::string> local_ipv4_broadcasts()  // [DevicePairing.md#local_ipv4_broadcasts]
+{
+    std::vector<std::string> broadcasts{"255.255.255.255"};
+    ifaddrs* list = nullptr;
+    if (getifaddrs(&list) != 0)
+        return broadcasts;
+    for (const ifaddrs* entry = list; entry; entry = entry->ifa_next) {
+        if (!entry->ifa_addr || entry->ifa_addr->sa_family != AF_INET || (entry->ifa_flags & IFF_LOOPBACK) || !(entry->ifa_flags & IFF_RUNNING)
+            || !(entry->ifa_flags & IFF_BROADCAST) || !entry->ifa_broadaddr)
+            continue;
+        char text[INET_ADDRSTRLEN] = {};
+        const auto* in = reinterpret_cast<const sockaddr_in*>(entry->ifa_broadaddr);
+        if (inet_ntop(AF_INET, &in->sin_addr, text, sizeof text))
+            broadcasts.emplace_back(text);
+    }
+    freeifaddrs(list);
+    return broadcasts;
+}
 
 std::vector<std::string> local_ipv4_addresses()  // [DevicePairing.md#local_ipv4_addresses]
 {

@@ -2167,7 +2167,7 @@ msgstr "Connecter un téléphone…"
 
 #: AFS_Desktop/src/Menu.cpp
 msgid "menu_devices"
-msgstr "Téléphones…"
+msgstr "Téléphones et ordinateurs…"
 
 #: AFS_Desktop/include/TextResources.h
 msgid "title_connect_phone"
@@ -2175,7 +2175,7 @@ msgstr "Connecter un téléphone"
 
 #: AFS_Desktop/include/TextResources.h
 msgid "title_devices"
-msgstr "Téléphones connectés"
+msgstr "Téléphones et ordinateurs connectés"
 
 #: AFS_Desktop/src/PairDeviceDialog.cpp
 msgid "pair_step_install"
@@ -3392,3 +3392,159 @@ msgstr "Annulé : %1 fichiers récupérés, %2 déjà présents, %3 en échec."
 #: AFS_Desktop/src/RestoreTreeDialog.cpp
 msgid "restore_tree_failures"
 msgstr "%1 fichiers n’ont pas pu être récupérés :"
+
+#: AFS_Core/src/PeerChannel.cpp
+msgid "computer_not_reachable"
+msgstr "Ordinateur injoignable : "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_identity_missing"
+msgstr "Le certificat de cet ordinateur pour la connexion aux autres ordinateurs ne peut être ni lu ni créé."
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_address_failed"
+msgstr "Ordinateur non joint à cette adresse :"
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_refused"
+msgstr "L'ordinateur n'accepte pas la connexion – a-t-elle été supprimée là-bas ? Dans ce cas, reconnectez-le : "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_not_paired"
+msgstr "Cet ordinateur n'est pas (ou plus) connecté : "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_connection_lost"
+msgstr "Connexion à l'ordinateur interrompue : "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_paired"
+msgstr "Ordinateur « %1 » connecté (%2)"
+
+#: AFS_Desktop/src/Menu.cpp
+msgid "menu_connect_computer"
+msgstr "Connecter un ordinateur…"
+
+#: AFS_Desktop/include/TextResources.h
+msgid "title_connect_computer"
+msgstr "Connecter un ordinateur"
+
+#: AFS_Desktop/include/TextResources.h
+msgid "title_computer_dir"
+msgstr "Dossier sur l'autre ordinateur"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "button_computer"
+msgstr "Ordinateur…"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "no_computers_paired"
+msgstr "Aucun ordinateur connecté pour l'instant. Connectez-en un d'abord via Fichier → Connecter un ordinateur…"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "choose_computer"
+msgstr "Sur quel ordinateur se trouve le dossier ?"
+
+#: AFS_Desktop/src/SshDirDialog.cpp
+msgid "computer_connection_info"
+msgstr "Dossiers sur « %1 »"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "computer_status"
+msgstr "connecté, dernière adresse %1"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "confirm_unpair_computer"
+msgstr "Déconnecter « %1 » ? Les synchronisations avec cet ordinateur ne fonctionneront plus tant qu'il ne sera pas reconnecté. Supprimez aussi la connexion sur l'autre ordinateur."
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "computer_setup_hint"
+msgstr "Créez une synchronisation (Fichier → Nouvelle synchronisation…) et choisissez « Ordinateur… » pour la source ou la cible."
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "computer_setup_question"
+msgstr "« %1 » est connecté. Configurer maintenant une synchronisation avec cet ordinateur ?"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "column_device_kind"
+msgstr "Type"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "device_kind_phone"
+msgstr "Téléphone"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "device_kind_computer"
+msgstr "Ordinateur"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_intro"
+msgstr "Connectez deux de vos ordinateurs pour synchroniser des dossiers directement entre eux. Ouvrez cette fenêtre sur les deux ordinateurs (Fichier → Connecter un ordinateur…) et saisissez le code de l'un sur l'autre. Les deux doivent être sur le même réseau."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_this"
+msgstr "Code de cet ordinateur"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_other"
+msgstr "Ou saisissez ici le code de l'autre ordinateur"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_code"
+msgstr "Code"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_address"
+msgstr "Adresse"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_address_hint"
+msgstr "seulement si l'ordinateur n'est pas trouvé"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_connect"
+msgstr "Connecter"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_waiting"
+msgstr "En attente de l'autre ordinateur…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_trust"
+msgstr "Les ordinateurs connectés peuvent accéder mutuellement à tous les fichiers accessibles à l'utilisateur connecté. Ne connectez que des ordinateurs de confiance."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_link_unavailable"
+msgstr "La connexion ne peut pas être proposée pour l'instant : le port est occupé."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_code_incomplete"
+msgstr "Le code comporte huit caractères, par exemple K7QF-2MXP."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_searching"
+msgstr "Recherche de l'autre ordinateur…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_not_found"
+msgstr "Aucun ordinateur trouvé. Cette fenêtre est-elle ouverte sur l'autre ordinateur, et les deux sont-ils sur le même réseau ? Sinon, saisissez l'adresse affichée là-bas sous le code ; un pare-feu bloque peut-être le port 52381."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_wrong_code"
+msgstr "Le code n'est pas correct. Relisez-le sur l'autre ordinateur et saisissez-le de nouveau."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_closed"
+msgstr "L'autre ordinateur n'affiche pas de code en ce moment. Ouvrez-y Fichier → Connecter un ordinateur…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_same"
+msgstr "C'est le code de cet ordinateur. Saisissez-le sur l'autre ordinateur – ou le code de celui-ci ici."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_failed"
+msgstr "La connexion a échoué. Veuillez réessayer ; le journal contient les détails."
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "title_computer_connected"
+msgstr "Ordinateur connecté"

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Mit einem zweiten Rechner synchronisieren</title>
+</head>
+<body>
+<h1>Mit einem zweiten Rechner synchronisieren</h1>
+
+<p>Zwei eigene Rechner – etwa der PC und der Laptop – gleichen Ordner direkt miteinander ab. Dafür braucht es weder einen SSH-Server noch eine Netzwerkfreigabe: AutoFileSync muss nur auf beiden Rechnern installiert sein, und beide müssen im selben Netzwerk sein, per WLAN oder Kabel am selben Router.</p>
+
+<h2>Rechner verbinden</h2>
+
+<ol>
+<li>Auf <b>beiden</b> Rechnern <b>Datei &rarr; Rechner verbinden…</b> öffnen. Jeder Rechner zeigt einen Code aus acht Zeichen, zum Beispiel <tt>K7QF-2MXP</tt>.</li>
+<li>Den Code des einen Rechners auf dem anderen eintippen und <b>Verbinden</b> wählen. Welcher der beiden das ist, spielt keine Rolle; Groß- und Kleinschreibung und der Bindestrich auch nicht.</li>
+<li>Beide Dialoge melden „… ist verbunden ✓“.</li>
+</ol>
+
+<p>Ein Code gilt zehn Minuten, nur solange der Dialog offen ist, und nur einmal. Nach fünf falschen Eingaben zeigt der Dialog einen neuen. Die Rechner erkennen sich danach gegenseitig an ihren Zertifikaten; die Verbindung ist verschlüsselt, und ein fremdes Gerät kann sich nicht als einer der beiden ausgeben.</p>
+
+<h2>Synchronisation einrichten</h2>
+
+<p>Gleich nach dem Verbinden bietet AutoFileSync an, eine Synchronisation mit dem anderen Rechner anzulegen. Später geht das im Dialog einer <a href="syncitems.html">Synchronisation</a>: Die Schaltfläche <b>Rechner…</b> neben Quelle und Ziel zeigt die Ordner des anderen Rechners, beginnend im Benutzerverzeichnis dort.</p>
+
+<p>Der andere Rechner ist ein Ort wie jeder andere: Vorschau, Zwei-Wege-Synchronisation, Generationenprinzip und Protokoll arbeiten wie gewohnt. Eine Synchronisation wird nur auf <b>einem</b> der beiden Rechner angelegt – er holt und bringt die Dateien; der andere muss dafür nichts einrichten.</p>
+
+<h2>Wann synchronisiert wird</h2>
+
+<p>Der andere Rechner muss eingeschaltet sein, und AutoFileSync muss dort laufen – das Programm oder der <a href="service.html">Hintergrunddienst</a>. Ist er aus oder unterwegs, gilt er als <a href="unreachable.html">nicht erreichbar</a>; die Synchronisation holt alles nach, sobald er wieder da ist. Änderungen auf dem anderen Rechner werden beim nächsten Durchlauf bemerkt, nicht sofort.</p>
+
+<h2>Was das Verbinden erlaubt</h2>
+
+<p>Verbundene Rechner können gegenseitig alle Dateien lesen und schreiben, die dem dort angemeldeten Benutzer zugänglich sind. Verbinde deshalb nur Rechner, denen du vertraust. <b>Bearbeiten &rarr; Handys und Rechner…</b> listet die verbundenen Rechner und trennt die Verbindung; trenne sie auf beiden Rechnern.</p>
+
+<h2>Einschränkungen</h2>
+
+<ul>
+<li>Symbolische Links lassen sich auf dem anderen Rechner nicht als Verweis anlegen. Links auf Ordner, die dort liegen, werden übersprungen.</li>
+<li><b>Ziel verschlüsseln</b> verlangt wie überall, dass die Quelle auf diesem Rechner liegt.</li>
+</ul>
+
+<h2>Firewall</h2>
+
+<p>Die Rechner sprechen über den Port 52381 miteinander (TCP und UDP), denselben wie das Handy; siehe <a href="phone.html#firewall">Firewall</a>.</p>
+
+<h2>Wenn es nicht klappt</h2>
+
+<ul>
+<li><b>Kein Rechner gefunden.</b> Ist der Dialog auf dem anderen Rechner offen? Sind beide am selben Router – kein Gäste-WLAN, kein VPN? Sonst die Adresse eintragen, die im anderen Dialog unter dem Code steht, bei Bedarf mit Port: <tt>192.168.178.20:52381</tt>.</li>
+<li><b>Der Code stimmt nicht.</b> Den Code noch einmal vom anderen Bildschirm ablesen. Die Zeichen I, O, 0 und 1 kommen nicht vor.</li>
+<li><b>Der Rechner ist nicht erreichbar, obwohl er läuft.</b> Läuft dort AutoFileSync oder der Hintergrunddienst? Blockiert eine Firewall den Port? Hat der Rechner eine neue Adresse bekommen, findet AutoFileSync ihn von selbst wieder, solange beide im selben Netzwerk sind.</li>
+<li><b>Der Rechner nimmt die Verbindung nicht mehr an.</b> Die Verbindung wurde dort getrennt. Auf diesem Rechner ebenfalls trennen und beide neu verbinden.</li>
+</ul>
+
+</body>
+</html>

@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "SshDirDialog.h"
+#include "Config.h"
 #include "SshDirInspector.h"
 #include "Translation.h"
 #include <wx/busyinfo.h>
@@ -45,8 +46,9 @@ SshDirDialog::SshDirDialog(wxWindow* parent,
 {
     wxBoxSizer* main_sizer = new wxBoxSizer(wxVERTICAL);
 
-    wxStaticText* conn_info = new wxStaticText(this, wxID_STATIC, 
-        translation::translate("ssh_connection_info", {wxString::FromUTF8(account_.user()).ToStdWstring(), wxString::FromUTF8(account_.host()).ToStdWstring()}));
+    const auto computer = account_.computer() ? Config::instance().find_device(account_.name()) : std::nullopt;  // [SshDirDialog.md#computer]
+    wxStaticText* conn_info = new wxStaticText(this, wxID_STATIC, computer ? wxString(translation::translate("computer_connection_info", {wxString::FromUTF8(computer->name).ToStdWstring()}))
+        : wxString(translation::translate("ssh_connection_info", {wxString::FromUTF8(account_.user()).ToStdWstring(), wxString::FromUTF8(account_.host()).ToStdWstring()})));
     main_sizer->Add(conn_info, 0, wxEXPAND | wxALL, 5);
 
     wxBoxSizer* path_sizer = new wxBoxSizer(wxHORIZONTAL);

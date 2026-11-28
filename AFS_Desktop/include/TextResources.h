@@ -29,6 +29,8 @@ inline wxString ssh_connections() { return Utilities::translation::translate("ti
 inline wxString select_ssh_connection() { return Utilities::translation::translate("title_select_ssh_connection"); }
 inline wxString select_ssh_dir() { return Utilities::translation::translate("title_select_ssh_dir"); }
 inline wxString connect_phone() { return Utilities::translation::translate("title_connect_phone"); }
+inline wxString connect_computer() { return Utilities::translation::translate("title_connect_computer"); }
+inline wxString computer_dir() { return Utilities::translation::translate("title_computer_dir"); }
 inline wxString devices() { return Utilities::translation::translate("title_devices"); }
 inline wxString phone_dir() { return Utilities::translation::translate("title_phone_dir"); }
 inline wxString cloud_folder() { return Utilities::translation::translate("title_cloud_folder"); }

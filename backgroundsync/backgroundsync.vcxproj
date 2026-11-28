@@ -139,6 +139,10 @@
     <ClCompile Include="..\AFS_Core\src\DeviceIdentity.cpp" />
     <ClCompile Include="..\AFS_Core\src\DeviceLink.cpp" />
     <ClCompile Include="..\AFS_Core\src\DevicePairing.cpp" />
+    <ClCompile Include="..\AFS_Core\src\PeerChannel.cpp" />
+    <ClCompile Include="..\AFS_Core\src\PeerClient.cpp" />
+    <ClCompile Include="..\AFS_Core\src\PeerProtocol.cpp" />
+    <ClCompile Include="..\AFS_Core\src\PeerServer.cpp" />
     <ClCompile Include="..\Utilities\src\RecycleBin.cpp" />
     <ClCompile Include="..\AFS_Core\src\Settings.cpp" />
     <ClCompile Include="..\AFS_Core\src\SftpConnection.cpp" />

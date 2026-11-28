@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Synchroniser avec un deuxième ordinateur</title>
+</head>
+<body>
+<h1>Synchroniser avec un deuxième ordinateur</h1>
+
+<p>Deux de vos ordinateurs – le PC et le portable, par exemple – gardent des dossiers identiques directement entre eux. Il ne faut ni serveur SSH ni partage réseau : il suffit qu'AutoFileSync soit installé sur les deux et que les deux soient sur le même réseau, en Wi-Fi ou par câble sur le même routeur.</p>
+
+<h2>Connecter les ordinateurs</h2>
+
+<ol>
+<li>Ouvrez <b>Fichier &rarr; Connecter un ordinateur…</b> sur les <b>deux</b> ordinateurs. Chacun affiche un code de huit caractères, par exemple <tt>K7QF-2MXP</tt>.</li>
+<li>Saisissez le code de l'un sur l'autre et choisissez <b>Connecter</b>. Peu importe lequel des deux ; les majuscules et le trait d'union ne comptent pas non plus.</li>
+<li>Les deux fenêtres indiquent « … est connecté ✓ ».</li>
+</ol>
+
+<p>Un code est valable dix minutes, seulement tant que la fenêtre est ouverte, et une seule fois. Après cinq saisies erronées, la fenêtre en affiche un nouveau. Les ordinateurs se reconnaissent ensuite grâce à leurs certificats ; la connexion est chiffrée et aucun autre appareil ne peut se faire passer pour l'un des deux.</p>
+
+<h2>Configurer une synchronisation</h2>
+
+<p>Juste après la connexion, AutoFileSync propose de créer une synchronisation avec l'autre ordinateur. Plus tard, cela se fait dans la fenêtre d'une <a href="syncitems.html">synchronisation</a> : le bouton <b>Ordinateur…</b> à côté de la source et de la cible affiche les dossiers de l'autre ordinateur, en commençant par le dossier personnel.</p>
+
+<p>L'autre ordinateur est un emplacement comme un autre : l'aperçu, la synchronisation bidirectionnelle, les générations et le journal fonctionnent comme d'habitude. Une synchronisation n'est créée que sur <b>un</b> des deux ordinateurs – c'est lui qui va chercher et apporte les fichiers ; rien n'est à configurer sur l'autre.</p>
+
+<h2>Quand la synchronisation a lieu</h2>
+
+<p>L'autre ordinateur doit être allumé et AutoFileSync doit y fonctionner – le programme ou le <a href="service.html">service en arrière-plan</a>. S'il est éteint ou absent, il est considéré comme <a href="unreachable.html">inaccessible</a> ; la synchronisation rattrape tout dès son retour. Les modifications sur l'autre ordinateur sont remarquées au passage suivant, pas immédiatement.</p>
+
+<h2>Ce que la connexion autorise</h2>
+
+<p>Les ordinateurs connectés peuvent lire et écrire mutuellement tous les fichiers accessibles à l'utilisateur qui y est connecté. Ne connectez donc que des ordinateurs de confiance. <b>Édition &rarr; Téléphones et ordinateurs…</b> liste les ordinateurs connectés et supprime la connexion ; supprimez-la sur les deux ordinateurs.</p>
+
+<h2>Limites</h2>
+
+<ul>
+<li>Les liens symboliques ne peuvent pas être créés comme liens sur l'autre ordinateur. Les liens vers des dossiers qui s'y trouvent sont ignorés.</li>
+<li><b>Chiffrer la cible</b> exige, comme partout, que la source soit sur cet ordinateur.</li>
+</ul>
+
+<h2>Pare-feu</h2>
+
+<p>Les ordinateurs communiquent par le port 52381 (TCP et UDP), le même que le téléphone ; voir <a href="phone.html#firewall">Pare-feu</a>.</p>
+
+<h2>Si cela ne fonctionne pas</h2>
+
+<ul>
+<li><b>Aucun ordinateur trouvé.</b> La fenêtre est-elle ouverte sur l'autre ordinateur ? Les deux sont-ils sur le même routeur – pas de Wi-Fi invité, pas de VPN ? Sinon, saisissez l'adresse affichée dans l'autre fenêtre sous le code, avec le port si nécessaire : <tt>192.168.178.20:52381</tt>.</li>
+<li><b>Le code n'est pas correct.</b> Relisez le code sur l'autre écran. Les caractères I, O, 0 et 1 n'apparaissent pas.</li>
+<li><b>L'ordinateur est inaccessible alors qu'il est allumé.</b> AutoFileSync ou le service en arrière-plan y fonctionne-t-il ? Un pare-feu bloque-t-il le port ? Si l'ordinateur a reçu une nouvelle adresse, AutoFileSync le retrouve de lui-même tant que les deux sont sur le même réseau.</li>
+<li><b>L'ordinateur n'accepte plus la connexion.</b> Elle a été supprimée là-bas. Supprimez-la aussi sur cet ordinateur et reconnectez les deux.</li>
+</ul>
+
+</body>
+</html>

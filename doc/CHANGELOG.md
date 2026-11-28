@@ -1,5 +1,30 @@
 # Änderungen
 
+## 0.7.0 – in Arbeit
+
+- **Datei → Rechner verbinden…** verbindet zwei Rechner, auf denen AutoFileSync
+  läuft – etwa PC und Laptop –, ohne SSH-Server und ohne Netzwerkfreigabe: Der
+  Dialog zeigt auf beiden Rechnern einen Code aus acht Zeichen; der Code des
+  einen wird auf dem anderen eingetippt, fertig. Die Rechner finden sich im
+  selben Netzwerk von selbst und erkennen sich danach an ihren Zertifikaten;
+  die Verbindung ist verschlüsselt. Im Dialog einer Synchronisation zeigt die
+  neue Schaltfläche **Rechner…** neben Quelle und Ziel die Ordner des anderen
+  Rechners. Der andere Rechner ist ein Ort wie jeder andere – mit Vorschau,
+  Zwei-Wege-Synchronisation, Generationenprinzip und Protokoll – und gilt als
+  nicht erreichbar, solange er aus ist oder AutoFileSync dort nicht läuft
+  (Programm oder Hintergrunddienst). Bekommt er eine neue Adresse, wird er
+  wiedergefunden. Verbundene Rechner können gegenseitig auf die Dateien des
+  dort angemeldeten Benutzers zugreifen; **Bearbeiten → Handys und Rechner…**
+  (bisher „Handys…“) listet und trennt sie. Einschränkungen: Symbolische Links
+  werden auf dem anderen Rechner nicht als Verweis angelegt, Links auf Ordner
+  dort werden übersprungen, und Änderungen auf dem anderen Rechner werden beim
+  nächsten Durchlauf bemerkt, nicht sofort. Hilfe: „Mit einem zweiten Rechner
+  synchronisieren“.
+- Behoben (Linux, macOS): Brach ein Handy die Verbindung im falschen Moment ab,
+  konnte das Programm oder der Hintergrunddienst beendet werden (SIGPIPE beim
+  Schreiben auf die geschlossene Verbindung). Ein solcher Abbruch ist jetzt ein
+  gewöhnlicher Verbindungsfehler.
+
 ## 0.6.0 – 2026-11-26
 
 - **Synchronisation → Verschlüsseltes Ziel zurückholen…** holt ein ganzes

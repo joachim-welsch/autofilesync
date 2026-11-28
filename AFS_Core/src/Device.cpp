@@ -35,4 +35,10 @@ bool valid_device_name(const std::string& name)  // [Device.md#valid_device_name
     return !name.empty() && name.size() <= MAX_LENGTH && std::ranges::none_of(name, [](unsigned char c) { return c < 0x20 || c == 0x7f; });
 }
 
+std::string computer_id(const std::string& cert_fingerprint)  // [Device.md#computer_id]
+{
+    constexpr size_t LENGTH = 32;
+    return cert_fingerprint.substr(0, LENGTH);
+}
+
 } // namespace AFS_Core

@@ -38,6 +38,10 @@ set(AFS_CORE_SOURCES
     DeviceIdentity.cpp
     DeviceLink.cpp
     DevicePairing.cpp
+    PeerChannel.cpp
+    PeerClient.cpp
+    PeerProtocol.cpp
+    PeerServer.cpp
     HelpKnowledge.cpp
     CheckPath.cpp
     FileDelete.cpp

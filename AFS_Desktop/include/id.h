@@ -53,6 +53,7 @@ enum class id {  // [id.md#id]
     BackgroundServiceStop,
     Chat,
     File_connect_phone,
+    File_connect_computer,
     EditDevices,
     RestoreFiles,
     RestoreEncryptedTarget,

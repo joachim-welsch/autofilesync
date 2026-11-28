@@ -36,6 +36,9 @@ Quelltext und Fehlermeldungen: <https://github.com/joachim-welsch/autofilesync>
   automatisches Aufräumen älterer Stände und des Papierkorbs.
 - Status je Synchronisation auf einen Blick: zuletzt erfolgreich, nicht
   erreichbar oder Fehler; Vorlagen für die häufigsten Fälle.
+- Zwei eigene Rechner – etwa PC und Laptop – werden mit einem kurzen Code
+  verbunden und gleichen Ordner direkt miteinander ab, ohne SSH-Server und
+  ohne Netzwerkfreigabe.
 - Android-Handys werden per QR-Code verbunden; Vorlagen sichern Fotos auf dem
   PC, halten Ordner gleich oder bringen Musik aufs Handy. Die App
   (`AFS_Android/`) synchronisiert im Hintergrund, wahlweise nur im WLAN und

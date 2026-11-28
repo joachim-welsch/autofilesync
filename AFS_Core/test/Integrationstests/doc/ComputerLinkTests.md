@@ -1,0 +1,74 @@
+# ComputerLinkTests
+
+Module comment for ComputerLinkTests.cpp.
+
+## ComputerLinkTest
+
+Two computers in one process: the DeviceLink with its identity in "server" is the computer
+that shows the code and serves files; PeerClient with its identity in "client" is the one
+that types the code and synchronises. Both register the other in the one configuration, which
+is why every test ends by removing two devices. Searches go to loopback and to the discovery
+port the link really bound. Synchronize::start() clears the stop flag the transfer loops ask.
+
+## code
+
+The code is eight characters from the first forty bits of the token, and what a person types
+- lower case, a blank, the hyphen - is read as the same code.
+
+## proof
+
+The proof changes with the code, the role and either certificate, and an empty code proves
+nothing.
+
+## pair
+
+Typing the code pairs both computers with each other; a wrong code is refused and five of
+them close the pairing; without an open pairing the search finds nobody and a direct request
+is told so; a computer given its own code says so and registers nothing.
+
+## config
+
+A paired computer yields an account marked as a computer that CloudStore takes.
+
+## files
+
+The seven operations against real files on the other side, including the time of the
+original, which the protocol carries in whole seconds, and the part file that must be gone.
+
+## refusals
+
+A missing directory does not list as empty, a move does not replace, a directory with content
+stays, and paths that are relative or climb are refused - and the connection is still usable
+afterwards.
+
+## links
+
+Only the link to a file is listed; the link to a directory and the dangling one are not.
+
+## sync
+
+A tree goes to the computer and comes back from it through the engine, and a second pass in
+either direction copies nothing.
+
+## two-way
+
+A two-way item settles, and a deletion on either side arrives on the other - the engine's
+recorded state works with this place as with any other.
+
+## generations
+
+The replaced version is kept beside the new one on the other computer, which needs the move
+there to work and to refuse nothing it should not.
+
+## search
+
+With a wrong port stored, the computer is found by its fingerprint.
+
+## trust
+
+Another certificate than the one stored is not trusted, and a computer that was unpaired on
+the serving side is refused on the open connection and on a new one.
+
+## away
+
+A stopped link is unreachable; once it is back the computer is used again.

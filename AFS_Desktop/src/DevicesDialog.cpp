@@ -17,7 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "DevicesDialog.h"
+#include "PairComputerDialog.h"
 #include "PairDeviceDialog.h"
+#include "PeerClient.h"
 #include "PhoneTemplatesDialog.h"
 #include "Config.h"
 #include "DeviceLink.h"
@@ -31,6 +33,7 @@ using translation::translate;
 
 BEGIN_EVENT_TABLE(DevicesDialog, wxDialog)
     EVT_BUTTON(ID_DEVICES_CONNECT, DevicesDialog::on_connect)
+    EVT_BUTTON(ID_DEVICES_CONNECT_COMPUTER, DevicesDialog::on_connect_computer)
     EVT_BUTTON(ID_DEVICES_UNPAIR, DevicesDialog::on_unpair)
     EVT_BUTTON(ID_DEVICES_SETUP, DevicesDialog::on_setup)
     EVT_BUTTON(wxID_CLOSE, DevicesDialog::on_close_button)
@@ -45,7 +48,7 @@ wxString status_of(const Device& device)  // [DevicesDialog.md#status]
 {
     const auto presence = DeviceLink::instance().presence(device.id);
     if (!presence)
-        return translate("device_never_seen");
+        return device.computer() ? translate("computer_status", {wxString::FromUTF8(device.address).ToStdWstring()}) : translate("device_never_seen");  // [DevicesDialog.md#computers]
     const wxString when = wxDateTime(presence->last_seen).Format("%x %X");
     return translate("device_seen", {when.ToStdWstring(), wxString::FromUTF8(presence->address).ToStdWstring()});
 }
@@ -56,12 +59,14 @@ DevicesDialog::DevicesDialog(wxWindow* parent, wxWindowID id, const wxString& ti
     : wxDialog(parent, id, title, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
 {
     wxBoxSizer* main_sizer = new wxBoxSizer(wxVERTICAL);
-    list_ctrl_ = new wxListCtrl(this, ID_DEVICES_LIST, wxDefaultPosition, FromDIP(wxSize(500, 200)), wxLC_REPORT | wxLC_EDIT_LABELS | wxLC_SINGLE_SEL);
+    list_ctrl_ = new wxListCtrl(this, ID_DEVICES_LIST, wxDefaultPosition, FromDIP(wxSize(590, 200)), wxLC_REPORT | wxLC_EDIT_LABELS | wxLC_SINGLE_SEL);
     list_ctrl_->InsertColumn(0, translate("name"), wxLIST_FORMAT_LEFT, FromDIP(180));
     list_ctrl_->InsertColumn(1, translate("column_status"), wxLIST_FORMAT_LEFT, FromDIP(300));
+    list_ctrl_->InsertColumn(2, translate("column_device_kind"), wxLIST_FORMAT_LEFT, FromDIP(90));
     main_sizer->Add(list_ctrl_, 1, wxEXPAND | wxALL, 10);
     wxBoxSizer* button_sizer = new wxBoxSizer(wxHORIZONTAL);
     button_sizer->Add(new wxButton(this, ID_DEVICES_CONNECT, translate("menu_connect_phone")), 0, wxRIGHT, 5);
+    button_sizer->Add(new wxButton(this, ID_DEVICES_CONNECT_COMPUTER, translate("menu_connect_computer")), 0, wxRIGHT, 5);
     unpair_button_ = new wxButton(this, ID_DEVICES_UNPAIR, translate("button_unpair"));
     button_sizer->Add(unpair_button_, 0, wxRIGHT, 5);
     button_sizer->Add(new wxButton(this, ID_DEVICES_SETUP, translate("button_setup_sync")), 0, wxRIGHT, 5);
@@ -70,7 +75,7 @@ DevicesDialog::DevicesDialog(wxWindow* parent, wxWindowID id, const wxString& ti
     main_sizer->Add(button_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
     SetEscapeId(wxID_CLOSE);
     SetSizer(main_sizer);
-    SetMinSize(FromDIP(wxSize(550, 300)));
+    SetMinSize(FromDIP(wxSize(640, 300)));
     Fit();
     Centre();
     populate_list();
@@ -83,6 +88,7 @@ void DevicesDialog::populate_list()
     long index = 0;
     for (const auto& device : Config::instance().devices_snapshot()) {
         const long item = list_ctrl_->InsertItem(index++, wxString::FromUTF8(device.name));
+        list_ctrl_->SetItem(item, 2, translate(device.computer() ? "device_kind_computer" : "device_kind_phone"));  // [DevicesDialog.md#computers]
         list_ctrl_->SetItem(item, 1, status_of(device));
     }
 }
@@ -107,6 +113,16 @@ void DevicesDialog::on_connect(wxCommandEvent&)
     }
 }
 
+void DevicesDialog::on_connect_computer(wxCommandEvent&)  // [DevicesDialog.md#computers]
+{
+    PairComputerDialog dlg(this, wxID_ANY, txt::connect_computer());
+    dlg.ShowModal();
+    if (dlg.paired()) {
+        changed_ = true;
+        populate_list();
+    }
+}
+
 void DevicesDialog::on_unpair(wxCommandEvent&)  // [DevicesDialog.md#unpair]
 {
     const long index = selected_index();
@@ -114,10 +130,11 @@ void DevicesDialog::on_unpair(wxCommandEvent&)  // [DevicesDialog.md#unpair]
     if (index < 0 || static_cast<size_t>(index) >= devices.size())
         return;
     const Device& device = devices[static_cast<size_t>(index)];
-    const wxString question = translate("confirm_unpair_device", {wxString::FromUTF8(device.name).ToStdWstring()});
+    const wxString question = translate(device.computer() ? "confirm_unpair_computer" : "confirm_unpair_device", {wxString::FromUTF8(device.name).ToStdWstring()});
     if (!utilwx::confirm(this, question, translate("confirm_delete_title"), translate("button_unpair")))
         return;
     Config::instance().remove_device(device.id);
+    peer::forget(device.id);  // [DevicesDialog.md#computers]
     changed_ = true;
     populate_list();
     update_buttons();
@@ -130,6 +147,10 @@ void DevicesDialog::on_setup(wxCommandEvent&)  // [DevicesDialog.md#setup]
     const size_t which = index < 0 ? 0 : static_cast<size_t>(index);
     if (which >= devices.size()) {
         wxMessageBox(translate("no_devices_paired"), translate("info"), wxOK | wxICON_INFORMATION, this);
+        return;
+    }
+    if (devices[which].computer()) {
+        wxMessageBox(translate("computer_setup_hint"), translate("info"), wxOK | wxICON_INFORMATION, this);  // [DevicesDialog.md#computers]
         return;
     }
     PhoneTemplatesDialog dlg(this, wxID_ANY, txt::phone_templates(), devices[which]);

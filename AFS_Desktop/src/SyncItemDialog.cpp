@@ -35,6 +35,7 @@
 #include "EncryptionKeyDialog.h"
 #include "SyncFileSsh.h"
 #include "PhoneDirDialog.h"
+#include "PeerClient.h"
 #include "TextResources.h"
 #include "Translation.h"
 #include "utilwx.h"
@@ -117,6 +118,8 @@ SyncItemDialog::SyncItemDialog(SyncItem* sync_item, wxWindow* parent, wxWindowID
     source_dir_sizer->Add(btn_ssh_source, wxSizerFlags().Border(wxLEFT, 2));
     wxButton* btn_phone_source = new wxButton(tab1, ID_BTN_PHONE_SOURCE, translation::translate("button_phone"));  // [SyncItemDialog.md#phone-buttons]
     source_dir_sizer->Add(btn_phone_source, wxSizerFlags().Border(wxLEFT, 2));
+    wxButton* btn_computer_source = new wxButton(tab1, ID_BTN_COMPUTER_SOURCE, translation::translate("button_computer"));  // [SyncItemDialog.md#computer-buttons]
+    source_dir_sizer->Add(btn_computer_source, wxSizerFlags().Border(wxLEFT, 2));
 
     tab1_sizer->Add(source_dir_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
 
@@ -134,6 +137,8 @@ SyncItemDialog::SyncItemDialog(SyncItem* sync_item, wxWindow* parent, wxWindowID
     target_dir_sizer->Add(btn_ssh_target, wxSizerFlags().Border(wxLEFT, 2));
     wxButton* btn_phone_target = new wxButton(tab1, ID_BTN_PHONE_TARGET, translation::translate("button_phone"));
     target_dir_sizer->Add(btn_phone_target, wxSizerFlags().Border(wxLEFT, 2));
+    wxButton* btn_computer_target = new wxButton(tab1, ID_BTN_COMPUTER_TARGET, translation::translate("button_computer"));
+    target_dir_sizer->Add(btn_computer_target, wxSizerFlags().Border(wxLEFT, 2));
     wxButton* btn_cloud_target = new wxButton(tab1, ID_BTN_CLOUD_TARGET, translation::translate("button_cloud"));  // [SyncItemDialog.md#cloud-button]
     target_dir_sizer->Add(btn_cloud_target, wxSizerFlags().Border(wxLEFT, 2));
 
@@ -170,6 +175,8 @@ SyncItemDialog::SyncItemDialog(SyncItem* sync_item, wxWindow* parent, wxWindowID
     btn_ssh_target->Bind(wxEVT_BUTTON, &SyncItemDialog::on_ssh_target, this);
     btn_phone_source->Bind(wxEVT_BUTTON, &SyncItemDialog::on_phone_source, this);
     btn_phone_target->Bind(wxEVT_BUTTON, &SyncItemDialog::on_phone_target, this);
+    btn_computer_source->Bind(wxEVT_BUTTON, &SyncItemDialog::on_computer_source, this);
+    btn_computer_target->Bind(wxEVT_BUTTON, &SyncItemDialog::on_computer_target, this);
     btn_cloud_target->Bind(wxEVT_BUTTON, &SyncItemDialog::on_cloud_target, this);
 
     SetSizer(main_sizer);
@@ -740,13 +747,70 @@ void SyncItemDialog::on_phone_target(wxCommandEvent&)
 
 void SyncItemDialog::handle_phone_button(wxTextCtrl* target_box)  // [SyncItemDialog.md#phone-buttons]
 {
-    if (Config::instance().devices_snapshot().empty()) {
+    if (Config::instance().devices_of(DeviceKind::Phone).empty()) {
         wxMessageBox(translation::translate("no_devices_paired"), translation::translate("info"), wxOK | wxICON_INFORMATION, this);
         return;
     }
     PhoneDirDialog dlg(this, wxID_ANY, txt::phone_dir(), target_box->GetValue());
     if (dlg.ShowModal() == wxID_OK)
         target_box->SetValue(dlg.path());
+}
+
+void SyncItemDialog::on_computer_source(wxCommandEvent&)
+{
+    handle_computer_button(source_dir_box_);
+}
+
+void SyncItemDialog::on_computer_target(wxCommandEvent&)
+{
+    handle_computer_button(target_dir_box_);
+}
+
+namespace {
+std::optional<Device> choose_computer(wxWindow* parent, const wxString& current_path)  // [SyncItemDialog.md#computer-buttons]
+{
+    const Devices computers = Config::instance().devices_of(DeviceKind::Computer);
+    if (computers.empty()) {
+        wxMessageBox(translation::translate("no_computers_paired"), translation::translate("info"), wxOK | wxICON_INFORMATION, parent);
+        return std::nullopt;
+    }
+    const auto current = device_of_path(current_path);
+    if (current && current->computer())
+        return current;
+    if (computers.size() == 1)
+        return computers.front();
+    wxArrayString names;
+    for (const Device& computer : computers)
+        names.Add(wxString::FromUTF8(computer.name));
+    const int chosen = wxGetSingleChoiceIndex(translation::translate("choose_computer"), txt::computer_dir(), names, parent);
+    return chosen < 0 ? std::nullopt : std::optional<Device>(computers[static_cast<size_t>(chosen)]);
+}
+
+wxString computer_start_dir(const SshAccount& account, const wxString& current_path)  // [SyncItemDialog.md#computer-start]
+{
+    constexpr int ROOT_LENGTH = 1;
+    const int colon = current_path.Find(':');
+    const auto current = device_of_path(current_path);
+    if (current && current->id == account.name() && static_cast<int>(current_path.length()) > colon + 1 + ROOT_LENGTH)
+        return current_path.Mid(colon + 1);
+    try {
+        wxBusyCursor wait;
+        return wxString::FromUTF8(peer::home(account));
+    } catch (const std::exception&) {
+        return "/";
+    }
+}
+}
+
+void SyncItemDialog::handle_computer_button(wxTextCtrl* target_box)  // [SyncItemDialog.md#computer-buttons]
+{
+    const auto computer = choose_computer(this, target_box->GetValue());
+    const auto account = computer ? Config::instance().find_ssh_account_by_name(computer->id) : std::nullopt;
+    if (!account)
+        return;
+    SshDirDialog dlg(this, txt::computer_dir(), *account, computer_start_dir(*account, target_box->GetValue()));
+    if (dlg.ShowModal() == wxID_OK)
+        target_box->SetValue(wxString::FromUTF8(computer->id) + ":" + dlg.get_path());
 }
 
 namespace {

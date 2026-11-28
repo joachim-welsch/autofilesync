@@ -148,3 +148,16 @@ the two things a user cannot guess.
 
 The size limit stands on the exclusions tab below the patterns, because both answer the same
 question - what this synchronisation leaves out. 0 means no limit, which the label says.
+
+## computer-buttons
+
+"Rechner…" beside source and target opens the folders of a paired computer in the dialog
+that browses servers (SshDirDialog.md#computer). With one computer paired nothing is asked;
+with several the user picks one, unless the field already names one. Without any the message
+says where to pair one.
+
+## computer-start
+
+The dialog opens in the folder the field already names, otherwise in the user's home
+directory on the other computer - the place where the folders are that somebody wants to
+synchronise - and at the root only when the computer cannot be asked.

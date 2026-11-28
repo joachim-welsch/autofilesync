@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Synchronizacja z drugim komputerem</title>
+</head>
+<body>
+<h1>Synchronizacja z drugim komputerem</h1>
+
+<p>Dwa własne komputery – na przykład PC i laptop – utrzymują foldery w zgodzie bezpośrednio między sobą. Nie trzeba ani serwera SSH, ani udziału sieciowego: wystarczy, że AutoFileSync jest zainstalowany na obu i oba są w tej samej sieci, przez Wi-Fi lub kablem przy tym samym routerze.</p>
+
+<h2>Łączenie komputerów</h2>
+
+<ol>
+<li>Otwórz <b>Plik &rarr; Połącz komputer…</b> na <b>obu</b> komputerach. Każdy pokazuje kod z ośmiu znaków, na przykład <tt>K7QF-2MXP</tt>.</li>
+<li>Wpisz kod jednego na drugim i wybierz <b>Połącz</b>. Nie ma znaczenia, który z nich; wielkość liter i łącznik też nie.</li>
+<li>Oba okna zgłaszają „… jest połączony ✓”.</li>
+</ol>
+
+<p>Kod jest ważny dziesięć minut, tylko dopóki okno jest otwarte, i tylko raz. Po pięciu błędnych próbach okno pokazuje nowy. Od tej chwili komputery rozpoznają się po certyfikatach; połączenie jest szyfrowane i żadne inne urządzenie nie może się podać za jeden z nich.</p>
+
+<h2>Konfigurowanie synchronizacji</h2>
+
+<p>Zaraz po połączeniu AutoFileSync proponuje utworzenie synchronizacji z drugim komputerem. Później robi się to w oknie <a href="syncitems.html">synchronizacji</a>: przycisk <b>Komputer…</b> obok źródła i celu pokazuje foldery drugiego komputera, zaczynając od katalogu domowego.</p>
+
+<p>Drugi komputer jest miejscem jak każde inne: podgląd, synchronizacja dwukierunkowa, generacje i dziennik działają jak zwykle. Synchronizację tworzy się tylko na <b>jednym</b> z dwóch komputerów – to on pobiera i dostarcza pliki; na drugim nie trzeba niczego ustawiać.</p>
+
+<h2>Kiedy odbywa się synchronizacja</h2>
+
+<p>Drugi komputer musi być włączony i musi na nim działać AutoFileSync – program albo <a href="service.html">usługa w tle</a>. Gdy jest wyłączony lub poza siecią, liczy się jako <a href="unreachable.html">nieosiągalny</a>; synchronizacja nadrabia wszystko, gdy tylko wróci. Zmiany na drugim komputerze są zauważane przy następnym przebiegu, nie od razu.</p>
+
+<h2>Na co pozwala połączenie</h2>
+
+<p>Połączone komputery mogą wzajemnie odczytywać i zapisywać wszystkie pliki dostępne dla zalogowanego tam użytkownika. Łącz więc tylko komputery, którym ufasz. <b>Edycja &rarr; Telefony i komputery…</b> wyświetla połączone komputery i rozłącza je; rozłącz na obu komputerach.</p>
+
+<h2>Ograniczenia</h2>
+
+<ul>
+<li>Dowiązań symbolicznych nie da się utworzyć jako dowiązań na drugim komputerze. Dowiązania do folderów, które się tam znajdują, są pomijane.</li>
+<li><b>Szyfruj cel</b> wymaga, jak wszędzie, aby źródło było na tym komputerze.</li>
+</ul>
+
+<h2>Zapora</h2>
+
+<p>Komputery komunikują się przez port 52381 (TCP i UDP), ten sam co telefon; zobacz <a href="phone.html#firewall">Zapora</a>.</p>
+
+<h2>Gdy coś nie działa</h2>
+
+<ul>
+<li><b>Nie znaleziono komputera.</b> Czy okno jest otwarte na drugim komputerze? Czy oba są przy tym samym routerze – bez sieci dla gości i bez VPN? Jeśli nie, wpisz adres widoczny w drugim oknie pod kodem, w razie potrzeby z portem: <tt>192.168.178.20:52381</tt>.</li>
+<li><b>Kod się nie zgadza.</b> Odczytaj kod z drugiego ekranu jeszcze raz. Znaki I, O, 0 i 1 nie występują.</li>
+<li><b>Komputer jest nieosiągalny, choć działa.</b> Czy działa tam AutoFileSync lub usługa w tle? Czy zapora blokuje port? Jeśli komputer dostał nowy adres, AutoFileSync sam go odnajdzie, dopóki oba są w tej samej sieci.</li>
+<li><b>Komputer nie przyjmuje już połączenia.</b> Zostało tam rozłączone. Rozłącz także na tym komputerze i połącz oba ponownie.</li>
+</ul>
+
+</body>
+</html>

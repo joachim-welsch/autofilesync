@@ -335,8 +335,9 @@ bool Synchronize::device_item(const SyncItem& i, std::string& device_id) const  
 {
     for (const SyncPath* side : {i.source_path(), i.target_path()}) {
         const auto* ssh = dynamic_cast<const SshPath*>(side);
-        if (ssh && Config::instance().find_device(ssh->account().name())) {
-            device_id = ssh->account().name();
+        const auto device = ssh ? Config::instance().find_device(ssh->account().name()) : std::nullopt;
+        if (device && !device->computer()) {  // [Synchronize.md#computer-items]
+            device_id = device->id;
             return true;
         }
     }

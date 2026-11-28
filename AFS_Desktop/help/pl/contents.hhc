@@ -56,6 +56,11 @@
     </OBJECT>
     </LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Synchronizacja z drugim komputerem">
+      <PARAM name="Local" value="computer.html">
+    </OBJECT>
+    </LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Ustawienia ogólne">
       <PARAM name="Local" value="settings.html">
     </OBJECT>

@@ -100,6 +100,7 @@ public:
     void add(const Device&, bool loading = false);  // [Config.md#devices]
     std::optional<Device> find_device(const std::string& id) const;
     Devices devices_snapshot() const;
+    Devices devices_of(DeviceKind kind) const;  // [Config.md#device-kind]
     bool update_device(const Device& updated);
     bool remove_device(const std::string& id);
     void set_device_account(const SshAccount& account);  // [Config.md#device-accounts]

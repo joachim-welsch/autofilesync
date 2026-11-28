@@ -38,3 +38,9 @@ The paired phones are listed under Edit next to the SSH connections for the same
 gives back is what a synchronisation deleted or replaced, so that is where someone who misses a
 file after a pass looks. It works on files, not on the configuration, which is why it is not
 among the settings of the Edit menu.
+
+## computer-entry
+
+"Rechner verbinden…" stands below "Handy verbinden…" for the same reason (#phone-entries):
+another computer is a place to synchronise with. The paired computers are listed together
+with the phones under Edit.

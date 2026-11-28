@@ -37,6 +37,9 @@ Kod źródłowy i zgłaszanie błędów: <https://github.com/joachim-welsch/auto
   automatyczne porządkowanie wcześniejszych wersji i kosza.
 - Stan każdej synchronizacji na pierwszy rzut oka: ostatnio pomyślna,
   niedostępna lub błędy; szablony dla najczęstszych przypadków.
+- Dwa własne komputery – na przykład PC i laptop – łączy się krótkim kodem,
+  po czym synchronizują foldery bezpośrednio między sobą, bez serwera SSH
+  i bez udziału sieciowego.
 - Telefony z Androidem łączy się za pomocą kodu QR; szablony zapisują zdjęcia
   na komputerze, utrzymują folder w tym samym stanie lub przenoszą muzykę na
   telefon. Aplikacja (`AFS_Android/`) synchronizuje w tle, opcjonalnie tylko

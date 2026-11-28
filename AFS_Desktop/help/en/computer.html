@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Synchronising with a second computer</title>
+</head>
+<body>
+<h1>Synchronising with a second computer</h1>
+
+<p>Two computers of your own – the PC and the laptop, say – keep folders in step directly with each other. Neither an SSH server nor a network share is needed: AutoFileSync only has to be installed on both computers, and both must be on the same network, by Wi-Fi or cable on the same router.</p>
+
+<h2>Connecting the computers</h2>
+
+<ol>
+<li>Open <b>File &rarr; Connect computer…</b> on <b>both</b> computers. Each shows a code of eight characters, for example <tt>K7QF-2MXP</tt>.</li>
+<li>Type the code of one computer into the other and choose <b>Connect</b>. It does not matter which of the two; neither do capitals or the hyphen.</li>
+<li>Both dialogs report “… is connected ✓”.</li>
+</ol>
+
+<p>A code is valid for ten minutes, only while the dialog is open, and only once. After five wrong entries the dialog shows a new one. From then on the computers recognise each other by their certificates; the connection is encrypted, and no other device can pass itself off as one of the two.</p>
+
+<h2>Setting up a synchronisation</h2>
+
+<p>Right after connecting, AutoFileSync offers to create a synchronisation with the other computer. Later this is done in the dialog of a <a href="syncitems.html">synchronisation</a>: the button <b>Computer…</b> next to source and target shows the folders of the other computer, starting in the home directory there.</p>
+
+<p>The other computer is a place like any other: preview, two-way synchronisation, the generation principle and the log work as usual. A synchronisation is created on <b>one</b> of the two computers only – it fetches and delivers the files; nothing has to be set up on the other.</p>
+
+<h2>When it synchronises</h2>
+
+<p>The other computer must be switched on and AutoFileSync must be running there – the program or the <a href="service.html">background service</a>. If it is off or away, it counts as <a href="unreachable.html">not reachable</a>; the synchronisation catches up as soon as it is back. Changes on the other computer are noticed on the next pass, not at once.</p>
+
+<h2>What connecting allows</h2>
+
+<p>Connected computers can read and write each other's files – everything the user logged in there can reach. So connect only computers you trust. <b>Edit &rarr; Phones and computers…</b> lists the connected computers and disconnects them; disconnect on both computers.</p>
+
+<h2>Limitations</h2>
+
+<ul>
+<li>Symbolic links cannot be created as links on the other computer. Links to folders that lie there are skipped.</li>
+<li><b>Encrypt target</b> requires, as everywhere, that the source is on this computer.</li>
+</ul>
+
+<h2>Firewall</h2>
+
+<p>The computers talk to each other over port 52381 (TCP and UDP), the same as the phone; see <a href="phone.html#firewall">Firewall</a>.</p>
+
+<h2>If it does not work</h2>
+
+<ul>
+<li><b>No computer found.</b> Is the dialog open on the other computer? Are both on the same router – no guest Wi-Fi, no VPN? Otherwise enter the address shown in the other dialog below the code, with the port if need be: <tt>192.168.178.20:52381</tt>.</li>
+<li><b>The code is not right.</b> Read the code from the other screen again. The characters I, O, 0 and 1 do not occur.</li>
+<li><b>The computer is not reachable although it is running.</b> Is AutoFileSync or the background service running there? Is a firewall blocking the port? If the computer was given a new address, AutoFileSync finds it again by itself as long as both are on the same network.</li>
+<li><b>The computer no longer accepts the connection.</b> It was disconnected there. Disconnect on this computer as well and connect the two again.</li>
+</ul>
+
+</body>
+</html>

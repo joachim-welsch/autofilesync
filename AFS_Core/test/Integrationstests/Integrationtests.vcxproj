@@ -179,6 +179,7 @@
     <ClCompile Include="PasswordCryptoTests.cpp" />
     <ClCompile Include="FakePhone.cpp" />
     <ClCompile Include="DeviceTests.cpp" />
+    <ClCompile Include="ComputerLinkTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\StrUtilTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\Base64Tests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\HexTests.cpp" />
@@ -333,6 +334,10 @@
     <ClCompile Include="$(LibDir)\src\DeviceIdentity.cpp" />
     <ClCompile Include="$(LibDir)\src\DeviceLink.cpp" />
     <ClCompile Include="$(LibDir)\src\DevicePairing.cpp" />
+    <ClCompile Include="$(LibDir)\src\PeerChannel.cpp" />
+    <ClCompile Include="$(LibDir)\src\PeerClient.cpp" />
+    <ClCompile Include="$(LibDir)\src\PeerProtocol.cpp" />
+    <ClCompile Include="$(LibDir)\src\PeerServer.cpp" />
     <ClCompile Include="$(LibDir)\src\SftpConnection.cpp" />
     <ClCompile Include="$(LibDir)\src\SshConnectTimeout.cpp" />
     <ClCompile Include="$(LibDir)\src\SshHostKeyVerification.cpp" />
@@ -432,6 +437,10 @@
     <ClInclude Include="$(LibDir)\include\DeviceIdentity.h" />
     <ClInclude Include="$(LibDir)\include\DeviceLink.h" />
     <ClInclude Include="$(LibDir)\include\DevicePairing.h" />
+    <ClInclude Include="$(LibDir)\include\PeerChannel.h" />
+    <ClInclude Include="$(LibDir)\include\PeerClient.h" />
+    <ClInclude Include="$(LibDir)\include\PeerProtocol.h" />
+    <ClInclude Include="$(LibDir)\include\PeerServer.h" />
     <ClInclude Include="$(LibDir)\include\pch.h" />
     <ClInclude Include="$(LibDir)\..\Utilities\include\RecycleBin.h" />
     <ClInclude Include="$(LibDir)\include\Settings.h" />

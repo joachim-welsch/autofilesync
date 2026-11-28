@@ -19,6 +19,7 @@
 #pragma once
 #include <chrono>
 #include <filesystem>
+#include <functional>
 #include <utility>
 #include <cstdint>
 #include <ctime>
@@ -44,6 +45,7 @@ public:
     void end();
     bool open() const;
     bool redeem(const std::string& token);  // [DevicePairing.md#redeem]
+    bool redeem_if(const std::function<bool(const std::string& token)>& matches);  // [DevicePairing.md#redeem_if]
     std::string token() const;
     std::time_t expires() const;
 };
@@ -62,5 +64,12 @@ std::string qr_content(const PairingOffer& offer);
 std::string random_hex(size_t bytes);
 std::string pc_name();
 std::vector<std::string> local_ipv4_addresses();  // [DevicePairing.md#local_ipv4_addresses]
+std::vector<std::string> local_ipv4_broadcasts();  // [DevicePairing.md#local_ipv4_broadcasts]
+
+enum class PairingRole { Client, Server };  // [DevicePairing.md#pairing_proof]
+std::string pairing_code(const std::string& token);  // [DevicePairing.md#pairing_code]
+std::string normalized_code(const std::string& typed);  // [DevicePairing.md#normalized_code]
+std::string grouped_code(const std::string& code);
+std::string pairing_proof(const std::string& code, PairingRole role, const std::string& client_fingerprint, const std::string& server_fingerprint);  // [DevicePairing.md#pairing_proof]
 
 } // namespace AFS_Core

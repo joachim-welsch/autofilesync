@@ -44,6 +44,7 @@
 
 #include "SshFileInspector.h"
 #include "CloudStore.h"
+#include "PeerClient.h"
 
 namespace AFS_Core {
 
@@ -144,6 +145,8 @@ RemoteDirInfo SshDirInspector::inspect_dir(const std::string& remote_path)
 
 std::string SshDirInspector::get_home_dir()
 {
+    if (account_.computer())
+        return peer::home(account_);  // [SshDirInspector.md#computer-home]
     if (cloud_store::handles(account_))  // [SshDirInspector.md#webdav]
         return "/";
     char* resolved = sftp_canonicalize_path(connection_.sftp(), ".");
@@ -332,6 +335,8 @@ RemoteDirInfo SshDirInspector::inspect_dir(const std::string& remote_path)
 
 std::string SshDirInspector::get_home_dir()
 {
+    if (account_.computer())
+        return peer::home(account_);  // [SshDirInspector.md#computer-home]
     if (cloud_store::handles(account_))  // [SshDirInspector.md#webdav]
         return "/";
     char buffer[1024];

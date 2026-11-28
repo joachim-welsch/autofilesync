@@ -38,6 +38,9 @@ Código fuente e informes de errores: <https://github.com/joachim-welsch/autofil
   limpieza automática de versiones anteriores y de la papelera.
 - El estado de cada sincronización de un vistazo: última vez correcta, no
   accesible o errores; plantillas para los casos más habituales.
+- Dos ordenadores propios –por ejemplo el PC y el portátil– se conectan con un
+  código corto y sincronizan carpetas directamente entre sí, sin servidor SSH
+  y sin carpeta compartida.
 - Los móviles Android se vinculan con un código QR; las plantillas guardan las
   fotos en el PC, mantienen una carpeta sincronizada o llevan música al móvil.
   La app (`AFS_Android/`) sincroniza en segundo plano, si se desea solo con

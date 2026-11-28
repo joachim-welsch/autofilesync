@@ -37,6 +37,9 @@ Codice sorgente e segnalazione errori: <https://github.com/joachim-welsch/autofi
   dimensione e pulizia automatica delle versioni precedenti e del cestino.
 - Lo stato di ogni sincronizzazione a colpo d'occhio: ultima riuscita, non
   raggiungibile o errori; modelli per i casi più comuni.
+- Due tuoi computer – per esempio il PC e il portatile – si collegano con un
+  codice breve e sincronizzano le cartelle direttamente tra loro, senza server
+  SSH e senza condivisione di rete.
 - Gli smartphone Android si associano con un codice QR; i modelli salvano le
   foto sul PC, mantengono allineata una cartella o portano la musica sullo
   smartphone. L'app (`AFS_Android/`) sincronizza in background, a scelta solo

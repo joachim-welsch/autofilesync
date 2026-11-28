@@ -151,6 +151,10 @@
     <ClInclude Include="..\AFS_Core\include\DeviceIdentity.h" />
     <ClInclude Include="..\AFS_Core\include\DeviceLink.h" />
     <ClInclude Include="..\AFS_Core\include\DevicePairing.h" />
+    <ClInclude Include="..\AFS_Core\include\PeerChannel.h" />
+    <ClInclude Include="..\AFS_Core\include\PeerClient.h" />
+    <ClInclude Include="..\AFS_Core\include\PeerProtocol.h" />
+    <ClInclude Include="..\AFS_Core\include\PeerServer.h" />
     <ClInclude Include="..\AFS_Core\include\pch.h" />
     <ClInclude Include="..\Utilities\include\RecycleBin.h" />
     <ClInclude Include="..\AFS_Core\include\Settings.h" />
@@ -222,6 +226,7 @@
     <ClInclude Include="include\OAuthAccountDialog.h" />
     <ClInclude Include="include\FirewallHint.h" />
     <ClInclude Include="include\PairDeviceDialog.h" />
+    <ClInclude Include="include\PairComputerDialog.h" />
     <ClInclude Include="include\PhoneDirDialog.h" />
     <ClInclude Include="include\PhoneTemplatesDialog.h" />
     <ClInclude Include="include\QrCode.h" />
@@ -319,6 +324,10 @@
     <ClCompile Include="..\AFS_Core\src\DeviceIdentity.cpp" />
     <ClCompile Include="..\AFS_Core\src\DeviceLink.cpp" />
     <ClCompile Include="..\AFS_Core\src\DevicePairing.cpp" />
+    <ClCompile Include="..\AFS_Core\src\PeerChannel.cpp" />
+    <ClCompile Include="..\AFS_Core\src\PeerClient.cpp" />
+    <ClCompile Include="..\AFS_Core\src\PeerProtocol.cpp" />
+    <ClCompile Include="..\AFS_Core\src\PeerServer.cpp" />
     <ClCompile Include="src\ProgressDialog.cpp" />
     <ClCompile Include="src\PreviewDialog.cpp" />
     <ClCompile Include="..\AFS_Core\src\Settings.cpp" />
@@ -335,6 +344,7 @@
     <ClCompile Include="src\OAuthAccountDialog.cpp" />
     <ClCompile Include="src\FirewallHint.cpp" />
     <ClCompile Include="src\PairDeviceDialog.cpp" />
+    <ClCompile Include="src\PairComputerDialog.cpp" />
     <ClCompile Include="src\PhoneDirDialog.cpp" />
     <ClCompile Include="src\PhoneTemplatesDialog.cpp" />
     <ClCompile Include="src\QrCode.cpp" />

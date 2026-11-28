@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Sincronizar con un segundo ordenador</title>
+</head>
+<body>
+<h1>Sincronizar con un segundo ordenador</h1>
+
+<p>Dos ordenadores tuyos –por ejemplo el PC y el portátil– mantienen carpetas iguales directamente entre sí. No hace falta ni un servidor SSH ni una carpeta compartida: basta con que AutoFileSync esté instalado en ambos y que los dos estén en la misma red, por wifi o por cable en el mismo router.</p>
+
+<h2>Conectar los ordenadores</h2>
+
+<ol>
+<li>Abre <b>Archivo &rarr; Conectar ordenador…</b> en <b>ambos</b> ordenadores. Cada uno muestra un código de ocho caracteres, por ejemplo <tt>K7QF-2MXP</tt>.</li>
+<li>Escribe el código de uno en el otro y elige <b>Conectar</b>. Da igual cuál de los dos; tampoco importan las mayúsculas ni el guion.</li>
+<li>Ambos diálogos indican «… está conectado ✓».</li>
+</ol>
+
+<p>Un código vale diez minutos, solo mientras el diálogo está abierto y una sola vez. Tras cinco intentos erróneos el diálogo muestra uno nuevo. A partir de entonces los ordenadores se reconocen por sus certificados; la conexión está cifrada y ningún otro dispositivo puede hacerse pasar por uno de los dos.</p>
+
+<h2>Configurar una sincronización</h2>
+
+<p>Justo después de conectar, AutoFileSync ofrece crear una sincronización con el otro ordenador. Más tarde se hace en el diálogo de una <a href="syncitems.html">sincronización</a>: el botón <b>Ordenador…</b> junto a origen y destino muestra las carpetas del otro ordenador, empezando por la carpeta personal de allí.</p>
+
+<p>El otro ordenador es un lugar como cualquier otro: la vista previa, la sincronización bidireccional, las generaciones y el registro funcionan como siempre. La sincronización se crea solo en <b>uno</b> de los dos ordenadores: ese trae y lleva los archivos; en el otro no hay que configurar nada.</p>
+
+<h2>Cuándo se sincroniza</h2>
+
+<p>El otro ordenador debe estar encendido y AutoFileSync debe estar en marcha allí: el programa o el <a href="service.html">servicio en segundo plano</a>. Si está apagado o fuera, cuenta como <a href="unreachable.html">no accesible</a>; la sincronización se pone al día en cuanto vuelve. Los cambios en el otro ordenador se detectan en la siguiente pasada, no al instante.</p>
+
+<h2>Qué permite la conexión</h2>
+
+<p>Los ordenadores conectados pueden leer y escribir mutuamente todos los archivos a los que tiene acceso el usuario que ha iniciado sesión allí. Conecta por tanto solo ordenadores en los que confíes. <b>Edición &rarr; Móviles y ordenadores…</b> muestra los ordenadores conectados y los desconecta; desconecta en ambos ordenadores.</p>
+
+<h2>Limitaciones</h2>
+
+<ul>
+<li>Los enlaces simbólicos no pueden crearse como enlaces en el otro ordenador. Los enlaces a carpetas que hay allí se omiten.</li>
+<li><b>Cifrar destino</b> exige, como siempre, que el origen esté en este ordenador.</li>
+</ul>
+
+<h2>Cortafuegos</h2>
+
+<p>Los ordenadores se comunican por el puerto 52381 (TCP y UDP), el mismo que el móvil; véase <a href="phone.html#firewall">Cortafuegos</a>.</p>
+
+<h2>Si no funciona</h2>
+
+<ul>
+<li><b>No se encontró ningún ordenador.</b> ¿Está abierto el diálogo en el otro ordenador? ¿Están ambos en el mismo router, sin wifi de invitados ni VPN? Si no, introduce la dirección que aparece en el otro diálogo bajo el código, con el puerto si hace falta: <tt>192.168.178.20:52381</tt>.</li>
+<li><b>El código no es correcto.</b> Vuelve a leer el código en la otra pantalla. Los caracteres I, O, 0 y 1 no aparecen.</li>
+<li><b>El ordenador no está accesible aunque está encendido.</b> ¿Está en marcha allí AutoFileSync o el servicio en segundo plano? ¿Bloquea el puerto un cortafuegos? Si el ordenador recibió una dirección nueva, AutoFileSync lo vuelve a encontrar solo mientras ambos estén en la misma red.</li>
+<li><b>El ordenador ya no acepta la conexión.</b> Se desconectó allí. Desconecta también en este ordenador y vuelve a conectar ambos.</li>
+</ul>
+
+</body>
+</html>

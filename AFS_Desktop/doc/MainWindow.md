@@ -307,3 +307,10 @@ may have written them. A hidden window is skipped; the tree view has no status c
 While the window is hidden the icon in the notification area is all the user sees, so its
 tooltip names the items whose last pass failed. The icon is only set again when that list
 changes - setting it every second makes some desktops redraw the whole area.
+
+## computers
+
+After a pairing the program offers to set up a synchronisation with the new computer at once:
+pairing is a means, and a user left alone after it would have to find out that the next step
+is the button "Rechner…" in a new synchronisation. The dialog opens with the computer as
+target and its name as the name of the item.

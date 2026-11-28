@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Sincronizzare con un secondo computer</title>
+</head>
+<body>
+<h1>Sincronizzare con un secondo computer</h1>
+
+<p>Due tuoi computer – per esempio il PC e il portatile – tengono allineate le cartelle direttamente tra loro. Non servono né un server SSH né una condivisione di rete: basta che AutoFileSync sia installato su entrambi e che entrambi siano sulla stessa rete, via Wi-Fi o cavo sullo stesso router.</p>
+
+<h2>Collegare i computer</h2>
+
+<ol>
+<li>Apri <b>File &rarr; Collega computer…</b> su <b>entrambi</b> i computer. Ciascuno mostra un codice di otto caratteri, per esempio <tt>K7QF-2MXP</tt>.</li>
+<li>Digita il codice di uno sull'altro e scegli <b>Collega</b>. Non importa quale dei due; non contano nemmeno le maiuscole o il trattino.</li>
+<li>Entrambe le finestre indicano «… è collegato ✓».</li>
+</ol>
+
+<p>Un codice vale dieci minuti, solo finché la finestra è aperta e una sola volta. Dopo cinque tentativi errati la finestra ne mostra uno nuovo. Da quel momento i computer si riconoscono dai loro certificati; il collegamento è cifrato e nessun altro dispositivo può spacciarsi per uno dei due.</p>
+
+<h2>Configurare una sincronizzazione</h2>
+
+<p>Subito dopo il collegamento AutoFileSync propone di creare una sincronizzazione con l'altro computer. In seguito lo si fa nella finestra di una <a href="syncitems.html">sincronizzazione</a>: il pulsante <b>Computer…</b> accanto a origine e destinazione mostra le cartelle dell'altro computer, a partire dalla cartella personale.</p>
+
+<p>L'altro computer è un luogo come gli altri: anteprima, sincronizzazione bidirezionale, generazioni e registro funzionano come sempre. La sincronizzazione si crea su <b>uno solo</b> dei due computer: è lui a prendere e portare i file; sull'altro non c'è nulla da configurare.</p>
+
+<h2>Quando avviene la sincronizzazione</h2>
+
+<p>L'altro computer deve essere acceso e AutoFileSync deve essere in esecuzione lì: il programma o il <a href="service.html">servizio in background</a>. Se è spento o altrove, risulta <a href="unreachable.html">non raggiungibile</a>; la sincronizzazione recupera tutto appena torna. Le modifiche sull'altro computer vengono notate al passaggio successivo, non subito.</p>
+
+<h2>Che cosa consente il collegamento</h2>
+
+<p>I computer collegati possono leggere e scrivere a vicenda tutti i file accessibili all'utente che vi ha effettuato l'accesso. Collega quindi solo computer di cui ti fidi. <b>Modifica &rarr; Telefoni e computer…</b> elenca i computer collegati e li scollega; scollega su entrambi i computer.</p>
+
+<h2>Limitazioni</h2>
+
+<ul>
+<li>I collegamenti simbolici non possono essere creati come collegamenti sull'altro computer. I collegamenti a cartelle che si trovano lì vengono saltati.</li>
+<li><b>Cifra destinazione</b> richiede, come sempre, che l'origine sia su questo computer.</li>
+</ul>
+
+<h2>Firewall</h2>
+
+<p>I computer comunicano tramite la porta 52381 (TCP e UDP), la stessa del telefono; vedi <a href="phone.html#firewall">Firewall</a>.</p>
+
+<h2>Se non funziona</h2>
+
+<ul>
+<li><b>Nessun computer trovato.</b> La finestra è aperta sull'altro computer? Sono entrambi sullo stesso router, senza Wi-Fi ospiti né VPN? Altrimenti inserisci l'indirizzo mostrato nell'altra finestra sotto il codice, se serve con la porta: <tt>192.168.178.20:52381</tt>.</li>
+<li><b>Il codice non è corretto.</b> Rileggi il codice sull'altro schermo. I caratteri I, O, 0 e 1 non compaiono.</li>
+<li><b>Il computer non è raggiungibile benché sia acceso.</b> Lì è in esecuzione AutoFileSync o il servizio in background? Un firewall blocca la porta? Se il computer ha ricevuto un nuovo indirizzo, AutoFileSync lo ritrova da solo finché entrambi sono sulla stessa rete.</li>
+<li><b>Il computer non accetta più il collegamento.</b> È stato scollegato lì. Scollega anche su questo computer e collega di nuovo i due.</li>
+</ul>
+
+</body>
+</html>

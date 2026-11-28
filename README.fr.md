@@ -40,6 +40,9 @@ Code source et signalement des erreurs : <https://github.com/joachim-welsch/auto
   des versions antérieures et de la corbeille.
 - L'état de chaque synchronisation en un coup d'œil : dernière réussite,
   inaccessible ou erreurs ; modèles pour les cas les plus courants.
+- Deux de vos ordinateurs – le PC et le portable, par exemple – se connectent
+  avec un code court et synchronisent des dossiers directement entre eux, sans
+  serveur SSH ni partage réseau.
 - Les téléphones Android sont associés par code QR ; des modèles sauvegardent
   les photos sur le PC, maintiennent un dossier synchronisé ou mettent de la
   musique sur le téléphone. L'application (`AFS_Android/`) synchronise en

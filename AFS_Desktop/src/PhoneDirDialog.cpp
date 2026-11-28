@@ -37,7 +37,8 @@ wxString display_path(const wxString& path)  // [PhoneDirDialog.md#display_path]
     const auto device = device_of_path(path);
     if (!device)
         return path;
-    return L"\U0001F4F1 " + wxString::FromUTF8(device->name) + path.Mid(path.Find(':'));
+    const wxString icon = device->computer() ? L"\U0001F5A5 " : L"\U0001F4F1 ";  // [PhoneDirDialog.md#display_path]
+    return icon + wxString::FromUTF8(device->name) + path.Mid(path.Find(':'));
 }
 
 BEGIN_EVENT_TABLE(PhoneDirDialog, wxDialog)
@@ -45,7 +46,7 @@ BEGIN_EVENT_TABLE(PhoneDirDialog, wxDialog)
 END_EVENT_TABLE()
 
 PhoneDirDialog::PhoneDirDialog(wxWindow* parent, wxWindowID id, const wxString& title, const wxString& current_path)
-    : wxDialog(parent, id, title, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE), devices_(Config::instance().devices_snapshot())
+    : wxDialog(parent, id, title, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE), devices_(Config::instance().devices_of(DeviceKind::Phone))
 {
     wxBoxSizer* main_sizer = new wxBoxSizer(wxVERTICAL);
     wxFlexGridSizer* grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(8));
@@ -65,7 +66,7 @@ PhoneDirDialog::PhoneDirDialog(wxWindow* parent, wxWindowID id, const wxString& 
     main_sizer->Add(CreateStdDialogButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, 10);
     SetSizer(main_sizer);
     SetMinSize(FromDIP(wxSize(420, -1)));
-    if (const auto current = device_of_path(current_path)) {  // [PhoneDirDialog.md#current-path]
+    if (const auto current = device_of_path(current_path); current && !current->computer()) {  // [PhoneDirDialog.md#current-path]
         for (size_t i = 0; i < devices_.size(); ++i)
             if (devices_[i].id == current->id)
                 phone_choice_->SetSelection(static_cast<int>(i));

@@ -3391,3 +3391,159 @@ msgstr ""
 #: AFS_Desktop/src/RestoreTreeDialog.cpp
 msgid "restore_tree_failures"
 msgstr ""
+
+#: AFS_Core/src/PeerChannel.cpp
+msgid "computer_not_reachable"
+msgstr ""
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_identity_missing"
+msgstr ""
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_address_failed"
+msgstr ""
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_refused"
+msgstr ""
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_not_paired"
+msgstr ""
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_connection_lost"
+msgstr ""
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_paired"
+msgstr ""
+
+#: AFS_Desktop/src/Menu.cpp
+msgid "menu_connect_computer"
+msgstr ""
+
+#: AFS_Desktop/include/TextResources.h
+msgid "title_connect_computer"
+msgstr ""
+
+#: AFS_Desktop/include/TextResources.h
+msgid "title_computer_dir"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "button_computer"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "no_computers_paired"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "choose_computer"
+msgstr ""
+
+#: AFS_Desktop/src/SshDirDialog.cpp
+msgid "computer_connection_info"
+msgstr ""
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "computer_status"
+msgstr ""
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "confirm_unpair_computer"
+msgstr ""
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "computer_setup_hint"
+msgstr ""
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "computer_setup_question"
+msgstr ""
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "column_device_kind"
+msgstr ""
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "device_kind_phone"
+msgstr ""
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "device_kind_computer"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_intro"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_this"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_other"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_code"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_address"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_address_hint"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_connect"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_waiting"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_trust"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_link_unavailable"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_code_incomplete"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_searching"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_not_found"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_wrong_code"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_closed"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_same"
+msgstr ""
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_failed"
+msgstr ""
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "title_computer_connected"
+msgstr ""

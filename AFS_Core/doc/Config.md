@@ -166,3 +166,16 @@ prefix of the path (SyncItem.md#SshPath-strips-account-prefix) and CheckPath wou
 missing account as an error. The placeholder has the id as name and the stored host key, but
 no host: every connection to it fails as unreachable, which is the truth while the phone is
 away, and Synchronize skips such items anyway (Synchronize.md#device-items).
+
+## device-kind
+
+A computer is written with `kind` "computer" and the address and port it paired at
+(Device.md#address). A phone is written without the three keys, so the file of somebody who
+pairs only phones stays as it was; a device without `kind` is read as a phone. devices_of()
+gives the devices of one kind, for the dialogs that list only phones or only computers.
+
+## computer-accounts
+
+The account of a paired computer is marked as such (SshAccount.md#computer), which sends
+every file operation on a path "<id>:/…" to PeerClient (CloudStore.md#by_kind). Nothing else
+is needed in the account: the client looks the device up by the account's name.

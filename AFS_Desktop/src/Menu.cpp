@@ -74,6 +74,7 @@ wxMenu* Menu::create_file_menu()
     file_menu->Append(tul(id::File_new_DropboxConnection), translate("menu_new_dropbox_connection"));
     file_menu->Append(tul(id::File_new_S3Connection), translate("menu_new_s3_connection"));
     file_menu->Append(tul(id::File_connect_phone), translate("menu_connect_phone"));  // [Menu.md#phone-entries]
+    file_menu->Append(tul(id::File_connect_computer), translate("menu_connect_computer"));  // [Menu.md#computer-entry]
     file_menu->AppendSeparator();
     file_menu->Append(tul(id::File_open), with_shortcut(translate("menu_open"), "Ctrl+O"));
     file_menu->Append(tul(id::File_save), with_shortcut(translate("menu_save"), "Ctrl+S"));

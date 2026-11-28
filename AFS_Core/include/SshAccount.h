@@ -22,7 +22,7 @@
 
 namespace AFS_Core {
 
-enum class CloudDrive { None, GoogleDrive, OneDrive, Dropbox, S3 };  // [SshAccount.md#cloud_drive_]
+enum class CloudDrive { None, GoogleDrive, OneDrive, Dropbox, S3, Computer };  // [SshAccount.md#cloud_drive_]
 
 class SshAccount {
     std::string name_;
@@ -52,6 +52,7 @@ public:
     bool google_drive() const { return cloud_drive_ == CloudDrive::GoogleDrive; }  // [SshAccount.md#google_drive_]
     bool dropbox() const { return cloud_drive_ == CloudDrive::Dropbox; }  // [SshAccount.md#dropbox]
     bool s3() const { return cloud_drive_ == CloudDrive::S3; }  // [SshAccount.md#s3]
+    bool computer() const { return cloud_drive_ == CloudDrive::Computer; }  // [SshAccount.md#computer]
     const std::string& region() const { return region_; }
 
     void set_name(const std::string& name);
@@ -67,6 +68,7 @@ public:
     void set_one_drive(bool on) { set_cloud_drive(CloudDrive::OneDrive, on); }
     void set_dropbox(bool on) { set_cloud_drive(CloudDrive::Dropbox, on); }
     void set_s3(bool on) { set_cloud_drive(CloudDrive::S3, on); }
+    void set_computer(bool on) { set_cloud_drive(CloudDrive::Computer, on); }
     void set_region(const std::string& region) { region_ = region; }
 };
 

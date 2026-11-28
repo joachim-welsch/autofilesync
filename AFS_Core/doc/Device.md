@@ -43,3 +43,23 @@ Not empty, at most 128 bytes and without control characters. The name comes from
 and is written to the log, the configuration and the pairing.done file, where a line break
 would move the lines the other process reads as fingerprint and host key
 (DeviceLink.md#shared-files).
+
+## DeviceKind
+
+A device is a phone or another computer. They share the list, the certificate check and the
+link, but differ in who serves: a phone opens an SFTP server for one pass and is away at all
+other times (#serving); a computer answers file requests whenever its program runs
+(DeviceLink.md#files) and is synchronised with like a server.
+
+## computer_id
+
+A computer does not choose its id: it is the first 32 digits of its certificate's fingerprint.
+Both computers can compute it for themselves and for each other, so the pairing has nothing to
+exchange, and a computer that had to make a new certificate (DeviceIdentity.md#load_or_create)
+is a new device - which it is, since the old trust is gone with the key.
+
+## address
+
+Address and port of a computer as they were when it paired. A starting point only: the
+client keeps what it found last in memory and searches by fingerprint when neither answers
+(PeerClient.md#addresses). Empty for a phone, which is never called.

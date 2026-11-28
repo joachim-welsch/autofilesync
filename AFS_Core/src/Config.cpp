@@ -745,6 +745,10 @@ bool Config::update_ssh_account(std::size_t index, const SshAccount& updated)
     return true;
 }
 
+namespace {
+constexpr const wchar_t* COMPUTER_KIND = L"computer";  // [Config.md#device-kind]
+}
+
 bool Config::read_devices(boost::property_tree::wptree& root)  // [Config.md#devices]
 {
     const auto devices_node = root.get_child_optional(L"Devices");
@@ -758,6 +762,9 @@ bool Config::read_devices(boost::property_tree::wptree& root)  // [Config.md#dev
             device.name = util::wstring_to_string(node.get<wstring>(L"name"));
             device.cert_fingerprint = util::wstring_to_string(node.get<wstring>(L"certFingerprint"));
             device.ssh_host_key = util::wstring_to_string(node.get<wstring>(L"sshHostKey", L""));
+            device.kind = node.get<wstring>(L"kind", L"") == COMPUTER_KIND ? DeviceKind::Computer : DeviceKind::Phone;  // [Config.md#device-kind]
+            device.address = util::wstring_to_string(node.get<wstring>(L"address", L""));
+            device.port = static_cast<uint16_t>(node.get<unsigned>(L"port", 0));
             if (!valid_device_id(device.id))
                 throw std::runtime_error("invalid device id");
             add(device, true);
@@ -780,6 +787,11 @@ void Config::write_devices(boost::property_tree::wptree& root)
         node.put(wstring(L"name"), string_to_wstring(device.name));
         node.put(wstring(L"certFingerprint"), string_to_wstring(device.cert_fingerprint));
         node.put(wstring(L"sshHostKey"), string_to_wstring(device.ssh_host_key));
+        if (device.computer()) {  // [Config.md#device-kind]
+            node.put(wstring(L"kind"), wstring(COMPUTER_KIND));
+            node.put(wstring(L"address"), string_to_wstring(device.address));
+            node.put(wstring(L"port"), static_cast<unsigned>(device.port));
+        }
         devices_node.push_back(make_pair(wstring(L"Device"), node));
     }
     root.push_back(make_pair(wstring(L"Devices"), devices_node));
@@ -804,6 +816,13 @@ Devices Config::devices_snapshot() const
 {
     std::lock_guard<std::mutex> lock(devices_mutex_);
     return devices_;
+}
+
+Devices Config::devices_of(DeviceKind kind) const  // [Config.md#device-kind]
+{
+    Devices devices = devices_snapshot();
+    std::erase_if(devices, [kind](const Device& device) { return device.kind != kind; });
+    return devices;
 }
 
 bool Config::update_device(const Device& updated)
@@ -852,6 +871,7 @@ std::optional<SshAccount> Config::device_account(const std::string& id) const
     SshAccount placeholder;  // [Config.md#device-placeholder]
     placeholder.set_name(device->id);
     placeholder.set_host_key(device->ssh_host_key);
+    placeholder.set_computer(device->computer());  // [Config.md#computer-accounts]
     return placeholder;
 }
 

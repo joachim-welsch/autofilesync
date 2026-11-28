@@ -219,6 +219,18 @@
     <ClInclude Include="..\..\..\AFS_Core\include\DevicePairing.h">
       <Filter>AFS_Core</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\AFS_Core\include\PeerChannel.h">
+      <Filter>AFS_Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\AFS_Core\include\PeerClient.h">
+      <Filter>AFS_Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\AFS_Core\include\PeerProtocol.h">
+      <Filter>AFS_Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\AFS_Core\include\PeerServer.h">
+      <Filter>AFS_Core</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\pch.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
@@ -524,6 +536,9 @@
     <ClCompile Include="PairDeviceTest.cpp">
       <Filter>GuiTests</Filter>
     </ClCompile>
+    <ClCompile Include="PairComputerTest.cpp">
+      <Filter>GuiTests</Filter>
+    </ClCompile>
     <ClCompile Include="UsbPhone.cpp">
       <Filter>GuiTests</Filter>
     </ClCompile>
@@ -740,6 +755,18 @@
     <ClCompile Include="..\..\..\AFS_Core\src\DevicePairing.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\src\PeerChannel.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\src\PeerClient.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\src\PeerProtocol.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\src\PeerServer.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\src\RecycleBin.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
@@ -927,6 +954,9 @@
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\PairDeviceDialog.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\PairComputerDialog.cpp">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\PhoneDirDialog.cpp">

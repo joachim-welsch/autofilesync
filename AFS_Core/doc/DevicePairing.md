@@ -63,3 +63,42 @@ watcher backends (ChangeWatcher.md#Backend).
 
 Empty when the random generator fails: the buffer would hold zeros, and a token of zeros is one
 anybody can guess. Without a token no pairing is opened.
+
+## redeem_if
+
+redeem() for a caller that cannot present the token itself: the predicate is shown the token
+and says whether the request proves knowledge of it (DeviceLink.md#pair-computer). Failures
+count against the same limit.
+
+## pairing_code
+
+What a person types from one computer's screen into the other: eight characters made from the
+first forty bits of the token, from an alphabet without I, O, 0 and 1, which look alike.
+Eight characters are short enough to read across a desk; forty bits are enough because the
+code is never sent, an attacker gets five tries (FAILURE_LIMIT) and ten minutes, and the proof
+makes guessing offline slow (pairing_proof). The phone still gets the whole token through the
+QR code.
+
+## normalized_code
+
+The code as typed, without the hyphen, blanks or a line break, in capitals - so that
+"k7qf 2mxp" is the code the dialog shows as K7QF-2MXP.
+
+## pairing_proof
+
+PBKDF2-HMAC-SHA256 over the code, salted with the role and the fingerprints of both
+certificates of the TLS connection the proof travels on. The client sends its proof; the
+server answers with its own. Neither reveals the code, and a man in the middle gains nothing:
+he terminates TLS with a certificate of his own, so the proof he receives is bound to a
+fingerprint the real server does not see, and he cannot make a valid one without the code.
+The many iterations turn the forty bits into years of computing for anyone who tries to find
+the code from a proof he overheard within the ten minutes it is worth anything. The role in
+the salt keeps the server's proof from being the client's sent back.
+
+## local_ipv4_broadcasts
+
+The broadcast address of every running IPv4 network of this computer, and the limited
+broadcast 255.255.255.255 first. The limited one leaves through one interface only on most
+systems; a computer with cable and wireless reaches the other network through the directed
+address. Written for Windows against the documented API without a compiler at hand, like
+local_ipv4_addresses.

@@ -2200,7 +2200,7 @@ msgstr "Handy verbinden…"
 
 #: AFS_Desktop/src/Menu.cpp
 msgid "menu_devices"
-msgstr "Handys…"
+msgstr "Handys und Rechner…"
 
 #: AFS_Desktop/include/TextResources.h
 msgid "title_connect_phone"
@@ -2208,7 +2208,7 @@ msgstr "Handy verbinden"
 
 #: AFS_Desktop/include/TextResources.h
 msgid "title_devices"
-msgstr "Verbundene Handys"
+msgstr "Verbundene Handys und Rechner"
 
 #: AFS_Desktop/src/PairDeviceDialog.cpp
 msgid "pair_step_install"
@@ -3425,3 +3425,159 @@ msgstr "Abgebrochen: %1 Dateien zurückgeholt, %2 schon vorhanden, %3 fehlgeschl
 #: AFS_Desktop/src/RestoreTreeDialog.cpp
 msgid "restore_tree_failures"
 msgstr "%1 Dateien konnten nicht zurückgeholt werden:"
+
+#: AFS_Core/src/PeerChannel.cpp
+msgid "computer_not_reachable"
+msgstr "Rechner nicht erreichbar: "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_identity_missing"
+msgstr "Das eigene Zertifikat für die Verbindung zu anderen Rechnern lässt sich weder lesen noch anlegen."
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_address_failed"
+msgstr "Rechner unter dieser Adresse nicht erreicht:"
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_refused"
+msgstr "Der Rechner nimmt die Verbindung nicht an – ist sie dort getrennt worden? Dann neu verbinden: "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_not_paired"
+msgstr "Dieser Rechner ist nicht (mehr) verbunden: "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_connection_lost"
+msgstr "Verbindung zum Rechner abgebrochen: "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_paired"
+msgstr "Rechner „%1“ verbunden (%2)"
+
+#: AFS_Desktop/src/Menu.cpp
+msgid "menu_connect_computer"
+msgstr "Rechner verbinden…"
+
+#: AFS_Desktop/include/TextResources.h
+msgid "title_connect_computer"
+msgstr "Rechner verbinden"
+
+#: AFS_Desktop/include/TextResources.h
+msgid "title_computer_dir"
+msgstr "Ordner auf dem anderen Rechner"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "button_computer"
+msgstr "Rechner…"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "no_computers_paired"
+msgstr "Noch kein Rechner verbunden. Verbinde zuerst einen über Datei → Rechner verbinden…"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "choose_computer"
+msgstr "Auf welchem Rechner liegt der Ordner?"
+
+#: AFS_Desktop/src/SshDirDialog.cpp
+msgid "computer_connection_info"
+msgstr "Ordner auf „%1“"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "computer_status"
+msgstr "verbunden, zuletzt unter %1"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "confirm_unpair_computer"
+msgstr "Soll die Verbindung zu „%1“ getrennt werden? Synchronisationen mit diesem Rechner laufen dann nicht mehr, bis er neu verbunden wird. Trenne die Verbindung auch auf dem anderen Rechner."
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "computer_setup_hint"
+msgstr "Lege eine Synchronisation an (Datei → Neue Synchronisation…) und wähle bei Quelle oder Ziel „Rechner…“."
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "computer_setup_question"
+msgstr "„%1“ ist verbunden. Jetzt eine Synchronisation mit diesem Rechner einrichten?"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "column_device_kind"
+msgstr "Art"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "device_kind_phone"
+msgstr "Handy"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "device_kind_computer"
+msgstr "Rechner"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_intro"
+msgstr "Zwei eigene Rechner verbinden, um Ordner direkt zwischen ihnen zu synchronisieren. Öffne diesen Dialog auf beiden Rechnern (Datei → Rechner verbinden…) und tippe den Code des einen auf dem anderen ein. Beide müssen im selben Netzwerk sein."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_this"
+msgstr "Code dieses Rechners"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_other"
+msgstr "Oder hier den Code des anderen Rechners eintippen"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_code"
+msgstr "Code"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_address"
+msgstr "Adresse"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_address_hint"
+msgstr "nur nötig, wenn der Rechner nicht gefunden wird"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_connect"
+msgstr "Verbinden"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_waiting"
+msgstr "Wartet auf den anderen Rechner…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_trust"
+msgstr "Verbundene Rechner können gegenseitig auf alle Dateien zugreifen, die dem angemeldeten Benutzer zugänglich sind. Verbinde nur Rechner, denen du vertraust."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_link_unavailable"
+msgstr "Die Verbindung kann gerade nicht angeboten werden: Der Port ist belegt."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_code_incomplete"
+msgstr "Der Code hat acht Zeichen, zum Beispiel K7QF-2MXP."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_searching"
+msgstr "Sucht den anderen Rechner…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_not_found"
+msgstr "Kein Rechner gefunden. Ist dieser Dialog auf dem anderen Rechner geöffnet, und sind beide im selben Netzwerk? Sonst trage die Adresse ein, die dort unter dem Code steht; möglicherweise blockiert eine Firewall Port 52381."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_wrong_code"
+msgstr "Der Code stimmt nicht. Bitte vom anderen Rechner ablesen und noch einmal eintippen."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_closed"
+msgstr "Der andere Rechner zeigt gerade keinen Code. Öffne dort Datei → Rechner verbinden…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_same"
+msgstr "Das ist der Code dieses Rechners. Tippe ihn auf dem anderen Rechner ein – oder dessen Code hier."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_failed"
+msgstr "Das Verbinden ist fehlgeschlagen. Bitte noch einmal versuchen; Einzelheiten stehen im Protokoll."
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "title_computer_connected"
+msgstr "Rechner verbunden"

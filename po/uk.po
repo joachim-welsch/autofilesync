@@ -2167,7 +2167,7 @@ msgstr "Під'єднати телефон…"
 
 #: AFS_Desktop/src/Menu.cpp
 msgid "menu_devices"
-msgstr "Телефони…"
+msgstr "Телефони й комп'ютери…"
 
 #: AFS_Desktop/include/TextResources.h
 msgid "title_connect_phone"
@@ -2175,7 +2175,7 @@ msgstr "Під'єднати телефон"
 
 #: AFS_Desktop/include/TextResources.h
 msgid "title_devices"
-msgstr "Під'єднані телефони"
+msgstr "Під'єднані телефони й комп'ютери"
 
 #: AFS_Desktop/src/PairDeviceDialog.cpp
 msgid "pair_step_install"
@@ -3392,3 +3392,159 @@ msgstr "Скасовано: повернено файлів: %1, уже було
 #: AFS_Desktop/src/RestoreTreeDialog.cpp
 msgid "restore_tree_failures"
 msgstr "Не вдалося повернути файли (%1):"
+
+#: AFS_Core/src/PeerChannel.cpp
+msgid "computer_not_reachable"
+msgstr "Комп'ютер недосяжний: "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_identity_missing"
+msgstr "Власний сертифікат для з'єднання з іншими комп'ютерами не вдається ні прочитати, ні створити."
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_address_failed"
+msgstr "Комп'ютер не знайдено за цією адресою:"
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_refused"
+msgstr "Комп'ютер не приймає з'єднання – його там від'єднали? Тоді під'єднайте знову: "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_not_paired"
+msgstr "Цей комп'ютер (уже) не під'єднано: "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_connection_lost"
+msgstr "З'єднання з комп'ютером перервано: "
+
+#: AFS_Core/src/PeerClient.cpp
+msgid "computer_paired"
+msgstr "Комп'ютер «%1» під'єднано (%2)"
+
+#: AFS_Desktop/src/Menu.cpp
+msgid "menu_connect_computer"
+msgstr "Під'єднати комп'ютер…"
+
+#: AFS_Desktop/include/TextResources.h
+msgid "title_connect_computer"
+msgstr "Під'єднати комп'ютер"
+
+#: AFS_Desktop/include/TextResources.h
+msgid "title_computer_dir"
+msgstr "Тека на іншому комп'ютері"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "button_computer"
+msgstr "Комп'ютер…"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "no_computers_paired"
+msgstr "Комп'ютер ще не під'єднано. Спершу під'єднайте його через Файл → Під'єднати комп'ютер…"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "choose_computer"
+msgstr "На якому комп'ютері міститься тека?"
+
+#: AFS_Desktop/src/SshDirDialog.cpp
+msgid "computer_connection_info"
+msgstr "Теки на «%1»"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "computer_status"
+msgstr "під'єднано, остання адреса %1"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "confirm_unpair_computer"
+msgstr "Від'єднати «%1»? Синхронізації з цим комп'ютером не працюватимуть, доки його не під'єднають знову. Від'єднайте його також на іншому комп'ютері."
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "computer_setup_hint"
+msgstr "Створіть синхронізацію (Файл → Нова синхронізація…) і виберіть «Комп'ютер…» для джерела або призначення."
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "computer_setup_question"
+msgstr "«%1» під'єднано. Налаштувати зараз синхронізацію з цим комп'ютером?"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "column_device_kind"
+msgstr "Тип"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "device_kind_phone"
+msgstr "Телефон"
+
+#: AFS_Desktop/src/DevicesDialog.cpp
+msgid "device_kind_computer"
+msgstr "Комп'ютер"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_intro"
+msgstr "Під'єднайте два власні комп'ютери, щоб синхронізувати теки безпосередньо між ними. Відкрийте це вікно на обох комп'ютерах (Файл → Під'єднати комп'ютер…) і введіть код одного на іншому. Обидва мають бути в одній мережі."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_this"
+msgstr "Код цього комп'ютера"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_other"
+msgstr "Або введіть тут код іншого комп'ютера"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_code"
+msgstr "Код"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_address"
+msgstr "Адреса"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_address_hint"
+msgstr "лише якщо комп'ютер не знайдено"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_connect"
+msgstr "Під'єднати"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_waiting"
+msgstr "Очікування іншого комп'ютера…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_trust"
+msgstr "Під'єднані комп'ютери мають взаємний доступ до всіх файлів, доступних користувачеві, який увійшов у систему. Під'єднуйте лише комп'ютери, яким довіряєте."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_link_unavailable"
+msgstr "Зараз неможливо запропонувати з'єднання: порт зайнято."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_code_incomplete"
+msgstr "Код має вісім символів, наприклад K7QF-2MXP."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_searching"
+msgstr "Пошук іншого комп'ютера…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_not_found"
+msgstr "Комп'ютер не знайдено. Чи відкрито це вікно на іншому комп'ютері і чи обидва в одній мережі? Інакше введіть адресу, показану там під кодом; можливо, брандмауер блокує порт 52381."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_wrong_code"
+msgstr "Код неправильний. Прочитайте його на іншому комп'ютері та введіть ще раз."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_closed"
+msgstr "Інший комп'ютер зараз не показує коду. Відкрийте там Файл → Під'єднати комп'ютер…"
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_same"
+msgstr "Це код цього комп'ютера. Введіть його на іншому комп'ютері – або код того комп'ютера тут."
+
+#: AFS_Desktop/src/PairComputerDialog.cpp
+msgid "pair_computer_failed"
+msgstr "Не вдалося під'єднати. Спробуйте ще раз; подробиці в журналі."
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "title_computer_connected"
+msgstr "Комп'ютер під'єднано"

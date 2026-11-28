@@ -157,3 +157,33 @@ again. The directory is set even when the role is taken, so the pairing still wo
 the shared files (hosted_elsewhere()). A discovery port that is taken costs only the
 discovery, not the link. Calling it while running is harmless and returns true, so
 every place that needs the link may just call it.
+
+## pair-computer
+
+`pairComputer` pairs another computer: name and port of its own link, and a proof that its
+user typed the code this computer shows (DevicePairing.md#pairing_proof), checked against the
+certificate the request arrived with. The id is derived from that certificate
+(Device.md#computer_id) and the address is the one the request came from. The answer carries
+this computer's proof, so the other one knows that it reached the computer with the code and
+not somebody who merely answered. A request that arrives with this computer's own certificate
+is refused as same_computer: the user typed the code into the program that shows it.
+
+## pairing-discovery
+
+"AFS-PAIRING 1" over UDP asks who is showing a pairing code. A link whose pairing is open
+answers "AFS-PAIRING-HERE 1 <port> <name>", so the user of the other computer types a code
+and no address. Outside the ten minutes of an open pairing nothing is answered, and what is
+answered is what the dialog shows on the screen anyway.
+
+## files
+
+A request `files` from a paired computer - recognised by the certificate alone - turns the
+connection into a file session (PeerServer.md#serve). The session gets a thread of its own
+and the connection with it: a pass takes minutes, and the accept loop must go on answering
+phones, searches and further sessions meanwhile. The request names the port of the caller's
+own link, which is noted together with the address (PeerClient.md#addresses), so each of two
+computers learns where the other is whenever one of them calls. A session ends when the other
+side closes, after two idle minutes, when the computer is unpaired or when the link stops,
+which interrupts every session and waits for its thread. Finished sessions are cleared away
+when the next one begins. FILE_SESSION_LIMIT bounds the threads a paired computer can make
+this one start; the client keeps four connections at most (PeerClient.md#pool).

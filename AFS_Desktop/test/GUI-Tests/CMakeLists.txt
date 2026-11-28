@@ -75,6 +75,7 @@ set(TEST_SOURCES
     LoggingTest.cpp
     SshAccountsTest.cpp
     PairDeviceTest.cpp
+    PairComputerTest.cpp
     UsbPhone.cpp
     UsbPhoneSyncTest.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../AFS_Core/test/Integrationstests/FakePhone.cpp

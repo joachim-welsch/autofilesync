@@ -284,3 +284,9 @@ backup disk would make it wait for nothing of its own.
 Set at the very end of operator()(): a run without a controller - the device pass - has no
 other way to tell its owner that the thread is done, and joining it would block the progress
 messages the link sends meanwhile.
+
+## computer-items
+
+The rules for phones (#device-items) do not hold for a paired computer: it does not ask for a
+pass, it is simply there or not. Its items run on their own schedule and are reported as
+unreachable like an item on a server that does not answer.

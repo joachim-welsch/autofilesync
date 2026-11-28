@@ -33,3 +33,8 @@ For an account with an address (SshAccount.md#url_) no SSH connection is opened 
 directory is listed through WebDAV. There is no login directory on such a server, so the home
 directory is "/", the root of the account's address. The recursive listing is not offered and
 answers with the one directory; nothing in the program asks for it over WebDAV.
+
+## computer-home
+
+For a paired computer the home directory is the one its greeting names (PeerClient.md#home);
+the other cloud kinds have no such thing and start at their root.

@@ -43,6 +43,10 @@
       <PARAM name="Local" value="options.html#symlinks">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Collegare un computer">
+      <PARAM name="Local" value="computer.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Condizioni di licenza (GPL)">
       <PARAM name="Local" value="licensing.html">
     </OBJECT></LI>
@@ -105,6 +109,10 @@
     <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Risoluzione dei problemi">
       <PARAM name="Local" value="troubleshooting.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Secondo computer (PC, portatile)">
+      <PARAM name="Local" value="computer.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Servizio in background">

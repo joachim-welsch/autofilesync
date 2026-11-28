@@ -47,6 +47,14 @@
       <PARAM name="Local" value="options.html#twoway">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Другий комп'ютер (ПК, ноутбук)">
+      <PARAM name="Local" value="computer.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Під'єднати комп'ютер">
+      <PARAM name="Local" value="computer.html">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Розпізнавати перейменування та переміщення">
       <PARAM name="Local" value="options.html#twoway">
     </OBJECT></LI>
