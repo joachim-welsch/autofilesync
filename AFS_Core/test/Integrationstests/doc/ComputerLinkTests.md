@@ -64,6 +64,13 @@ there to work and to refuse nothing it should not.
 
 With a wrong port stored, the computer is found by its fingerprint.
 
+## firewall
+
+The other computer is played by a socket that sends its answer only to the port named in the
+question, as it arrives when a firewall drops the answer to the searching socket; the pairing
+must still succeed (DeviceLink.md#reply-port). Answers nobody waits for - no open pairing, no
+paired computer with that fingerprint - are not kept (DeviceLink.md#relayed-answers).
+
 ## trust
 
 Another certificate than the one stored is not trusted, and a computer that was unpaired on

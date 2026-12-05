@@ -36,6 +36,13 @@
 #include "TestPaths.h"
 #include <filesystem>
 #include <fstream>
+#include <thread>
+#ifndef _WIN32
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;
@@ -375,6 +382,58 @@ TEST_F(ComputerLinkTest, AComputerThatMovedIsFoundAgain)  // [ComputerLinkTests.
 
     EXPECT_TRUE(cloud_store::stat(account, remote(dir_ / "there" / "a.txt")).has_value()) << "The search by fingerprint must find the new port.";
 }
+
+#ifndef _WIN32  // the computer behind the firewall is played with POSIX sockets
+TEST_F(ComputerLinkTest, AnswerAFirewallKeepsFromTheSearchArrivesAtTheLinksPort)  // [ComputerLinkTests.md#firewall]
+{
+    const std::string shown = code();
+    const int other = socket(AF_INET, SOCK_DGRAM, 0);
+    timeval timeout{2, 0};
+    setsockopt(other, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout);
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    socklen_t length = sizeof address;
+    ASSERT_EQ(bind(other, reinterpret_cast<sockaddr*>(&address), sizeof address), 0);
+    ASSERT_EQ(getsockname(other, reinterpret_cast<sockaddr*>(&address), &length), 0);
+    peer::use_search({ntohs(address.sin_port), {"127.0.0.1"}});
+    std::string question;
+    std::thread answering([&] {
+        char buffer[256] = {};
+        sockaddr_in asker{};
+        socklen_t asker_length = sizeof asker;
+        const auto n = recvfrom(other, buffer, sizeof buffer - 1, 0, reinterpret_cast<sockaddr*>(&asker), &asker_length);
+        question.assign(buffer, n > 0 ? static_cast<size_t>(n) : 0);
+        asker.sin_port = htons(static_cast<uint16_t>(std::atoi(question.substr(question.rfind(' ') + 1).c_str())));
+        const std::string answer = "AFS-PAIRING-HERE 1 " + std::to_string(DeviceLink::instance().port()) + " Other";
+        sendto(other, answer.data(), answer.size(), 0, reinterpret_cast<sockaddr*>(&asker), sizeof asker);
+    });
+
+    const peer::PairOutcome outcome = peer::pair_with(shown);
+
+    answering.join();
+    close(other);
+    EXPECT_EQ(question, "AFS-PAIRING 1 " + std::to_string(DeviceLink::instance().discovery_port())) << "The search must name the port its own firewall lets through.";
+    EXPECT_EQ(outcome.result, peer::PairResult::Paired) << "An answer that reaches only the link's port must still be found.";
+}
+
+TEST_F(ComputerLinkTest, UnawaitedAnswersAreNotKept)  // [ComputerLinkTests.md#firewall]
+{
+    DeviceLink& link = DeviceLink::instance();
+    const auto begun = std::chrono::system_clock::now();
+    const int s = socket(AF_INET, SOCK_DGRAM, 0);
+    sockaddr_in to{};
+    to.sin_family = AF_INET;
+    to.sin_port = htons(link.discovery_port());
+    to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    for (const std::string& answer : {std::string("AFS-PAIRING-HERE 1 1234 Stranger"), "AFS-HERE 1 " + std::string(64, '0') + " 1234"})
+        sendto(s, answer.data(), answer.size(), 0, reinterpret_cast<sockaddr*>(&to), sizeof to);
+    close(s);
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+
+    EXPECT_TRUE(link.discovery_answers(begun).empty()) << "Without an open pairing or a paired computer nobody waits for an answer.";
+}
+#endif
 
 TEST_F(ComputerLinkTest, AnotherCertificateIsNotTrusted)  // [ComputerLinkTests.md#trust]
 {

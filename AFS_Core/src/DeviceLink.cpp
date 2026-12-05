@@ -133,6 +133,10 @@ std::string role_path(const std::filesystem::path& dir)  // [DeviceLink.md#role]
 constexpr const char* PORT_FILE = "devicelink.port";  // [DeviceLink.md#shared-files]
 constexpr const char* PAIRED_FILE = "pairing.done";
 constexpr const char* PRESENCE_FILE = "devices.presence";
+constexpr const char* ANSWERS_FILE = "discovery.answers";  // [DeviceLink.md#relayed-answers]
+constexpr std::chrono::seconds ANSWER_LIFETIME{5};
+constexpr size_t ANSWER_LIMIT = 16;
+constexpr size_t FINGERPRINT_LENGTH = 64;
 constexpr const char* DISCOVER = "AFS-DISCOVER 1 ";  // [DeviceLink.md#discovery]
 constexpr const char* HERE = "AFS-HERE 1 ";
 constexpr const char* PAIRING_ASKED = "AFS-PAIRING 1";  // [DeviceLink.md#pairing-discovery]
@@ -343,6 +347,35 @@ bool DeviceLink::open_discovery(uint16_t port)  // [DeviceLink.md#discovery]
     return true;
 }
 
+namespace {
+
+uint16_t reply_port_in(const std::string& request, size_t question_length)  // [DeviceLink.md#reply-port]
+{
+    const int port = request.size() > question_length ? std::atoi(request.c_str() + question_length) : 0;
+    return port > 0 && port < 65536 ? static_cast<uint16_t>(port) : 0;
+}
+
+void send_reply(Socket s, const std::string& reply, sockaddr_in to, uint16_t reply_port)  // [DeviceLink.md#reply-port]
+{
+    sendto(s, reply.data(), static_cast<int>(reply.size()), 0, reinterpret_cast<sockaddr*>(&to), sizeof to);
+    if (reply_port == 0 || reply_port == ntohs(to.sin_port))
+        return;
+    to.sin_port = htons(reply_port);
+    sendto(s, reply.data(), static_cast<int>(reply.size()), 0, reinterpret_cast<sockaddr*>(&to), sizeof to);
+}
+
+bool starts_with_question(const std::string& request, const std::string& question)
+{
+    return request == question || request.rfind(question + " ", 0) == 0;
+}
+
+long long milliseconds_of(std::chrono::system_clock::time_point time)
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>(time.time_since_epoch()).count();
+}
+
+} // namespace
+
 void DeviceLink::answer_discovery()  // [DeviceLink.md#discovery]
 {
     char buffer[256];
@@ -352,22 +385,71 @@ void DeviceLink::answer_discovery()  // [DeviceLink.md#discovery]
     if (n <= 0)
         return;
     const std::string request(buffer, static_cast<size_t>(n));
-    if (request == PAIRING_ASKED) {
-        answer_pairing_search(request, &peer, static_cast<int>(length));
+    if (request.rfind(HERE, 0) == 0 || request.rfind(PAIRING_HERE, 0) == 0) {
+        char address[INET_ADDRSTRLEN] = {};
+        if (inet_ntop(AF_INET, &peer.sin_addr, address, sizeof address))
+            note_answer(request, address);
         return;
     }
-    if (request.rfind(DISCOVER, 0) != 0 || request.substr(std::strlen(DISCOVER), 64) != fingerprint())
-        return;  // only a phone that already knows this PC gets an answer
-    const std::string reply = HERE + fingerprint() + " " + std::to_string(port_);
-    sendto(static_cast<Socket>(discovery_), reply.data(), static_cast<int>(reply.size()), 0, reinterpret_cast<sockaddr*>(&peer), length);
+    const bool pairing_asked = starts_with_question(request, PAIRING_ASKED);
+    if (const std::string reply = discovery_reply(request); !reply.empty())
+        send_reply(static_cast<Socket>(discovery_), reply, peer, reply_port_in(request, pairing_asked ? std::strlen(PAIRING_ASKED) : std::strlen(DISCOVER) + FINGERPRINT_LENGTH));
 }
 
-void DeviceLink::answer_pairing_search(const std::string&, const void* peer, int peer_length)  // [DeviceLink.md#pairing-discovery]
+std::string DeviceLink::discovery_reply(const std::string& request)  // [DeviceLink.md#pairing-discovery]
 {
-    if (!pairing_.open())
+    if (starts_with_question(request, PAIRING_ASKED))
+        return pairing_.open() ? PAIRING_HERE + std::to_string(port_) + " " + pc_name() : std::string();
+    if (request.rfind(DISCOVER, 0) != 0 || request.substr(std::strlen(DISCOVER), FINGERPRINT_LENGTH) != fingerprint())
+        return {};  // only somebody who already knows this PC gets an answer
+    return HERE + fingerprint() + " " + std::to_string(port_);
+}
+
+bool DeviceLink::awaited(const std::string& answer)  // [DeviceLink.md#relayed-answers]
+{
+    if (std::ranges::any_of(answer, [](unsigned char c) { return c < ' '; }))
+        return false;
+    if (answer.rfind(PAIRING_HERE, 0) == 0)
+        return pairing_.open();
+    const std::string fingerprint = answer.substr(std::strlen(HERE), FINGERPRINT_LENGTH);
+    return std::ranges::any_of(Config::instance().devices_snapshot(), [&](const Device& device) { return device.computer() && device.cert_fingerprint == fingerprint; });
+}
+
+void DeviceLink::note_answer(const std::string& text, const std::string& address)  // [DeviceLink.md#relayed-answers]
+{
+    if (!awaited(text))
         return;
-    const std::string reply = PAIRING_HERE + std::to_string(port_) + " " + pc_name();
-    sendto(static_cast<Socket>(discovery_), reply.data(), static_cast<int>(reply.size()), 0, static_cast<const sockaddr*>(peer), static_cast<socklen_t>(peer_length));
+    const auto now = std::chrono::system_clock::now();
+    std::erase_if(answers_, [&](const TimedAnswer& old) { return old.received > now || now - old.received > ANSWER_LIFETIME; });
+    if (answers_.size() >= ANSWER_LIMIT)
+        return;
+    answers_.push_back({now, {address, text}});
+    std::string lines;
+    for (const TimedAnswer& kept : answers_)
+        lines += std::to_string(milliseconds_of(kept.received)) + " " + kept.answer.address + " " + kept.answer.text + "\n";
+    write_file(dir_ / ANSWERS_FILE, lines);
+}
+
+std::vector<DiscoveryAnswer> DeviceLink::discovery_answers(std::chrono::system_clock::time_point since) const  // [DeviceLink.md#relayed-answers]
+{
+    std::vector<DiscoveryAnswer> answers;
+    if (dir_.empty())
+        return answers;
+    for (const std::string& line : read_lines(dir_ / ANSWERS_FILE)) {
+        std::istringstream in(line);
+        long long received = 0;
+        DiscoveryAnswer answer;
+        if (in >> received >> answer.address && std::getline(in >> std::ws, answer.text) && received >= milliseconds_of(since))
+            answers.push_back(answer);
+    }
+    return answers;
+}
+
+uint16_t DeviceLink::reply_port() const  // [DeviceLink.md#reply-port]
+{
+    if (discovery_port_ != 0)
+        return discovery_port_;
+    return hosted_elsewhere() ? DEFAULT_PORT : 0;
 }
 
 uint16_t DeviceLink::reachable_port() const  // [DeviceLink.md#shared-files]
@@ -414,7 +496,9 @@ void DeviceLink::stop()
         std::error_code ec;
         std::filesystem::remove(dir_ / PORT_FILE, ec);
         std::filesystem::remove(dir_ / PRESENCE_FILE, ec);
+        std::filesystem::remove(dir_ / ANSWERS_FILE, ec);
     }
+    answers_.clear();
     if (ctx_) {
         SSL_CTX_free(ctx_);
         ctx_ = nullptr;

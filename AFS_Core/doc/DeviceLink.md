@@ -134,8 +134,8 @@ one must still be able to pair a phone and show when a phone last reported, so t
 cross the process boundary live as small files in the configuration directory (default_dir(),
 the same for both processes since both run as the user): `pairing.token` (token and expiry,
 owner-only, DevicePairing.md#files), `pairing.done` (the device a pairing produced, until the
-GUI takes it), `devicelink.port` (the port the hosting process listens on, for the QR code) and
-`devices.presence` (the last contact of each phone). The hosting link removes the port and
+GUI takes it), `devicelink.port` (the port the hosting process listens on, for the QR code),
+`devices.presence` (the last contact of each phone) and `discovery.answers` (relayed-answers). The hosting link removes the port and
 presence files when it stops; a stale port file after a crash is harmless, because a process
 that can take the role overwrites it.
 
@@ -170,9 +170,9 @@ is refused as same_computer: the user typed the code into the program that shows
 
 ## pairing-discovery
 
-"AFS-PAIRING 1" over UDP asks who is showing a pairing code. A link whose pairing is open
-answers "AFS-PAIRING-HERE 1 <port> <name>", so the user of the other computer types a code
-and no address. Outside the ten minutes of an open pairing nothing is answered, and what is
+"AFS-PAIRING 1" over UDP, optionally followed by a reply port, asks who is showing a pairing
+code. A link whose pairing is open answers "AFS-PAIRING-HERE 1 <port> <name>", so the user of
+the other computer types a code and no address. Outside the ten minutes of an open pairing nothing is answered, and what is
 answered is what the dialog shows on the screen anyway.
 
 ## files
@@ -187,3 +187,26 @@ side closes, after two idle minutes, when the computer is unpaired or when the l
 which interrupts every session and waits for its thread. Finished sessions are cleared away
 when the next one begins. FILE_SESSION_LIMIT bounds the threads a paired computer can make
 this one start; the client keeps four connections at most (PeerClient.md#pool).
+
+## reply-port
+
+A question may end in a port: "AFS-PAIRING 1 <port>" or "AFS-DISCOVER 1 <fingerprint> <port>".
+The answer then goes to the sender's port and once more to the named port of the same address.
+A firewall on the asking computer drops the first one: it was asked by broadcast, so the
+unicast answer belongs to no connection the firewall knows, and it arrives at a port nobody
+opened. The named port is the asker's own discovery port, which is open wherever the link
+works at all. reply_port() is that port for this computer: the discovery port of the running
+link, the default port when another process hosts the link, and none when there is no link -
+then nothing listens there.
+
+## relayed-answers
+
+An answer that arrives at the discovery port ("AFS-HERE", "AFS-PAIRING-HERE") was meant for a
+search of this computer (reply-port). The search may run in another thread or in the other
+process (shared-files), so the link writes the answers of the last ANSWER_LIFETIME with
+arrival time and sender address to `discovery.answers`, and discovery_answers() reads those
+that arrived since the search began. Only answers somebody can be waiting for are kept - a
+pairing answer while this computer's own pairing is open, which it is as long as the dialog
+that searches is, and a fingerprint answer of a paired computer - and never more than
+ANSWER_LIMIT, so that a stranger on the network cannot make the link write at will. An answer
+is not trusted for being kept: the connection that follows checks the certificate or the proof.

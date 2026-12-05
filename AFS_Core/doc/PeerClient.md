@@ -39,6 +39,14 @@ address of every network this computer is in (DevicePairing.md#local_ipv4_broadc
 send to loopback and to the port their link really bound. A search waits SEARCH_TIME for the
 first answer and only a moment for further ones.
 
+## relayed-answers
+
+The question names the port of this computer's link (DeviceLink.md#reply-port), and the
+search takes answers from two places: its own socket, and what the link received at that port
+since the search began (DeviceLink.md#relayed-answers), looked at every RELAY_POLL_TIME. With
+a firewall on this computer only the second way delivers anything. An answer that comes both
+ways counts once.
+
 ## trust
 
 The other computer must show exactly the certificate it paired with; anything else is
@@ -111,3 +119,10 @@ sending it (DevicePairing.md#pairing_proof). The answer must carry the other sid
 without it somebody else answered, and that is treated as a wrong code. A computer that meets
 its own certificate has been given its own code. On success the other computer is stored as a
 device with the address it was reached at.
+
+## own-answer
+
+This computer shows a code too while it searches, so its own link answers the search, once
+per network interface. Being told "same computer" by one of the answers therefore says
+nothing while another computer answered as well: the result of the other one counts, and
+"same computer" is reported only when nobody else had anything to say.

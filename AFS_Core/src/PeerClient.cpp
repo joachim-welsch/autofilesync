@@ -65,6 +65,7 @@ constexpr size_t IDLE_CHANNELS = 4;  // [PeerClient.md#pool]
 constexpr std::chrono::seconds RETRY_AFTER{10};  // [PeerClient.md#away]
 constexpr std::chrono::milliseconds SEARCH_TIME{1200};  // [PeerClient.md#Search]
 constexpr std::chrono::milliseconds MORE_ANSWERS_TIME{250};
+constexpr std::chrono::milliseconds RELAY_POLL_TIME{100};  // [PeerClient.md#relayed-answers]
 constexpr const char* DISCOVER = "AFS-DISCOVER 1 ";  // [DeviceLink.md#discovery]
 constexpr const char* HERE = "AFS-HERE 1 ";
 constexpr const char* PAIRING_ASKED = "AFS-PAIRING 1";  // [DeviceLink.md#pairing-discovery]
@@ -125,10 +126,56 @@ constexpr Socket NO_SOCKET = -1;
 void close_socket(Socket s) { ::close(s); }
 #endif
 
-struct Answer {
-    std::string address;
-    std::string text;
-};
+using Answer = DiscoveryAnswer;
+
+std::string with_reply_port(const std::string& question)  // [PeerClient.md#relayed-answers]
+{
+    const uint16_t port = DeviceLink::instance().reply_port();
+    return port == 0 ? question : question + " " + std::to_string(port);
+}
+
+void ask(Socket s, const std::string& question)
+{
+    const Search where = search();
+    for (const std::string& target : where.targets) {
+        sockaddr_in to{};
+        to.sin_family = AF_INET;
+        to.sin_port = htons(where.port);
+        if (inet_pton(AF_INET, target.c_str(), &to.sin_addr) == 1)
+            sendto(s, question.data(), static_cast<int>(question.size()), 0, reinterpret_cast<sockaddr*>(&to), sizeof to);
+    }
+}
+
+bool readable(Socket s, std::chrono::microseconds wait)
+{
+    fd_set set;
+    FD_ZERO(&set);
+    FD_SET(s, &set);
+    const long long micros = std::max<long long>(wait.count(), 0);
+    timeval time{static_cast<decltype(timeval::tv_sec)>(micros / 1000000), static_cast<decltype(timeval::tv_usec)>(micros % 1000000)};
+    return select(static_cast<int>(s) + 1, &set, nullptr, nullptr, &time) > 0;
+}
+
+std::vector<Answer> answer_from(Socket s)
+{
+    char buffer[512];
+    sockaddr_in from{};
+    socklen_t length = sizeof from;
+    const auto n = recvfrom(s, buffer, sizeof buffer, 0, reinterpret_cast<sockaddr*>(&from), &length);
+    char text[INET_ADDRSTRLEN] = {};
+    if (n <= 0 || !inet_ntop(AF_INET, &from.sin_addr, text, sizeof text))
+        return {};
+    return {{text, std::string(buffer, static_cast<size_t>(n))}};
+}
+
+bool add_new(std::vector<Answer>& answers, const std::vector<Answer>& more)
+{
+    const size_t before = answers.size();
+    for (const Answer& answer : more)
+        if (std::ranges::find(answers, answer) == answers.end())
+            answers.push_back(answer);
+    return answers.size() > before;
+}
 
 std::vector<Answer> broadcast(const std::string& question, bool first_only)  // [PeerClient.md#Search]
 {
@@ -137,37 +184,19 @@ std::vector<Answer> broadcast(const std::string& question, bool first_only)  // 
     WSAStartup(MAKEWORD(2, 2), &data);
 #endif
     std::vector<Answer> answers;
-    const Search where = search();
     const Socket s = socket(AF_INET, SOCK_DGRAM, 0);
     if (s == NO_SOCKET)
         return answers;
     const int on = 1;
     setsockopt(s, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&on), sizeof on);
-    for (const std::string& target : where.targets) {
-        sockaddr_in to{};
-        to.sin_family = AF_INET;
-        to.sin_port = htons(where.port);
-        if (inet_pton(AF_INET, target.c_str(), &to.sin_addr) == 1)
-            sendto(s, question.data(), static_cast<int>(question.size()), 0, reinterpret_cast<sockaddr*>(&to), sizeof to);
-    }
+    const auto begun = std::chrono::system_clock::now();
+    ask(s, with_reply_port(question));
     auto deadline = std::chrono::steady_clock::now() + SEARCH_TIME;
     while (std::chrono::steady_clock::now() < deadline && !(first_only && !answers.empty())) {
-        fd_set set;
-        FD_ZERO(&set);
-        FD_SET(s, &set);
         const auto left = std::chrono::duration_cast<std::chrono::microseconds>(deadline - std::chrono::steady_clock::now());
-        const long long micros = std::max<long long>(left.count(), 0);
-        timeval wait{static_cast<decltype(timeval::tv_sec)>(micros / 1000000), static_cast<decltype(timeval::tv_usec)>(micros % 1000000)};
-        if (select(static_cast<int>(s) + 1, &set, nullptr, nullptr, &wait) <= 0)
-            break;
-        char buffer[512];
-        sockaddr_in from{};
-        socklen_t length = sizeof from;
-        const auto n = recvfrom(s, buffer, sizeof buffer, 0, reinterpret_cast<sockaddr*>(&from), &length);
-        char text[INET_ADDRSTRLEN] = {};
-        if (n > 0 && inet_ntop(AF_INET, &from.sin_addr, text, sizeof text))
-            answers.push_back({text, std::string(buffer, static_cast<size_t>(n))});
-        deadline = std::min(deadline, std::chrono::steady_clock::now() + MORE_ANSWERS_TIME);  // [PeerClient.md#Search]
+        const bool direct = readable(s, std::min<std::chrono::microseconds>(left, RELAY_POLL_TIME));
+        if (add_new(answers, direct ? answer_from(s) : DeviceLink::instance().discovery_answers(begun)))  // [PeerClient.md#relayed-answers]
+            deadline = std::min(deadline, std::chrono::steady_clock::now() + MORE_ANSWERS_TIME);  // [PeerClient.md#Search]
     }
     close_socket(s);
     return answers;
@@ -615,9 +644,13 @@ PairOutcome pair_with(const std::string& typed_code, const std::string& address,
         computers = find_pairing_computers();
     PairOutcome outcome{computers.empty() ? PairResult::NotFound : PairResult::Failed, std::nullopt};
     try {
-        for (const PairingComputer& computer : computers)
-            if ((outcome = paired_at(code, computer)).result == PairResult::Paired)
+        for (const PairingComputer& computer : computers) {
+            const PairOutcome tried = paired_at(code, computer);
+            if (tried.result != PairResult::SameComputer || outcome.result == PairResult::Failed)  // [PeerClient.md#own-answer]
+                outcome = tried;
+            if (outcome.result == PairResult::Paired)
                 break;
+        }
     } catch (const SshUnreachable&) {
         return {PairResult::Failed, std::nullopt};
     }

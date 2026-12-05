@@ -21,6 +21,7 @@
 #include "DeviceIdentity.h"
 #include "DevicePairing.h"
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <cstdint>
 #include <filesystem>
@@ -68,6 +69,12 @@ struct ComputerPairRequest {  // [DeviceLink.md#pair-computer]
     uint16_t port = 0;
 };
 
+struct DiscoveryAnswer {  // [DeviceLink.md#relayed-answers]
+    std::string address;
+    std::string text;
+    bool operator==(const DiscoveryAnswer&) const = default;
+};
+
 class PeerChannel;
 
 class DeviceLink {  // [DeviceLink.md#DeviceLink]
@@ -81,6 +88,8 @@ public:
     bool start(const std::filesystem::path& dir, uint16_t port = DEFAULT_PORT, uint16_t discovery_port = DEFAULT_PORT);  // [DeviceLink.md#start]
     bool hosted_elsewhere() const;  // [DeviceLink.md#shared-files] another process of this user listens
     uint16_t discovery_port() const { return discovery_port_; }
+    uint16_t reply_port() const;  // [DeviceLink.md#reply-port]
+    std::vector<DiscoveryAnswer> discovery_answers(std::chrono::system_clock::time_point since) const;  // [DeviceLink.md#relayed-answers]
     void stop();
     bool running() const { return running_; }
     uint16_t port() const { return port_; }
@@ -112,7 +121,9 @@ private:
     void serve(const Device& device, const HelloRequest& request, const Send& send);  // [DeviceLink.md#serve]
     std::string pair_computer(const ComputerPairRequest& request, const std::string& peer_fingerprint, const std::string& peer_address);  // [DeviceLink.md#pair-computer]
     void register_paired(const Device& device, const DevicePresence& presence);
-    void answer_pairing_search(const std::string& request, const void* peer, int peer_length);  // [DeviceLink.md#pairing-discovery]
+    std::string discovery_reply(const std::string& request);  // [DeviceLink.md#pairing-discovery]
+    bool awaited(const std::string& answer);  // [DeviceLink.md#relayed-answers]
+    void note_answer(const std::string& text, const std::string& address);
     enum class FileSessionAnswer { NotAsked, Refused, Taken };
     FileSessionAnswer file_session(ssl_st* ssl, std::intptr_t client, const std::string& line, const std::string& peer_fingerprint, const std::string& peer_address);  // [DeviceLink.md#files]
     void end_file_sessions(bool all);
@@ -123,6 +134,11 @@ private:
     std::intptr_t listener_ = -1;
     std::intptr_t discovery_ = -1;
     uint16_t discovery_port_ = 0;
+    struct TimedAnswer {  // [DeviceLink.md#relayed-answers]
+        std::chrono::system_clock::time_point received;
+        DiscoveryAnswer answer;
+    };
+    std::vector<TimedAnswer> answers_;
     std::filesystem::path dir_;
     std::intptr_t role_handle_ = -1;
     uint16_t port_ = 0;
