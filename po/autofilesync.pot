@@ -3591,3 +3591,7 @@ msgstr ""
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "unit_seconds"
 msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_mode"
+msgstr ""

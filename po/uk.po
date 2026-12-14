@@ -3587,8 +3587,12 @@ msgstr "Узгодження та переміщення недоступні, �
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "encrypt_locked_by_two_way"
-msgstr "Призначення не можна шифрувати під час узгодження в обох напрямках (вкладка «Загальне»)."
+msgstr "Призначення не можна шифрувати під час узгодження в обох напрямках (вкладка «Режим»)."
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "unit_seconds"
 msgstr "с"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_mode"
+msgstr "Режим"

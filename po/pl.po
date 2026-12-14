@@ -3587,8 +3587,12 @@ msgstr "Uzgadnianie i przenoszenie są niedostępne, dopóki program podąża za
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "encrypt_locked_by_two_way"
-msgstr "Celu nie można szyfrować przy uzgadnianiu w obu kierunkach (karta „Ogólne”)."
+msgstr "Celu nie można szyfrować przy uzgadnianiu w obu kierunkach (karta „Tryb”)."
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "unit_seconds"
 msgstr "s"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_mode"
+msgstr "Tryb"

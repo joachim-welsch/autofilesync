@@ -3620,8 +3620,12 @@ msgstr "Reconciling and moving are not available while symbolic links are follow
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "encrypt_locked_by_two_way"
-msgstr "The target cannot be encrypted while reconciling in both directions (tab “General”)."
+msgstr "The target cannot be encrypted while reconciling in both directions (tab “Mode”)."
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "unit_seconds"
 msgstr "seconds"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_mode"
+msgstr "Mode"

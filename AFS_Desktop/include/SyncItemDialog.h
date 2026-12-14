@@ -81,12 +81,14 @@ private:
     void add_place_button(wxWindow* page, wxSizer* row, wxWindowID id, const char* msgid, ButtonHandler handler);
     void add_name_row(wxPanel* page, wxSizer* fields);
     void add_type_row(wxPanel* page, wxSizer* fields);
-    void add_source_row(wxPanel* page, wxSizer* fields);
-    void add_target_row(wxPanel* page, wxSizer* fields);
+    wxTextCtrl* add_place_box(wxPanel* page, wxSizer* sizer, const char* msgid, wxWindowID path_id, wxSizer*& buttons);  // [SyncItemDialog.md#place-boxes]
+    void add_source_box(wxPanel* page, wxSizer* sizer);
+    void add_target_box(wxPanel* page, wxSizer* sizer);
     wxSizer* create_mode_box(wxPanel* page);  // [SyncItemDialog.md#mode]
     void add_pause_row(wxPanel* page, wxSizer* sizer);
     void add_compare_criteria(wxPanel* page, wxSizer* sizer);
     wxPanel* create_general_page(wxNotebook* notebook);  // [SyncItemDialog.md#pages]
+    wxPanel* create_mode_page(wxNotebook* notebook);
     wxPanel* create_selection_page(wxNotebook* notebook);
     wxPanel* create_protection_page(wxNotebook* notebook);
     wxPanel* create_advanced_page(wxNotebook* notebook);

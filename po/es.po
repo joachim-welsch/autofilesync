@@ -3587,8 +3587,12 @@ msgstr "Conciliar y mover no están disponibles mientras se sigan los enlaces si
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "encrypt_locked_by_two_way"
-msgstr "El destino no se puede cifrar mientras se concilie en ambos sentidos (pestaña «General»)."
+msgstr "El destino no se puede cifrar mientras se concilie en ambos sentidos (pestaña «Modo»)."
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "unit_seconds"
 msgstr "segundos"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_mode"
+msgstr "Modo"

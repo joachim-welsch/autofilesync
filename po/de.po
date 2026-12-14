@@ -3620,8 +3620,12 @@ msgstr "Abgleichen und Verschieben sind nicht wählbar, solange symbolischen Lin
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "encrypt_locked_by_two_way"
-msgstr "Beim Abgleichen in beide Richtungen (Reiter „Allgemein“) kann das Ziel nicht verschlüsselt werden."
+msgstr "Beim Abgleichen in beide Richtungen (Reiter „Art“) kann das Ziel nicht verschlüsselt werden."
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "unit_seconds"
 msgstr "Sekunden"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_mode"
+msgstr "Art"

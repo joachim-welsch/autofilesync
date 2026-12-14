@@ -22,9 +22,11 @@
   synchronisieren“.
 - Der Dialog einer Synchronisation ist neu gegliedert und nur noch etwa halb so
   hoch. Der Reiter „Optionen“ ist aufgelöst; jede Einstellung steht dort, wo
-  ihre Frage gestellt wird: **Allgemein** (was, wohin, wie), **Auswahl** (welche
+  ihre Frage gestellt wird: **Allgemein** (was, wohin), **Art** (wie), **Auswahl** (welche
   Dateien; bisher „Ausschlüsse“), **Schutz** (ältere Fassungen, Verschlüsselung,
   Sicherungsnachweis), **Zeitplan** (wann) und **Erweitert** (Dateivergleich).
+  Quelle und Ziel haben je einen Rahmen mit einem Pfadfeld über die volle
+  Breite; die Schaltflächen stehen darunter.
   Aus den Häkchen „Quelle nach dem Kopieren löschen“ und
   „Zwei-Wege-Synchronisation“ ist die **Art der Synchronisation** geworden:
   Sichern, Abgleichen in beide Richtungen oder Verschieben. Darunter stehen nur

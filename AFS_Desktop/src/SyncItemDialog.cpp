@@ -73,6 +73,7 @@ SyncItemDialog::SyncItemDialog(SyncItem* sync_item, wxWindow* parent, wxWindowID
 {
     notebook_ = new wxNotebook(this, wxID_ANY);  // [SyncItemDialog.md#pages]
     notebook_->AddPage(create_general_page(notebook_), translation::translate("tab_general"));
+    notebook_->AddPage(create_mode_page(notebook_), translation::translate("tab_mode"));
     notebook_->AddPage(create_selection_page(notebook_), translation::translate("tab_selection"));
     notebook_->AddPage(create_protection_page(notebook_), translation::translate("tab_protection"));
     notebook_->AddPage(create_schedule_page(notebook_), translation::translate("tab_schedule"));
@@ -162,31 +163,38 @@ void SyncItemDialog::add_type_row(wxPanel* page, wxSizer* fields)
     fields->Add(row, 1, wxEXPAND);
 }
 
-void SyncItemDialog::add_source_row(wxPanel* page, wxSizer* fields)
+wxTextCtrl* SyncItemDialog::add_place_box(wxPanel* page, wxSizer* sizer, const char* msgid, wxWindowID path_id, wxSizer*& buttons)  // [SyncItemDialog.md#place-boxes]
 {
-    add_field_label(page, fields, "source");
-    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
-    source_dir_box_ = new wxTextCtrl(page, ID_SOURCE_DIR_BOX);
-    row->Add(source_dir_box_, 1, wxALIGN_CENTER_VERTICAL);
-    add_place_button(page, row, ID_BTN_PICK_SOURCE_DIR, "button_choose", &SyncItemDialog::on_pick_source_dir_text);
-    add_place_button(page, row, ID_BTN_SSH_SOURCE, "button_server", &SyncItemDialog::on_ssh_source);
-    add_place_button(page, row, ID_BTN_PHONE_SOURCE, "button_phone", &SyncItemDialog::on_phone_source);  // [SyncItemDialog.md#phone-buttons]
-    add_place_button(page, row, ID_BTN_COMPUTER_SOURCE, "button_computer", &SyncItemDialog::on_computer_source);  // [SyncItemDialog.md#computer-buttons]
-    fields->Add(row, 1, wxEXPAND);
+    wxStaticBoxSizer* frame = new wxStaticBoxSizer(wxVERTICAL, page, translation::translate(msgid));
+    wxTextCtrl* path_box = new wxTextCtrl(frame->GetStaticBox(), path_id);
+    frame->Add(path_box, 0, wxEXPAND | wxALL, FromDIP(ROW_GAP));
+    buttons = new wxBoxSizer(wxHORIZONTAL);
+    frame->Add(buttons, 0, wxRIGHT | wxBOTTOM, FromDIP(ROW_GAP));
+    sizer->Add(frame, 0, wxEXPAND | wxBOTTOM, FromDIP(PAGE_MARGIN));
+    return path_box;
 }
 
-void SyncItemDialog::add_target_row(wxPanel* page, wxSizer* fields)
+void SyncItemDialog::add_source_box(wxPanel* page, wxSizer* sizer)
 {
-    add_field_label(page, fields, "target");
-    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
-    target_dir_box_ = new wxTextCtrl(page, ID_TARGET_DIR_BOX);
-    row->Add(target_dir_box_, 1, wxALIGN_CENTER_VERTICAL);
-    add_place_button(page, row, ID_BTN_PICK_TARGET_DIR, "button_choose", &SyncItemDialog::on_pick_target_dir_text);
-    add_place_button(page, row, ID_BTN_SSH_TARGET, "button_server", &SyncItemDialog::on_ssh_target);
-    add_place_button(page, row, ID_BTN_PHONE_TARGET, "button_phone", &SyncItemDialog::on_phone_target);
-    add_place_button(page, row, ID_BTN_COMPUTER_TARGET, "button_computer", &SyncItemDialog::on_computer_target);
-    add_place_button(page, row, ID_BTN_CLOUD_TARGET, "button_cloud", &SyncItemDialog::on_cloud_target);  // [SyncItemDialog.md#cloud-button]
-    fields->Add(row, 1, wxEXPAND);
+    wxSizer* buttons = nullptr;
+    source_dir_box_ = add_place_box(page, sizer, "source", ID_SOURCE_DIR_BOX, buttons);
+    wxWindow* box = source_dir_box_->GetParent();
+    add_place_button(box, buttons, ID_BTN_PICK_SOURCE_DIR, "button_choose", &SyncItemDialog::on_pick_source_dir_text);
+    add_place_button(box, buttons, ID_BTN_SSH_SOURCE, "button_server", &SyncItemDialog::on_ssh_source);
+    add_place_button(box, buttons, ID_BTN_PHONE_SOURCE, "button_phone", &SyncItemDialog::on_phone_source);  // [SyncItemDialog.md#phone-buttons]
+    add_place_button(box, buttons, ID_BTN_COMPUTER_SOURCE, "button_computer", &SyncItemDialog::on_computer_source);  // [SyncItemDialog.md#computer-buttons]
+}
+
+void SyncItemDialog::add_target_box(wxPanel* page, wxSizer* sizer)
+{
+    wxSizer* buttons = nullptr;
+    target_dir_box_ = add_place_box(page, sizer, "target", ID_TARGET_DIR_BOX, buttons);
+    wxWindow* box = target_dir_box_->GetParent();
+    add_place_button(box, buttons, ID_BTN_PICK_TARGET_DIR, "button_choose", &SyncItemDialog::on_pick_target_dir_text);
+    add_place_button(box, buttons, ID_BTN_SSH_TARGET, "button_server", &SyncItemDialog::on_ssh_target);
+    add_place_button(box, buttons, ID_BTN_PHONE_TARGET, "button_phone", &SyncItemDialog::on_phone_target);
+    add_place_button(box, buttons, ID_BTN_COMPUTER_TARGET, "button_computer", &SyncItemDialog::on_computer_target);
+    add_place_button(box, buttons, ID_BTN_CLOUD_TARGET, "button_cloud", &SyncItemDialog::on_cloud_target);  // [SyncItemDialog.md#cloud-button]
 }
 
 wxRadioButton* SyncItemDialog::add_mode_radio(wxWindow* box, wxSizer* sizer, wxWindowID id, const char* msgid, long style)
@@ -225,11 +233,19 @@ wxPanel* SyncItemDialog::create_general_page(wxNotebook* notebook)  // [SyncItem
     fields->AddGrowableCol(1);
     add_name_row(page, fields);
     add_type_row(page, fields);
-    add_source_row(page, fields);
-    add_target_row(page, fields);
     sizer->Add(fields, 0, wxEXPAND | wxBOTTOM, FromDIP(PAGE_MARGIN));
-    sizer->Add(create_mode_box(page), 0, wxEXPAND);
+    add_source_box(page, sizer);
+    add_target_box(page, sizer);
     sizer->SetMinSize(FromDIP(wxSize(MIN_PAGE_WIDTH, 0)));
+    set_padded_sizer(page, sizer);
+    return page;
+}
+
+wxPanel* SyncItemDialog::create_mode_page(wxNotebook* notebook)  // [SyncItemDialog.md#pages]
+{
+    wxPanel* page = new wxPanel(notebook);
+    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+    sizer->Add(create_mode_box(page), 0, wxEXPAND);
     set_padded_sizer(page, sizer);
     return page;
 }

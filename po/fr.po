@@ -3587,8 +3587,12 @@ msgstr "Rapprocher et déplacer ne sont pas disponibles tant que les liens symbo
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "encrypt_locked_by_two_way"
-msgstr "La cible ne peut pas être chiffrée lors d'un rapprochement dans les deux sens (onglet « Général »)."
+msgstr "La cible ne peut pas être chiffrée lors d'un rapprochement dans les deux sens (onglet « Mode »)."
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "unit_seconds"
 msgstr "secondes"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_mode"
+msgstr "Mode"

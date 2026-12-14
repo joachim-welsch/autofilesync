@@ -3587,8 +3587,12 @@ msgstr "Allineare e spostare non sono disponibili finché si seguono i collegame
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "encrypt_locked_by_two_way"
-msgstr "La destinazione non può essere cifrata con l'allineamento in entrambe le direzioni (scheda «Generale»)."
+msgstr "La destinazione non può essere cifrata con l'allineamento in entrambe le direzioni (scheda «Modalità»)."
 
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "unit_seconds"
 msgstr "secondi"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_mode"
+msgstr "Modalità"

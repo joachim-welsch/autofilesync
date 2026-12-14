@@ -6,8 +6,11 @@ Module comment for SyncItemDialog.h / SyncItemDialog.cpp.
 
 One tab per question a user asks, instead of one "options" tab with everything on it:
 
-- Allgemein - what, where to and how: name, "active", type, source, target and the kind of
-  synchronisation (#mode). Someone who fills in only this tab has a working item.
+- Allgemein - what and where to: name, "active", type, source and target (#place-boxes).
+  Someone who fills in only this tab has a working item.
+- Art - how: the kind of synchronisation with its options (#mode). It has a tab of its own
+  because with it the first tab showed some twenty controls at once, and that many put a
+  new user off before they have typed a name.
 - Auswahl - which files: exclusion patterns, the size limit (#size-filter), empty files and
   symbolic links (#symlink-mode).
 - Schutz - how safely it lies in the target: earlier versions (#generations-limit), encryption
@@ -18,12 +21,20 @@ One tab per question a user asks, instead of one "options" tab with everything o
 
 The fields of the first tab start at the top; the dialog is as high as its highest tab, and
 fields pushed to the bottom left a blank area that looked like a fault. No tab holds more than
-about eight lines, so the dialog is roughly half as high as it was with the options tab.
+about eight lines, so the dialog is less than half as high as it was with the options tab.
 
 ## label-column
 
-The labels of the first tab stand in a grid column as wide as the longest label, so no label
+The labels of name and type on the first tab stand in a grid column as wide as the longest label, so no label
 touches its field whatever the language. Before, the column was a fixed 60 pixels.
+
+## place-boxes
+
+Source and target each have a frame with their name as its title. The path field takes the
+whole width of the dialog, because the path is what the user has to check and a long one must
+be readable without scrolling inside the field; beside four or five buttons it got less than
+half the width, and the target less than the source. The buttons that fill the field stand in
+a row below it, inside the same frame, so it is plain which path a button belongs to.
 
 ## mode
 
