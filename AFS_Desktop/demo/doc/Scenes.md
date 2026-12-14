@@ -65,7 +65,7 @@ walk through it depends on the current selection.
 
 ## cycle
 
-With cycle_seconds set, the options tab is opened and the cycle entered visibly, otherwise
+With cycle_seconds set, the schedule tab is opened and the cycle entered visibly, otherwise
 the scene waits a full default cycle for the new photo and leaves a mark for the cut.
 
 ## close-to-tray

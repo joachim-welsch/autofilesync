@@ -59,6 +59,15 @@ bool enter_general(wxDialog& dialog, const SyncItemInput& input)  // [SyncItemDi
         && enter_text(dialog, ID_TARGET_DIR_BOX, input.target, "Ziel");
 }
 
+bool select_mode(wxDialog& dialog, const SyncItemOptions& options)  // [SyncItemDialogDriver.md#select_mode]
+{
+    if (options.delete_source_after.value_or(false))
+        return select_radio_button(find(dialog, ID_MODE_MOVE_RADIO));
+    if (options.two_way_sync.value_or(false))
+        return select_radio_button(find(dialog, ID_MODE_TWO_WAY_RADIO));
+    return !(options.delete_source_after || options.two_way_sync) || select_radio_button(find(dialog, ID_MODE_BACKUP_RADIO));
+}
+
 bool enter_options(wxDialog& dialog, const SyncItemOptions& options)  // [SyncItemDialogDriver.md#enter_options]
 {
     const struct { std::optional<bool> wanted; wxWindowID id; const char* label; } boxes[] = {
@@ -66,8 +75,6 @@ bool enter_options(wxDialog& dialog, const SyncItemOptions& options)  // [SyncIt
         { options.compare_date, ID_COMPARE_DATE_CHECK, "Vergleich nach Datum" },
         { options.compare_size, ID_COMPARE_SIZE_CHECK, "Vergleich nach Größe" },
         { options.compare_content, ID_COMPARE_CONTENT_CHECK, "Vergleich nach Inhalt" },
-        { options.delete_source_after, ID_DEL_SOURCE_AFTER_CHECK, "Quelle nach Kopieren löschen" },
-        { options.two_way_sync, ID_TWO_WAY_SYNC_CHECK, "Zwei-Wege-Sync" },
         { options.copy_when_target_newer, ID_CPY_WHEN_TARGET_NEWER_CHECK, "Kopieren wenn Ziel neuer" },
         { options.father_son_principle, ID_FATHER_SON_PRINCIPLE_CHECK, "Generationenprinzip" },
         { options.delete_in_target, ID_DELETE_IN_TARGET_CHECK, "Gelöschte Dateien im Ziel löschen" },
@@ -78,6 +85,10 @@ bool enter_options(wxDialog& dialog, const SyncItemOptions& options)  // [SyncIt
         { options.conflict_copies, ID_CONFLICT_COPIES_CHECK, "Bei Konflikten beide Fassungen behalten" },
         { options.watch_changes, ID_WATCH_CHANGES_CHECK, "Änderungen sofort übernehmen" },
     };
+    if (!select_mode(dialog, options)) {
+        ADD_FAILURE() << "Die Art der Synchronisation konnte nicht gewählt werden.";
+        return false;
+    }
     if (options.symlink_mode && !select_entry(find(dialog, ID_SYMLINK_MODE_CHOICE), symlink_mode_to_str(*options.symlink_mode))) {  // [SyncItemDialogDriver.md#enter_options]
         ADD_FAILURE() << "Die Behandlung symbolischer Links konnte nicht ausgewählt werden.";
         return false;
@@ -103,9 +114,9 @@ bool enter_values(wxDialog& dialog, const SyncItemInput& input)
 {
     if (!show_notebook_page(dialog, Utilities::translation::translate("tab_general")) || !enter_general(dialog, input))
         return false;
-    if (!show_notebook_page(dialog, Utilities::translation::translate("tab_options")) || !enter_options(dialog, input.options))
+    if (!enter_options(dialog, input.options))
         return false;
-    if (input.exclusions && (!show_notebook_page(dialog, Utilities::translation::translate("tab_exclusions"))
+    if (input.exclusions && (!show_notebook_page(dialog, Utilities::translation::translate("tab_selection"))
             || !enter_lines(dialog, ID_EXCLUSIONS_BOX, *input.exclusions, "Die Ausschlüsse")))
         return false;
     return show_notebook_page(dialog, Utilities::translation::translate("tab_general"));

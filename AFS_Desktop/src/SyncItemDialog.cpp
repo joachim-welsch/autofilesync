@@ -53,7 +53,10 @@ constexpr int MAX_FILE_MB_LIMIT = 10000000;  // [SyncItemDialog.md#size-filter]
 constexpr int LAST_HOUR = 23;
 constexpr int LAST_MINUTE = 59;
 constexpr int MINUTES_PER_HOUR = 60;
-constexpr int SCHEDULE_HINT_WRAP_WIDTH = 520;
+constexpr int PAGE_MARGIN = 10;
+constexpr int ROW_GAP = 6;
+constexpr int FIELD_GAP = 8;
+constexpr int MIN_PAGE_WIDTH = 720;
 constexpr int MAX_TIME_TOLERANCE_SECONDS = 3600;  // [SyncItemDialog.md#tolerance-beside-time]
 
 BEGIN_EVENT_TABLE(SyncItemDialog, wxDialog)
@@ -68,117 +71,15 @@ SyncItemDialog::SyncItemDialog(SyncItem* sync_item, wxWindow* parent, wxWindowID
     const wxString& name)
     : wxDialog(parent, id, title, pos, size, style, name)
 {
+    notebook_ = new wxNotebook(this, wxID_ANY);  // [SyncItemDialog.md#pages]
+    notebook_->AddPage(create_general_page(notebook_), translation::translate("tab_general"));
+    notebook_->AddPage(create_selection_page(notebook_), translation::translate("tab_selection"));
+    notebook_->AddPage(create_protection_page(notebook_), translation::translate("tab_protection"));
+    notebook_->AddPage(create_schedule_page(notebook_), translation::translate("tab_schedule"));
+    notebook_->AddPage(create_advanced_page(notebook_), translation::translate("tab_advanced"));
     wxBoxSizer* main_sizer = new wxBoxSizer(wxVERTICAL);
-
-    wxNotebook* notebook = new wxNotebook(this, wxID_ANY);
-
-    wxPanel* tab1 = new wxPanel(notebook);
-    wxBoxSizer* tab1_sizer = new wxBoxSizer(wxVERTICAL);
-    tab1_sizer->AddStretchSpacer()->SetMinSize(FromDIP(wxSize(720, 10)));
-
-    wxBoxSizer* name_sizer = new wxBoxSizer(wxHORIZONTAL);
-    wxStaticText* name_lable = new wxStaticText(tab1, wxID_STATIC, utilwx::field_label("name"));
-    name_lable->SetMinSize(wxSize(FromDIP(60), name_lable->GetMinSize().y));
-    name_sizer->Add(name_lable, 0, wxALIGN_CENTER_VERTICAL);
-    name_box_ = new wxTextCtrl(tab1, ID_NAME_BOX);
-    name_sizer->Add(name_box_, 1);
-    tab1_sizer->Add(name_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
-
-    wxBoxSizer* type_sizer = new wxBoxSizer(wxHORIZONTAL);
-    wxStaticText* type_lable = new wxStaticText(tab1, wxID_STATIC, utilwx::field_label("type"));
-    type_lable->SetMinSize(wxSize(FromDIP(60), type_lable->GetMinSize().y));
-    type_sizer->Add(type_lable, 0, wxALIGN_CENTER_VERTICAL);
-    wxArrayString types;
-    types.push_back(sync_item_type_to_str(SyncItemType::File));
-    types.push_back(sync_item_type_to_str(SyncItemType::Dir));
-    types.push_back(sync_item_type_to_str(SyncItemType::Tree));
-
-    type_choice_ = new wxChoice(tab1, ID_TYPE_CHOICE, wxDefaultPosition, wxDefaultSize, types);
-    type_sizer->Add(type_choice_, 1);
-
-    wxStaticText* wildcard_lable = new wxStaticText(tab1, wxID_STATIC, utilwx::field_label("wildcard"));
-    wildcard_lable->SetMinSize(wxSize(FromDIP(75), wildcard_lable->GetMinSize().y));
-    type_sizer->Add(wildcard_lable, wxSizerFlags().Border(wxLEFT).CenterVertical());
-
-    wildcard_box_ = new wxTextCtrl(tab1, ID_WILDCARD_BOX);
-    type_sizer->Add(wildcard_box_, wxSizerFlags().Border(wxLEFT));
-
-    tab1_sizer->Add(type_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
-
-    wxBoxSizer* source_dir_sizer = new wxBoxSizer(wxHORIZONTAL);
-    wxStaticText* source_dir_lable = new wxStaticText(tab1, wxID_STATIC, utilwx::field_label("source"));
-    source_dir_lable->SetMinSize(wxSize(FromDIP(60), source_dir_lable->GetMinSize().y));
-    source_dir_sizer->Add(source_dir_lable, 0, wxALIGN_CENTER_VERTICAL);
-
-    source_dir_box_ = new wxTextCtrl(tab1, ID_SOURCE_DIR_BOX);
-    source_dir_sizer->Add(source_dir_box_, 1);
-    wxButton* btn_pick_source_dir_text = new wxButton(tab1, ID_BTN_PICK_SOURCE_DIR, translation::translate("button_choose"));
-    source_dir_sizer->Add(btn_pick_source_dir_text, wxSizerFlags().Border(wxLEFT, 2));
-    wxButton* btn_ssh_source = new wxButton(tab1, ID_BTN_SSH_SOURCE, translation::translate("button_server"));
-    source_dir_sizer->Add(btn_ssh_source, wxSizerFlags().Border(wxLEFT, 2));
-    wxButton* btn_phone_source = new wxButton(tab1, ID_BTN_PHONE_SOURCE, translation::translate("button_phone"));  // [SyncItemDialog.md#phone-buttons]
-    source_dir_sizer->Add(btn_phone_source, wxSizerFlags().Border(wxLEFT, 2));
-    wxButton* btn_computer_source = new wxButton(tab1, ID_BTN_COMPUTER_SOURCE, translation::translate("button_computer"));  // [SyncItemDialog.md#computer-buttons]
-    source_dir_sizer->Add(btn_computer_source, wxSizerFlags().Border(wxLEFT, 2));
-
-    tab1_sizer->Add(source_dir_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
-
-    wxBoxSizer* target_dir_sizer = new wxBoxSizer(wxHORIZONTAL);
-    wxStaticText* target_dir_lable = new wxStaticText(tab1, wxID_STATIC, utilwx::field_label("target"));
-    target_dir_lable->SetMinSize(wxSize(FromDIP(60), target_dir_lable->GetMinSize().y));
-    target_dir_sizer->Add(target_dir_lable, 0, wxALIGN_CENTER_VERTICAL);
-
-    target_dir_box_ = new wxTextCtrl(tab1, ID_TARGET_DIR_BOX);
-    target_dir_sizer->Add(target_dir_box_, 1);
-
-    wxButton* btn_pick_target_dir_text = new wxButton(tab1, ID_BTN_PICK_TARGET_DIR, translation::translate("button_choose"));
-    target_dir_sizer->Add(btn_pick_target_dir_text, wxSizerFlags().Border(wxLEFT, 2));
-    wxButton* btn_ssh_target = new wxButton(tab1, ID_BTN_SSH_TARGET, translation::translate("button_server"));
-    target_dir_sizer->Add(btn_ssh_target, wxSizerFlags().Border(wxLEFT, 2));
-    wxButton* btn_phone_target = new wxButton(tab1, ID_BTN_PHONE_TARGET, translation::translate("button_phone"));
-    target_dir_sizer->Add(btn_phone_target, wxSizerFlags().Border(wxLEFT, 2));
-    wxButton* btn_computer_target = new wxButton(tab1, ID_BTN_COMPUTER_TARGET, translation::translate("button_computer"));
-    target_dir_sizer->Add(btn_computer_target, wxSizerFlags().Border(wxLEFT, 2));
-    wxButton* btn_cloud_target = new wxButton(tab1, ID_BTN_CLOUD_TARGET, translation::translate("button_cloud"));  // [SyncItemDialog.md#cloud-button]
-    target_dir_sizer->Add(btn_cloud_target, wxSizerFlags().Border(wxLEFT, 2));
-
-    tab1_sizer->Add(target_dir_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
-
-    tab1->SetSizer(tab1_sizer);
-    notebook->AddPage(tab1, translation::translate("tab_general"));
-
-    notebook->AddPage(create_options_page(notebook), translation::translate("tab_options"));
-
-    wxPanel* tab3 = new wxPanel(notebook);
-    wxBoxSizer* tab3_sizer = new wxBoxSizer(wxVERTICAL);
-    tab3_sizer->Add(new wxStaticText(tab3, wxID_STATIC, translation::translate("exclusions_hint")), 0, wxALL, 5);
-    exclusions_box_ = new wxTextCtrl(tab3, ID_EXCLUSIONS_BOX, wxEmptyString,
-        wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE);
-    tab3_sizer->Add(exclusions_box_, 1, wxEXPAND | wxALL, 5);
-    wxBoxSizer* max_file_sizer = new wxBoxSizer(wxHORIZONTAL);  // [SyncItemDialog.md#size-filter]
-    max_file_sizer->Add(new wxStaticText(tab3, wxID_STATIC, translation::translate("max_file_mb")), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 5);
-    max_file_mb_spin_ = new wxSpinCtrl(tab3, ID_MAX_FILE_MB_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_FILE_MB_LIMIT, 0);
-    max_file_sizer->Add(max_file_mb_spin_);
-    tab3_sizer->Add(max_file_sizer, 0, wxALL, 5);
-    tab3->SetSizer(tab3_sizer);
-    notebook->AddPage(tab3, translation::translate("tab_exclusions"));
-    notebook->AddPage(create_schedule_page(notebook), translation::translate("tab_schedule"));
-
-    main_sizer->Add(notebook, 1, wxEXPAND | wxALL, 5);
-
-    wxSizer* button_sizer = CreateButtonSizer(wxOK | wxCANCEL);
-    main_sizer->Add(button_sizer, 0, wxALIGN_RIGHT | wxBOTTOM | wxRIGHT, 5);
-
-    btn_pick_source_dir_text->Bind(wxEVT_BUTTON, &SyncItemDialog::on_pick_source_dir_text, this);
-    btn_pick_target_dir_text->Bind(wxEVT_BUTTON, &SyncItemDialog::on_pick_target_dir_text, this);
-    btn_ssh_source->Bind(wxEVT_BUTTON, &SyncItemDialog::on_ssh_source, this);
-    btn_ssh_target->Bind(wxEVT_BUTTON, &SyncItemDialog::on_ssh_target, this);
-    btn_phone_source->Bind(wxEVT_BUTTON, &SyncItemDialog::on_phone_source, this);
-    btn_phone_target->Bind(wxEVT_BUTTON, &SyncItemDialog::on_phone_target, this);
-    btn_computer_source->Bind(wxEVT_BUTTON, &SyncItemDialog::on_computer_source, this);
-    btn_computer_target->Bind(wxEVT_BUTTON, &SyncItemDialog::on_computer_target, this);
-    btn_cloud_target->Bind(wxEVT_BUTTON, &SyncItemDialog::on_cloud_target, this);
-
+    main_sizer->Add(notebook_, 1, wxEXPAND | wxALL, FromDIP(5));
+    main_sizer->Add(CreateButtonSizer(wxOK | wxCANCEL), 0, wxALIGN_RIGHT | wxALL, FromDIP(PAGE_MARGIN));
     SetSizer(main_sizer);
     SetMinSize(FromDIP(wxSize(300, 100)));
     Fit();
@@ -188,19 +89,181 @@ SyncItemDialog::SyncItemDialog(SyncItem* sync_item, wxWindow* parent, wxWindowID
     event_bindings();
 }
 
+void SyncItemDialog::set_padded_sizer(wxPanel* page, wxSizer* content)
+{
+    wxBoxSizer* padded = new wxBoxSizer(wxVERTICAL);
+    padded->Add(content, 1, wxEXPAND | wxALL, FromDIP(PAGE_MARGIN));
+    page->SetSizer(padded);
+}
+
+void SyncItemDialog::layout_pages()
+{
+    for (size_t page = 0; page < notebook_->GetPageCount(); ++page)
+        notebook_->GetPage(page)->Layout();
+}
+
+void SyncItemDialog::add_field_label(wxWindow* page, wxSizer* fields, const char* msgid)
+{
+    fields->Add(new wxStaticText(page, wxID_STATIC, utilwx::field_label(msgid)), 0, wxALIGN_CENTER_VERTICAL);
+}
+
+wxCheckBox* SyncItemDialog::add_check(wxWindow* parent, wxSizer* sizer, wxWindowID id, const char* msgid)
+{
+    wxCheckBox* check = new wxCheckBox(parent, id, translation::translate(msgid));
+    sizer->Add(check, 0, wxBOTTOM, FromDIP(ROW_GAP));
+    return check;
+}
+
+wxStaticText* SyncItemDialog::add_hint(wxWindow* parent, wxSizer* sizer, wxWindowID id, const wxString& text)  // [SyncItemDialog.md#two-way-hint]
+{
+    wxStaticText* hint = new wxStaticText(parent, id, text);
+    hint->Wrap(FromDIP(HINT_WRAP_WIDTH));
+    sizer->Add(hint, 0, wxBOTTOM, FromDIP(ROW_GAP));
+    return hint;
+}
+
+wxSizer* SyncItemDialog::add_indented(wxSizer* sizer)
+{
+    wxBoxSizer* indented = new wxBoxSizer(wxVERTICAL);
+    sizer->Add(indented, 0, wxLEFT, FromDIP(OPTION_INDENT));
+    return indented;
+}
+
+void SyncItemDialog::add_place_button(wxWindow* page, wxSizer* row, wxWindowID id, const char* msgid, ButtonHandler handler)
+{
+    wxButton* button = new wxButton(page, id, translation::translate(msgid));
+    row->Add(button, 0, wxLEFT, FromDIP(ROW_GAP));
+    button->Bind(wxEVT_BUTTON, handler, this);
+}
+
+void SyncItemDialog::add_name_row(wxPanel* page, wxSizer* fields)
+{
+    add_field_label(page, fields, "name");
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    name_box_ = new wxTextCtrl(page, ID_NAME_BOX);
+    row->Add(name_box_, 1, wxALIGN_CENTER_VERTICAL);
+    enabled_check_ = new wxCheckBox(page, ID_ENABLED_CHECK, translation::translate("option_enabled"));
+    row->Add(enabled_check_, 0, wxLEFT | wxALIGN_CENTER_VERTICAL, FromDIP(2 * FIELD_GAP));
+    fields->Add(row, 1, wxEXPAND);
+}
+
+void SyncItemDialog::add_type_row(wxPanel* page, wxSizer* fields)
+{
+    add_field_label(page, fields, "type");
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    wxArrayString types;
+    for (const SyncItemType type : {SyncItemType::File, SyncItemType::Dir, SyncItemType::Tree})
+        types.push_back(sync_item_type_to_str(type));
+    type_choice_ = new wxChoice(page, ID_TYPE_CHOICE, wxDefaultPosition, wxDefaultSize, types);
+    row->Add(type_choice_, 1, wxALIGN_CENTER_VERTICAL);
+    row->Add(new wxStaticText(page, wxID_STATIC, utilwx::field_label("wildcard")), 0, wxLEFT | wxALIGN_CENTER_VERTICAL, FromDIP(2 * FIELD_GAP));
+    wildcard_box_ = new wxTextCtrl(page, ID_WILDCARD_BOX);
+    row->Add(wildcard_box_, 0, wxLEFT | wxALIGN_CENTER_VERTICAL, FromDIP(FIELD_GAP));
+    fields->Add(row, 1, wxEXPAND);
+}
+
+void SyncItemDialog::add_source_row(wxPanel* page, wxSizer* fields)
+{
+    add_field_label(page, fields, "source");
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    source_dir_box_ = new wxTextCtrl(page, ID_SOURCE_DIR_BOX);
+    row->Add(source_dir_box_, 1, wxALIGN_CENTER_VERTICAL);
+    add_place_button(page, row, ID_BTN_PICK_SOURCE_DIR, "button_choose", &SyncItemDialog::on_pick_source_dir_text);
+    add_place_button(page, row, ID_BTN_SSH_SOURCE, "button_server", &SyncItemDialog::on_ssh_source);
+    add_place_button(page, row, ID_BTN_PHONE_SOURCE, "button_phone", &SyncItemDialog::on_phone_source);  // [SyncItemDialog.md#phone-buttons]
+    add_place_button(page, row, ID_BTN_COMPUTER_SOURCE, "button_computer", &SyncItemDialog::on_computer_source);  // [SyncItemDialog.md#computer-buttons]
+    fields->Add(row, 1, wxEXPAND);
+}
+
+void SyncItemDialog::add_target_row(wxPanel* page, wxSizer* fields)
+{
+    add_field_label(page, fields, "target");
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    target_dir_box_ = new wxTextCtrl(page, ID_TARGET_DIR_BOX);
+    row->Add(target_dir_box_, 1, wxALIGN_CENTER_VERTICAL);
+    add_place_button(page, row, ID_BTN_PICK_TARGET_DIR, "button_choose", &SyncItemDialog::on_pick_target_dir_text);
+    add_place_button(page, row, ID_BTN_SSH_TARGET, "button_server", &SyncItemDialog::on_ssh_target);
+    add_place_button(page, row, ID_BTN_PHONE_TARGET, "button_phone", &SyncItemDialog::on_phone_target);
+    add_place_button(page, row, ID_BTN_COMPUTER_TARGET, "button_computer", &SyncItemDialog::on_computer_target);
+    add_place_button(page, row, ID_BTN_CLOUD_TARGET, "button_cloud", &SyncItemDialog::on_cloud_target);  // [SyncItemDialog.md#cloud-button]
+    fields->Add(row, 1, wxEXPAND);
+}
+
+wxRadioButton* SyncItemDialog::add_mode_radio(wxWindow* box, wxSizer* sizer, wxWindowID id, const char* msgid, long style)
+{
+    wxRadioButton* radio = new wxRadioButton(box, id, translation::translate(msgid), wxDefaultPosition, wxDefaultSize, style);
+    sizer->Add(radio, 0, wxBOTTOM, FromDIP(ROW_GAP));
+    return radio;
+}
+
+wxSizer* SyncItemDialog::create_mode_box(wxPanel* page)  // [SyncItemDialog.md#mode]
+{
+    wxStaticBoxSizer* frame = new wxStaticBoxSizer(wxVERTICAL, page, translation::translate("sync_mode_label"));
+    wxStaticBox* box = frame->GetStaticBox();
+    wxBoxSizer* modes = new wxBoxSizer(wxVERTICAL);
+    mode_backup_radio_ = add_mode_radio(box, modes, ID_MODE_BACKUP_RADIO, "mode_backup", wxRB_GROUP);
+    mode_two_way_radio_ = add_mode_radio(box, modes, ID_MODE_TWO_WAY_RADIO, "mode_two_way");
+    mode_move_radio_ = add_mode_radio(box, modes, ID_MODE_MOVE_RADIO, "mode_move");
+    mode_lock_hint_ = add_hint(box, modes, ID_MODE_LOCK_HINT, wxEmptyString);  // [SyncItemDialog.md#mode-locks]
+    mode_lock_hint_->Hide();
+    modes->AddSpacer(FromDIP(ROW_GAP));
+    wxSizer* mode_options = add_indented(modes);
+    delete_in_target_check_ = add_check(box, mode_options, ID_DELETE_IN_TARGET_CHECK, "option_delete_in_target");
+    copy_when_target_newer_check_ = add_check(box, mode_options, ID_CPY_WHEN_TARGET_NEWER_CHECK, "option_copy_when_target_newer");
+    track_moves_check_ = add_check(box, mode_options, ID_TRACK_MOVES_CHECK, "option_track_moves");
+    conflict_copies_check_ = add_check(box, mode_options, ID_CONFLICT_COPIES_CHECK, "option_conflict_copies");
+    two_way_hint_ = add_hint(box, mode_options, ID_TWO_WAY_HINT, translation::translate("two_way_hint"));
+    frame->Add(modes, 0, wxEXPAND | wxALL, FromDIP(ROW_GAP));
+    return frame;
+}
+
+wxPanel* SyncItemDialog::create_general_page(wxNotebook* notebook)  // [SyncItemDialog.md#pages]
+{
+    wxPanel* page = new wxPanel(notebook);
+    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+    wxFlexGridSizer* fields = new wxFlexGridSizer(2, FromDIP(wxSize(FIELD_GAP, ROW_GAP)));  // [SyncItemDialog.md#label-column]
+    fields->AddGrowableCol(1);
+    add_name_row(page, fields);
+    add_type_row(page, fields);
+    add_source_row(page, fields);
+    add_target_row(page, fields);
+    sizer->Add(fields, 0, wxEXPAND | wxBOTTOM, FromDIP(PAGE_MARGIN));
+    sizer->Add(create_mode_box(page), 0, wxEXPAND);
+    sizer->SetMinSize(FromDIP(wxSize(MIN_PAGE_WIDTH, 0)));
+    set_padded_sizer(page, sizer);
+    return page;
+}
+
 void SyncItemDialog::add_symlink_choice(wxPanel* page, wxSizer* sizer)  // [SyncItemDialog.md#symlink-mode]
 {
     wxArrayString modes;
     for (const SymlinkMode mode : {SymlinkMode::FileContent, SymlinkMode::AsLink, SymlinkMode::Follow})
         modes.push_back(symlink_mode_to_str(mode));
     wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
-    row->Add(new wxStaticText(page, wxID_STATIC, translation::translate("symlink_mode_label") + L":"), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 5);
+    row->Add(new wxStaticText(page, wxID_STATIC, translation::translate("symlink_mode_label") + L":"), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, FromDIP(FIELD_GAP));
     symlink_mode_choice_ = new wxChoice(page, ID_SYMLINK_MODE_CHOICE, wxDefaultPosition, wxDefaultSize, modes);
-    row->Add(symlink_mode_choice_, 1);
-    sizer->Add(row, 0, wxEXPAND | wxBOTTOM, 5);
-    symlink_hint_ = new wxStaticText(page, ID_SYMLINK_HINT, wxEmptyString);
+    row->Add(symlink_mode_choice_);
+    sizer->Add(row, 0, wxBOTTOM, FromDIP(ROW_GAP));
+    symlink_hint_ = add_hint(page, sizer, ID_SYMLINK_HINT, wxEmptyString);
     symlink_hint_->Hide();
-    sizer->Add(symlink_hint_, 0, wxBOTTOM, 5);
+}
+
+wxPanel* SyncItemDialog::create_selection_page(wxNotebook* notebook)  // [SyncItemDialog.md#pages]
+{
+    wxPanel* page = new wxPanel(notebook);
+    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+    sizer->Add(new wxStaticText(page, wxID_STATIC, translation::translate("exclusions_hint")), 0, wxBOTTOM, FromDIP(ROW_GAP));
+    exclusions_box_ = new wxTextCtrl(page, ID_EXCLUSIONS_BOX, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE);
+    sizer->Add(exclusions_box_, 1, wxEXPAND | wxBOTTOM, FromDIP(PAGE_MARGIN));
+    wxBoxSizer* max_file_sizer = new wxBoxSizer(wxHORIZONTAL);  // [SyncItemDialog.md#size-filter]
+    max_file_sizer->Add(new wxStaticText(page, wxID_STATIC, translation::translate("max_file_mb")), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, FromDIP(FIELD_GAP));
+    max_file_mb_spin_ = new wxSpinCtrl(page, ID_MAX_FILE_MB_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_FILE_MB_LIMIT, 0);
+    max_file_sizer->Add(max_file_mb_spin_);
+    sizer->Add(max_file_sizer, 0, wxBOTTOM, FromDIP(ROW_GAP));
+    sync_empty_files_check_ = add_check(page, sizer, ID_SYNC_EMPTY_FILES_CHECK, "option_sync_empty_files");
+    add_symlink_choice(page, sizer);
+    set_padded_sizer(page, sizer);
+    return page;
 }
 
 SymlinkMode SyncItemDialog::chosen_symlink_mode() const
@@ -213,15 +276,27 @@ void SyncItemDialog::choose_symlink_mode(SymlinkMode mode)
     symlink_mode_choice_->SetStringSelection(symlink_mode_to_str(mode));
 }
 
+void SyncItemDialog::offer_follow(bool offered)  // [SyncItemDialog.md#symlink-mode]
+{
+    const wxString follow = symlink_mode_to_str(SymlinkMode::Follow);
+    const int entry = symlink_mode_choice_->FindString(follow);
+    if (offered && entry == wxNOT_FOUND)
+        symlink_mode_choice_->Append(follow);
+    if (offered || entry == wxNOT_FOUND)
+        return;
+    if (chosen_symlink_mode() == SymlinkMode::Follow)
+        choose_symlink_mode(SymlinkMode::FileContent);
+    symlink_mode_choice_->Delete(entry);
+}
+
 void SyncItemDialog::update_symlink_lock()  // [SyncItemDialog.md#symlink-mode]
 {
     const bool file_item = act_sync_item_type(type_choice_) == SyncItemType::File;
+    offer_follow(mode_backup_radio_->GetValue());
     if (file_item)
         choose_symlink_mode(SymlinkMode::FileContent);
     symlink_mode_choice_->Enable(!file_item);
     const SymlinkMode mode = chosen_symlink_mode();
-    if (mode == SymlinkMode::Follow)
-        del_source_after_check_->SetValue(false);
     const wxString hint = mode == SymlinkMode::FileContent ? wxString() : wxString(translation::translate(mode == SymlinkMode::AsLink ? "symlink_hint_as_link" : "symlink_hint_follow"));
     if (symlink_hint_->GetLabel() == hint)
         return;
@@ -235,11 +310,27 @@ void SyncItemDialog::add_generations_limit(wxPanel* page, wxSizer* sizer)  // [S
 {
     wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
     max_generations_label_ = new wxStaticText(page, wxID_STATIC, translation::translate("max_generations"));
-    row->Add(max_generations_label_, 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 5);
+    row->Add(max_generations_label_, 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, FromDIP(FIELD_GAP));
     max_generations_spin_ = new wxSpinCtrl(page, ID_MAX_GENERATIONS_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_GENERATIONS_LIMIT, 0);
     row->Add(max_generations_spin_);
-    sizer->Add(row, 0, wxLEFT, FromDIP(OPTION_INDENT));
-    sizer->AddSpacer(5);
+    sizer->Add(row, 0, wxBOTTOM, FromDIP(PAGE_MARGIN));
+}
+
+wxPanel* SyncItemDialog::create_protection_page(wxNotebook* notebook)  // [SyncItemDialog.md#pages]
+{
+    wxPanel* page = new wxPanel(notebook);
+    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+    father_son_principle_check_ = add_check(page, sizer, ID_FATHER_SON_PRINCIPLE_CHECK, "option_father_son_principle");
+    add_generations_limit(page, add_indented(sizer));
+    encrypt_target_check_ = add_check(page, sizer, ID_ENCRYPT_TARGET_CHECK, "option_encrypt_target");
+    wxSizer* encrypt_hints = add_indented(sizer);
+    encrypt_hint_ = add_hint(page, encrypt_hints, ID_ENCRYPT_HINT, translation::translate("encrypt_target_hint"));  // [SyncItemDialog.md#encrypt-target]
+    encrypt_lock_hint_ = add_hint(page, encrypt_hints, ID_ENCRYPT_LOCK_HINT, translation::translate("encrypt_locked_by_two_way"));  // [SyncItemDialog.md#mode-locks]
+    encrypt_lock_hint_->Hide();
+    sizer->AddSpacer(FromDIP(ROW_GAP));
+    backup_proof_check_ = add_check(page, sizer, ID_BACKUP_PROOF_CHECK, "option_backup_proof");
+    set_padded_sizer(page, sizer);
+    return page;
 }
 
 wxSpinCtrl* SyncItemDialog::add_time_spin(wxPanel* page, wxSizer* row, wxWindowID id, int maximum)
@@ -261,7 +352,7 @@ void SyncItemDialog::add_schedule_times(wxPanel* page, wxSizer* sizer)  // [Sync
     schedule_until_hour_ = add_time_spin(page, row, ID_SCHEDULE_UNTIL_HOUR, LAST_HOUR);
     label(":");
     schedule_until_minute_ = add_time_spin(page, row, ID_SCHEDULE_UNTIL_MINUTE, LAST_MINUTE);
-    sizer->Add(row, 0, wxLEFT | wxBOTTOM, FromDIP(OPTION_INDENT));
+    sizer->Add(row, 0, wxBOTTOM, FromDIP(PAGE_MARGIN));
 }
 
 void SyncItemDialog::add_schedule_days(wxPanel* page, wxSizer* sizer)  // [SyncItemDialog.md#schedule]
@@ -270,24 +361,36 @@ void SyncItemDialog::add_schedule_days(wxPanel* page, wxSizer* sizer)  // [SyncI
     wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
     for (int day = 0; day < Schedule::DAYS_PER_WEEK; ++day) {
         schedule_day_checks_[day] = new wxCheckBox(page, ID_SCHEDULE_DAY_FIRST + day, translation::translate(DAY_IDS[day]));
-        row->Add(schedule_day_checks_[day], 0, wxRIGHT, FromDIP(8));
+        row->Add(schedule_day_checks_[day], 0, wxRIGHT, FromDIP(FIELD_GAP));
     }
-    sizer->Add(row, 0, wxLEFT | wxBOTTOM, FromDIP(OPTION_INDENT));
+    sizer->Add(row, 0, wxBOTTOM, FromDIP(PAGE_MARGIN));
+}
+
+void SyncItemDialog::add_pause_row(wxPanel* page, wxSizer* sizer)  // [SyncItemDialog.md#pause]
+{
+    wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
+    row->Add(new wxStaticText(page, wxID_STATIC, translation::translate("pause_seconds")), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, FromDIP(FIELD_GAP));
+    sync_cycle_spin_ = new wxSpinCtrl(page, ID_SYNC_CYCLE_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 1, 60, 1);
+    row->Add(sync_cycle_spin_);
+    row->Add(new wxStaticText(page, wxID_STATIC, translation::translate("unit_seconds")), 0, wxLEFT | wxALIGN_CENTER_VERTICAL, FromDIP(FIELD_GAP));
+    sizer->Add(row, 0, wxBOTTOM, FromDIP(ROW_GAP));
 }
 
 wxPanel* SyncItemDialog::create_schedule_page(wxNotebook* notebook)  // [SyncItemDialog.md#schedule]
 {
     wxPanel* page = new wxPanel(notebook);
     wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
-    schedule_limited_check_ = new wxCheckBox(page, ID_SCHEDULE_LIMITED_CHECK, translation::translate("schedule_limited"));
-    sizer->Add(schedule_limited_check_, 0, wxALL, FromDIP(10));
-    add_schedule_times(page, sizer);
-    add_schedule_days(page, sizer);
-    wxStaticText* hint = new wxStaticText(page, wxID_STATIC, translation::translate("schedule_hint"));
-    hint->Wrap(FromDIP(SCHEDULE_HINT_WRAP_WIDTH));
-    sizer->Add(hint, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(OPTION_INDENT));
+    watch_changes_check_ = add_check(page, sizer, ID_WATCH_CHANGES_CHECK, "option_watch_changes");
+    add_pause_row(page, sizer);
+    warn_if_unreachable_check_ = add_check(page, sizer, ID_WARN_IF_UNREACHABLE_CHECK, "option_warn_if_unreachable");
+    sizer->AddSpacer(FromDIP(PAGE_MARGIN));
+    schedule_limited_check_ = add_check(page, sizer, ID_SCHEDULE_LIMITED_CHECK, "schedule_limited");
+    wxSizer* window = add_indented(sizer);
+    add_schedule_times(page, window);
+    add_schedule_days(page, window);
+    add_hint(page, window, wxID_STATIC, translation::translate("schedule_hint"));
     schedule_limited_check_->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { enable_schedule(); });
-    page->SetSizer(sizer);
+    set_padded_sizer(page, sizer);
     return page;
 }
 
@@ -321,56 +424,29 @@ void SyncItemDialog::read_schedule()
         schedule_.on(day, schedule_day_checks_[day]->GetValue());
 }
 
-wxPanel* SyncItemDialog::create_options_page(wxNotebook* notebook)  // [SyncItemDialog.md#options-grouped]
+void SyncItemDialog::add_compare_criteria(wxPanel* page, wxSizer* sizer)  // [SyncItemDialog.md#options-grouped]
 {
-    wxPanel* page = new wxPanel(notebook);
-    wxBoxSizer* page_sizer = new wxBoxSizer(wxHORIZONTAL);
-    wxBoxSizer* behaviour_sizer = new wxBoxSizer(wxVERTICAL);
-    const auto add_option = [&](wxCheckBox*& check, wxWindowID id, const char* msgid) {
-        check = new wxCheckBox(page, id, translation::translate(msgid));
-        behaviour_sizer->Add(check, 0, wxBOTTOM, 5);
-    };
-    add_option(enabled_check_, ID_ENABLED_CHECK, "option_enabled");
-    add_option(del_source_after_check_, ID_DEL_SOURCE_AFTER_CHECK, "option_delete_source_after_copy");
-    add_option(two_way_sync_check_, ID_TWO_WAY_SYNC_CHECK, "option_two_way_sync");
-    add_option(copy_when_target_newer_check_, ID_CPY_WHEN_TARGET_NEWER_CHECK, "option_copy_when_target_newer");
-    add_option(father_son_principle_check_, ID_FATHER_SON_PRINCIPLE_CHECK, "option_father_son_principle");
-    add_generations_limit(page, behaviour_sizer);
-    add_option(delete_in_target_check_, ID_DELETE_IN_TARGET_CHECK, "option_delete_in_target");
-    add_option(encrypt_target_check_, ID_ENCRYPT_TARGET_CHECK, "option_encrypt_target");
-    encrypt_hint_ = new wxStaticText(page, ID_ENCRYPT_HINT, translation::translate("encrypt_target_hint"));  // [SyncItemDialog.md#encrypt-target]
-    encrypt_hint_->Wrap(FromDIP(HINT_WRAP_WIDTH));
-    behaviour_sizer->Add(encrypt_hint_, 0, wxLEFT | wxBOTTOM, FromDIP(OPTION_INDENT));
-    add_option(backup_proof_check_, ID_BACKUP_PROOF_CHECK, "option_backup_proof");
-    add_option(sync_empty_files_check_, ID_SYNC_EMPTY_FILES_CHECK, "option_sync_empty_files");
-    add_option(warn_if_unreachable_check_, ID_WARN_IF_UNREACHABLE_CHECK, "option_warn_if_unreachable");
-    add_option(track_moves_check_, ID_TRACK_MOVES_CHECK, "option_track_moves");
-    add_option(conflict_copies_check_, ID_CONFLICT_COPIES_CHECK, "option_conflict_copies");
-    add_option(watch_changes_check_, ID_WATCH_CHANGES_CHECK, "option_watch_changes");
-    two_way_hint_ = new wxStaticText(page, ID_TWO_WAY_HINT, translation::translate("two_way_hint"));  // [SyncItemDialog.md#two-way-hint]
-    two_way_hint_->Wrap(FromDIP(HINT_WRAP_WIDTH));
-    behaviour_sizer->Add(two_way_hint_, 0, wxBOTTOM, 5);
-    add_symlink_choice(page, behaviour_sizer);
-    wxBoxSizer* sync_cycle_sizer = new wxBoxSizer(wxHORIZONTAL);
-    sync_cycle_sizer->Add(new wxStaticText(page, wxID_STATIC, translation::translate("pause_seconds")), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 5);
-    sync_cycle_spin_ = new wxSpinCtrl(page, ID_SYNC_CYCLE_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 1, 60, 1);
-    sync_cycle_sizer->Add(sync_cycle_spin_);
-    behaviour_sizer->Add(sync_cycle_sizer, 0, wxTOP, 5);
-    page_sizer->Add(behaviour_sizer, 1, wxEXPAND | wxALL, 10);
-    wxStaticBoxSizer* compare_sizer = new wxStaticBoxSizer(wxVERTICAL, page, translation::translate("compare_by"));
-    wxStaticBox* box = compare_sizer->GetStaticBox();
-    compare_date_check_ = new wxCheckBox(box, ID_COMPARE_DATE_CHECK, translation::translate("compare_time"));
-    compare_size_check_ = new wxCheckBox(box, ID_COMPARE_SIZE_CHECK, translation::translate("size"));
-    compare_content_check_ = new wxCheckBox(box, ID_COMPARE_CONTENT_CHECK, translation::translate("compare_content"));
-    for (wxCheckBox* check : {compare_date_check_, compare_size_check_, compare_content_check_})
-        compare_sizer->Add(check, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
+    wxStaticBoxSizer* frame = new wxStaticBoxSizer(wxVERTICAL, page, translation::translate("compare_by"));
+    wxStaticBox* box = frame->GetStaticBox();
+    wxBoxSizer* criteria = new wxBoxSizer(wxVERTICAL);
+    compare_date_check_ = add_check(box, criteria, ID_COMPARE_DATE_CHECK, "compare_time");
     wxBoxSizer* tolerance_sizer = new wxBoxSizer(wxHORIZONTAL);  // [SyncItemDialog.md#tolerance-beside-time]
-    tolerance_sizer->Add(new wxStaticText(box, wxID_STATIC, translation::translate("time_tolerance_seconds")), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 5);
+    tolerance_sizer->Add(new wxStaticText(box, wxID_STATIC, translation::translate("time_tolerance_seconds")), 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, FromDIP(FIELD_GAP));
     time_tolerance_spin_ = new wxSpinCtrl(box, ID_TIME_TOLERANCE_SPIN, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, MAX_TIME_TOLERANCE_SECONDS, DEFAULT_TIME_TOLERANCE_SECONDS);
     tolerance_sizer->Add(time_tolerance_spin_);
-    compare_sizer->Add(tolerance_sizer, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
-    page_sizer->Add(compare_sizer, 0, wxTOP | wxRIGHT | wxBOTTOM, 10);
-    page->SetSizer(page_sizer);
+    add_indented(criteria)->Add(tolerance_sizer, 0, wxBOTTOM, FromDIP(ROW_GAP));
+    compare_size_check_ = add_check(box, criteria, ID_COMPARE_SIZE_CHECK, "size");
+    compare_content_check_ = add_check(box, criteria, ID_COMPARE_CONTENT_CHECK, "compare_content");
+    frame->Add(criteria, 0, wxALL, FromDIP(ROW_GAP));
+    sizer->Add(frame);
+}
+
+wxPanel* SyncItemDialog::create_advanced_page(wxNotebook* notebook)  // [SyncItemDialog.md#pages]
+{
+    wxPanel* page = new wxPanel(notebook);
+    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+    add_compare_criteria(page, sizer);
+    set_padded_sizer(page, sizer);
     return page;
 }
 
@@ -383,43 +459,70 @@ void lock(wxCheckBox* check, bool locked)  // [SyncItemDialog.md#option-locks]
 }
 }
 
+void SyncItemDialog::update_mode_lock()  // [SyncItemDialog.md#mode-locks]
+{
+    const bool follow = chosen_symlink_mode() == SymlinkMode::Follow;
+    const bool encrypt = encrypt_target_check_->GetValue();
+    mode_two_way_radio_->Enable(!follow && !encrypt);
+    mode_move_radio_->Enable(!follow);
+    const wxString hint = follow ? wxString(translation::translate("mode_locked_by_links")) : encrypt ? wxString(translation::translate("mode_locked_by_encryption")) : wxString();
+    if (mode_lock_hint_->GetLabel() == hint)
+        return;
+    mode_lock_hint_->SetLabel(hint);
+    mode_lock_hint_->Wrap(FromDIP(HINT_WRAP_WIDTH));
+}
+
+void SyncItemDialog::show_mode_options()  // [SyncItemDialog.md#mode]
+{
+    const bool backup = mode_backup_radio_->GetValue();
+    const bool two_way = mode_two_way_radio_->GetValue();
+    const bool encrypt = encrypt_target_check_->GetValue();
+    bool changed = false;
+    changed |= delete_in_target_check_->Show(backup || two_way);
+    for (wxWindow* option : std::initializer_list<wxWindow*>{copy_when_target_newer_check_, track_moves_check_})
+        changed |= option->Show(backup);
+    for (wxWindow* option : std::initializer_list<wxWindow*>{conflict_copies_check_, two_way_hint_})
+        changed |= option->Show(two_way);
+    changed |= mode_lock_hint_->Show(!mode_lock_hint_->GetLabel().empty());
+    changed |= encrypt_hint_->Show(encrypt);
+    changed |= encrypt_lock_hint_->Show(two_way);
+    if (changed)
+        layout_pages();
+}
+
 void SyncItemDialog::update_option_locks()  // [SyncItemDialog.md#option-locks]
 {
-    update_symlink_lock();
-    const bool follow = chosen_symlink_mode() == SymlinkMode::Follow;  // [SyncItemDialog.md#symlink-mode]
-    const bool move = del_source_after_check_->GetValue();
     const bool encrypt = encrypt_target_check_->GetValue();  // [SyncItemDialog.md#encrypt-target]
-    lock(two_way_sync_check_, move || follow || encrypt);
-    lock(delete_in_target_check_, move || act_sync_item_type(type_choice_) == SyncItemType::File);
-    const bool two_way = two_way_sync_check_->GetValue();
-    lock(copy_when_target_newer_check_, two_way || !(compare_date_check_->GetValue() || compare_size_check_->GetValue()));
-    two_way_sync_check_->Enable(!move && !follow && !encrypt && !copy_when_target_newer_check_->GetValue());
+    if (encrypt && mode_two_way_radio_->GetValue())
+        mode_backup_radio_->SetValue(true);
+    update_symlink_lock();
+    update_mode_lock();
+    const bool backup = mode_backup_radio_->GetValue();
+    const bool two_way = mode_two_way_radio_->GetValue();
+    const bool file_item = act_sync_item_type(type_choice_) == SyncItemType::File;
+    lock(delete_in_target_check_, mode_move_radio_->GetValue() || file_item);
+    lock(copy_when_target_newer_check_, !backup || !(compare_date_check_->GetValue() || compare_size_check_->GetValue()));
     encrypt_target_check_->Enable(!two_way);
     lock(compare_content_check_, encrypt);
     for (wxCheckBox* criterion : {compare_date_check_, compare_size_check_}) {
         criterion->SetValue(encrypt || criterion->GetValue());
         criterion->Enable(!encrypt);
     }
-    del_source_after_check_->Enable(!two_way && !follow && !delete_in_target_check_->GetValue());
     time_tolerance_spin_->Enable(compare_date_check_->GetValue());
     max_generations_label_->Enable(father_son_principle_check_->GetValue());  // [SyncItemDialog.md#generations-limit]
     max_generations_spin_->Enable(father_son_principle_check_->GetValue());
-    if (two_way)  // [SyncItemDialog.md#track-moves-implied]
-        track_moves_check_->SetValue(true);
     if (encrypt)
         track_moves_check_->SetValue(false);
-    track_moves_check_->Enable(!two_way && !encrypt && act_sync_item_type(type_choice_) != SyncItemType::File);
-    conflict_copies_check_->Enable(two_way);  // [SyncItemDialog.md#conflict-copies-two-way-only]
-    const bool hint_changed = encrypt_hint_->Show(encrypt);
-    if (two_way_hint_->Show(two_way) || hint_changed)  // [SyncItemDialog.md#two-way-hint]
-        two_way_hint_->GetParent()->Layout();
+    track_moves_check_->Enable(!encrypt && !file_item);
+    show_mode_options();
 }
 
 void SyncItemDialog::event_bindings()
 {
-    for (wxCheckBox* check : {del_source_after_check_, two_way_sync_check_, copy_when_target_newer_check_, delete_in_target_check_, father_son_principle_check_,
-                              compare_date_check_, compare_size_check_, compare_content_check_})
+    for (wxCheckBox* check : {copy_when_target_newer_check_, delete_in_target_check_, father_son_principle_check_, compare_date_check_, compare_size_check_, compare_content_check_})
         check->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { update_option_locks(); });
+    for (wxRadioButton* mode : {mode_backup_radio_, mode_two_way_radio_, mode_move_radio_})
+        mode->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent&) { update_option_locks(); });
     encrypt_target_check_->Bind(wxEVT_CHECKBOX, &SyncItemDialog::on_encrypt_target, this);
     type_choice_->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { update_option_locks(); });
     symlink_mode_choice_->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { update_option_locks(); });
@@ -540,9 +643,10 @@ bool SyncItemDialog::TransferDataToWindow()
     if (selection != wxNOT_FOUND)
         type_choice_->SetSelection(selection);
     enabled_check_->SetValue(enabled_);
-    del_source_after_check_->SetValue(del_source_after_);
+    mode_backup_radio_->SetValue(!del_source_after_ && !two_way_sync_);  // [SyncItemDialog.md#mode]
+    mode_two_way_radio_->SetValue(two_way_sync_ && !del_source_after_);
+    mode_move_radio_->SetValue(del_source_after_);
     compare_date_check_->SetValue(compare_date_);
-    two_way_sync_check_->SetValue(two_way_sync_);
     compare_size_check_->SetValue(compare_size_);
     copy_when_target_newer_check_->SetValue(copy_when_target_newer_);
     compare_content_check_->SetValue(compare_content_);
@@ -583,9 +687,9 @@ bool SyncItemDialog::TransferDataFromWindow()
     else
         type_ = "";
     enabled_ = enabled_check_->GetValue();
-    del_source_after_ = del_source_after_check_->GetValue();
+    del_source_after_ = mode_move_radio_->GetValue();
     compare_date_ = compare_date_check_->GetValue();
-    two_way_sync_ = two_way_sync_check_->GetValue();
+    two_way_sync_ = mode_two_way_radio_->GetValue();
     compare_size_ = compare_size_check_->GetValue();
     copy_when_target_newer_ = copy_when_target_newer_check_->GetValue();
     compare_content_ = compare_content_check_->GetValue();
@@ -598,7 +702,7 @@ bool SyncItemDialog::TransferDataFromWindow()
     backup_proof_ = backup_proof_check_->GetValue();
     sync_empty_files_ = sync_empty_files_check_->GetValue();
     warn_if_unreachable_ = warn_if_unreachable_check_->GetValue();
-    track_moves_ = track_moves_check_->GetValue();
+    track_moves_ = two_way_sync_ || track_moves_check_->GetValue();  // [SyncItemDialog.md#track-moves-implied]
     conflict_copies_ = conflict_copies_check_->GetValue();
     watch_changes_ = watch_changes_check_->GetValue();
     symlink_mode_ = chosen_symlink_mode();

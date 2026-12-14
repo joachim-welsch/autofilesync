@@ -7,12 +7,48 @@
 <body>
 <h1>Options of a synchronisation</h1>
 
-<p>The <b>Options</b> tab in the dialog of a synchronisation sets what source
-and target are compared by and what happens in the special cases.</p>
+<p>The dialog of a synchronisation has five tabs, one for each question:</p>
+
+<ul>
+<li><b>General</b> – what, where to and how: name, type, source, target and the
+    <a href="#mode">synchronisation mode</a> with its options. Filling in this
+    tab alone gives you a working synchronisation.</li>
+<li><b>Selection</b> – which files: exclusions, size limit, empty files and
+    symbolic links.</li>
+<li><b>Protection</b> – how safely it is kept in the target: older versions,
+    encryption and backup proof.</li>
+<li><b>Schedule</b> – when to synchronise: at once on changes, the pause
+    between two runs, the warning about an unreachable location and the
+    <a href="#schedule">schedule</a>.</li>
+<li><b>Advanced</b> – how a difference is recognised: the file comparison.</li>
+</ul>
+
+<h2><a name="mode"></a>Synchronisation mode</h2>
+
+<p>On the <b>General</b> tab you choose one of three modes. Below them only the
+options that exist for the chosen mode are shown.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="30%">Mode</th><th align="left">Effect</th></tr>
+<tr><td valign="top"><b>Back up</b></td>
+    <td>The source is copied into the target and stays unchanged. Options:
+        <b>Also delete deleted files in the target</b>, <b>Copy even if the
+        target file is newer</b>, <b>Recognise renames and moves</b>.</td></tr>
+<tr><td valign="top"><b>Reconcile in both directions (two-way synchronisation)</b></td>
+    <td>Changes are carried over in both directions. Options:
+        <b>Also delete deleted files in the target</b>, <b>Keep both versions on
+        a conflict</b>. Cannot be chosen while the target is encrypted or
+        symbolic links are followed; the dialog then states the reason below the
+        three modes.</td></tr>
+<tr><td valign="top"><b>Move</b></td>
+    <td>The files are copied into the target and then deleted in the source.
+        No further options. Cannot be chosen while symbolic links are
+        followed.</td></tr>
+</table>
 
 <h2>Compare files by</h2>
 
-<p>These three ticks decide how AutoFileSync recognises a difference. They can
+<p>These three ticks on the <b>Advanced</b> tab decide how AutoFileSync recognises a difference. They can
 be combined.</p>
 
 <table border="1" cellpadding="5" cellspacing="0">
@@ -67,29 +103,28 @@ succession, it is best to also switch on <b>Size</b>, or to set the tolerance to
 <table border="1" cellpadding="5" cellspacing="0">
 <tr><th align="left" width="30%">Option</th><th align="left">Effect</th></tr>
 
-<tr><td valign="top"><b>Delete the source after copying</b></td>
+<tr><td valign="top"><b>Mode "Move"</b> (delete the source after copying)</td>
     <td>After a successful copy the <i>source file</i> is removed – into the
         recycle bin or permanently, depending on the
         <a href="settings.html">delete mode</a>. This turns a synchronisation
-        into a move. For sources reached over SSH the option has no
-        effect. Together with this option, <b>Two-way synchronisation</b> and <b>Also delete deleted files in the target</b> are disabled: the one would copy the moved files back, the other would delete them in the target again.</td></tr>
+        into a move. For sources reached over SSH the mode has no
+        effect. <b>Also delete deleted files in the target</b> does not exist for this mode: the option would delete the moved files in the target again.</td></tr>
 
-<tr><td valign="top"><b>Two-way synchronisation</b></td>
+<tr><td valign="top"><b>Mode "Reconcile in both directions"</b> (two-way synchronisation)</td>
     <td>The opposite direction counts as well: what exists only in the target is
         copied back into the source, and deletions, edits and renames are carried
         over in both directions; see <a href="#twoway">Two-way synchronisation in
         detail</a>. Together with <b>Also delete deleted files in the target</b>,
-        deleting wins. The option excludes <b>Delete the source after copying</b>
-        and <b>Copy even if the target file is newer</b>; whichever is set first
-        disables the other.</td></tr>
+        deleting wins. <b>Copy even if the target file is newer</b> does not
+        exist for this mode.</td></tr>
 
 <tr><td valign="top"><b>Copy even if the target file is newer</b></td>
     <td>Normally AutoFileSync does not overwrite a target file that is newer
-        than the source. With this option it does. With two-way synchronisation
-        switched on the option is disabled, because it makes no sense
-        there. It is also disabled while neither <b>Time</b> nor <b>Size</b> is compared, because only those criteria can find a target newer than the source.</td></tr>
+        than the source. With this option it does. The option exists only
+        for the mode <b>Back up</b>, because it makes no sense when reconciling
+        in both directions. It is disabled while neither <b>Time</b> nor <b>Size</b> is compared, because only those criteria can find a target newer than the source.</td></tr>
 
-<tr><td valign="top"><b>Generation principle</b></td>
+<tr><td valign="top"><b>Keep older versions (generation principle)</b></td>
     <td>Before an existing target file is overwritten, AutoFileSync renames it:
         <tt>report.doc</tt> becomes <tt>report.doc.bak.1</tt>, the next time
         <tt>.bak.2</tt> and so on. Older versions are kept this way. Note that
@@ -112,9 +147,9 @@ succession, it is best to also switch on <b>Size</b>, or to set the tolerance to
 <tr><td valign="top"><b>Also delete deleted files in the target</b></td>
     <td>A file that exists only in the target any more is deleted there – the
         target becomes a mirror of the source. Details and limits are in the
-        <a href="#deleteintarget">section below</a>. For the type File and together with <b>Delete the source after copying</b> the option is disabled.</td></tr>
+        <a href="#deleteintarget">section below</a>. For the type File the option is disabled; for the mode <b>Move</b> it does not exist.</td></tr>
 
-<tr><td valign="top"><b>Backup proof</b></td>
+<tr><td valign="top"><b>Write a backup proof</b></td>
     <td>Every run that copied something or ran into an error writes an entry
         into a proof file; see <a href="backupproof.html">Backup
         proof</a>.</td></tr>
@@ -128,7 +163,7 @@ succession, it is best to also switch on <b>Size</b>, or to set the tolerance to
         file is not, the synchronisation then replaces the target's content with
         the empty file.</td></tr>
 
-<tr><td valign="top"><b>Warn if the drive or SSH connection is missing</b></td>
+<tr><td valign="top"><b>Warn if the source or target cannot be reached</b></td>
     <td>When the source or the target cannot be reached – an unplugged drive, a
         share that is not connected, an SSH server that does not answer – the
         synchronisation is skipped; nothing is copied and nothing is deleted.
@@ -143,21 +178,22 @@ succession, it is best to also switch on <b>Size</b>, or to set the tolerance to
         this AutoFileSync keeps a <a href="#twoway">sync state</a> for this
         synchronisation too. The option only takes effect together with <b>Also
         delete deleted files in the target</b>, because the rename removes the
-        old name in the target. With two-way synchronisation the recognition is
-        always on; a file item has nothing to rename.</td></tr>
+        old name in the target. The option exists for the mode <b>Back up</b>;
+        when reconciling in both directions the recognition is always on; a file item has nothing to rename.</td></tr>
 
 <tr><td valign="top"><b>Keep both versions on a conflict</b></td>
     <td>If a file was changed on both sides since the last synchronisation, the
         version written last wins and the other one survives next to it as a
         conflict copy; see <a href="#twoway">Two-way synchronisation in detail</a>.
         Default: on. Switched off, the run reports the conflict as an error and
-        leaves both sides as they are. Only available with two-way synchronisation.</td></tr>
+        leaves both sides as they are. The option exists only when reconciling
+        in both directions.</td></tr>
 
 <tr><td valign="top"><b>Pick up changes at once</b></td>
     <td>In a continuous run and in the background service AutoFileSync watches the
         local directories of this synchronisation and starts a pass as soon as
         something changed there and the change has been quiet for two seconds,
-        instead of waiting for the next tick. The <b>pause in seconds</b> no longer
+        instead of waiting for the next tick. The <b>Pause between two runs</b> no longer
         matters for a watched synchronisation. Without a change a full pass still runs
         every ten minutes as a safety net, since not every change is reported: a
         network drive reports none, and a directory over SSH cannot be watched -
@@ -165,7 +201,7 @@ succession, it is best to also switch on <b>Size</b>, or to set the tolerance to
         existing ones keep their tick until you set the option. The log names what
         is watched when the run starts.</td></tr>
 
-<tr><td valign="top"><b>Seconds of pause</b></td>
+<tr><td valign="top"><b>Pause between two runs</b></td>
     <td>Waiting time between two runs of a continuous synchronisation,
         adjustable from 1 to 60 seconds. Short pauses notice changes sooner and
         put more load on drives and network.</td></tr>
@@ -180,9 +216,9 @@ succession, it is best to also switch on <b>Size</b>, or to set the tolerance to
         skip such links with one warning per run; the content is not copied in
         their place. <b>Follow the link</b> also copies what lies behind a folder
         link – that can be far more than the chosen folder. Links that lead in a
-        circle or into the target folder are not entered. This setting is not
-        available together with two-way synchronisation or <b>Delete source after
-        copying</b>. Links into system directories and links that lead nowhere
+        circle or into the target folder are not entered. This setting exists only
+        for the mode <b>Back up</b>; while it is chosen, the two other modes are
+        disabled. Links into system directories and links that lead nowhere
         are skipped in every setting. With the type File there is nothing to
         choose.</td></tr>
 </table>

@@ -77,7 +77,6 @@ TEST_F(GuiTest, OkNurMitQuelleZielTypUndVergleichskriterium)
         ASSERT_TRUE(replace_text(find(dialog, ID_TARGET_DIR_BOX), GuiTestSandbox::target_dir().string()));
         EXPECT_TRUE(ok_enabled(dialog)) << "OK bleibt trotz Quelle, Ziel, Typ und Datumsvergleich gesperrt.";
 
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         ASSERT_TRUE(set_check_box(find(dialog, ID_COMPARE_DATE_CHECK), false));
         EXPECT_FALSE(ok_enabled(dialog)) << "OK ist ohne Vergleichskriterium aktiv.";
         ASSERT_TRUE(set_check_box(find(dialog, ID_COMPARE_SIZE_CHECK), true));
@@ -86,75 +85,57 @@ TEST_F(GuiTest, OkNurMitQuelleZielTypUndVergleichskriterium)
     EXPECT_TRUE(Config::instance().syncitems().empty());
 }
 
-TEST_F(GuiTest, ZweiWegeSyncSperrtKopierenWennZielNeuer)  // [SyncItemDialogRulesTest.md#option-locks]
+TEST_F(GuiTest, AbgleichenNimmtKopierenWennZielNeuerZurueck)  // [SyncItemDialogRulesTest.md#mode]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
-        wxWindow* copy_when_newer = find(dialog, ID_CPY_WHEN_TARGET_NEWER_CHECK);  // not set beforehand: that would lock two-way sync itself
+        wxWindow* copy_when_newer = find(dialog, ID_CPY_WHEN_TARGET_NEWER_CHECK);
+        ASSERT_TRUE(set_check_box(copy_when_newer, true));
 
-        ASSERT_TRUE(set_check_box(find(dialog, ID_TWO_WAY_SYNC_CHECK), true));
-        EXPECT_FALSE(copy_when_newer->IsEnabled()) << "\"Kopieren wenn Ziel neuer\" bleibt bei Zwei-Wege-Sync bedienbar.";
-        EXPECT_FALSE(static_cast<wxCheckBox*>(copy_when_newer)->GetValue()) << "\"Kopieren wenn Ziel neuer\" bleibt bei Zwei-Wege-Sync gesetzt.";
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_TWO_WAY_RADIO)));
+        EXPECT_FALSE(copy_when_newer->IsShown()) << "\"Kopieren wenn Ziel neuer\" bleibt beim Abgleichen sichtbar.";
+        EXPECT_FALSE(static_cast<wxCheckBox*>(copy_when_newer)->GetValue()) << "\"Kopieren wenn Ziel neuer\" bleibt beim Abgleichen gesetzt.";
 
-        ASSERT_TRUE(set_check_box(find(dialog, ID_TWO_WAY_SYNC_CHECK), false));
-        EXPECT_TRUE(copy_when_newer->IsEnabled()) << "\"Kopieren wenn Ziel neuer\" wird nach dem Abwählen nicht wieder frei.";
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_BACKUP_RADIO)));
+        EXPECT_TRUE(copy_when_newer->IsShown() && copy_when_newer->IsEnabled()) << "\"Kopieren wenn Ziel neuer\" kommt mit dem Sichern nicht zurück.";
     });
 }
 
-TEST_F(GuiTest, VerschiebenSperrtZweiWegeUndLoeschenImZiel)  // [SyncItemDialogRulesTest.md#option-locks]
+TEST_F(GuiTest, VerschiebenNimmtLoeschenImZielZurueck)  // [SyncItemDialogRulesTest.md#mode]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_general")));
         ASSERT_TRUE(select_entry(find(dialog, ID_TYPE_CHOICE), sync_item_type_to_str(SyncItemType::Dir)));
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
-        wxWindow* move = find(dialog, ID_DEL_SOURCE_AFTER_CHECK);
-        wxWindow* two_way = find(dialog, ID_TWO_WAY_SYNC_CHECK);
         wxWindow* delete_in_target = find(dialog, ID_DELETE_IN_TARGET_CHECK);
-
         ASSERT_TRUE(set_check_box(delete_in_target, true));
-        EXPECT_FALSE(move->IsEnabled()) << "\"Quelle nach dem Kopieren löschen\" bleibt bei Löschen im Ziel bedienbar.";
-        ASSERT_TRUE(set_check_box(delete_in_target, false));
-        EXPECT_TRUE(move->IsEnabled()) << "\"Quelle nach dem Kopieren löschen\" wird nach dem Abwählen nicht wieder frei.";
 
-        ASSERT_TRUE(set_check_box(move, true));
-        EXPECT_FALSE(two_way->IsEnabled()) << "Zwei-Wege-Sync bleibt beim Verschieben bedienbar.";
-        EXPECT_FALSE(delete_in_target->IsEnabled()) << "Löschen im Ziel bleibt beim Verschieben bedienbar.";
-        ASSERT_TRUE(set_check_box(move, false));
-        EXPECT_TRUE(two_way->IsEnabled()) << "Zwei-Wege-Sync wird nach dem Abwählen nicht wieder frei.";
-        EXPECT_TRUE(delete_in_target->IsEnabled()) << "Löschen im Ziel wird nach dem Abwählen nicht wieder frei.";
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_MOVE_RADIO)));
+        EXPECT_FALSE(delete_in_target->IsShown()) << "Löschen im Ziel bleibt beim Verschieben sichtbar.";
+        EXPECT_FALSE(static_cast<wxCheckBox*>(delete_in_target)->GetValue()) << "Löschen im Ziel bleibt beim Verschieben gesetzt.";
+        EXPECT_FALSE(find(dialog, ID_TRACK_MOVES_CHECK)->IsShown()) << "Beim Verschieben werden Optionen des Sicherns angeboten.";
+
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_BACKUP_RADIO)));
+        EXPECT_TRUE(delete_in_target->IsShown() && delete_in_target->IsEnabled()) << "Löschen im Ziel kommt mit dem Sichern nicht zurück.";
     });
 }
 
-TEST_F(GuiTest, ZweiWegeSyncSperrtVerschieben)  // [SyncItemDialogRulesTest.md#option-locks]
+TEST_F(GuiTest, EsGiltImmerGenauEineArt)  // [SyncItemDialogRulesTest.md#mode]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
-        wxWindow* move = find(dialog, ID_DEL_SOURCE_AFTER_CHECK);
+        auto* backup = static_cast<wxRadioButton*>(find(dialog, ID_MODE_BACKUP_RADIO));
+        auto* two_way = static_cast<wxRadioButton*>(find(dialog, ID_MODE_TWO_WAY_RADIO));
+        auto* move = static_cast<wxRadioButton*>(find(dialog, ID_MODE_MOVE_RADIO));
+        EXPECT_TRUE(backup->GetValue() && !two_way->GetValue() && !move->GetValue()) << "Eine neue Synchronisation ist kein Sichern.";
 
-        ASSERT_TRUE(set_check_box(find(dialog, ID_TWO_WAY_SYNC_CHECK), true));
-        EXPECT_FALSE(move->IsEnabled()) << "\"Quelle nach dem Kopieren löschen\" bleibt bei Zwei-Wege-Sync bedienbar.";
-        ASSERT_TRUE(set_check_box(find(dialog, ID_TWO_WAY_SYNC_CHECK), false));
-        EXPECT_TRUE(move->IsEnabled()) << "\"Quelle nach dem Kopieren löschen\" wird nach dem Abwählen nicht wieder frei.";
+        ASSERT_TRUE(select_radio_button(two_way));
+        EXPECT_TRUE(!backup->GetValue() && !move->GetValue()) << "Abgleichen wählt die andere Art nicht ab.";
+        ASSERT_TRUE(select_radio_button(move));
+        EXPECT_TRUE(!backup->GetValue() && !two_way->GetValue()) << "Verschieben wählt die andere Art nicht ab.";
     });
 }
 
-TEST_F(GuiTest, KopierenWennZielNeuerSperrtZweiWegeSync)  // [SyncItemDialogRulesTest.md#option-locks]
-{
-    open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
-        wxWindow* two_way = find(dialog, ID_TWO_WAY_SYNC_CHECK);
-
-        ASSERT_TRUE(set_check_box(find(dialog, ID_CPY_WHEN_TARGET_NEWER_CHECK), true));
-        EXPECT_FALSE(two_way->IsEnabled()) << "Zwei-Wege-Sync bleibt bei \"Kopieren wenn Ziel neuer\" bedienbar.";
-        ASSERT_TRUE(set_check_box(find(dialog, ID_CPY_WHEN_TARGET_NEWER_CHECK), false));
-        EXPECT_TRUE(two_way->IsEnabled()) << "Zwei-Wege-Sync wird nach dem Abwählen nicht wieder frei.";
-    });
-}
 
 TEST_F(GuiTest, KopierenWennZielNeuerBrauchtZeitOderGroesse)  // [SyncItemDialogRulesTest.md#option-locks]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         wxWindow* copy_when_newer = find(dialog, ID_CPY_WHEN_TARGET_NEWER_CHECK);
         ASSERT_TRUE(set_check_box(copy_when_newer, true));
 
@@ -171,16 +152,12 @@ TEST_F(GuiTest, TypDateiSperrtLoeschenImZiel)  // [SyncItemDialogRulesTest.md#op
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
         wxWindow* delete_in_target = find(dialog, ID_DELETE_IN_TARGET_CHECK);
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         EXPECT_FALSE(delete_in_target->IsEnabled()) << "\"Gelöschte Dateien im Ziel löschen\" ist beim Typ Datei bedienbar.";
 
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_general")));
         ASSERT_TRUE(select_entry(find(dialog, ID_TYPE_CHOICE), sync_item_type_to_str(SyncItemType::Dir)));
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         EXPECT_TRUE(delete_in_target->IsEnabled()) << "\"Gelöschte Dateien im Ziel löschen\" bleibt beim Typ Verzeichnis gesperrt.";
         ASSERT_TRUE(set_check_box(delete_in_target, true));
 
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_general")));
         ASSERT_TRUE(select_entry(find(dialog, ID_TYPE_CHOICE), sync_item_type_to_str(SyncItemType::File)));
         EXPECT_FALSE(static_cast<wxCheckBox*>(delete_in_target)->GetValue()) << "Der Wechsel zurück zu Datei nimmt die Option nicht zurück.";
     });
@@ -189,7 +166,6 @@ TEST_F(GuiTest, TypDateiSperrtLoeschenImZiel)  // [SyncItemDialogRulesTest.md#op
 TEST_F(GuiTest, StaendeGrenzeNurMitGenerationenprinzipBedienbar)  // [SyncItemDialogRulesTest.md#generations-limit]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_MAX_GENERATIONS_SPIN));
         ASSERT_NE(spin, nullptr);
         EXPECT_EQ(spin->GetValue(), 0) << "Die Vorgabe ist nicht \"alle behalten\".";
@@ -211,7 +187,6 @@ TEST_F(GuiTest, BearbeitenZeigtUndSpeichertDieStaendeGrenze)  // [SyncItemDialog
     if (ListCtrl* list = sync_item_list())
         list->update();
     ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [](wxDialog& dialog) {
-        EXPECT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_MAX_GENERATIONS_SPIN));
         EXPECT_EQ(spin->GetValue(), 3) << "Der Dialog zeigt die gespeicherte Grenze nicht.";
         EXPECT_TRUE(set_spin_value(spin, 8));
@@ -264,7 +239,7 @@ TEST_F(GuiTest, GroessenfilterWirdGespeichert)  // [SyncItemDialogRulesTest.md#s
     if (ListCtrl* list = sync_item_list())
         list->update();
     ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [](wxDialog& dialog) {
-        EXPECT_TRUE(show_notebook_page(dialog, translation::translate("tab_exclusions")));
+        EXPECT_TRUE(show_notebook_page(dialog, translation::translate("tab_selection")));
         auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_MAX_FILE_MB_SPIN));
         EXPECT_EQ(spin->GetValue(), 0) << "Die Vorgabe ist nicht \"keine Grenze\".";
         EXPECT_TRUE(set_spin_value(spin, 250));
@@ -319,7 +294,6 @@ TEST_F(GuiTest, VorlagenDialogLegtEineSynchronisationAn)  // [SyncItemDialogRule
 TEST_F(GuiTest, ZyklusIstAuf1Bis60Begrenzt)
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_SYNC_CYCLE_SPIN));
         ASSERT_NE(spin, nullptr);
         EXPECT_EQ(spin->GetMin(), 1);
@@ -342,7 +316,7 @@ TEST_F(GuiTest, BearbeitenZeigtDieGespeichertenAusschluesseZeilenweise)  // [Syn
     if (ListCtrl* list = sync_item_list())
         list->update();
     ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), inspect_and_cancel([](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_exclusions")));
+        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_selection")));
         EXPECT_EQ(value_of(find(dialog, ID_EXCLUSIONS_BOX)), "*.log\ngeheim*");
     }));
     ASSERT_TRUE(sync_item_list() != nullptr && click_on(*sync_item_list(), 0));
@@ -355,23 +329,21 @@ TEST_F(GuiTest, BearbeitenZeigtDieGespeichertenAusschluesseZeilenweise)  // [Syn
 TEST_F(GuiTest, ZweiWegeSyncSetztUmbenennenErkennenUndZeigtDenHinweis)  // [SyncItemDialogRulesTest.md#two-way-implies-moves]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_general")));
         ASSERT_TRUE(select_entry(find(dialog, ID_TYPE_CHOICE), sync_item_type_to_str(SyncItemType::Dir)));
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         wxWindow* track_moves = find(dialog, ID_TRACK_MOVES_CHECK);
         wxWindow* hint = find(dialog, ID_TWO_WAY_HINT);
         ASSERT_NE(track_moves, nullptr);
         ASSERT_NE(hint, nullptr);
-        EXPECT_TRUE(track_moves->IsEnabled()) << "\"Umbenennen und Verschieben erkennen\" ist ohne Zwei-Wege-Sync gesperrt.";
+        EXPECT_TRUE(track_moves->IsShown() && track_moves->IsEnabled()) << "\"Umbenennen und Verschieben erkennen\" ist ohne Zwei-Wege-Sync nicht bedienbar.";
         EXPECT_FALSE(hint->IsShown()) << "Der Zwei-Wege-Hinweis erscheint ohne Zwei-Wege-Sync.";
 
-        ASSERT_TRUE(set_check_box(find(dialog, ID_TWO_WAY_SYNC_CHECK), true));
-        EXPECT_TRUE(static_cast<wxCheckBox*>(track_moves)->GetValue()) << "Zwei-Wege-Sync setzt \"Umbenennen und Verschieben erkennen\" nicht.";
-        EXPECT_FALSE(track_moves->IsEnabled()) << "\"Umbenennen und Verschieben erkennen\" bleibt bei Zwei-Wege-Sync bedienbar.";
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_TWO_WAY_RADIO)));
+        EXPECT_FALSE(track_moves->IsShown()) << "\"Umbenennen und Verschieben erkennen\" bleibt bei Zwei-Wege-Sync sichtbar.";
         EXPECT_TRUE(hint->IsShown()) << "Der Zwei-Wege-Hinweis fehlt.";
 
-        ASSERT_TRUE(set_check_box(find(dialog, ID_TWO_WAY_SYNC_CHECK), false));
-        EXPECT_TRUE(track_moves->IsEnabled()) << "\"Umbenennen und Verschieben erkennen\" wird nach dem Abwählen nicht wieder frei.";
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_BACKUP_RADIO)));
+        EXPECT_TRUE(track_moves->IsShown() && track_moves->IsEnabled()) << "\"Umbenennen und Verschieben erkennen\" kommt mit dem Sichern nicht zurück.";
+        EXPECT_FALSE(static_cast<wxCheckBox*>(track_moves)->GetValue()) << "Der Abstecher zum Zwei-Wege-Sync hat die Option des Sicherns gesetzt.";
         EXPECT_FALSE(hint->IsShown()) << "Der Zwei-Wege-Hinweis bleibt nach dem Abwählen stehen.";
     });
 }
@@ -380,12 +352,9 @@ TEST_F(GuiTest, TypDateiSperrtUmbenennenErkennen)  // [SyncItemDialogRulesTest.m
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
         wxWindow* track_moves = find(dialog, ID_TRACK_MOVES_CHECK);
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         EXPECT_FALSE(track_moves->IsEnabled()) << "\"Umbenennen und Verschieben erkennen\" ist beim Typ Datei bedienbar.";
 
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_general")));
         ASSERT_TRUE(select_entry(find(dialog, ID_TYPE_CHOICE), sync_item_type_to_str(SyncItemType::Tree)));
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         EXPECT_TRUE(track_moves->IsEnabled()) << "\"Umbenennen und Verschieben erkennen\" bleibt beim Typ Verzeichnisbaum gesperrt.";
     });
 }
@@ -393,26 +362,24 @@ TEST_F(GuiTest, TypDateiSperrtUmbenennenErkennen)  // [SyncItemDialogRulesTest.m
 TEST_F(GuiTest, NurZweiWegeSyncGibtKonfliktkopienFrei)  // [SyncItemDialogRulesTest.md#conflict-copies]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         wxWindow* conflict_copies = find(dialog, ID_CONFLICT_COPIES_CHECK);
         ASSERT_NE(conflict_copies, nullptr);
-        EXPECT_FALSE(conflict_copies->IsEnabled()) << "\"Bei Konflikten beide Fassungen behalten\" ist ohne Zwei-Wege-Sync bedienbar.";
+        EXPECT_FALSE(conflict_copies->IsShown()) << "\"Bei Konflikten beide Fassungen behalten\" wird ohne Zwei-Wege-Sync angeboten.";
         EXPECT_TRUE(static_cast<wxCheckBox*>(conflict_copies)->GetValue()) << "Die Option ist nicht voreingestellt.";
 
-        ASSERT_TRUE(set_check_box(find(dialog, ID_TWO_WAY_SYNC_CHECK), true));
-        EXPECT_TRUE(conflict_copies->IsEnabled()) << "Zwei-Wege-Sync gibt die Option nicht frei.";
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_TWO_WAY_RADIO)));
+        EXPECT_TRUE(conflict_copies->IsShown() && conflict_copies->IsEnabled()) << "Zwei-Wege-Sync gibt die Option nicht frei.";
         ASSERT_TRUE(set_check_box(conflict_copies, false));
 
-        ASSERT_TRUE(set_check_box(find(dialog, ID_TWO_WAY_SYNC_CHECK), false));
-        EXPECT_FALSE(conflict_copies->IsEnabled());
-        EXPECT_FALSE(static_cast<wxCheckBox*>(conflict_copies)->GetValue()) << "Das Sperren darf den Wert nicht zurücksetzen.";
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_BACKUP_RADIO)));
+        EXPECT_FALSE(conflict_copies->IsShown());
+        EXPECT_FALSE(static_cast<wxCheckBox*>(conflict_copies)->GetValue()) << "Das Ausblenden darf den Wert nicht zurücksetzen.";
     });
 }
 
 TEST_F(GuiTest, AenderungenSofortUebernehmenIstFuerNeueSynchronisationenVoreingestellt)  // [SyncItemDialogRulesTest.md#watch-changes]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         wxWindow* watch = find(dialog, ID_WATCH_CHANGES_CHECK);
         ASSERT_NE(watch, nullptr);
         EXPECT_TRUE(watch->IsEnabled());
@@ -423,7 +390,6 @@ TEST_F(GuiTest, AenderungenSofortUebernehmenIstFuerNeueSynchronisationenVoreinge
 TEST_F(GuiTest, SymbolischeLinksStehenAufWieBisherUndSindBeimTypDateiGesperrt)  // [SyncItemDialogRulesTest.md#symlink-mode]
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         wxChoice* links = dynamic_cast<wxChoice*>(find(dialog, ID_SYMLINK_MODE_CHOICE));
         ASSERT_NE(links, nullptr);
         EXPECT_EQ(links->GetStringSelection(), wxString(symlink_mode_to_str(SymlinkMode::FileContent))) << "Eine neue Synchronisation soll Links wie bisher behandeln.";
@@ -431,14 +397,11 @@ TEST_F(GuiTest, SymbolischeLinksStehenAufWieBisherUndSindBeimTypDateiGesperrt)  
         EXPECT_FALSE(links->IsEnabled()) << "Beim Typ Datei gibt es nichts zu wählen: der benannten Datei wird immer gefolgt.";
         EXPECT_FALSE(find(dialog, ID_SYMLINK_HINT)->IsShown()) << "Die Standardeinstellung braucht keinen Hinweis.";
 
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_general")));
         ASSERT_TRUE(select_entry(find(dialog, ID_TYPE_CHOICE), sync_item_type_to_str(SyncItemType::Tree)));
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
         EXPECT_TRUE(links->IsEnabled());
         ASSERT_TRUE(select_entry(links, symlink_mode_to_str(SymlinkMode::AsLink)));
         EXPECT_TRUE(find(dialog, ID_SYMLINK_HINT)->IsShown()) << "Der Hinweis zu Zielen ohne Links fehlt.";
 
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_general")));
         ASSERT_TRUE(select_entry(find(dialog, ID_TYPE_CHOICE), sync_item_type_to_str(SyncItemType::File)));
         EXPECT_EQ(links->GetStringSelection(), wxString(symlink_mode_to_str(SymlinkMode::FileContent))) << "Der Wechsel zu Datei nimmt die Auswahl nicht zurück.";
     });
@@ -448,22 +411,29 @@ TEST_F(GuiTest, DemLinkFolgenSperrtZweiWegeSyncUndVerschieben)  // [SyncItemDial
 {
     open_new_sync_item_dialog(main_window(), [](wxDialog& dialog) {
         ASSERT_TRUE(select_entry(find(dialog, ID_TYPE_CHOICE), sync_item_type_to_str(SyncItemType::Tree)));
-        ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_options")));
-        wxWindow* links = find(dialog, ID_SYMLINK_MODE_CHOICE);
-        wxWindow* two_way = find(dialog, ID_TWO_WAY_SYNC_CHECK);
-        wxWindow* move = find(dialog, ID_DEL_SOURCE_AFTER_CHECK);
-        ASSERT_TRUE(set_check_box(two_way, true));
+        auto* links = static_cast<wxChoice*>(find(dialog, ID_SYMLINK_MODE_CHOICE));
+        wxWindow* two_way = find(dialog, ID_MODE_TWO_WAY_RADIO);
+        wxWindow* move = find(dialog, ID_MODE_MOVE_RADIO);
+        wxWindow* lock_hint = find(dialog, ID_MODE_LOCK_HINT);
+        EXPECT_FALSE(lock_hint->IsShown()) << "Der Sperrhinweis erscheint ohne Sperre.";
 
         ASSERT_TRUE(select_entry(links, symlink_mode_to_str(SymlinkMode::Follow)));
 
         EXPECT_FALSE(two_way->IsEnabled()) << "Zwei-Wege-Sync bleibt neben \"dem Link folgen\" bedienbar.";
-        EXPECT_FALSE(static_cast<wxCheckBox*>(two_way)->GetValue()) << "Zwei-Wege-Sync bleibt neben \"dem Link folgen\" angehakt.";
         EXPECT_FALSE(move->IsEnabled()) << "Verschieben bleibt neben \"dem Link folgen\" bedienbar.";
+        EXPECT_TRUE(lock_hint->IsShown()) << "Der Hinweis, warum die Arten gesperrt sind, fehlt.";
 
         ASSERT_TRUE(select_entry(links, symlink_mode_to_str(SymlinkMode::AsLink)));
 
         EXPECT_TRUE(two_way->IsEnabled()) << "Zwei-Wege-Sync wird mit \"als Verweis\" nicht wieder frei.";
         EXPECT_TRUE(move->IsEnabled());
+        EXPECT_FALSE(lock_hint->IsShown()) << "Der Sperrhinweis bleibt nach dem Freigeben stehen.";
+
+        ASSERT_TRUE(select_radio_button(two_way));
+        EXPECT_EQ(links->GetCount(), 2u) << "\"Dem Link folgen\" wird beim Abgleichen angeboten.";
+        EXPECT_EQ(links->GetStringSelection(), wxString(symlink_mode_to_str(SymlinkMode::AsLink))) << "Der Wechsel der Art ändert die gewählte Behandlung.";
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_BACKUP_RADIO)));
+        EXPECT_EQ(links->GetCount(), 3u) << "\"Dem Link folgen\" kommt mit dem Sichern nicht zurück.";
     });
 }
 

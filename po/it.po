@@ -1975,7 +1975,7 @@ msgstr "Contenuto"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:162
 msgid "option_father_son_principle"
-msgstr "Principio generazionale"
+msgstr "Conserva le versioni precedenti (principio generazionale)"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:168
 msgid "option_delete_in_target"
@@ -1983,7 +1983,7 @@ msgstr "Elimina anche nella destinazione i file eliminati"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:174
 msgid "option_backup_proof"
-msgstr "Prova di backup"
+msgstr "Scrivi una prova di backup"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:180
 msgid "option_sync_empty_files"
@@ -1991,7 +1991,7 @@ msgstr "Sincronizza file vuoti"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:172
 msgid "option_warn_if_unreachable"
-msgstr "Avvisa se manca l'unità o la connessione SSH"
+msgstr "Avvisa se l'origine o la destinazione non è raggiungibile"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:173
 msgid "option_track_moves"
@@ -2011,7 +2011,7 @@ msgstr "Eliminazioni, modifiche e rinomine vengono riportate in entrambe le dire
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:188
 msgid "pause_seconds"
-msgstr "Secondi di pausa:"
+msgstr "Pausa tra due passaggi:"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:186
 msgid "time_tolerance_seconds"
@@ -3548,3 +3548,47 @@ msgstr "Il collegamento non è riuscito. Riprova; i dettagli sono nel registro."
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "title_computer_connected"
 msgstr "Computer collegato"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_selection"
+msgstr "Selezione"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_protection"
+msgstr "Protezione"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_advanced"
+msgstr "Avanzate"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "sync_mode_label"
+msgstr "Modalità di sincronizzazione"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_backup"
+msgstr "Backup: origine → destinazione, l'origine resta invariata"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_two_way"
+msgstr "Allinea in entrambe le direzioni (sincronizzazione bidirezionale)"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_move"
+msgstr "Sposta: origine → destinazione, poi i file vengono eliminati dall'origine"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_encryption"
+msgstr "L'allineamento in entrambe le direzioni non è disponibile finché la destinazione è cifrata (scheda «Protezione»)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_links"
+msgstr "Allineare e spostare non sono disponibili finché si seguono i collegamenti simbolici (scheda «Selezione»)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "encrypt_locked_by_two_way"
+msgstr "La destinazione non può essere cifrata con l'allineamento in entrambe le direzioni (scheda «Generale»)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "unit_seconds"
+msgstr "secondi"

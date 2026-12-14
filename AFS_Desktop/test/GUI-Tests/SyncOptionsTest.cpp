@@ -94,6 +94,10 @@ TEST_F(GuiTest, ZweiWegeSyncKopiertInBeideRichtungen)
     SyncItemInput input = dir_sync(tree, "guitest-zweiwege");
     input.options.two_way_sync = true;
     ASSERT_TRUE(add_sync_item(main_window(), input));
+    const auto saved = Config::instance().find_by_name(L"guitest-zweiwege");
+    ASSERT_TRUE(saved.has_value());
+    EXPECT_TRUE(saved->two_way_sync() && !saved->del_aftercopy()) << "Die gewählte Art wurde nicht gespeichert.";
+    EXPECT_TRUE(saved->track_moves()) << "Ein Zwei-Wege-Eintrag wird ohne Umbenennungserkennung gespeichert.";
 
     ASSERT_TRUE(sync_once(main_window()));
 

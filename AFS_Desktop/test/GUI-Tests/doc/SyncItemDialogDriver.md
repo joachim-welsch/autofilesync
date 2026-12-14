@@ -6,9 +6,17 @@ Module comment for SyncItemDialogDriver.h / SyncItemDialogDriver.cpp.
 
 Every option is optional: a test names only what it wants changed, everything else keeps the
 dialog's own default - the same as a user who opens the dialog and touches one box. The order
-in enter_options matters: two-way sync locks "Kopieren wenn Ziel neuer" and the type locks
-"Gelöschte Dateien im Ziel löschen", so those come after what decides about them. The time
-tolerance spin is enabled by the date criterion and therefore follows the check boxes.
+in enter_options matters: the kind of synchronisation decides which options are shown at all
+and the type locks "Gelöschte Dateien im Ziel löschen", so those come after what decides about
+them. The time tolerance spin is enabled by the date criterion and therefore follows the check
+boxes. The options stand on several tabs; each control brings its own page to the front
+(UserActions.md#show_page_of), so the driver does not know which tab holds what.
+
+## select_mode
+
+two_way_sync and delete_source_after are the dialog's three radio buttons
+(SyncItemDialog.md#mode): a move wins over two-way, as in the dialog, and naming either one as
+false selects the plain backup. A test that names neither keeps the dialog's choice.
 
 ## enter_values
 
@@ -36,5 +44,5 @@ for the user - so the driver waits for the dialog to close and cancels it if it 
 
 ## fill_sync_item_dialog
 
-Fills a SyncItemDialog the way a user would - all three tabs, as far as the input asks for
+Fills a SyncItemDialog the way a user would - every tab, as far as the input asks for
 them - and confirms it with OK. Pass the result to ModalDialogWatcher::expect().

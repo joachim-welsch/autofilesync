@@ -31,7 +31,7 @@
 
 using namespace AFS_Core;
 
-constexpr int HINT_WRAP_WIDTH = 320;  // [SyncItemDialog.md#two-way-hint]
+constexpr int HINT_WRAP_WIDTH = 640;  // [SyncItemDialog.md#two-way-hint]
 
 class SyncItemDialog: public wxDialog {
 public:
@@ -71,8 +71,30 @@ private:
     void add_symlink_choice(wxPanel* page, wxSizer* sizer);  // [SyncItemDialog.md#symlink-mode]
     SymlinkMode chosen_symlink_mode() const;
     void choose_symlink_mode(SymlinkMode mode);
-    wxPanel* create_options_page(wxNotebook* notebook);
+    using ButtonHandler = void (SyncItemDialog::*)(wxCommandEvent&);
+    void add_field_label(wxWindow* page, wxSizer* fields, const char* msgid);
+    wxCheckBox* add_check(wxWindow* parent, wxSizer* sizer, wxWindowID id, const char* msgid);
+    wxStaticText* add_hint(wxWindow* parent, wxSizer* sizer, wxWindowID id, const wxString& text);
+    wxSizer* add_indented(wxSizer* sizer);
+    void offer_follow(bool offered);  // [SyncItemDialog.md#symlink-mode]
+    wxRadioButton* add_mode_radio(wxWindow* box, wxSizer* sizer, wxWindowID id, const char* msgid, long style = 0);
+    void add_place_button(wxWindow* page, wxSizer* row, wxWindowID id, const char* msgid, ButtonHandler handler);
+    void add_name_row(wxPanel* page, wxSizer* fields);
+    void add_type_row(wxPanel* page, wxSizer* fields);
+    void add_source_row(wxPanel* page, wxSizer* fields);
+    void add_target_row(wxPanel* page, wxSizer* fields);
+    wxSizer* create_mode_box(wxPanel* page);  // [SyncItemDialog.md#mode]
+    void add_pause_row(wxPanel* page, wxSizer* sizer);
+    void add_compare_criteria(wxPanel* page, wxSizer* sizer);
+    wxPanel* create_general_page(wxNotebook* notebook);  // [SyncItemDialog.md#pages]
+    wxPanel* create_selection_page(wxNotebook* notebook);
+    wxPanel* create_protection_page(wxNotebook* notebook);
+    wxPanel* create_advanced_page(wxNotebook* notebook);
     wxPanel* create_schedule_page(wxNotebook* notebook);  // [SyncItemDialog.md#schedule]
+    void set_padded_sizer(wxPanel* page, wxSizer* content);
+    void update_mode_lock();  // [SyncItemDialog.md#mode-locks]
+    void show_mode_options();  // [SyncItemDialog.md#mode]
+    void layout_pages();
     wxSpinCtrl* add_time_spin(wxPanel* page, wxSizer* row, wxWindowID id, int maximum);
     void add_schedule_times(wxPanel* page, wxSizer* sizer);
     void add_schedule_days(wxPanel* page, wxSizer* sizer);
@@ -138,9 +160,13 @@ private:
     wxTextCtrl* source_dir_box_ = nullptr;
     wxTextCtrl* target_dir_box_ = nullptr;
     wxCheckBox* enabled_check_ = nullptr;
-    wxCheckBox* del_source_after_check_ = nullptr;
+    wxRadioButton* mode_backup_radio_ = nullptr;  // [SyncItemDialog.md#mode]
+    wxRadioButton* mode_two_way_radio_ = nullptr;
+    wxRadioButton* mode_move_radio_ = nullptr;
+    wxStaticText* mode_lock_hint_ = nullptr;  // [SyncItemDialog.md#mode-locks]
+    wxStaticText* encrypt_lock_hint_ = nullptr;
+    wxNotebook* notebook_ = nullptr;
     wxCheckBox* compare_date_check_ = nullptr;
-    wxCheckBox* two_way_sync_check_ = nullptr;
     wxCheckBox* compare_size_check_ = nullptr;
     wxCheckBox* copy_when_target_newer_check_ = nullptr;
     wxCheckBox* compare_content_check_ = nullptr;
@@ -189,9 +215,12 @@ enum {
     ID_BTN_COMPUTER_TARGET,
     ID_BTN_CLOUD_TARGET,
     ID_ENABLED_CHECK,
-    ID_DEL_SOURCE_AFTER_CHECK,
+    ID_MODE_BACKUP_RADIO,
+    ID_MODE_TWO_WAY_RADIO,
+    ID_MODE_MOVE_RADIO,
+    ID_MODE_LOCK_HINT,
+    ID_ENCRYPT_LOCK_HINT,
     ID_COMPARE_DATE_CHECK,
-    ID_TWO_WAY_SYNC_CHECK,
     ID_COMPARE_SIZE_CHECK,
     ID_CPY_WHEN_TARGET_NEWER_CHECK,
     ID_COMPARE_CONTENT_CHECK,

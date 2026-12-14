@@ -15,12 +15,19 @@ reading the state is what lets the rule catch up with the last keystroke.
 
 ## option-locks
 
-Options lock each other (SyncItemDialog.md#option-locks): a move locks two-way sync and
-"Gelöschte Dateien im Ziel löschen" and is locked by either of them; two-way sync and
-"Kopieren wenn Ziel neuer" lock each other; the latter is locked without a time or size
-criterion; the type Datei locks "Gelöschte Dateien im Ziel löschen". Every lock is tested in
-both directions - locking and releasing - because a lock that never releases is a bug the user
-cannot work around, and where a lock clears the option, the cleared value is checked too.
+Options lock each other (SyncItemDialog.md#option-locks): "Kopieren wenn Ziel neuer" is locked
+without a time or size criterion; the type Datei locks "Gelöschte Dateien im Ziel löschen".
+Every lock is tested in both directions - locking and releasing - because a lock that never
+releases is a bug the user cannot work around, and where a lock clears the option, the cleared
+value is checked too.
+
+## mode
+
+The kind of synchronisation is one of three radio buttons (SyncItemDialog.md#mode), and each
+shows only its own options. Reconciling hides and clears "Kopieren wenn Ziel neuer", a move
+hides and clears "Gelöschte Dateien im Ziel löschen", and coming back shows them again,
+unticked. One test
+checks that the three buttons really form one group, because they stand between check boxes.
 
 ## exclusions-round-trip
 
@@ -31,15 +38,16 @@ under test, not the creation.
 
 ## two-way-implies-moves
 
-Two-way sync ticks and locks "Umbenennen und Verschieben erkennen" and shows the hint line
-under the options (SyncItemDialog.md#track-moves-implied, #two-way-hint); unticking it frees
-the option and hides the hint again. The type Datei locks the option on its own, since a file
+Two-way sync hides "Umbenennen und Verschieben erkennen" and shows the hint line under its own
+option (SyncItemDialog.md#track-moves-implied, #two-way-hint); going back to the backup shows
+the option, as it was left, and hides the hint again. That a two-way item is stored with the
+option set is covered by SyncOptionsTest. The type Datei locks the option on its own, since a file
 item has nothing to rename.
 
 ## conflict-copies
 
-"Bei Konflikten beide Fassungen behalten" is ticked by default and enabled only with two-way
-sync (SyncItemDialog.md#conflict-copies-two-way-only); greying it out keeps its value.
+"Bei Konflikten beide Fassungen behalten" is ticked by default and shown only with two-way
+sync (SyncItemDialog.md#conflict-copies-two-way-only); hiding it keeps its value.
 
 ## watch-changes
 
@@ -50,12 +58,13 @@ never locked: a side over SSH is simply not watched, the help says so.
 
 SyncItemDialog.md#symlink-mode. A new item treats links as before; with the type "file" the
 choice is locked and falls back to the default, since the named file is always followed. The
-hint appears only for a mode that needs one. "Follow the link" unticks and locks two-way sync
-and moving, and choosing another mode frees them again.
+hint appears only for a mode that needs one. "Follow the link" locks two-way sync and moving
+and says why under the radio buttons (SyncItemDialog.md#mode-locks); choosing another mode
+frees them again. Two-way sync and moving in turn do not offer "follow the link" at all.
 
 ## generations-limit
 
-The limit on earlier versions is 0 and locked in a new item, opens with "Generationenprinzip"
+The limit on earlier versions is 0 and locked in a new item, opens with the generations option
 and refuses more than 999 (SyncItemDialog.md#generations-limit). An item stored with a limit
 shows it when edited, and a changed value reaches the configuration with OK.
 
@@ -67,7 +76,7 @@ covers all days, and a window, with one day taken out, reaches the configuration
 
 ## size-filter
 
-The limit on the exclusions tab is 0 for an item without one, and a value entered reaches the
+The limit on the selection tab is 0 for an item without one, and a value entered reaches the
 configuration with OK.
 
 ## templates

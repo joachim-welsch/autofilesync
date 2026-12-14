@@ -44,8 +44,10 @@ bool replace_lines(wxWindow* field, const wxString& lines);  // [UserActions.md#
 bool select_radio_option(wxWindow* radio_box, int option);
 bool select_entry(wxWindow* control, const wxString& entry);  // [UserActions.md#select_entry]
 bool set_check_box(wxWindow* check_box, bool checked);  // [UserActions.md#set_check_box]
+bool select_radio_button(wxWindow* radio_button);  // [UserActions.md#select_radio_button]
 bool set_spin_value(wxWindow* spin, int value);  // [UserActions.md#set_spin_value]
 bool show_notebook_page(wxWindow& dialog, const wxString& page_title);  // [UserActions.md#show_notebook_page]
+bool show_page_of(wxWindow* control);  // [UserActions.md#show_page_of]
 bool click_when_enabled(wxWindow* control, int timeout_milliseconds = 5000);
 void activate_menu_item(wxFrame& frame, int menu_item_id);
 bool activate_toolbar_tool(wxFrame& frame, int tool_id);  // [UserActions.md#activate_toolbar_tool]

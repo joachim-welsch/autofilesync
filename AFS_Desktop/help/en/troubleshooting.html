@@ -38,7 +38,7 @@ also which file was skipped for what reason.</p>
 NTFS or FAT disk as the target of a Linux disk, for example. The copy is then
 fractions of a second ahead of its original, and when comparing by <b>Time</b>
 the source counts as newer. The <a href="options.html#timetolerance">Tolerance
-in seconds</a> on the Options tab catches this; it is at 0 if someone switched it
+in seconds</a> on the Advanced tab catches this; it is at 0 if someone switched it
 off. A jump of exactly one hour on all files points to FAT after a change of
 summer or winter time, see there.</p>
 
@@ -101,7 +101,7 @@ nothing is copied or deleted. The other synchronisations go on as usual.</p>
 <h2>A warning about a missing drive appears – or stays away</h2>
 
 <p>Whether an unreachable source or target is reported is decided per synchronisation by
-the option <b>Warn if the drive or SSH connection is missing</b>: switched on, there is a
+the option <b>Warn if the source or target cannot be reached</b>: switched on, there is a
 warning after <b>Synchronise once</b> and a warning line in the log, switched off only an
 info line. So if one synchronisation warns and another does not although both miss the
 same disk, the option is set differently on them. Everything else is under

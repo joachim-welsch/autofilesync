@@ -7,12 +7,48 @@
 <body>
 <h1>Optionen einer Synchronisation</h1>
 
-<p>Der Reiter <b>Optionen</b> im Dialog einer Synchronisation legt fest, wonach
-Quelle und Ziel verglichen werden und was in den Sonderfällen geschieht.</p>
+<p>Der Dialog einer Synchronisation hat fünf Reiter, je einen für jede Frage:</p>
+
+<ul>
+<li><b>Allgemein</b> – was, wohin und wie: Name, Typ, Quelle, Ziel und die
+    <a href="#mode">Art der Synchronisation</a> mit ihren Optionen. Wer nur
+    diesen Reiter ausfüllt, hat eine funktionierende Synchronisation.</li>
+<li><b>Auswahl</b> – welche Dateien: Ausschlüsse, Größengrenze, leere Dateien und
+    symbolische Links.</li>
+<li><b>Schutz</b> – wie sicher es im Ziel liegt: ältere Fassungen,
+    Verschlüsselung und Sicherungsnachweis.</li>
+<li><b>Zeitplan</b> – wann synchronisiert wird: sofort bei Änderungen, die Pause
+    zwischen zwei Durchläufen, die Warnung bei nicht erreichbarem Ort und der
+    <a href="#schedule">Zeitplan</a>.</li>
+<li><b>Erweitert</b> – woran ein Unterschied erkannt wird: der Dateivergleich.</li>
+</ul>
+
+<h2><a name="mode"></a>Art der Synchronisation</h2>
+
+<p>Auf dem Reiter <b>Allgemein</b> wählen Sie eine von drei Arten. Darunter
+erscheinen nur die Optionen, die es bei der gewählten Art gibt.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="30%">Art</th><th align="left">Wirkung</th></tr>
+<tr><td valign="top"><b>Sichern</b></td>
+    <td>Die Quelle wird ins Ziel kopiert und bleibt unverändert. Optionen:
+        <b>Gelöschte Dateien im Ziel ebenfalls löschen</b>, <b>Kopieren, auch wenn
+        Zieldatei neuer ist</b>, <b>Umbenennen und Verschieben erkennen</b>.</td></tr>
+<tr><td valign="top"><b>Abgleichen in beide Richtungen (Zwei-Wege-Synchronisation)</b></td>
+    <td>Änderungen werden in beide Richtungen übernommen. Optionen:
+        <b>Gelöschte Dateien im Ziel ebenfalls löschen</b>, <b>Bei Konflikten
+        beide Fassungen behalten</b>. Nicht wählbar, solange das Ziel
+        verschlüsselt wird oder symbolischen Links gefolgt wird; der Dialog nennt
+        dann den Grund unter den drei Arten.</td></tr>
+<tr><td valign="top"><b>Verschieben</b></td>
+    <td>Die Dateien werden ins Ziel kopiert und danach in der Quelle gelöscht.
+        Keine weiteren Optionen. Nicht wählbar, solange symbolischen Links
+        gefolgt wird.</td></tr>
+</table>
 
 <h2>Dateivergleich nach</h2>
 
-<p>Diese drei Häkchen bestimmen, woran AutoFileSync einen Unterschied erkennt.
+<p>Diese drei Häkchen auf dem Reiter <b>Erweitert</b> bestimmen, woran AutoFileSync einen Unterschied erkennt.
 Sie lassen sich kombinieren.</p>
 
 <table border="1" cellpadding="5" cellspacing="0">
@@ -68,29 +104,28 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
 <table border="1" cellpadding="5" cellspacing="0">
 <tr><th align="left" width="30%">Option</th><th align="left">Wirkung</th></tr>
 
-<tr><td valign="top"><b>Quelle nach dem Kopieren löschen</b></td>
+<tr><td valign="top"><b>Art „Verschieben“</b> (Quelle nach dem Kopieren löschen)</td>
     <td>Nach erfolgreichem Kopieren wird die <i>Quelldatei</i> entfernt – je nach
         <a href="settings.html">Löschmodus</a> in den Papierkorb oder endgültig.
         Aus einer Synchronisation wird damit ein Verschieben. Für Quellen, die
-        über SSH liegen, hat die Option keine Wirkung. Zusammen mit dieser Option sind <b>Zwei-Wege-Synchronisation</b> und <b>Gelöschte Dateien im Ziel ebenfalls löschen</b> gesperrt: Das eine würde die verschobenen Dateien zurückkopieren, das andere sie im Ziel wieder löschen.</td></tr>
+        über SSH liegen, hat die Art keine Wirkung. <b>Gelöschte Dateien im Ziel ebenfalls löschen</b> gibt es bei dieser Art nicht: Die Option würde die verschobenen Dateien im Ziel wieder löschen.</td></tr>
 
-<tr><td valign="top"><b>Zwei-Wege-Synchronisation</b></td>
+<tr><td valign="top"><b>Art „Abgleichen in beide Richtungen“</b> (Zwei-Wege-Synchronisation)</td>
     <td>Auch der umgekehrte Weg wird berücksichtigt: Was nur im Ziel existiert,
         wird zurück in die Quelle kopiert, und Löschungen, Änderungen und
         Umbenennungen werden in beide Richtungen übernommen; siehe
         <a href="#twoway">Zwei-Wege-Synchronisation im Einzelnen</a>. Zusammen
         mit <b>Gelöschte Dateien im Ziel ebenfalls löschen</b> gewinnt das
-        Löschen. Mit <b>Quelle nach dem Kopieren löschen</b> und mit <b>Kopieren
-        wenn Ziel neuer</b> schließt sich die Option gegenseitig aus; die zuerst
-        gesetzte sperrt die andere.</td></tr>
+        Löschen. <b>Kopieren, auch wenn Zieldatei neuer ist</b> gibt es bei
+        dieser Art nicht.</td></tr>
 
-<tr><td valign="top"><b>Kopieren wenn Ziel neuer</b></td>
+<tr><td valign="top"><b>Kopieren, auch wenn Zieldatei neuer ist</b></td>
     <td>Normalerweise überschreibt AutoFileSync keine Zieldatei, die neuer ist
-        als die Quelle. Mit dieser Option tut es das doch. Bei eingeschalteter
-        Zwei-Wege-Synchronisation ist die Option gesperrt, weil sie dort keinen
-        Sinn ergibt. Ebenso gesperrt ist sie, solange weder nach <b>Zeit</b> noch nach <b>Größe</b> verglichen wird, denn nur diese Kriterien können ein neueres Ziel erkennen.</td></tr>
+        als die Quelle. Mit dieser Option tut es das doch. Die Option gibt es nur
+        bei der Art <b>Sichern</b>, weil sie beim Abgleichen in beide Richtungen
+        keinen Sinn ergibt. Gesperrt ist sie, solange weder nach <b>Zeit</b> noch nach <b>Größe</b> verglichen wird, denn nur diese Kriterien können ein neueres Ziel erkennen.</td></tr>
 
-<tr><td valign="top"><b>Generationenprinzip</b></td>
+<tr><td valign="top"><b>Ältere Fassungen aufbewahren (Generationenprinzip)</b></td>
     <td>Bevor eine vorhandene Zieldatei überschrieben wird, benennt
         AutoFileSync sie um: aus <tt>bericht.doc</tt> wird
         <tt>bericht.doc.bak.1</tt>, beim nächsten Mal <tt>.bak.2</tt> und so
@@ -114,9 +149,9 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
 <tr><td valign="top"><b>Gelöschte Dateien im Ziel ebenfalls löschen</b></td>
     <td>Eine Datei, die es nur noch im Ziel gibt, wird dort gelöscht – das Ziel
         wird also zum Spiegel der Quelle. Einzelheiten und Grenzen stehen im
-        <a href="#deleteintarget">Abschnitt unten</a>. Beim Typ Datei und zusammen mit <b>Quelle nach dem Kopieren löschen</b> ist die Option gesperrt.</td></tr>
+        <a href="#deleteintarget">Abschnitt unten</a>. Beim Typ Datei ist die Option gesperrt; bei der Art <b>Verschieben</b> gibt es sie nicht.</td></tr>
 
-<tr><td valign="top"><b>Sicherungsnachweis</b></td>
+<tr><td valign="top"><b>Sicherungsnachweis schreiben</b></td>
     <td>Jeder Durchlauf, der etwas kopiert hat oder auf einen Fehler gelaufen
         ist, schreibt einen Eintrag in eine Nachweisdatei; siehe
         <a href="backupproof.html">Sicherungsnachweis</a>.</td></tr>
@@ -130,7 +165,7 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
         <b>Achtung:</b> Ist die Quelldatei leer und die Zieldatei nicht, ersetzt
         die Synchronisation den Zielinhalt dann durch die leere Datei.</td></tr>
 
-<tr><td valign="top"><b>Warnung bei nicht vorhandenem Laufwerk oder SSH-Verbindung</b></td>
+<tr><td valign="top"><b>Warnen, wenn Quelle oder Ziel nicht erreichbar ist</b></td>
     <td>Ist Quelle oder Ziel nicht erreichbar – ein abgezogenes Laufwerk, eine nicht
         verbundene Freigabe, ein SSH-Server, der nicht antwortet –, wird die
         Synchronisation übersprungen; es wird nichts kopiert und nichts gelöscht.
@@ -146,7 +181,8 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
         gelöscht. Dafür führt AutoFileSync auch für diese Synchronisation einen
         <a href="#twoway">Abgleichszustand</a>. Die Option wirkt nur zusammen mit
         <b>Gelöschte Dateien im Ziel ebenfalls löschen</b>, weil die Umbenennung
-        den alten Namen im Ziel entfernt. Bei Zwei-Wege-Synchronisation ist die
+        den alten Namen im Ziel entfernt. Die Option gibt es bei der Art
+        <b>Sichern</b>; beim Abgleichen in beide Richtungen ist die
         Erkennung immer eingeschaltet; beim Typ Datei gibt es nichts umzubenennen.</td></tr>
 
 <tr><td valign="top"><b>Bei Konflikten beide Fassungen behalten</b></td>
@@ -154,15 +190,15 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
         gewinnt die zuletzt geänderte Fassung, und die andere bleibt als
         Konfliktkopie neben ihr erhalten; siehe <a href="#twoway">Zwei-Wege-Synchronisation
         im Einzelnen</a>. Voreinstellung: an. Abgeschaltet, meldet der Durchlauf
-        den Konflikt als Fehler und lässt beide Seiten unverändert. Nur bei
-        Zwei-Wege-Synchronisation wählbar.</td></tr>
+        den Konflikt als Fehler und lässt beide Seiten unverändert. Die Option
+        gibt es nur beim Abgleichen in beide Richtungen.</td></tr>
 
 <tr><td valign="top"><b>Änderungen sofort übernehmen</b></td>
     <td>Bei fortlaufender Synchronisation und im Hintergrunddienst beobachtet
         AutoFileSync die lokalen Verzeichnisse dieser Synchronisation und startet
         einen Durchlauf, sobald sich dort etwas geändert hat und die Änderung zwei
         Sekunden lang Ruhe hatte, statt bis zum nächsten Takt zu warten. Die
-        <b>Sekunden Pause</b> spielt für eine beobachtete Synchronisation keine
+        <b>Pause zwischen zwei Durchläufen</b> spielt für eine beobachtete Synchronisation keine
         Rolle mehr. Ohne Änderung läuft zur Sicherheit alle zehn Minuten ein vollständiger
         Durchlauf, denn nicht jede Änderung wird gemeldet: ein Netzlaufwerk meldet
         keine, und ein Verzeichnis über SSH lässt sich nicht beobachten – dort
@@ -170,7 +206,7 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
         bestehende behalten ihren Takt, bis Sie die Option setzen. Das Protokoll
         nennt beim Start, was beobachtet wird.</td></tr>
 
-<tr><td valign="top"><b>Sekunden Pause</b></td>
+<tr><td valign="top"><b>Pause zwischen zwei Durchläufen</b></td>
     <td>Wartezeit zwischen zwei Durchläufen bei fortlaufender Synchronisation,
         einstellbar von 1 bis 60 Sekunden. Kurze Pausen erkennen Änderungen
         schneller und belasten Datenträger und Netz stärker.</td></tr>
@@ -187,8 +223,8 @@ Toleranz auf 0, sofern beide Seiten die Zeit gleich genau speichern.</p>
         nicht ersatzweise kopiert. <b>Dem Link folgen</b> kopiert auch, was hinter
         einem Ordner-Link liegt – das kann viel mehr sein als der gewählte Ordner.
         Links, die im Kreis oder in den Zielordner führen, werden dabei nicht
-        betreten. Diese Einstellung gibt es nicht zusammen mit
-        Zwei-Wege-Synchronisation oder <b>Quelle nach dem Kopieren löschen</b>.
+        betreten. Diese Einstellung gibt es nur bei der Art <b>Sichern</b>; solange
+        sie gewählt ist, sind die beiden anderen Arten gesperrt.
         Links in Systemverzeichnisse und Links ins Leere werden in jeder
         Einstellung übersprungen. Beim Typ Datei gibt es nichts zu wählen.</td></tr>
 </table>

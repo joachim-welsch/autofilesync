@@ -2006,7 +2006,7 @@ msgstr "Inhalt"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:162
 msgid "option_father_son_principle"
-msgstr "Generationenprinzip"
+msgstr "Ältere Fassungen aufbewahren (Generationenprinzip)"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:168
 msgid "option_delete_in_target"
@@ -2014,7 +2014,7 @@ msgstr "Gelöschte Dateien im Ziel ebenfalls löschen"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:174
 msgid "option_backup_proof"
-msgstr "Sicherungsnachweis"
+msgstr "Sicherungsnachweis schreiben"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:180
 msgid "option_sync_empty_files"
@@ -2022,7 +2022,7 @@ msgstr "Leere Dateien synchronisieren"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:172
 msgid "option_warn_if_unreachable"
-msgstr "Warnung bei nicht vorhandenem Laufwerk oder SSH-Verbindung"
+msgstr "Warnen, wenn Quelle oder Ziel nicht erreichbar ist"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:173
 msgid "option_track_moves"
@@ -2042,7 +2042,7 @@ msgstr "Löschungen, Änderungen und Umbenennungen werden in beide Richtungen ü
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:188
 msgid "pause_seconds"
-msgstr "Sekunden Pause:"
+msgstr "Pause zwischen zwei Durchläufen:"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:186
 msgid "time_tolerance_seconds"
@@ -3581,3 +3581,47 @@ msgstr "Das Verbinden ist fehlgeschlagen. Bitte noch einmal versuchen; Einzelhei
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "title_computer_connected"
 msgstr "Rechner verbunden"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_selection"
+msgstr "Auswahl"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_protection"
+msgstr "Schutz"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_advanced"
+msgstr "Erweitert"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "sync_mode_label"
+msgstr "Art der Synchronisation"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_backup"
+msgstr "Sichern: Quelle → Ziel, die Quelle bleibt unverändert"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_two_way"
+msgstr "Abgleichen in beide Richtungen (Zwei-Wege-Synchronisation)"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_move"
+msgstr "Verschieben: Quelle → Ziel, die Dateien werden danach in der Quelle gelöscht"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_encryption"
+msgstr "Abgleichen in beide Richtungen ist nicht wählbar, solange das Ziel verschlüsselt wird (Reiter „Schutz“)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_links"
+msgstr "Abgleichen und Verschieben sind nicht wählbar, solange symbolischen Links gefolgt wird (Reiter „Auswahl“)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "encrypt_locked_by_two_way"
+msgstr "Beim Abgleichen in beide Richtungen (Reiter „Allgemein“) kann das Ziel nicht verschlüsselt werden."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "unit_seconds"
+msgstr "Sekunden"

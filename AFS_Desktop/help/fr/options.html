@@ -7,13 +7,51 @@
 <body>
 <h1>Options d'une synchronisation</h1>
 
-<p>L'onglet <b>Options</b> de la boîte de dialogue d'une synchronisation définit
-sur quoi source et cible sont comparées et ce qui se passe dans les cas
-particuliers.</p>
+<p>La boîte de dialogue d'une synchronisation comporte cinq onglets, un pour
+chaque question :</p>
+
+<ul>
+<li><b>Général</b> – quoi, vers où et comment : nom, type, source, cible et le
+    <a href="#mode">mode de synchronisation</a> avec ses options. Il suffit de
+    remplir cet onglet pour obtenir une synchronisation qui fonctionne.</li>
+<li><b>Sélection</b> – quels fichiers : exclusions, limite de taille, fichiers
+    vides et liens symboliques.</li>
+<li><b>Protection</b> – avec quelle sûreté les données reposent dans la cible :
+    anciennes versions, chiffrement et preuve de sauvegarde.</li>
+<li><b>Horaires</b> – quand la synchronisation a lieu : immédiatement en cas de
+    modification, la pause entre deux passages, l'avertissement quand un
+    emplacement est inaccessible et les <a href="#schedule">horaires</a>.</li>
+<li><b>Avancé</b> – à quoi une différence est reconnue : la comparaison des
+    fichiers.</li>
+</ul>
+
+<h2><a name="mode"></a>Mode de synchronisation</h2>
+
+<p>Dans l'onglet <b>Général</b>, vous choisissez l'un des trois modes. En dessous
+n'apparaissent que les options qui existent pour le mode choisi.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="30%">Mode</th><th align="left">Effet</th></tr>
+<tr><td valign="top"><b>Sauvegarder</b></td>
+    <td>La source est copiée dans la cible et reste inchangée. Options :
+        <b>Supprimer aussi dans la cible les fichiers supprimés</b>, <b>Copier
+        même si le fichier cible est plus récent</b>, <b>Reconnaître les
+        renommages et déplacements</b>.</td></tr>
+<tr><td valign="top"><b>Rapprocher dans les deux sens (synchronisation bidirectionnelle)</b></td>
+    <td>Les modifications sont reportées dans les deux sens. Options :
+        <b>Supprimer aussi dans la cible les fichiers supprimés</b>,
+        <b>Conserver les deux versions en cas de conflit</b>. Ne peut pas être
+        choisi tant que la cible est chiffrée ou que les liens symboliques sont
+        suivis ; le dialogue en indique alors la raison sous les trois modes.</td></tr>
+<tr><td valign="top"><b>Déplacer</b></td>
+    <td>Les fichiers sont copiés dans la cible puis supprimés de la source.
+        Aucune autre option. Ne peut pas être choisi tant que les liens
+        symboliques sont suivis.</td></tr>
+</table>
 
 <h2>Comparer les fichiers par</h2>
 
-<p>Ces trois cases déterminent comment AutoFileSync reconnaît une différence.
+<p>Ces trois cases de l'onglet <b>Avancé</b> déterminent comment AutoFileSync reconnaît une différence.
 Elles peuvent être combinées.</p>
 
 <table border="1" cellpadding="5" cellspacing="0">
@@ -70,30 +108,29 @@ enregistrent l'heure avec la même précision.</p>
 <table border="1" cellpadding="5" cellspacing="0">
 <tr><th align="left" width="30%">Option</th><th align="left">Effet</th></tr>
 
-<tr><td valign="top"><b>Supprimer la source après la copie</b></td>
+<tr><td valign="top"><b>Mode « Déplacer »</b> (supprimer la source après la copie)</td>
     <td>Après une copie réussie, le <i>fichier source</i> est supprimé – dans la
         corbeille ou définitivement, selon le
         <a href="settings.html">mode de suppression</a>. Une synchronisation
         devient ainsi un déplacement. Pour les sources accessibles par SSH,
-        l'option n'a aucun effet. Avec cette option, <b>Synchronisation bidirectionnelle</b> et <b>Supprimer aussi dans la cible les fichiers supprimés</b> sont désactivées : l'une recopierait les fichiers déplacés, l'autre les supprimerait à nouveau dans la cible.</td></tr>
+        le mode n'a aucun effet. <b>Supprimer aussi dans la cible les fichiers supprimés</b> n'existe pas pour ce mode : l'option supprimerait à nouveau dans la cible les fichiers déplacés.</td></tr>
 
-<tr><td valign="top"><b>Synchronisation bidirectionnelle</b></td>
+<tr><td valign="top"><b>Mode « Rapprocher dans les deux sens »</b> (synchronisation bidirectionnelle)</td>
     <td>Le sens inverse compte aussi : ce qui n'existe que dans la cible est
         recopié dans la source, et les suppressions, modifications et renommages
         sont reportés dans les deux sens ; voir <a href="#twoway">La
         synchronisation bidirectionnelle en détail</a>. Avec <b>Supprimer aussi
         dans la cible les fichiers supprimés</b>, la suppression l'emporte.
-        L'option s'exclut mutuellement avec <b>Supprimer la source après la
-        copie</b> et avec <b>Copier même si le fichier cible est plus récent</b> ;
-        celle cochée en premier désactive l'autre.</td></tr>
+        <b>Copier même si le fichier cible est plus récent</b> n'existe pas pour
+        ce mode.</td></tr>
 
 <tr><td valign="top"><b>Copier même si le fichier cible est plus récent</b></td>
     <td>Normalement, AutoFileSync n'écrase pas un fichier cible plus récent que
-        la source. Avec cette option, il le fait quand même. Si la
-        synchronisation bidirectionnelle est cochée, l'option est désactivée,
-        car elle n'y a pas de sens. Elle est aussi désactivée tant que ni la <b>Date</b> ni la <b>Taille</b> ne sont comparées, car seuls ces critères peuvent reconnaître une cible plus récente.</td></tr>
+        la source. Avec cette option, il le fait quand même. L'option
+        n'existe que pour le mode <b>Sauvegarder</b>, car elle n'a pas de sens
+        quand on rapproche dans les deux sens. Elle est désactivée tant que ni la <b>Date</b> ni la <b>Taille</b> ne sont comparées, car seuls ces critères peuvent reconnaître une cible plus récente.</td></tr>
 
-<tr><td valign="top"><b>Principe des générations</b></td>
+<tr><td valign="top"><b>Conserver les anciennes versions (principe des générations)</b></td>
     <td>Avant d'écraser un fichier cible existant, AutoFileSync le renomme :
         <tt>rapport.doc</tt> devient <tt>rapport.doc.bak.1</tt>, la fois
         suivante <tt>.bak.2</tt> et ainsi de suite. Les versions plus anciennes
@@ -118,9 +155,9 @@ enregistrent l'heure avec la même précision.</p>
 <tr><td valign="top"><b>Supprimer aussi dans la cible les fichiers supprimés</b></td>
     <td>Un fichier qui n'existe plus que dans la cible y est supprimé – la cible
         devient un miroir de la source. Détails et limites dans la
-        <a href="#deleteintarget">section ci-dessous</a>. Pour le type Fichier et avec <b>Supprimer la source après la copie</b>, l'option est désactivée.</td></tr>
+        <a href="#deleteintarget">section ci-dessous</a>. Pour le type Fichier, l'option est désactivée ; pour le mode <b>Déplacer</b>, elle n'existe pas.</td></tr>
 
-<tr><td valign="top"><b>Preuve de sauvegarde</b></td>
+<tr><td valign="top"><b>Écrire une preuve de sauvegarde</b></td>
     <td>Chaque passage qui a copié quelque chose ou rencontré une erreur écrit
         une entrée dans un fichier de preuve ; voir
         <a href="backupproof.html">Preuve de sauvegarde</a>.</td></tr>
@@ -135,7 +172,7 @@ enregistrent l'heure avec la même précision.</p>
         l'est pas, la synchronisation remplace alors le contenu de la cible par
         le fichier vide.</td></tr>
 
-<tr><td valign="top"><b>Avertir si le lecteur ou la connexion SSH manque</b></td>
+<tr><td valign="top"><b>Avertir si la source ou la cible est inaccessible</b></td>
     <td>Si la source ou la cible est inaccessible – un lecteur débranché, un
         partage non connecté, un serveur SSH qui ne répond pas –, la
         synchronisation est ignorée ; rien n'est copié ni supprimé. Ce n'est pas
@@ -151,8 +188,9 @@ enregistrent l'heure avec la même précision.</p>
         Pour cela AutoFileSync tient aussi pour cette synchronisation un
         <a href="#twoway">état de synchronisation</a>. L'option n'agit qu'avec
         <b>Supprimer aussi dans la cible les fichiers supprimés</b>, parce que le
-        renommage retire l'ancien nom dans la cible. Avec la synchronisation
-        bidirectionnelle la reconnaissance est toujours active ; un élément de
+        renommage retire l'ancien nom dans la cible. L'option existe pour le mode
+        <b>Sauvegarder</b> ; quand on rapproche dans les deux sens, la
+        reconnaissance est toujours active ; un élément de
         type Fichier n'a rien à renommer.</td></tr>
 
 <tr><td valign="top"><b>Conserver les deux versions en cas de conflit</b></td>
@@ -161,15 +199,15 @@ enregistrent l'heure avec la même précision.</p>
         à côté d'elle comme copie de conflit ; voir <a href="#twoway">La
         synchronisation bidirectionnelle en détail</a>. Par défaut : activé.
         Désactivé, le passage signale le conflit comme erreur et laisse les deux
-        côtés inchangés. Disponible seulement avec la synchronisation
-        bidirectionnelle.</td></tr>
+        côtés inchangés. L'option n'existe que lorsqu'on rapproche dans les deux
+        sens.</td></tr>
 
 <tr><td valign="top"><b>Reprendre les modifications immédiatement</b></td>
     <td>En synchronisation continue et dans le service d'arrière-plan, AutoFileSync
         surveille les répertoires locaux de cette synchronisation et lance un
         passage dès que quelque chose y a changé et que la modification est restée
-        calme deux secondes, au lieu d'attendre le prochain intervalle. La <b>pause
-        en secondes</b> ne compte plus pour une synchronisation surveillée. Sans modification,
+        calme deux secondes, au lieu d'attendre le prochain intervalle. La <b>Pause
+        entre deux passages</b> ne compte plus pour une synchronisation surveillée. Sans modification,
         un passage complet a tout de même lieu toutes les dix minutes par sécurité,
         car toutes les modifications ne sont pas signalées : un lecteur réseau n'en
         signale aucune, et un répertoire via SSH ne peut pas être surveillé ; là,
@@ -177,7 +215,7 @@ enregistrent l'heure avec la même précision.</p>
         activé ; les existantes gardent leur intervalle jusqu'à ce que vous cochiez
         l'option. Le journal indique au démarrage ce qui est surveillé.</td></tr>
 
-<tr><td valign="top"><b>Secondes de pause</b></td>
+<tr><td valign="top"><b>Pause entre deux passages</b></td>
     <td>Temps d'attente entre deux passages en synchronisation continue,
         réglable de 1 à 60 secondes. Des pauses courtes détectent les
         modifications plus vite et sollicitent davantage disques et
@@ -195,8 +233,8 @@ enregistrent l'heure avec la même précision.</p>
         <b>Suivre le lien</b> copie aussi ce qui se trouve derrière un lien vers un
         dossier, ce qui peut être bien plus que le dossier choisi. Les liens qui
         forment une boucle ou mènent au dossier cible ne sont pas parcourus. Ce
-        réglage n'existe pas avec la synchronisation bidirectionnelle ni avec la
-        suppression de la source après copie. Les liens vers des répertoires
+        réglage n'existe que pour le mode <b>Sauvegarder</b> ; tant qu'il est
+        choisi, les deux autres modes sont désactivés. Les liens vers des répertoires
         système et ceux qui ne mènent nulle part sont toujours ignorés. Avec le
         type Fichier, il n'y a rien à choisir.</td></tr>
 </table>

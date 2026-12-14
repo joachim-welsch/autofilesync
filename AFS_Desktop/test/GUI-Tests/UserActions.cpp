@@ -27,6 +27,7 @@
 #include <wx/listbox.h>
 #include <wx/toplevel.h>
 #include <wx/notebook.h>
+#include <wx/radiobut.h>
 #include <wx/radiobox.h>
 #include <wx/spinctrl.h>
 #include <wx/textctrl.h>
@@ -631,12 +632,23 @@ bool select_entry(wxWindow* control, const wxString& entry)  // [UserActions.md#
 bool set_check_box(wxWindow* check_box, bool checked)  // [UserActions.md#set_check_box]
 {
     wxCheckBox* box = dynamic_cast<wxCheckBox*>(check_box);
-    if (box == nullptr || !box->IsEnabled())
+    if (box == nullptr || !box->IsEnabled() || !box->IsShown() || !show_page_of(box))
         return false;
     const int box_side = box->GetSize().y;
     if (box->GetValue() != checked && !click_on(*box, wxPoint(box_side / 2, box_side / 2)))  // [UserActions.md#click-the-box]
         return false;
     return wait_until([box, checked] { return box->GetValue() == checked; }, CLICK_TIMEOUT_MILLISECONDS);  // [UserActions.md#click-arrives-later]
+}
+
+bool select_radio_button(wxWindow* radio_button)  // [UserActions.md#select_radio_button]
+{
+    wxRadioButton* radio = dynamic_cast<wxRadioButton*>(radio_button);
+    if (radio == nullptr || !radio->IsEnabled() || !show_page_of(radio))
+        return false;
+    const int button_side = radio->GetSize().y;
+    if (!radio->GetValue() && !click_on(*radio, wxPoint(button_side / 2, button_side / 2)))  // [UserActions.md#click-the-box]
+        return false;
+    return wait_until([radio] { return radio->GetValue(); }, CLICK_TIMEOUT_MILLISECONDS);  // [UserActions.md#click-arrives-later]
 }
 
 bool set_spin_value(wxWindow* spin, int value)  // [UserActions.md#set_spin_value]
@@ -664,6 +676,22 @@ bool show_notebook_page(wxWindow& dialog, const wxString& page_title)  // [UserA
         }
     }
     return false;
+}
+
+bool show_page_of(wxWindow* control)  // [UserActions.md#show_page_of]
+{
+    for (wxWindow* page = control; page != nullptr; page = page->GetParent()) {
+        wxNotebook* notebook = dynamic_cast<wxNotebook*>(page->GetParent());
+        if (notebook == nullptr)
+            continue;
+        const int index = notebook->FindPage(page);
+        if (index != wxNOT_FOUND && notebook->GetSelection() != index) {
+            notebook->ChangeSelection(index);
+            pump();
+        }
+        return index != wxNOT_FOUND && notebook->GetSelection() == index;
+    }
+    return true;
 }
 
 bool click_when_enabled(wxWindow* control, int timeout_milliseconds)

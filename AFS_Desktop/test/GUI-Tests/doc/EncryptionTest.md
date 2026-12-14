@@ -26,8 +26,10 @@ then, which is the expected outcome here and therefore not asserted.
 ## locks
 
 With a key present no dialog appears; the option shows its hint, clears and locks two-way,
-move tracking and content comparison and sets time and size. Unticked, the locks open again
-(SyncItemDialog.md#encrypt-target).
+move tracking and content comparison and sets time and size, and a line under the kinds of
+synchronisation says why two-way is locked. Unticked, the locks open again
+(SyncItemDialog.md#encrypt-target). Two-way in turn locks the option and says so beside it
+(SyncItemDialog.md#mode-locks).
 
 ## end-to-end
 

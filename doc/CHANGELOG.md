@@ -20,6 +20,20 @@
   dort werden übersprungen, und Änderungen auf dem anderen Rechner werden beim
   nächsten Durchlauf bemerkt, nicht sofort. Hilfe: „Mit einem zweiten Rechner
   synchronisieren“.
+- Der Dialog einer Synchronisation ist neu gegliedert und nur noch etwa halb so
+  hoch. Der Reiter „Optionen“ ist aufgelöst; jede Einstellung steht dort, wo
+  ihre Frage gestellt wird: **Allgemein** (was, wohin, wie), **Auswahl** (welche
+  Dateien; bisher „Ausschlüsse“), **Schutz** (ältere Fassungen, Verschlüsselung,
+  Sicherungsnachweis), **Zeitplan** (wann) und **Erweitert** (Dateivergleich).
+  Aus den Häkchen „Quelle nach dem Kopieren löschen“ und
+  „Zwei-Wege-Synchronisation“ ist die **Art der Synchronisation** geworden:
+  Sichern, Abgleichen in beide Richtungen oder Verschieben. Darunter stehen nur
+  noch die Optionen, die es bei der gewählten Art gibt; ist eine Art wegen einer
+  Einstellung auf einem anderen Reiter nicht wählbar, nennt der Dialog den
+  Grund. Neue Beschriftungen: „Ältere Fassungen aufbewahren
+  (Generationenprinzip)“, „Sicherungsnachweis schreiben“, „Warnen, wenn Quelle
+  oder Ziel nicht erreichbar ist“ und „Pause zwischen zwei Durchläufen“. Die
+  gespeicherten Einstellungen bleiben unverändert.
 - Behoben (Linux, macOS): Brach ein Handy die Verbindung im falschen Moment ab,
   konnte das Programm oder der Hintergrunddienst beendet werden (SIGPIPE beim
   Schreiben auf die geschlossene Verbindung). Ein solcher Abbruch ist jetzt ein

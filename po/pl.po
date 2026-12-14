@@ -1975,7 +1975,7 @@ msgstr "Zawartości"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:162
 msgid "option_father_son_principle"
-msgstr "Zasada pokoleniowa"
+msgstr "Zachowuj starsze wersje (zasada pokoleniowa)"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:168
 msgid "option_delete_in_target"
@@ -1983,7 +1983,7 @@ msgstr "Usuwaj także w celu usunięte pliki"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:174
 msgid "option_backup_proof"
-msgstr "Dowód kopii zapasowej"
+msgstr "Zapisuj dowód kopii zapasowej"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:180
 msgid "option_sync_empty_files"
@@ -1991,7 +1991,7 @@ msgstr "Synchronizuj puste pliki"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:172
 msgid "option_warn_if_unreachable"
-msgstr "Ostrzegaj, gdy brakuje dysku lub połączenia SSH"
+msgstr "Ostrzegaj, gdy źródło lub cel jest niedostępny"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:173
 msgid "option_track_moves"
@@ -2011,7 +2011,7 @@ msgstr "Usunięcia, zmiany i zmiany nazw są przenoszone w obu kierunkach, gdy t
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:188
 msgid "pause_seconds"
-msgstr "Sekundy przerwy:"
+msgstr "Przerwa między dwoma przebiegami:"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:186
 msgid "time_tolerance_seconds"
@@ -3548,3 +3548,47 @@ msgstr "Połączenie nie powiodło się. Spróbuj ponownie; szczegóły są w dz
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "title_computer_connected"
 msgstr "Komputer połączony"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_selection"
+msgstr "Wybór"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_protection"
+msgstr "Ochrona"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_advanced"
+msgstr "Zaawansowane"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "sync_mode_label"
+msgstr "Tryb synchronizacji"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_backup"
+msgstr "Kopia: źródło → cel, źródło pozostaje bez zmian"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_two_way"
+msgstr "Uzgadniaj w obu kierunkach (synchronizacja dwukierunkowa)"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_move"
+msgstr "Przenieś: źródło → cel, potem pliki są usuwane ze źródła"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_encryption"
+msgstr "Uzgadnianie w obu kierunkach jest niedostępne, dopóki cel jest szyfrowany (karta „Ochrona”)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_links"
+msgstr "Uzgadnianie i przenoszenie są niedostępne, dopóki program podąża za dowiązaniami symbolicznymi (karta „Wybór”)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "encrypt_locked_by_two_way"
+msgstr "Celu nie można szyfrować przy uzgadnianiu w obu kierunkach (karta „Ogólne”)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "unit_seconds"
+msgstr "s"

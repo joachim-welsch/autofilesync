@@ -7,13 +7,50 @@
 <body>
 <h1>Opzioni di una sincronizzazione</h1>
 
-<p>La scheda <b>Opzioni</b> nella finestra di una sincronizzazione stabilisce in
-base a che cosa vengono confrontate origine e destinazione e che cosa succede nei
-casi particolari.</p>
+<p>La finestra di una sincronizzazione ha cinque schede, una per ogni domanda:</p>
+
+<ul>
+<li><b>Generale</b> – che cosa, dove e come: nome, tipo, origine, destinazione e
+    la <a href="#mode">modalità di sincronizzazione</a> con le sue opzioni. Chi
+    compila solo questa scheda ha già una sincronizzazione funzionante.</li>
+<li><b>Selezione</b> – quali file: esclusioni, limite di dimensione, file vuoti e
+    collegamenti simbolici.</li>
+<li><b>Protezione</b> – quanto sono al sicuro i dati nella destinazione: versioni
+    precedenti, cifratura e prova di backup.</li>
+<li><b>Orario</b> – quando si sincronizza: subito a ogni modifica, la pausa tra
+    due passaggi, l'avviso se un luogo non è raggiungibile e
+    l'<a href="#schedule">orario</a>.</li>
+<li><b>Avanzate</b> – da che cosa si riconosce una differenza: il confronto dei
+    file.</li>
+</ul>
+
+<h2><a name="mode"></a>Modalità di sincronizzazione</h2>
+
+<p>Nella scheda <b>Generale</b> si sceglie una di tre modalità. Sotto compaiono
+solo le opzioni che esistono per la modalità scelta.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="30%">Modalità</th><th align="left">Effetto</th></tr>
+<tr><td valign="top"><b>Backup</b></td>
+    <td>L'origine viene copiata nella destinazione e resta invariata. Opzioni:
+        <b>Elimina anche nella destinazione i file eliminati</b>, <b>Copia anche
+        se il file di destinazione è più recente</b>, <b>Riconoscere rinomine e
+        spostamenti</b>.</td></tr>
+<tr><td valign="top"><b>Allinea in entrambe le direzioni (sincronizzazione bidirezionale)</b></td>
+    <td>Le modifiche vengono riportate in entrambe le direzioni. Opzioni:
+        <b>Elimina anche nella destinazione i file eliminati</b>, <b>In caso di
+        conflitto conservare entrambe le versioni</b>. Non selezionabile finché
+        la destinazione viene cifrata o si seguono i collegamenti simbolici; la
+        finestra indica allora il motivo sotto le tre modalità.</td></tr>
+<tr><td valign="top"><b>Sposta</b></td>
+    <td>I file vengono copiati nella destinazione e poi eliminati dall'origine.
+        Nessun'altra opzione. Non selezionabile finché si seguono i collegamenti
+        simbolici.</td></tr>
+</table>
 
 <h2>Confronta i file per</h2>
 
-<p>Queste tre spunte decidono come AutoFileSync riconosce una differenza. Si
+<p>Queste tre spunte nella scheda <b>Avanzate</b> decidono come AutoFileSync riconosce una differenza. Si
 possono combinare.</p>
 
 <table border="1" cellpadding="5" cellspacing="0">
@@ -71,30 +108,29 @@ precisione.</p>
 <table border="1" cellpadding="5" cellspacing="0">
 <tr><th align="left" width="30%">Opzione</th><th align="left">Effetto</th></tr>
 
-<tr><td valign="top"><b>Elimina l'origine dopo la copia</b></td>
+<tr><td valign="top"><b>Modalità «Sposta»</b> (elimina l'origine dopo la copia)</td>
     <td>Dopo una copia riuscita il <i>file di origine</i> viene rimosso – nel
         cestino o definitivamente, a seconda della
         <a href="settings.html">modalità di eliminazione</a>. La sincronizzazione
-        diventa così uno spostamento. Per origini raggiunte tramite SSH l'opzione
-        non ha effetto. Insieme a questa opzione sono bloccate <b>Sincronizzazione bidirezionale</b> ed <b>Elimina anche nella destinazione i file eliminati</b>: l'una ricopierebbe i file spostati, l'altra li eliminerebbe di nuovo nella destinazione.</td></tr>
+        diventa così uno spostamento. Per origini raggiunte tramite SSH la modalità
+        non ha effetto. <b>Elimina anche nella destinazione i file eliminati</b> non esiste in questa modalità: l'opzione eliminerebbe di nuovo nella destinazione i file spostati.</td></tr>
 
-<tr><td valign="top"><b>Sincronizzazione bidirezionale</b></td>
+<tr><td valign="top"><b>Modalità «Allinea in entrambe le direzioni»</b> (sincronizzazione bidirezionale)</td>
     <td>Conta anche la direzione opposta: ciò che esiste solo nella destinazione
         viene copiato nell'origine, ed eliminazioni, modifiche e rinomine vengono
         riportate in entrambe le direzioni; vedere <a href="#twoway">La
         sincronizzazione bidirezionale in dettaglio</a>. Insieme a <b>Elimina
         anche nella destinazione i file eliminati</b> prevale l'eliminazione.
-        L'opzione si esclude a vicenda con <b>Elimina l'origine dopo la copia</b>
-        e con <b>Copia anche se il file di destinazione è più recente</b>; quella
-        attivata per prima blocca l'altra.</td></tr>
+        <b>Copia anche se il file di destinazione è più recente</b> non esiste
+        in questa modalità.</td></tr>
 
 <tr><td valign="top"><b>Copia anche se il file di destinazione è più recente</b></td>
     <td>Normalmente AutoFileSync non sovrascrive un file di destinazione più
-        recente dell'origine. Con questa opzione lo fa. Con la sincronizzazione
-        bidirezionale attivata l'opzione è bloccata, perché lì non ha
-        senso. È bloccata anche finché non si confronta né per <b>Data</b> né per <b>Dimensione</b>, perché solo questi criteri possono riconoscere una destinazione più recente.</td></tr>
+        recente dell'origine. Con questa opzione lo fa. L'opzione esiste solo
+        nella modalità <b>Backup</b>, perché quando si allinea in entrambe le
+        direzioni non ha senso. È bloccata finché non si confronta né per <b>Data</b> né per <b>Dimensione</b>, perché solo questi criteri possono riconoscere una destinazione più recente.</td></tr>
 
-<tr><td valign="top"><b>Principio generazionale</b></td>
+<tr><td valign="top"><b>Conserva le versioni precedenti (principio generazionale)</b></td>
     <td>Prima di sovrascrivere un file di destinazione esistente, AutoFileSync
         lo rinomina: <tt>relazione.doc</tt> diventa
         <tt>relazione.doc.bak.1</tt>, la volta successiva <tt>.bak.2</tt> e così
@@ -119,9 +155,9 @@ precisione.</p>
 <tr><td valign="top"><b>Elimina anche nella destinazione i file eliminati</b></td>
     <td>Un file che esiste ormai solo nella destinazione viene eliminato lì – la
         destinazione diventa quindi uno specchio dell'origine. Dettagli e limiti
-        sono nella <a href="#deleteintarget">sezione qui sotto</a>. Con il tipo File e insieme a <b>Elimina l'origine dopo la copia</b> l'opzione è bloccata.</td></tr>
+        sono nella <a href="#deleteintarget">sezione qui sotto</a>. Con il tipo File l'opzione è bloccata; nella modalità <b>Sposta</b> non esiste.</td></tr>
 
-<tr><td valign="top"><b>Prova di backup</b></td>
+<tr><td valign="top"><b>Scrivi una prova di backup</b></td>
     <td>Ogni esecuzione che ha copiato qualcosa o ha incontrato un errore scrive
         una voce in un file di prova; vedere <a href="backupproof.html">Prova di
         backup</a>.</td></tr>
@@ -136,7 +172,7 @@ precisione.</p>
         destinazione no, la sincronizzazione sostituisce allora il contenuto
         della destinazione con il file vuoto.</td></tr>
 
-<tr><td valign="top"><b>Avvisa se manca l'unità o la connessione SSH</b></td>
+<tr><td valign="top"><b>Avvisa se l'origine o la destinazione non è raggiungibile</b></td>
     <td>Se l'origine o la destinazione non è raggiungibile – un'unità scollegata,
         una condivisione non connessa, un server SSH che non risponde –, la
         sincronizzazione viene saltata; non viene copiato né cancellato nulla.
@@ -153,8 +189,8 @@ precisione.</p>
         sincronizzazione uno <a href="#twoway">stato di sincronizzazione</a>.
         L'opzione agisce solo insieme a <b>Elimina anche nella destinazione i
         file eliminati</b>, perché la rinomina toglie il vecchio nome nella
-        destinazione. Con la sincronizzazione bidirezionale il riconoscimento è
-        sempre attivo; con il tipo File non c'è nulla da rinominare.</td></tr>
+        destinazione. L'opzione esiste nella modalità <b>Backup</b>; quando si
+        allinea in entrambe le direzioni il riconoscimento è sempre attivo; con il tipo File non c'è nulla da rinominare.</td></tr>
 
 <tr><td valign="top"><b>In caso di conflitto conservare entrambe le versioni</b></td>
     <td>Se un file è cambiato da entrambi i lati dall'ultima sincronizzazione,
@@ -162,15 +198,15 @@ precisione.</p>
         come copia di conflitto; vedere <a href="#twoway">La sincronizzazione
         bidirezionale in dettaglio</a>. Impostazione predefinita: attivo.
         Disattivato, l'esecuzione segnala il conflitto come errore e lascia
-        entrambi i lati invariati. Disponibile solo con la sincronizzazione
-        bidirezionale.</td></tr>
+        entrambi i lati invariati. L'opzione esiste solo quando si allinea in
+        entrambe le direzioni.</td></tr>
 
 <tr><td valign="top"><b>Applicare subito le modifiche</b></td>
     <td>Nella sincronizzazione continua e nel servizio in background AutoFileSync
         osserva le directory locali di questa sincronizzazione e avvia
         un'esecuzione non appena lì qualcosa è cambiato e la modifica è rimasta
         ferma per due secondi, invece di aspettare l'intervallo successivo. La
-        <b>pausa in secondi</b> non conta più per una sincronizzazione osservata. Senza
+        <b>Pausa tra due passaggi</b> non conta più per una sincronizzazione osservata. Senza
         modifiche, ogni dieci minuti viene comunque eseguita una passata completa
         per sicurezza, perché non ogni modifica viene segnalata: un'unità di rete
         non ne segnala nessuna, e una directory via SSH non può essere osservata;
@@ -179,7 +215,7 @@ precisione.</p>
         finché non attivate l'opzione. Il registro indica all'avvio cosa viene
         osservato.</td></tr>
 
-<tr><td valign="top"><b>Secondi di pausa</b></td>
+<tr><td valign="top"><b>Pausa tra due passaggi</b></td>
     <td>Tempo di attesa tra due esecuzioni della sincronizzazione continua,
         regolabile da 1 a 60 secondi. Pause brevi notano prima le modifiche e
         caricano di più unità e rete.</td></tr>
@@ -196,9 +232,9 @@ precisione.</p>
         <b>Seguire il collegamento</b> copia anche ciò che si trova dietro un
         collegamento a una cartella, che può essere molto più della cartella
         scelta. Non si entra nei collegamenti che formano un ciclo o portano alla
-        cartella di destinazione. Questa impostazione non è disponibile insieme
-        alla sincronizzazione bidirezionale o all'eliminazione dell'origine dopo
-        la copia. I collegamenti a cartelle di sistema e quelli che non portano da
+        cartella di destinazione. Questa impostazione esiste solo nella modalità
+        <b>Backup</b>; finché è scelta, le altre due modalità sono bloccate.
+        I collegamenti a cartelle di sistema e quelli che non portano da
         nessuna parte vengono sempre saltati. Con il tipo File non c'è nulla da
         scegliere.</td></tr>
 </table>

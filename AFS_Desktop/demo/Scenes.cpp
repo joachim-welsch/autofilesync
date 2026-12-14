@@ -224,7 +224,7 @@ bool hover_tab(wxDialog& dialog, const char* title_msgid, bool click)
 
 void set_cycle(wxDialog& dialog, int seconds)  // [Scenes.md#cycle]
 {
-    if (!hover_tab(dialog, "tab_options", true))
+    if (!hover_tab(dialog, "tab_schedule", true))
         return;
     dwell(SHORT_DWELL);
     glide_to(find(dialog, ID_SYNC_CYCLE_SPIN));
@@ -252,7 +252,7 @@ void fill_new_sync(wxDialog& dialog, const Options& options)  // [Scenes.md#fill
     if (options.cycle_seconds > 0)
         set_cycle(dialog, options.cycle_seconds);
     else
-        hover_tab(dialog, "tab_options", false);
+        hover_tab(dialog, "tab_schedule", false);
     dwell(DWELL);
     glide_click(find(dialog, wxID_OK));
     wait_until([&dialog] { return !dialog.IsShown(); }, DIALOG_TIMEOUT_MILLISECONDS);
@@ -354,9 +354,9 @@ bool scene_options(MainWindow& window, const Options& options)
         if (!wait_shown(dialog))
             return;
         dwell(DWELL);
-        hover_tab(dialog, "tab_options", true);
+        hover_tab(dialog, "tab_protection", true);
         dwell(LONG_DWELL);
-        hover_tab(dialog, "tab_exclusions", true);
+        hover_tab(dialog, "tab_selection", true);
         dwell(DWELL);
         glide_click(find(dialog, wxID_CANCEL));
     });

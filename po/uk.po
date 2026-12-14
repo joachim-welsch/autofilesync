@@ -1975,7 +1975,7 @@ msgstr "Вмістом"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:162
 msgid "option_father_son_principle"
-msgstr "Принцип поколінь"
+msgstr "Зберігати попередні версії (принцип поколінь)"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:168
 msgid "option_delete_in_target"
@@ -1983,7 +1983,7 @@ msgstr "Видаляти в призначенні також видалені �
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:174
 msgid "option_backup_proof"
-msgstr "Підтвердження резервного копіювання"
+msgstr "Записувати підтвердження резервного копіювання"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:180
 msgid "option_sync_empty_files"
@@ -1991,7 +1991,7 @@ msgstr "Синхронізувати порожні файли"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:172
 msgid "option_warn_if_unreachable"
-msgstr "Попереджати, якщо немає диска або з'єднання SSH"
+msgstr "Попереджати, якщо джерело або призначення недоступне"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:173
 msgid "option_track_moves"
@@ -2011,7 +2011,7 @@ msgstr "Видалення, зміни та перейменування пер�
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:188
 msgid "pause_seconds"
-msgstr "Секунд паузи:"
+msgstr "Пауза між двома проходами:"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:186
 msgid "time_tolerance_seconds"
@@ -3548,3 +3548,47 @@ msgstr "Не вдалося під'єднати. Спробуйте ще раз;
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "title_computer_connected"
 msgstr "Комп'ютер під'єднано"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_selection"
+msgstr "Вибір"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_protection"
+msgstr "Захист"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_advanced"
+msgstr "Додатково"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "sync_mode_label"
+msgstr "Режим синхронізації"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_backup"
+msgstr "Копіювання: джерело → призначення, джерело не змінюється"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_two_way"
+msgstr "Узгоджувати в обох напрямках (двостороння синхронізація)"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_move"
+msgstr "Переміщення: джерело → призначення, потім файли видаляються з джерела"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_encryption"
+msgstr "Узгодження в обох напрямках недоступне, доки призначення шифрується (вкладка «Захист»)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_links"
+msgstr "Узгодження та переміщення недоступні, доки програма переходить за символьними посиланнями (вкладка «Вибір»)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "encrypt_locked_by_two_way"
+msgstr "Призначення не можна шифрувати під час узгодження в обох напрямках (вкладка «Загальне»)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "unit_seconds"
+msgstr "с"

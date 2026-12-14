@@ -3547,3 +3547,47 @@ msgstr ""
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "title_computer_connected"
 msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_selection"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_protection"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_advanced"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "sync_mode_label"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_backup"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_two_way"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_move"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_encryption"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_links"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "encrypt_locked_by_two_way"
+msgstr ""
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "unit_seconds"
+msgstr ""

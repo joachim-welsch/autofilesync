@@ -213,7 +213,8 @@ selection would produce is sent - the same handler as for a real pick, see selec
 
 A real click, because the dialog's rules (two-way sync locking "copy when target newer") hang
 on the click's command event. Only the difference to the wanted state is clicked, so the
-helper is idempotent. A disabled box reports failure: clicking it would silently do nothing.
+helper is idempotent. A disabled or hidden box reports failure: clicking it would silently do
+nothing. The box's notebook page is shown first (#show_page_of).
 
 ## click-the-box
 
@@ -249,6 +250,18 @@ version keeps clicking the centre.
 
 Typing into a wxSpinCtrl differs per platform (the text part is an internal child on MSW), so
 the value is set and the spin command sent instead, like select_radio_option.
+
+## show_page_of
+
+Shows the notebook page a control stands on, whatever the page is called, so a test names the
+control it wants and not the tab it happens to sit on. set_check_box and select_radio_button
+call it themselves: a click needs the control on screen. A control outside any notebook is
+visible already, which counts as success.
+
+## select_radio_button
+
+A real click on a wxRadioButton, for the same reason as set_check_box: the dialog's rules hang
+on the click's command event. A disabled button reports failure, a selected one is left alone.
 
 ## show_notebook_page
 

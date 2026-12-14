@@ -1975,7 +1975,7 @@ msgstr "Contenu"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:162
 msgid "option_father_son_principle"
-msgstr "Principe des générations"
+msgstr "Conserver les anciennes versions (principe des générations)"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:168
 msgid "option_delete_in_target"
@@ -1983,7 +1983,7 @@ msgstr "Supprimer aussi dans la cible les fichiers supprimés"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:174
 msgid "option_backup_proof"
-msgstr "Preuve de sauvegarde"
+msgstr "Écrire une preuve de sauvegarde"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:180
 msgid "option_sync_empty_files"
@@ -1991,7 +1991,7 @@ msgstr "Synchroniser les fichiers vides"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:172
 msgid "option_warn_if_unreachable"
-msgstr "Avertir si le lecteur ou la connexion SSH manque"
+msgstr "Avertir si la source ou la cible est inaccessible"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:173
 msgid "option_track_moves"
@@ -2011,7 +2011,7 @@ msgstr "Les suppressions, modifications et renommages sont reportés dans les de
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:188
 msgid "pause_seconds"
-msgstr "Secondes de pause :"
+msgstr "Pause entre deux passages :"
 
 #: AFS_Desktop/src/SyncItemDialog.cpp:186
 msgid "time_tolerance_seconds"
@@ -3548,3 +3548,47 @@ msgstr "La connexion a échoué. Veuillez réessayer ; le journal contient les d
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "title_computer_connected"
 msgstr "Ordinateur connecté"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_selection"
+msgstr "Sélection"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_protection"
+msgstr "Protection"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "tab_advanced"
+msgstr "Avancé"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "sync_mode_label"
+msgstr "Mode de synchronisation"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_backup"
+msgstr "Sauvegarder : source → cible, la source reste inchangée"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_two_way"
+msgstr "Rapprocher dans les deux sens (synchronisation bidirectionnelle)"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_move"
+msgstr "Déplacer : source → cible, les fichiers sont ensuite supprimés de la source"
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_encryption"
+msgstr "Le rapprochement dans les deux sens n'est pas disponible tant que la cible est chiffrée (onglet « Protection »)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "mode_locked_by_links"
+msgstr "Rapprocher et déplacer ne sont pas disponibles tant que les liens symboliques sont suivis (onglet « Sélection »)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "encrypt_locked_by_two_way"
+msgstr "La cible ne peut pas être chiffrée lors d'un rapprochement dans les deux sens (onglet « Général »)."
+
+#: AFS_Desktop/src/SyncItemDialog.cpp
+msgid "unit_seconds"
+msgstr "secondes"

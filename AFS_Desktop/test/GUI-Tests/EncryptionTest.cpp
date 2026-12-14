@@ -74,10 +74,10 @@ DialogAction keep_key_and_confirm()  // [EncryptionTest.md#keep_key_and_confirm]
 void in_new_sync_item_dialog(MainWindow& window, const DialogAction& check)
 {
     ModalDialogWatcher::instance().expect(txt::add_synchronisation(), [check](wxDialog& dialog) {
-        if (shown(dialog) && show_notebook_page(dialog, translation::translate("tab_options")))
+        if (shown(dialog) && show_notebook_page(dialog, translation::translate("tab_protection")))
             check(dialog);
         else
-            ADD_FAILURE() << "Der Dialog oder der Reiter Optionen erschien nicht.";
+            ADD_FAILURE() << "Der Dialog oder der Reiter Schutz erschien nicht.";
         dialog.EndModal(wxID_CANCEL);
     });
     activate_menu_item(window, tul(id::File_new_Synchronization));
@@ -133,7 +133,8 @@ TEST_F(GuiTest, VerschluesselnSperrtWasNichtDazuPasst)  // [EncryptionTest.md#lo
         pump();
 
         EXPECT_TRUE(find(dialog, ID_ENCRYPT_HINT)->IsShown()) << "Der Hinweis zur Verschlüsselung fehlt.";
-        EXPECT_FALSE(find(dialog, ID_TWO_WAY_SYNC_CHECK)->IsEnabled()) << "Zwei-Wege bleibt mit Verschlüsselung wählbar.";
+        EXPECT_FALSE(find(dialog, ID_MODE_TWO_WAY_RADIO)->IsEnabled()) << "Zwei-Wege bleibt mit Verschlüsselung wählbar.";
+        EXPECT_TRUE(find(dialog, ID_MODE_LOCK_HINT)->IsShown()) << "Der Hinweis, warum Zwei-Wege gesperrt ist, fehlt.";
         EXPECT_FALSE(find(dialog, ID_TRACK_MOVES_CHECK)->IsEnabled()) << "Umbenennen erkennen bleibt mit Verschlüsselung wählbar.";
         EXPECT_FALSE(find(dialog, ID_COMPARE_CONTENT_CHECK)->IsEnabled()) << "Der Inhaltsvergleich bleibt mit Verschlüsselung wählbar.";
         EXPECT_FALSE(checked(dialog, ID_COMPARE_CONTENT_CHECK));
@@ -142,7 +143,11 @@ TEST_F(GuiTest, VerschluesselnSperrtWasNichtDazuPasst)  // [EncryptionTest.md#lo
 
         ASSERT_TRUE(set_check_box(find(dialog, ID_ENCRYPT_TARGET_CHECK), false));
         pump();
-        EXPECT_TRUE(find(dialog, ID_TWO_WAY_SYNC_CHECK)->IsEnabled()) << "Zwei-Wege bleibt nach dem Abwählen gesperrt.";
+        EXPECT_TRUE(find(dialog, ID_MODE_TWO_WAY_RADIO)->IsEnabled()) << "Zwei-Wege bleibt nach dem Abwählen gesperrt.";
+        EXPECT_FALSE(find(dialog, ID_MODE_LOCK_HINT)->IsShown());
+        ASSERT_TRUE(select_radio_button(find(dialog, ID_MODE_TWO_WAY_RADIO)));
+        EXPECT_FALSE(find(dialog, ID_ENCRYPT_TARGET_CHECK)->IsEnabled()) << "Verschlüsseln bleibt bei Zwei-Wege wählbar.";
+        EXPECT_TRUE(find(dialog, ID_ENCRYPT_LOCK_HINT)->IsShown()) << "Der Hinweis, warum Verschlüsseln gesperrt ist, fehlt.";
         EXPECT_TRUE(find(dialog, ID_COMPARE_CONTENT_CHECK)->IsEnabled());
     });
 }
