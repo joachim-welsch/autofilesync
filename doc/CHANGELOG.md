@@ -1,6 +1,6 @@
 # Änderungen
 
-## 0.7.0 – in Arbeit
+## 0.7.0 – 2026-12-14
 
 - **Datei → Rechner verbinden…** verbindet zwei Rechner, auf denen AutoFileSync
   läuft – etwa PC und Laptop –, ohne SSH-Server und ohne Netzwerkfreigabe: Der
