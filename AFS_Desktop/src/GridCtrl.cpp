@@ -351,25 +351,41 @@ wstring GridCtrl::get_selected() const
     return name_of(GetGridCursorRow());
 }
 
+std::vector<wstring> GridCtrl::selected_names() const  // [GridCtrl.md#several-rows]
+{
+    std::vector<wstring> names;
+    for (const wxGridBlockCoords& block : GetSelectedRowBlocks())
+        for (int row = block.GetTopRow(); row <= block.GetBottomRow(); ++row)
+            names.push_back(name_of(row));
+    if (names.empty() && !get_selected().empty())
+        names.push_back(get_selected());
+    return names;
+}
+
 void GridCtrl::select(const wstring& name)
 {
-    for (int row = 0; row < GetNumberRows(); ++row) {
-        if (name_of(row) != name)
-            continue;
-        SetGridCursor(row, NAME);
-        SelectRow(row);
-        return;
-    }
+    select({name}, name);
+}
+
+void GridCtrl::select(const std::vector<wstring>& names, const wstring& cursor)
+{
+    for (int row = 0; row < GetNumberRows(); ++row)
+        if (name_of(row) == cursor)
+            SetGridCursor(row, std::max(GetGridCursorCol(), NAME));
+    ClearSelection();
+    for (int row = 0; row < GetNumberRows(); ++row)
+        if (std::ranges::find(names, name_of(row)) != names.end())
+            SelectRow(row, true);
 }
 
 void GridCtrl::update()
 {
-    const wstring selected_name = get_selected();  // [GridCtrl.md#selection-restored]
+    const std::vector<wstring> names = selected_names();  // [GridCtrl.md#selection-restored]
+    const wstring cursor = get_selected();
     if (GetNumberRows() > 0)
         DeleteRows(0, GetNumberRows());
     add_data_items();
-    if (!selected_name.empty())
-        select(selected_name);
+    select(names, cursor);
 }
 
 void GridCtrl::show_status(int row)
@@ -405,7 +421,7 @@ void GridCtrl::on_key_down(wxKeyEvent& event)  // [GridCtrl.md#keys]
         event.Skip();
         return;
     }
-    SelectRow(GetGridCursorRow());
+    select(selected_names(), get_selected());
     request(tul(enter ? id::EditSync : id::DeleteSync));
 }
 
@@ -416,10 +432,11 @@ void GridCtrl::fill_context_menu(wxMenu& menu, bool on_row) const  // [GridCtrl.
         menu.Append(tul(id::File_new_Synchronization), translation::translate("menu_new_synchronisation"));
         return;
     }
-    menu.Append(tul(id::EditSync), translation::translate("context_edit"));
+    const bool one = selected_names().size() == 1;  // [GridCtrl.md#several-rows]
+    menu.Append(tul(id::EditSync), translation::translate("context_edit"))->Enable(one);
     menu.AppendCheckItem(tul(id::ToggleSyncEnabled), translation::translate("context_active"))->Check(item->enabled());
-    menu.Append(tul(id::OpenSourceFolder), translation::translate("context_open_source"))->Enable(!LocalPresence::remote(item->source()));
-    menu.Append(tul(id::OpenTargetFolder), translation::translate("context_open_target"))->Enable(!LocalPresence::remote(item->target()));
+    menu.Append(tul(id::OpenSourceFolder), translation::translate("context_open_source"))->Enable(one && !LocalPresence::remote(item->source()));
+    menu.Append(tul(id::OpenTargetFolder), translation::translate("context_open_target"))->Enable(one && !LocalPresence::remote(item->target()));
     menu.AppendSeparator();
     menu.Append(tul(id::DeleteSync), translation::translate("context_delete"));
 }
@@ -432,9 +449,7 @@ void GridCtrl::on_context_menu(wxContextMenuEvent& event)  // [GridCtrl.md#conte
         const int row = YToRow(point.y);
         on_row = row != wxNOT_FOUND;
         if (on_row && row != GetGridCursorRow())
-            SetGridCursor(row, NAME);
-        if (on_row)
-            SelectRow(row);
+            select_row(wxGridEvent(GetId(), wxEVT_GRID_CELL_RIGHT_CLICK, this, row, NAME));
     }
     wxMenu menu;
     fill_context_menu(menu, on_row);
@@ -447,10 +462,14 @@ void GridCtrl::on_open_folder(wxCommandEvent& event)
         utilwx::open_folder(this, folder(*item, event.GetId() == tul(id::OpenSourceFolder)));
 }
 
-void GridCtrl::select_row(const wxGridEvent& event)
+void GridCtrl::select_row(const wxGridEvent& event)  // [GridCtrl.md#several-rows]
 {
+    const wstring clicked = name_of(event.GetRow());
+    std::vector<wstring> names = selected_names();
+    if (std::ranges::find(names, clicked) == names.end())
+        names = {clicked};
     SetGridCursor(event.GetRow(), event.GetCol());
-    SelectRow(event.GetRow());
+    select(names, clicked);
 }
 
 void GridCtrl::on_double_click(wxGridEvent& event)  // [GridCtrl.md#double-click]

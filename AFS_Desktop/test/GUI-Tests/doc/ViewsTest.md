@@ -117,6 +117,13 @@ is set and the grid's "column sized" event sent, which is what the drag ends wit
 window width shows both halves of the rule: the chosen width stays, the untouched columns
 still follow the window.
 
+## grid-several
+
+Three rows, the outer two selected through the grid's API - a Ctrl click cannot be simulated
+reliably. "Active" and "delete" are sent the way menu and toolbar send them. The row in
+between is the control: it must stay switched on and must be the one left. The right click on
+a selected row is checked because it used to reduce the selection to that row.
+
 ## grid-device-path
 
 A side on a phone is shown with the phone's name; typed back from the cell it would lose the

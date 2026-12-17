@@ -57,6 +57,11 @@ wstring GridWindow::get_selected() const
 	return grid_ctrl_->get_selected();
 }
 
+std::vector<wstring> GridWindow::selected_names() const
+{
+	return grid_ctrl_->selected_names();
+}
+
 void GridWindow::select(const wstring& name)
 {
 	grid_ctrl_->select(name);

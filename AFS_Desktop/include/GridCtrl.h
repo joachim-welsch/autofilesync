@@ -47,8 +47,10 @@ public:
 
     void add_data_items();
     std::wstring get_selected() const;
+    std::vector<std::wstring> selected_names() const;  // [GridCtrl.md#several-rows]
     std::wstring name_of(int row) const;
     void select(const std::wstring& name);  // [GridCtrl.md#selection-restored]
+    void select(const std::vector<std::wstring>& names, const std::wstring& cursor);
     void update();
     void refresh_status();  // [GridCtrl.md#status-column]
     void adjust_column_widths(int window_width);

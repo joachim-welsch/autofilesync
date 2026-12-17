@@ -83,6 +83,16 @@ The target is on the area with the rows, which is a window of its own inside the
 the first entry counts; the dialog is opened later, from the event queue, because a modal
 dialog inside the drop would keep the file manager waiting.
 
+## several-rows
+
+Several rows can be selected (Ctrl or Shift with a click, as the grid does by itself), to
+switch them on or off or to delete them together. selected_names() gives them; with nothing
+selected it is the row the cursor is in, so that a single row needs no selection. The main
+window applies "active" and "delete" to all of them; editing and opening a folder need one row
+and are greyed out otherwise. A right click on one of the selected rows keeps the selection - 
+the menu is meant for all of them; on another row it selects that one. The cursor row decides
+which way "active" switches.
+
 ## keys
 
 Enter opens the dialog and Delete deletes after the question, as in the list and the tree.
@@ -101,7 +111,7 @@ set on the timer tick together with the status.
 
 Rebuilding rows from scratch drops any selection/cursor position; restore it by name so editing
 (or deleting) an item doesn't force the user to re-click it before they can edit/delete it
-again. select() does the same for the main window after the dialog renamed an item.
+again, for every selected row. select() does the same for the main window after the dialog renamed an item.
 
 ## copy-written-back
 

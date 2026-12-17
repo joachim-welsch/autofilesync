@@ -911,16 +911,45 @@ void MainWindow::on_chat(wxCommandEvent&)
 
 void MainWindow::on_delete_sync(wxCommandEvent&)
 {
-    delete_sync_item(find_sync_item());
+    if (const auto items = selected_sync_items(); items.size() > 1)
+        delete_sync_items(items);
+    else
+        delete_sync_item(find_sync_item());
+}
+
+std::vector<SyncItem> MainWindow::selected_sync_items()  // [MainWindow.md#several-selected]
+{
+    std::vector<SyncItem> items;
+    if (grid_window_ != nullptr) {
+        for (const wstring& name : grid_window_->selected_names())
+            if (const auto item = Config::instance().find_by_name(name))
+                items.push_back(*item);
+    }
+    else if (const auto found = find_sync_item())
+        items.push_back(*found);
+    return items;
 }
 
 void MainWindow::on_toggle_sync_enabled(wxCommandEvent&)
 {
-    auto found = find_sync_item();
+    const auto found = find_sync_item();
     if (found == nullopt)
         return;
-    found->enabled(!found->enabled());
-    Config::instance().update_by_name(found->name(), *found);
+    for (SyncItem item : selected_sync_items()) {  // [MainWindow.md#several-selected]
+        item.enabled(!found->enabled());
+        Config::instance().update_by_name(item.name(), item);
+    }
+    autosave::after_change(this);
+    update();
+}
+
+void MainWindow::delete_sync_items(const std::vector<SyncItem>& items)  // [MainWindow.md#several-selected]
+{
+    if (!utilwx::confirm(this, translation::translate("confirm_delete_syncs", {std::to_wstring(items.size())}),
+            translation::translate("confirm_delete_title"), translation::translate("button_delete")))
+        return;
+    for (const SyncItem& item : items)
+        Config::instance().erase_by_name(item.name());
     autosave::after_change(this);
     update();
 }

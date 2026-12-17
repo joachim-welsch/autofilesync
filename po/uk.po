@@ -3648,3 +3648,7 @@ msgstr "Фільтр за назвою, папкою або станом"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "grid_reset_column_widths"
 msgstr "Скинути ширину стовпців"
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "confirm_delete_syncs"
+msgstr "Справді видалити вибрані синхронізації (%1)?"

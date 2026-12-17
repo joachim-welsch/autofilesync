@@ -3648,3 +3648,7 @@ msgstr "Filtrar por nombre, carpeta o estado"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "grid_reset_column_widths"
 msgstr "Restablecer el ancho de las columnas"
+
+#: AFS_Desktop/src/MainWindow.cpp
+msgid "confirm_delete_syncs"
+msgstr "¿Eliminar realmente las %1 sincronizaciones seleccionadas?"

@@ -601,6 +601,46 @@ TEST_F(GuiTest, TabelleMerktSichSortierungUndSpaltenbreiten)  // [ViewsTest.md#g
     EXPECT_EQ(grid->GetColSize(grid_column::SOURCE), grid->GetColSize(grid_column::TARGET)) << "Das Zurücksetzen gab die Breite nicht an den Automatismus zurück.";
 }
 
+TEST_F(GuiTest, MehrereZeilenDerTabelleWerdenGemeinsamGeschaltetUndGeloescht)  // [ViewsTest.md#grid-several]
+{
+    const wxString middle = "guitest-mitte";
+    for (const wxString& name : {FIRST, middle, SECOND})
+        Config::instance().add(SyncItem(name.ToStdWstring(), SyncItemType::Tree, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*"));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    const std::vector<std::wstring> both{FIRST.ToStdWstring(), SECOND.ToStdWstring()};
+    const auto enabled = [](const wxString& name) { return Config::instance().find_by_name(name.ToStdWstring())->enabled(); };
+    grid->select(both, both.front());
+    ASSERT_EQ(grid->selected_names(), both);
+    wxMenu menu;
+    grid->fill_context_menu(menu, true);
+    EXPECT_FALSE(menu.IsEnabled(tul(id::EditSync))) << "Bearbeiten ist mit mehreren Zeilen wählbar.";
+    EXPECT_TRUE(menu.IsEnabled(tul(id::DeleteSync)));
+
+    activate_menu_item(main_window(), tul(id::ToggleSyncEnabled));
+    pump();
+    EXPECT_FALSE(enabled(FIRST) || enabled(SECOND)) << "Aktiv schaltete nicht alle ausgewählten Synchronisationen ab.";
+    EXPECT_TRUE(enabled(middle)) << "Eine nicht ausgewählte Synchronisation wurde abgeschaltet.";
+    grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    EXPECT_EQ(grid->selected_names(), both) << "Die Auswahl ging beim Umschalten verloren.";
+
+    wxGridEvent right_click(grid->GetId(), wxEVT_GRID_CELL_RIGHT_CLICK, grid, 2, grid_column::STATUS);
+    grid->GetEventHandler()->ProcessEvent(right_click);
+    EXPECT_EQ(grid->selected_names(), both) << "Der Rechtsklick auf eine ausgewählte Zeile hob die Auswahl auf.";
+
+    ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
+    activate_menu_item(main_window(), tul(id::DeleteSync));
+    pump();
+    ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Es wurde nicht genau einmal gefragt.";
+    EXPECT_TRUE(ModalDialogWatcher::instance().answered_messages().front().Contains("2")) << "Die Rückfrage nennt die Anzahl nicht.";
+    std::vector<wxString> left;
+    for (const SyncItem& item : Config::instance().syncitems())
+        left.push_back(item.name());
+    EXPECT_EQ(left, (std::vector<wxString>{middle}));
+}
+
 TEST_F(GuiTest, BaumZeigtDateiUndOrdnerSymbole)  // [ViewsTest.md#BaumZeigtDateiUndOrdnerSymbole]
 {
     SyncItemInput file_sync = sandbox_sync(FIRST);

@@ -26,6 +26,7 @@
 #endif
 
 #include <string>
+#include <vector>
 
 class GridCtrl;
 class wxSearchCtrl;
@@ -35,6 +36,7 @@ public:
     GridWindow(wxWindow* parent);
     GridWindow() {}
     std::wstring get_selected() const;
+    std::vector<std::wstring> selected_names() const;
     void select(const std::wstring& name);
     void update();
     void refresh_status();

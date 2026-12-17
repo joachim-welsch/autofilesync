@@ -81,6 +81,8 @@ private:
 	void update();
 	void run_add_sync_item_dialog(SyncItem* preset);
 	void delete_sync_item(const std::optional<SyncItem>& found);  // [MainWindow.md#delete_sync_item]
+	void delete_sync_items(const std::vector<SyncItem>& items);  // [MainWindow.md#several-selected]
+	std::vector<SyncItem> selected_sync_items();
 	void create_tool_bar();
 	void create_help();
 	void rebuild_help();

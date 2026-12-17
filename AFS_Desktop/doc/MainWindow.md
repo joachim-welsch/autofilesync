@@ -321,3 +321,11 @@ After a pairing the program offers to set up a synchronisation with the new comp
 pairing is a means, and a user left alone after it would have to find out that the next step
 is the button "Rechner…" in a new synchronisation. The dialog opens with the computer as
 target and its name as the name of the item.
+
+## several-selected
+
+The table view can have several rows selected (GridCtrl.md#several-rows); "active" and
+"delete" then apply to all of them. Deleting asks once, with the number, instead of once per
+synchronisation. "Active" switches all to the opposite of the row the cursor is in, so that a
+mixed selection ends up uniform. The other views select one synchronisation, for which
+selected_sync_items() gives just that one.
