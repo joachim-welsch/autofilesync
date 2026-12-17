@@ -54,7 +54,7 @@ of each synchronisation ended: <em>Synchronised 5 min ago</em>,
 with a problem are red, switched-off synchronisations grey. The status also covers passes of
 the <a href="service.html">background service</a> and is kept across a restart of the
 program. As long as there is a problem, the tooltip of the icon in the notification area
-names the synchronisations concerned.</p>
+names the synchronisations concerned. The tree view shows the same status after the name of the synchronisation, see <a href="#tree">The tree view</a>.</p>
 
 <h2>Automatically at program start</h2>
 
@@ -70,7 +70,7 @@ program open at all, use the <a href="service.html">background service</a>.</p>
 
 <ul>
 <li><b>List</b> – one line per synchronisation</li>
-<li><b>Tree</b> – arranged by source and target</li>
+<li><b>Tree</b> – arranged by source and target, see <a href="#tree">The tree view</a></li>
 <li><b>Table</b> – all fields side by side, good for comparing several
     tasks</li>
 <li><b>Show log file</b> – opens the log in the configured editor, see
@@ -78,6 +78,32 @@ program open at all, use the <a href="service.html">background service</a>.</p>
 <li><b>Background</b> – shows the state of the
     <a href="service.html">background service</a></li>
 </ul>
+
+<h2><a name="tree"></a>The tree view</h2>
+
+<p>The tree view shows on the left where the files come from (<b>Source</b>) and on the right where they go (<b>Target</b>). The first level names the place: <b>This computer</b> first, then every server, cloud drive, phone and paired computer a synchronisation uses. The folders follow below. Folders that only lie on the way are written in one line, such as <em>/home/anna/Documents</em>; a folder gets a line of its own only where the paths of several synchronisations part.</p>
+
+<p>The line of a synchronisation is bold and gives its name after the folder, on the source side also the <a href="#status">status</a> – red for a problem, grey for a synchronisation that is switched off. If the text is too long for the window, the tooltip of the line shows name and status. Selecting a synchronisation on one side selects the matching line on the other side at once. If one folder is saved to two targets, it appears only once on the left; the target selected on the right decides which of the two synchronisations is meant.</p>
+
+<p>If a folder on this computer is missing – it was deleted, or the drive is not plugged in – its line gets a warning sign and the addition <em>(not found)</em>. The mark appears and disappears by itself. A target folder that merely has to be created does not count as missing. Servers, cloud drives and devices are only checked during a pass, see <a href="unreachable.html">Unreachable drives and connections</a>.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="35%">Action</th><th align="left">Effect</th></tr>
+<tr><td valign="top">Double click or Enter on a synchronisation</td>
+    <td>Opens the synchronisation for editing.</td></tr>
+<tr><td valign="top">Delete key on a synchronisation</td>
+    <td>Deletes it after a question.</td></tr>
+<tr><td valign="top">Right mouse button on a synchronisation</td>
+    <td><b>Edit…</b>, <b>Active</b> (switches the synchronisation off and on again), <b>Open folder</b> (shows the folder in the file manager; only for folders on this computer) and <b>Delete</b>.</td></tr>
+<tr><td valign="top">Right mouse button on a folder</td>
+    <td><b>New synchronisation for this folder…</b> opens the dialog with this folder as the source (left side) or the target (right side); also <b>Open folder</b>.</td></tr>
+<tr><td valign="top">Right mouse button on a place or in the empty area</td>
+    <td><b>New synchronisation…</b></td></tr>
+<tr><td valign="top">Dragging a folder from the file manager onto a tree</td>
+    <td>Opens the dialog for a new synchronisation: dropped on the left the folder becomes the source, on the right the target. A single file on the left makes a synchronisation of that file; on the right a file stands for its folder. If several entries are dropped at once, the first one counts.</td></tr>
+</table>
+
+<p>Collapsed folders and the selection are kept when a synchronisation is added, edited or deleted.</p>
 
 </body>
 </html>

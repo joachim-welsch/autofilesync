@@ -57,7 +57,7 @@ d'erreur. Les lignes présentant un problème sont en rouge, les synchronisation
 en gris. L'état tient aussi compte des passages du
 <a href="service.html">service en arrière-plan</a> et il est conservé après un redémarrage
 du programme. Tant qu'un problème subsiste, l'infobulle de l'icône de la zone de
-notification nomme les synchronisations concernées.</p>
+notification nomme les synchronisations concernées. La vue Arborescence affiche le même état derrière le nom de la synchronisation, voir <a href="#tree">La vue Arborescence</a>.</p>
 
 <h2>Automatiquement au démarrage du programme</h2>
 
@@ -74,7 +74,7 @@ synchronisation sans que le programme soit ouvert du tout, utilisez le
 
 <ul>
 <li><b>Liste</b> – une ligne par synchronisation</li>
-<li><b>Arborescence</b> – organisée par source et cible</li>
+<li><b>Arborescence</b> – organisée par source et cible, voir <a href="#tree">La vue Arborescence</a></li>
 <li><b>Tableau</b> – tous les champs côte à côte, pratique pour comparer
     plusieurs tâches</li>
 <li><b>Afficher le fichier journal</b> – ouvre le journal dans l'éditeur
@@ -82,6 +82,32 @@ synchronisation sans que le programme soit ouvert du tout, utilisez le
 <li><b>Arrière-plan</b> – affiche l'état du
     <a href="service.html">service en arrière-plan</a></li>
 </ul>
+
+<h2><a name="tree"></a>La vue Arborescence</h2>
+
+<p>La vue Arborescence montre à gauche d'où viennent les fichiers (<b>Source</b>) et à droite où ils vont (<b>Cible</b>). Le premier niveau indique l'emplacement : d'abord <b>Cet ordinateur</b>, puis chaque serveur, lecteur cloud, téléphone et ordinateur associé qu'une synchronisation utilise. Les dossiers suivent en dessous. Les dossiers qui ne sont que sur le chemin sont écrits sur une seule ligne, par exemple <em>/home/anna/Documents</em> ; un dossier n'obtient sa propre ligne que là où les chemins de plusieurs synchronisations se séparent.</p>
+
+<p>La ligne d'une synchronisation est en gras et indique son nom derrière le dossier, et du côté source également l'<a href="#status">état</a> : en rouge en cas de problème, en gris pour une synchronisation désactivée. Si le texte est trop long pour la fenêtre, l'infobulle de la ligne affiche le nom et l'état. Sélectionner une synchronisation d'un côté sélectionne aussitôt la ligne correspondante de l'autre côté. Si un dossier est sauvegardé vers deux cibles, il n'apparaît qu'une fois à gauche ; la cible sélectionnée à droite détermine laquelle des deux synchronisations est concernée.</p>
+
+<p>Si un dossier de cet ordinateur est absent – il a été supprimé ou le lecteur n'est pas branché –, sa ligne reçoit un signe d'avertissement et la mention <em>(introuvable)</em>. Le marquage apparaît et disparaît de lui-même. Un dossier cible qu'il suffit de créer n'est pas considéré comme absent. Les serveurs, les lecteurs cloud et les appareils ne sont vérifiés que lors d'un passage, voir <a href="unreachable.html">Lecteurs et connexions inaccessibles</a>.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="35%">Action</th><th align="left">Effet</th></tr>
+<tr><td valign="top">Double clic ou touche Entrée sur une synchronisation</td>
+    <td>Ouvre la synchronisation pour la modifier.</td></tr>
+<tr><td valign="top">Touche Suppr sur une synchronisation</td>
+    <td>La supprime après une demande de confirmation.</td></tr>
+<tr><td valign="top">Bouton droit sur une synchronisation</td>
+    <td><b>Modifier…</b>, <b>Active</b> (désactive la synchronisation puis la réactive), <b>Ouvrir le dossier</b> (affiche le dossier dans le gestionnaire de fichiers ; uniquement pour les dossiers de cet ordinateur) et <b>Supprimer</b>.</td></tr>
+<tr><td valign="top">Bouton droit sur un dossier</td>
+    <td><b>Nouvelle synchronisation pour ce dossier…</b> ouvre la boîte de dialogue avec ce dossier comme source (côté gauche) ou comme cible (côté droit) ; également <b>Ouvrir le dossier</b>.</td></tr>
+<tr><td valign="top">Bouton droit sur un emplacement ou dans la zone vide</td>
+    <td><b>Nouvelle synchronisation…</b></td></tr>
+<tr><td valign="top">Faire glisser un dossier du gestionnaire de fichiers sur une arborescence</td>
+    <td>Ouvre la boîte de dialogue d'une nouvelle synchronisation : déposé à gauche, le dossier devient la source, à droite la cible. Un fichier seul à gauche donne une synchronisation de ce fichier ; à droite, un fichier représente son dossier. Si plusieurs éléments sont déposés en même temps, seul le premier compte.</td></tr>
+</table>
+
+<p>Les dossiers repliés et la sélection sont conservés lorsqu'une synchronisation est créée, modifiée ou supprimée.</p>
 
 </body>
 </html>

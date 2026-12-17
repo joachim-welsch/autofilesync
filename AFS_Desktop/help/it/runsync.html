@@ -57,7 +57,7 @@ terminato l'ultimo passaggio di ogni sincronizzazione: <em>Sincronizzato 5 min f
 Le righe con un problema sono rosse, le sincronizzazioni disattivate grigie. Lo stato vale
 anche per i passaggi del <a href="service.html">servizio in background</a> e resta
 disponibile dopo un riavvio del programma. Finché c'è un problema, il suggerimento
-dell'icona nell'area di notifica nomina le sincronizzazioni interessate.</p>
+dell'icona nell'area di notifica nomina le sincronizzazioni interessate. La visualizzazione ad albero mostra lo stesso stato dopo il nome della sincronizzazione, vedere <a href="#tree">La visualizzazione ad albero</a>.</p>
 
 <h2>Automaticamente all'avvio del programma</h2>
 
@@ -74,7 +74,7 @@ sincronizzazione senza tenere aperto il programma usa il
 
 <ul>
 <li><b>Elenco</b> – una riga per sincronizzazione</li>
-<li><b>Albero</b> – ordinato per origine e destinazione</li>
+<li><b>Albero</b> – ordinato per origine e destinazione, vedere <a href="#tree">La visualizzazione ad albero</a></li>
 <li><b>Tabella</b> – tutti i campi affiancati, utile per confrontare più
     compiti</li>
 <li><b>Mostra file di log</b> – apre il log nell'editor impostato, vedere
@@ -82,6 +82,32 @@ sincronizzazione senza tenere aperto il programma usa il
 <li><b>Background</b> – mostra lo stato del
     <a href="service.html">servizio in background</a></li>
 </ul>
+
+<h2><a name="tree"></a>La visualizzazione ad albero</h2>
+
+<p>La visualizzazione ad albero mostra a sinistra da dove provengono i file (<b>Origine</b>) e a destra dove vanno (<b>Destinazione</b>). Il primo livello indica il luogo: prima <b>Questo computer</b>, poi ogni server, unità cloud, telefono e computer associato usato da una sincronizzazione. Sotto seguono le cartelle. Le cartelle che si trovano soltanto lungo il percorso sono scritte in un'unica riga, ad esempio <em>/home/anna/Documenti</em>; una cartella ha una riga propria solo dove i percorsi di più sincronizzazioni si separano.</p>
+
+<p>La riga di una sincronizzazione è in grassetto e riporta il suo nome dopo la cartella, sul lato dell'origine anche lo <a href="#status">stato</a>: in rosso in caso di problema, in grigio per una sincronizzazione disattivata. Se il testo è troppo lungo per la finestra, il suggerimento della riga mostra nome e stato. Selezionando una sincronizzazione su un lato, sull'altro lato viene subito selezionata la riga corrispondente. Se una cartella viene salvata in due destinazioni, a sinistra compare una sola volta; la destinazione selezionata a destra stabilisce quale delle due sincronizzazioni si intende.</p>
+
+<p>Se una cartella di questo computer manca – è stata eliminata oppure l'unità non è collegata –, la sua riga riceve un segnale di avviso e l'aggiunta <em>(introvabile)</em>. Il contrassegno compare e scompare da solo. Una cartella di destinazione che deve soltanto essere creata non è considerata mancante. Server, unità cloud e dispositivi vengono controllati solo durante un passaggio, vedere <a href="unreachable.html">Unità e connessioni non raggiungibili</a>.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="35%">Azione</th><th align="left">Effetto</th></tr>
+<tr><td valign="top">Doppio clic o tasto Invio su una sincronizzazione</td>
+    <td>Apre la sincronizzazione per modificarla.</td></tr>
+<tr><td valign="top">Tasto Canc su una sincronizzazione</td>
+    <td>La elimina dopo una richiesta di conferma.</td></tr>
+<tr><td valign="top">Pulsante destro su una sincronizzazione</td>
+    <td><b>Modifica…</b>, <b>Attiva</b> (disattiva la sincronizzazione e la riattiva), <b>Apri cartella</b> (mostra la cartella nel gestore dei file; solo per le cartelle di questo computer) ed <b>Elimina</b>.</td></tr>
+<tr><td valign="top">Pulsante destro su una cartella</td>
+    <td><b>Nuova sincronizzazione per questa cartella…</b> apre la finestra di dialogo con questa cartella come origine (lato sinistro) o come destinazione (lato destro); inoltre <b>Apri cartella</b>.</td></tr>
+<tr><td valign="top">Pulsante destro su un luogo o nell'area vuota</td>
+    <td><b>Nuova sincronizzazione…</b></td></tr>
+<tr><td valign="top">Trascinare una cartella dal gestore dei file su un albero</td>
+    <td>Apre la finestra di dialogo di una nuova sincronizzazione: rilasciata a sinistra la cartella diventa l'origine, a destra la destinazione. Un singolo file a sinistra dà una sincronizzazione di quel file; a destra un file rappresenta la sua cartella. Se vengono rilasciati più elementi insieme, conta il primo.</td></tr>
+</table>
+
+<p>Le cartelle compresse e la selezione vengono mantenute quando una sincronizzazione viene creata, modificata o eliminata.</p>
 
 </body>
 </html>

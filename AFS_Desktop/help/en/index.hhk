@@ -159,6 +159,10 @@
       <PARAM name="Local" value="runsync.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Tree view">
+      <PARAM name="Local" value="runsync.html#tree">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Wildcard">
       <PARAM name="Local" value="syncitems.html">
     </OBJECT></LI>

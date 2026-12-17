@@ -56,7 +56,7 @@ przebieg każdej synchronizacji: <em>Zsynchronizowano 5 min temu</em>,
 Wiersze z problemem są czerwone, wyłączone synchronizacje szare. Stan obejmuje także
 przebiegi <a href="service.html">usługi w tle</a> i jest zachowywany po ponownym
 uruchomieniu programu. Dopóki występuje problem, podpowiedź ikony w obszarze powiadomień
-wymienia synchronizacje, których on dotyczy.</p>
+wymienia synchronizacje, których on dotyczy. Widok drzewa pokazuje ten sam stan za nazwą synchronizacji, zobacz <a href="#tree">Widok drzewa</a>.</p>
 
 <h2>Automatycznie przy starcie programu</h2>
 
@@ -73,7 +73,7 @@ tle</a>.</p>
 
 <ul>
 <li><b>Lista</b> – jeden wiersz na synchronizację</li>
-<li><b>Drzewo</b> – uporządkowane według źródła i celu</li>
+<li><b>Drzewo</b> – uporządkowane według źródła i celu, zobacz <a href="#tree">Widok drzewa</a></li>
 <li><b>Tabela</b> – wszystkie pola obok siebie, wygodne do porównywania wielu
     zadań</li>
 <li><b>Pokaż plik dziennika</b> – otwiera dziennik w ustawionym edytorze,
@@ -81,6 +81,32 @@ tle</a>.</p>
 <li><b>Usługa w tle</b> – pokazuje stan <a href="service.html">usługi w
     tle</a></li>
 </ul>
+
+<h2><a name="tree"></a>Widok drzewa</h2>
+
+<p>Widok drzewa pokazuje po lewej, skąd pochodzą pliki (<b>Źródło</b>), a po prawej, dokąd trafiają (<b>Cel</b>). Pierwszy poziom podaje miejsce: najpierw <b>Ten komputer</b>, potem każdy serwer, dysk w chmurze, telefon i sparowany komputer, z którego korzysta jakaś synchronizacja. Niżej znajdują się foldery. Foldery, które leżą tylko po drodze, są zapisane w jednym wierszu, na przykład <em>/home/anna/Dokumenty</em>; folder otrzymuje własny wiersz dopiero tam, gdzie rozchodzą się ścieżki kilku synchronizacji.</p>
+
+<p>Wiersz synchronizacji jest pogrubiony i podaje za folderem jej nazwę, a po stronie źródła także <a href="#status">stan</a> – na czerwono przy problemie, na szaro dla wyłączonej synchronizacji. Jeśli tekst jest za długi dla okna, podpowiedź wiersza pokazuje nazwę i stan. Zaznaczenie synchronizacji po jednej stronie od razu zaznacza odpowiadający jej wiersz po drugiej stronie. Jeśli jeden folder jest zapisywany w dwóch celach, po lewej występuje tylko raz; o tym, o którą z dwóch synchronizacji chodzi, decyduje cel zaznaczony po prawej.</p>
+
+<p>Jeśli brakuje folderu na tym komputerze – został usunięty albo dysk nie jest podłączony – jego wiersz otrzymuje znak ostrzegawczy i dopisek <em>(nie znaleziono)</em>. Oznaczenie pojawia się i znika samo. Folder docelowy, który trzeba jedynie utworzyć, nie jest uznawany za brakujący. Serwery, dyski w chmurze i urządzenia są sprawdzane dopiero podczas przebiegu, zobacz <a href="unreachable.html">Nieosiągalne dyski i połączenia</a>.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="35%">Czynność</th><th align="left">Działanie</th></tr>
+<tr><td valign="top">Dwukrotne kliknięcie lub klawisz Enter na synchronizacji</td>
+    <td>Otwiera synchronizację do edycji.</td></tr>
+<tr><td valign="top">Klawisz Delete na synchronizacji</td>
+    <td>Usuwa ją po pytaniu o potwierdzenie.</td></tr>
+<tr><td valign="top">Prawy przycisk myszy na synchronizacji</td>
+    <td><b>Edytuj…</b>, <b>Aktywna</b> (wyłącza synchronizację i włącza ją ponownie), <b>Otwórz folder</b> (pokazuje folder w menedżerze plików; tylko dla folderów na tym komputerze) oraz <b>Usuń</b>.</td></tr>
+<tr><td valign="top">Prawy przycisk myszy na folderze</td>
+    <td><b>Nowa synchronizacja dla tego folderu…</b> otwiera okno dialogowe z tym folderem jako źródłem (lewa strona) albo celem (prawa strona); ponadto <b>Otwórz folder</b>.</td></tr>
+<tr><td valign="top">Prawy przycisk myszy na miejscu lub w pustym obszarze</td>
+    <td><b>Nowa synchronizacja…</b></td></tr>
+<tr><td valign="top">Przeciągnięcie folderu z menedżera plików na drzewo</td>
+    <td>Otwiera okno dialogowe nowej synchronizacji: upuszczony po lewej folder staje się źródłem, po prawej celem. Pojedynczy plik po lewej daje synchronizację tego pliku; po prawej plik oznacza swój folder. Jeśli upuszczono kilka elementów naraz, liczy się pierwszy.</td></tr>
+</table>
+
+<p>Zwinięte foldery i zaznaczenie zostają zachowane, gdy synchronizacja jest tworzona, zmieniana lub usuwana.</p>
 
 </body>
 </html>

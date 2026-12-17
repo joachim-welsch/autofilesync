@@ -56,7 +56,7 @@ letzte Durchlauf jeder Synchronisation ausgegangen ist: <em>Synchronisiert vor 5
 einem Problem sind rot, ausgeschaltete Synchronisationen grau. Der Status gilt auch für
 Durchläufe des <a href="service.html">Hintergrunddienstes</a> und bleibt über einen
 Neustart des Programms erhalten. Solange es ein Problem gibt, nennt der Hinweistext des
-Symbols im Infobereich die betroffenen Synchronisationen.</p>
+Symbols im Infobereich die betroffenen Synchronisationen. Die Baum-Ansicht zeigt denselben Status hinter dem Namen der Synchronisation, siehe <a href="#tree">Die Baum-Ansicht</a>.</p>
 
 <h2>Automatisch beim Programmstart</h2>
 
@@ -73,7 +73,7 @@ ohne geöffnetes Programm möchte, verwendet den
 
 <ul>
 <li><b>Liste</b> – eine Zeile je Synchronisation</li>
-<li><b>Baum</b> – nach Quelle und Ziel gegliedert</li>
+<li><b>Baum</b> – nach Quelle und Ziel gegliedert, siehe <a href="#tree">Die Baum-Ansicht</a></li>
 <li><b>Tabelle</b> – alle Felder nebeneinander, gut zum Vergleichen mehrerer
     Aufgaben</li>
 <li><b>Log-Datei anzeigen</b> – öffnet das Protokoll im eingestellten Editor,
@@ -81,6 +81,32 @@ ohne geöffnetes Programm möchte, verwendet den
 <li><b>Hintergrund</b> – zeigt den Zustand des
     <a href="service.html">Hintergrunddienstes</a></li>
 </ul>
+
+<h2><a name="tree"></a>Die Baum-Ansicht</h2>
+
+<p>Die Baum-Ansicht zeigt links, woher die Dateien kommen (<b>Quelle</b>), und rechts, wohin sie gehen (<b>Ziel</b>). Die oberste Ebene nennt jeweils den Ort: zuerst <b>Dieser Computer</b>, danach jeden Server, jedes Cloud-Laufwerk, jedes Handy und jeden gekoppelten Rechner, den eine Synchronisation verwendet. Darunter stehen die Ordner. Ordner, die nur auf dem Weg liegen, sind in einer Zeile zusammengefasst, etwa <em>/home/anna/Dokumente</em>; eine eigene Zeile bekommt ein Ordner erst dort, wo sich die Wege mehrerer Synchronisationen trennen.</p>
+
+<p>Die Zeile einer Synchronisation ist fett und nennt hinter dem Ordner ihren Namen, auf der Quellseite zusätzlich den <a href="#status">Status</a> – bei einem Problem in Rot, bei einer ausgeschalteten Synchronisation in Grau. Ist der Text zu lang für das Fenster, zeigt der Hinweistext der Zeile Name und Status. Wer eine Synchronisation auf einer Seite auswählt, sieht auf der anderen Seite sofort die zugehörige Zeile ausgewählt. Wird ein Ordner an zwei Ziele gesichert, steht er links nur einmal; welche der beiden Synchronisationen gemeint ist, bestimmt das rechts ausgewählte Ziel.</p>
+
+<p>Fehlt ein Ordner auf diesem Computer – er wurde gelöscht, oder das Laufwerk ist nicht angeschlossen –, bekommt seine Zeile ein Warnzeichen und den Zusatz <em>(nicht gefunden)</em>. Die Kennzeichnung erscheint und verschwindet von selbst. Ein Zielordner, der nur noch angelegt werden muss, gilt nicht als fehlend. Server, Cloud-Laufwerke und Geräte werden erst bei einem Durchlauf geprüft, siehe <a href="unreachable.html">Nicht erreichbare Laufwerke und Verbindungen</a>.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="35%">Bedienung</th><th align="left">Wirkung</th></tr>
+<tr><td valign="top">Doppelklick oder Eingabetaste auf einer Synchronisation</td>
+    <td>Öffnet die Synchronisation zum Ändern.</td></tr>
+<tr><td valign="top">Taste Entf auf einer Synchronisation</td>
+    <td>Löscht sie nach einer Rückfrage.</td></tr>
+<tr><td valign="top">Rechte Maustaste auf einer Synchronisation</td>
+    <td><b>Bearbeiten…</b>, <b>Aktiv</b> (schaltet die Synchronisation aus und wieder ein), <b>Ordner öffnen</b> (zeigt den Ordner im Dateimanager; nur für Ordner auf diesem Computer) und <b>Löschen</b>.</td></tr>
+<tr><td valign="top">Rechte Maustaste auf einem Ordner</td>
+    <td><b>Neue Synchronisation für diesen Ordner…</b> öffnet den Dialog mit diesem Ordner als Quelle (linke Seite) oder als Ziel (rechte Seite); außerdem <b>Ordner öffnen</b>.</td></tr>
+<tr><td valign="top">Rechte Maustaste auf einem Ort oder im leeren Bereich</td>
+    <td><b>Neue Synchronisation…</b></td></tr>
+<tr><td valign="top">Ordner aus dem Dateimanager auf einen Baum ziehen</td>
+    <td>Öffnet den Dialog für eine neue Synchronisation: links abgelegt wird der Ordner die Quelle, rechts das Ziel. Eine einzelne Datei links ergibt eine Synchronisation dieser Datei; rechts steht eine Datei für ihren Ordner. Werden mehrere Einträge zugleich abgelegt, zählt der erste.</td></tr>
+</table>
+
+<p>Zugeklappte Ordner und die Auswahl bleiben erhalten, wenn eine Synchronisation angelegt, geändert oder gelöscht wird.</p>
 
 </body>
 </html>

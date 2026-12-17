@@ -57,7 +57,7 @@ la última pasada de cada sincronización: <em>Sincronizado hace 5 min</em>,
 Las líneas con un problema aparecen en rojo, las sincronizaciones desactivadas en gris. El
 estado incluye también las pasadas del <a href="service.html">servicio en segundo plano</a>
 y se conserva al reiniciar el programa. Mientras haya un problema, el texto emergente del
-icono del área de notificación nombra las sincronizaciones afectadas.</p>
+icono del área de notificación nombra las sincronizaciones afectadas. La vista de árbol muestra el mismo estado detrás del nombre de la sincronización, véase <a href="#tree">La vista de árbol</a>.</p>
 
 <h2>Automáticamente al iniciar el programa</h2>
 
@@ -74,7 +74,7 @@ sincronización sin tener el programa abierto, use el
 
 <ul>
 <li><b>Lista</b> – una línea por sincronización</li>
-<li><b>Árbol</b> – ordenado por origen y destino</li>
+<li><b>Árbol</b> – ordenado por origen y destino, véase <a href="#tree">La vista de árbol</a></li>
 <li><b>Tabla</b> – todos los campos uno junto a otro, útil para comparar varias
     tareas</li>
 <li><b>Mostrar archivo de registro</b> – abre el registro en el editor
@@ -83,6 +83,32 @@ sincronización sin tener el programa abierto, use el
 <li><b>Segundo plano</b> – muestra el estado del
     <a href="service.html">servicio en segundo plano</a></li>
 </ul>
+
+<h2><a name="tree"></a>La vista de árbol</h2>
+
+<p>La vista de árbol muestra a la izquierda de dónde vienen los archivos (<b>Origen</b>) y a la derecha adónde van (<b>Destino</b>). El primer nivel indica el lugar: primero <b>Este equipo</b>, después cada servidor, unidad en la nube, teléfono y equipo vinculado que utiliza una sincronización. Debajo aparecen las carpetas. Las carpetas que solo están de camino se escriben en una sola línea, por ejemplo <em>/home/anna/Documentos</em>; una carpeta solo tiene línea propia donde se separan las rutas de varias sincronizaciones.</p>
+
+<p>La línea de una sincronización aparece en negrita e indica su nombre detrás de la carpeta, y en el lado del origen también el <a href="#status">estado</a>: en rojo si hay un problema, en gris si la sincronización está desactivada. Si el texto es demasiado largo para la ventana, el texto emergente de la línea muestra el nombre y el estado. Al seleccionar una sincronización en un lado, la línea correspondiente del otro lado queda seleccionada de inmediato. Si una carpeta se guarda en dos destinos, aparece una sola vez a la izquierda; el destino seleccionado a la derecha decide a cuál de las dos sincronizaciones se refiere.</p>
+
+<p>Si falta una carpeta de este equipo –se ha eliminado o la unidad no está conectada–, su línea recibe una señal de advertencia y el añadido <em>(no se encuentra)</em>. La marca aparece y desaparece por sí sola. Una carpeta de destino que solo hay que crear no se considera ausente. Los servidores, las unidades en la nube y los dispositivos solo se comprueban durante una pasada, véase <a href="unreachable.html">Unidades y conexiones no accesibles</a>.</p>
+
+<table border="1" cellpadding="5" cellspacing="0">
+<tr><th align="left" width="35%">Acción</th><th align="left">Efecto</th></tr>
+<tr><td valign="top">Doble clic o tecla Intro sobre una sincronización</td>
+    <td>Abre la sincronización para editarla.</td></tr>
+<tr><td valign="top">Tecla Supr sobre una sincronización</td>
+    <td>La elimina tras una pregunta de confirmación.</td></tr>
+<tr><td valign="top">Botón derecho sobre una sincronización</td>
+    <td><b>Editar…</b>, <b>Activa</b> (desactiva la sincronización y la vuelve a activar), <b>Abrir carpeta</b> (muestra la carpeta en el administrador de archivos; solo para carpetas de este equipo) y <b>Eliminar</b>.</td></tr>
+<tr><td valign="top">Botón derecho sobre una carpeta</td>
+    <td><b>Nueva sincronización para esta carpeta…</b> abre el cuadro de diálogo con esta carpeta como origen (lado izquierdo) o como destino (lado derecho); además, <b>Abrir carpeta</b>.</td></tr>
+<tr><td valign="top">Botón derecho sobre un lugar o en la zona vacía</td>
+    <td><b>Nueva sincronización…</b></td></tr>
+<tr><td valign="top">Arrastrar una carpeta desde el administrador de archivos a un árbol</td>
+    <td>Abre el cuadro de diálogo de una nueva sincronización: soltada a la izquierda, la carpeta es el origen; a la derecha, el destino. Un solo archivo a la izquierda da lugar a una sincronización de ese archivo; a la derecha, un archivo representa su carpeta. Si se sueltan varias entradas a la vez, cuenta la primera.</td></tr>
+</table>
+
+<p>Las carpetas contraídas y la selección se conservan cuando se crea, edita o elimina una sincronización.</p>
 
 </body>
 </html>

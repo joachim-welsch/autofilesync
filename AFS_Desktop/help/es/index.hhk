@@ -163,6 +163,10 @@
       <PARAM name="Local" value="runsync.html">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Vista de árbol">
+      <PARAM name="Local" value="runsync.html#tree">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Unidades y conexiones no accesibles">
       <PARAM name="Local" value="unreachable.html">
     </OBJECT></LI>
