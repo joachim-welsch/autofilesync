@@ -140,15 +140,17 @@ TEST_F(GuiTest, AuswahlPerTastaturNimmtDieAndereSeiteMit)  // [TreeViewCrossSele
     EXPECT_TRUE(exists(FIRST_NAME)) << "Die vorher ausgewählte Synchronisation wurde gelöscht.";
 }
 
-TEST_F(GuiTest, ZwischenordnerHebtDieAuswahlDerAnderenSeiteAuf)
+TEST_F(GuiTest, ZwischenordnerHebtDieAuswahlDerAnderenSeiteAuf)  // [TreeViewCrossSelectionTest.md#ZwischenordnerHebtDieAuswahlDerAnderenSeiteAuf]
 {
     ASSERT_TRUE(add_sync_item(main_window(), sync_between(FIRST_NAME, sandbox_dir("quelle-eins"), sandbox_dir("ziel-eins"))));
+    ASSERT_TRUE(add_sync_item(main_window(), sync_between(SECOND_NAME, sandbox_dir("quelle-zwei"), sandbox_dir("ziel-zwei"))));
     const Trees trees(main_window());
     ASSERT_TRUE(trees.found());
     trees.source->SelectItem(trees.source_item(sandbox_dir("quelle-eins")));
     pump();
     ASSERT_EQ(trees.target->GetSelection(), trees.target_item(sandbox_dir("ziel-eins")));
 
+    ASSERT_TRUE(trees.source_item(GuiTestSandbox::root()).IsOk()) << "Der gemeinsame Ordner zweier Quellen hat keinen eigenen Knoten.";
     trees.source->SelectItem(trees.source_item(GuiTestSandbox::root()));
     pump();
     EXPECT_NE(trees.target->GetSelection(), trees.target_item(sandbox_dir("ziel-eins")))
@@ -188,8 +190,10 @@ TEST_F(GuiTest, AuswahlUndZugeklappteOrdnerUeberstehenEineAenderung)  // [TreeVi
     trees.source->SelectItem(trees.source_item(sandbox_dir("quelle-eins")));
     pump();
 
+    Config::instance().add(SyncItem(L"guitest-baum-dritte", SyncItemType::Tree, (sandbox_dir("abseits") / "quelle-drei").wstring(), sandbox_dir("ziel-drei").wstring(), L"*"));
     ASSERT_TRUE(add_sync_item(main_window(), sync_between(SECOND_NAME, sandbox_dir("abseits") / "quelle-zwei", sandbox_dir("ziel-zwei"))));
     pump();
+    ASSERT_TRUE(trees.source_item(sandbox_dir("abseits")).IsOk()) << "Der gemeinsame Ordner zweier Quellen hat keinen eigenen Knoten.";
     EXPECT_EQ(trees.source->GetSelection(), trees.source_item(sandbox_dir("quelle-eins"))) << "Die Auswahl der Quellseite ging beim Neuaufbau verloren.";
     EXPECT_EQ(trees.target->GetSelection(), trees.target_item(sandbox_dir("ziel-eins"))) << "Die Auswahl der Zielseite ging beim Neuaufbau verloren.";
     EXPECT_TRUE(trees.source->IsExpanded(trees.source_item(sandbox_dir("abseits")))) << "Ein neuer Ordner ist zugeklappt und versteckt seine Synchronisation.";

@@ -17,6 +17,12 @@ TreeCtrl::add_branch() finds it as the first segment and hangs the folders below
 paths are started at local_. This computer is always there, so an empty configuration still
 shows where a dropped folder or a new synchronisation goes.
 
+## kept_
+
+The folders that get a node of their own (TreeCtrl.md#chains): the end of every SyncItem's path
+on this side, and every folder below which the paths part. It has to be known before the first
+node is made, since a node cannot be moved once another path turns out to branch off above it.
+
 ## nodes_
 
 The node of every SyncItem on this side, by the item's name and in the order of the

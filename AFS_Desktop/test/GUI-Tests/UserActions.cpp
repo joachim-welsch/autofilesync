@@ -18,6 +18,7 @@
  */
 #include "UserActions.h"
 #include "TreeItemData.h"
+#include <wx/tokenzr.h>
 #include <wx/combobox.h>
 #include "EventPump.h"
 #include "ForegroundApp.h"
@@ -751,13 +752,29 @@ wxString segment_of(wxTreeCtrl& tree, wxTreeItemId item)  // [UserActions.md#fin
     return data != nullptr ? data->get_desc() : tree.GetItemText(item);
 }
 
-wxTreeItemId child_named(wxTreeCtrl& tree, wxTreeItemId parent, const wxString& segment)
+std::vector<wxString> folders_in(const wxString& text)  // [UserActions.md#find_tree_item_for_path]
+{
+    std::vector<wxString> folders;
+    wxStringTokenizer tokens(text, "/\\", wxTOKEN_STRTOK);
+    while (tokens.HasMoreTokens())
+        folders.push_back(tokens.GetNextToken());
+    return folders;
+}
+
+bool starts_with(const std::vector<wxString>& path, const std::vector<wxString>& start)
+{
+    return !start.empty() && start.size() <= path.size() && std::equal(start.begin(), start.end(), path.begin());
+}
+
+wxTreeItemId child_on_path(wxTreeCtrl& tree, wxTreeItemId parent, std::vector<wxString>& rest)
 {
     wxTreeItemIdValue cookie;
-    for (wxTreeItemId child = tree.GetFirstChild(parent, cookie); child.IsOk();
-         child = tree.GetNextChild(parent, cookie)) {
-        if (segment_of(tree, child) == segment)
+    for (wxTreeItemId child = tree.GetFirstChild(parent, cookie); child.IsOk(); child = tree.GetNextChild(parent, cookie)) {
+        const std::vector<wxString> folders = folders_in(segment_of(tree, child));
+        if (starts_with(rest, folders)) {
+            rest.erase(rest.begin(), rest.begin() + folders.size());
             return child;
+        }
     }
     return wxTreeItemId();
 }
@@ -772,14 +789,10 @@ wxTreeItemId this_computer_node(wxTreeCtrl& tree)
 
 wxTreeItemId find_tree_item_for_path(wxTreeCtrl& tree, const std::filesystem::path& path)
 {
+    std::vector<wxString> rest = folders_in(path.wstring());
     wxTreeItemId current = this_computer_node(tree);
-    for (const auto& segment : path) {
-        if (segment == path.root_directory())
-            continue;
-        current = child_named(tree, current, segment.wstring());
-        if (!current.IsOk())
-            return current;
-    }
+    while (current.IsOk() && !rest.empty())
+        current = child_on_path(tree, current, rest);
     return current;
 }
 

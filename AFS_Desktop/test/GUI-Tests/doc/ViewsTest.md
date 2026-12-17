@@ -38,8 +38,15 @@ the event the control sends on hovering; the pointer itself cannot be parked rel
 
 A server and a phone are put straight into the configuration; pairing a phone needs the phone.
 The target tree then has three places in a fixed order, the phone under its name instead of its
-id, and the folders of a remote path below their place. The item that takes the whole phone has
+id, and the remote path below its place in one node. The item that takes the whole phone has
 no folder of its own: its node is the phone's.
+
+## tree-chains
+
+One synchronisation: its whole path is one node below this computer. A second one beside it:
+the folder they share becomes a node, and each of the two only says its own name below it. The
+view is switched away and back in between, since the configuration is changed behind the
+window's back and only a new tree reads it.
 
 ## grid-editing
 

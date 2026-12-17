@@ -28,6 +28,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <set>
 #include <optional>
 #include "Tree.h"
 #include "Global.h"
@@ -66,6 +67,8 @@ private:
     std::vector<std::pair<std::wstring, wxTreeItemId>> nodes_;  // [Canvas.md#nodes_]
     bool following_ = false;  // [Canvas.md#following_]
     wxTreeItemId local_;  // [Canvas.md#locations]
+    std::set<std::wstring> kept_;  // [Canvas.md#kept_]
+    std::set<std::wstring> kept_paths() const;
     wxTreeItemId location_of(const AFS_Core::SyncItem& item);  // [Canvas.md#locations]
     bool is_location(wxTreeItemId node) const;
     std::vector<std::wstring> names_of(wxTreeItemId node) const;

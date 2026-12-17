@@ -27,6 +27,8 @@
 
 #include <string>
 #include <vector>
+#include <set>
+#include <optional>
 #include "SyncItem.h"
 
 class Tree;
@@ -65,7 +67,8 @@ public:
     void update();
     wxTreeItemId root_id() const;
     wxTreeItemId add_location(const wxString& label);  // [TreeCtrl.md#add_location]
-    wxTreeItemId add_branch(wxTreeItemId parent, const std::wstring& l, Tree& tree, SyncItemType);
+    static std::vector<std::wstring> prefixes(const std::wstring& l);  // [TreeCtrl.md#prefixes]
+    wxTreeItemId add_branch(wxTreeItemId parent, const std::wstring& l, Tree& tree, SyncItemType, const std::set<std::wstring>& kept);  // [TreeCtrl.md#chains]
     wxString folder(wxTreeItemId node) const;  // [TreeCtrl.md#folder]
     std::vector<wxTreeItemId> parents() const;  // [TreeCtrl.md#parents]
 private:
@@ -73,6 +76,7 @@ private:
     void create_state_image_list(bool del);
     void create_image_list(int size = 16);
     void add_root_item_to_tree();
+    wxTreeItemId add_folder(wxTreeItemId parent, const std::wstring& label, std::optional<SyncItemType> end_of);
     void collect_parents(wxTreeItemId node, std::vector<wxTreeItemId>& found) const;
 };
 

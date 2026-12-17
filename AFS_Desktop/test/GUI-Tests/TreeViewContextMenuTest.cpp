@@ -97,6 +97,12 @@ bool enabled_in_config()
     return item && item->enabled();
 }
 
+void add_neighbour()  // [TreeViewContextMenuTest.md#add_neighbour]
+{
+    const std::filesystem::path root = GuiTestSandbox::root();
+    Config::instance().add(SyncItem(L"guitest-nachbar", SyncItemType::Tree, (root / "nachbar-quelle").wstring(), (root / "nachbar-ziel").wstring(), L"*"));
+}
+
 SyncItemInput sandbox_sync()
 {
     return SyncItemInput{sync_item_name, GuiTestSandbox::source_dir().string(), GuiTestSandbox::target_dir().string()};
@@ -210,6 +216,7 @@ TEST_F(GuiTest, EntfImBaumLoeschtNachRueckfrage)  // [TreeViewContextMenuTest.md
 TEST_F(GuiTest, KontextmenueImBaumRichtetSichNachDemKnoten)  // [TreeViewContextMenuTest.md#menu-by-node]
 {
     ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync()));
+    add_neighbour();
     const SourceTree source(main_window());
     ASSERT_TRUE(source.item.IsOk()) << "Der Quellordner der Synchronisation fehlt im Baum.";
 
@@ -222,7 +229,9 @@ TEST_F(GuiTest, KontextmenueImBaumRichtetSichNachDemKnoten)  // [TreeViewContext
     EXPECT_TRUE(on_item.menu.IsEnabled(tul(id::OpenFolder))) << "Ein Ordner dieses Computers lässt sich nicht öffnen.";
     EXPECT_FALSE(on_item.offers(id::NewSyncHere));
 
-    source.tree->SelectItem(source.tree->GetItemParent(source.item));
+    const wxTreeItemId folder = find_tree_item_for_path(*source.tree, GuiTestSandbox::root());
+    ASSERT_TRUE(folder.IsOk()) << "Der gemeinsame Ordner zweier Synchronisationen hat keinen eigenen Knoten.";
+    source.tree->SelectItem(folder);
     pump();
     const ContextMenu on_folder(*source.tree);
     EXPECT_TRUE(on_folder.offers(id::NewSyncHere) && on_folder.offers(id::OpenFolder)) << "Ein bloßer Ordner bietet keine neue Synchronisation an.";
@@ -255,11 +264,14 @@ TEST_F(GuiTest, AktivImKontextmenueSchaltetDieSynchronisationAbUndAn)  // [TreeV
 TEST_F(GuiTest, NeueSynchronisationFuerOrdnerBelegtDieAngeklickteSeiteVor)  // [TreeViewContextMenuTest.md#new-here]
 {
     ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync()));
+    add_neighbour();
     const SourceTree source(main_window());
     ASSERT_TRUE(source.item.IsOk()) << "Der Quellordner der Synchronisation fehlt im Baum.";
     wxTreeCtrl* target = dynamic_cast<wxTreeCtrl*>(find(*wxWindow::FindWindowByName("target", &main_window()), ID_SRC_TREE_CTRL));
     ASSERT_NE(target, nullptr);
-    target->SelectItem(find_tree_item_for_path(*target, GuiTestSandbox::root()));
+    const wxTreeItemId folder = find_tree_item_for_path(*target, GuiTestSandbox::root());
+    ASSERT_TRUE(folder.IsOk()) << "Der gemeinsame Ordner zweier Ziele hat keinen eigenen Knoten.";
+    target->SelectItem(folder);
     pump();
 
     wxString shown_source = "<kein Dialog>", shown_target = "<kein Dialog>";

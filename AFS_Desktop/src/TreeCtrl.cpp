@@ -111,43 +111,57 @@ wxTreeItemId TreeCtrl::add_location(const wxString& label)
     return AppendItem(root_id_, label, NO_IMAGE, NO_IMAGE, new TreeItemData(label));
 }
 
-wxTreeItemId TreeCtrl::add_branch(wxTreeItemId parent, const wstring& l, Tree& tree, SyncItemType sync_type)
+vector<wstring> TreeCtrl::prefixes(const wstring& l)
 {
-    vector<wstring> strs;
-    const bool backslash_path = l.find(L'\\') != wstring::npos;  // [TreeCtrl.md#separator-detected-from-path]
-    boost::split(strs, l, boost::is_any_of(backslash_path ? "\\" : "/"));
-    strs.erase(std::remove_if(strs.begin(), strs.end(), [](const wstring& s) { return s.empty(); }), strs.end());  // [TreeCtrl.md#empty-segments-removed]
-    int image = 0;
-    wxTreeItemId id = parent;
-    const wchar_t separator = backslash_path ? L'\\' : L'/';
+    vector<wstring> names;
+    const wchar_t separator = l.find(L'\\') != wstring::npos ? L'\\' : L'/';  // [TreeCtrl.md#separator-detected-from-path]
+    boost::split(names, l, [separator](wchar_t c) { return c == separator; });
+    std::erase_if(names, [](const wstring& name) { return name.empty(); });  // [TreeCtrl.md#empty-segments-removed]
+    vector<wstring> found;
     wstring path = l.substr(0, l.find_first_not_of(separator));  // [TreeCtrl.md#leading-separator-restored]
-    for (const wstring& i: strs) {
-        path += i;
-        wxTreeItemId parent_id = id;
-        auto optid=tree.id(path);
-        if (optid == nullopt) {
-            id = AppendItem(id, i, image, image, new TreeItemData(i));
-            if (&i != &strs.back()) {
-                tree.add_node(parent_id, id, path);
-                SetItemImage(id, TreeCtrlIcon_FolderOpened, wxTreeItemIcon_Normal);
-            }
-            else {
-                tree.add_leaf(parent_id, id, path, nullptr);
-                if (sync_type == SyncItemType::File) {
-                    SetItemImage(id, TreeCtrlIcon_File, wxTreeItemIcon_Normal);
-                    SetItemImage(id, TreeCtrlIcon_FileSelected, wxTreeItemIcon_Selected);
-                }
-                else {
-                    SetItemImage(id, TreeCtrlIcon_Folder, wxTreeItemIcon_Normal);
-                    SetItemImage(id, TreeCtrlIcon_FolderSelected, wxTreeItemIcon_Selected);
-                    SetItemImage(id, TreeCtrlIcon_FolderOpened, wxTreeItemIcon_Expanded);
-                }
-            }
-        }
-        else {
-            id = optid.value();
-        }
+    for (const wstring& name : names) {
+        path += name;
+        found.push_back(path);
         path += separator;
+    }
+    return found;
+}
+
+wxTreeItemId TreeCtrl::add_folder(wxTreeItemId parent, const wstring& label, std::optional<SyncItemType> end_of)
+{
+    const wxTreeItemId id = AppendItem(parent, label, TreeCtrlIcon_File, TreeCtrlIcon_File, new TreeItemData(label));
+    if (!end_of)
+        SetItemImage(id, TreeCtrlIcon_FolderOpened, wxTreeItemIcon_Normal);
+    else if (*end_of == SyncItemType::File)
+        SetItemImage(id, TreeCtrlIcon_FileSelected, wxTreeItemIcon_Selected);
+    else {
+        SetItemImage(id, TreeCtrlIcon_Folder, wxTreeItemIcon_Normal);
+        SetItemImage(id, TreeCtrlIcon_FolderSelected, wxTreeItemIcon_Selected);
+        SetItemImage(id, TreeCtrlIcon_FolderOpened, wxTreeItemIcon_Expanded);
+    }
+    return id;
+}
+
+wxTreeItemId TreeCtrl::add_branch(wxTreeItemId parent, const wstring& l, Tree& tree, SyncItemType sync_type, const std::set<wstring>& kept)
+{
+    const vector<wstring> steps = prefixes(l);
+    wxTreeItemId id = parent;
+    size_t shown = 0;  // [TreeCtrl.md#chains]
+    for (const wstring& path : steps) {
+        const bool last = &path == &steps.back();
+        if (const auto known = tree.id(path)) {
+            id = *known;
+            shown = path.size() + (GetItemParent(id) == root_id_ ? 0 : 1);
+        }
+        else if (last || kept.contains(path)) {
+            const wxTreeItemId above = id;
+            id = add_folder(above, path.substr(shown), last ? std::optional(sync_type) : nullopt);
+            if (last)
+                tree.add_leaf(above, id, path, nullptr);
+            else
+                tree.add_node(above, id, path);
+            shown = path.size() + 1;
+        }
     }
     return id;
 }

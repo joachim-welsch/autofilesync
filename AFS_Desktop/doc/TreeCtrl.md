@@ -26,6 +26,19 @@ compares them for string equality to enable the tree view's context menu), so a 
 separator stripped from strs above has to be put back here - only the empty segments it produced
 were the problem.
 
+## prefixes
+
+The path of every folder on the way to l, the shortest first and l itself last - the texts
+Tree registers the nodes under.
+
+## chains
+
+A folder gets a node of its own only where something happens: where a SyncItem's path ends, or
+where the paths part (kept, Canvas.md#kept_). The folders in between are written into the label
+of the next node ("/home/anna/Dokumente" in place of three levels to open). shown is how much
+of the path the nodes so far stand for; the label is what follows it. Below a place the
+separator stays in the label, so a path reads as it is written; below a folder it is dropped.
+
 ## parents
 
 Every item that has children, without the hidden root. Only these can be expanded or collapsed.

@@ -136,12 +136,12 @@ TEST_F(GuiTest, BaumZeigtNameUndStatusJederSynchronisation)  // [ViewsTest.md#tr
     const wxString never = translation::translate("item_status_never");
     const wxString synchronised = translation::translate("item_status_ok", {translation::translate("age_now")});
 
-    EXPECT_TRUE(source_label().StartsWith("quelle")) << "Der Ordner steht nicht mehr vorn: " << source_label();
+    EXPECT_TRUE(source_label().StartsWith(wxString(tree.path("quelle").wstring()))) << "Der Ordner steht nicht mehr vorn: " << source_label();
     EXPECT_TRUE(source_label().Contains(FIRST)) << "Die Quellseite nennt die Synchronisation nicht: " << source_label();
     EXPECT_TRUE(source_label().EndsWith(never)) << "Die Quellseite zeigt den Status nicht: " << source_label();
     EXPECT_TRUE(target_label.EndsWith(FIRST)) << "Die Zielseite nennt die Synchronisation nicht: " << target_label;
     EXPECT_TRUE(source->IsBold(find_tree_item_for_path(*source, tree.path("quelle")))) << "Der Knoten der Synchronisation ist nicht hervorgehoben.";
-    EXPECT_FALSE(source->IsBold(find_tree_item_for_path(*source, tree.path("quelle").parent_path()))) << "Ein Ordner auf dem Weg ist hervorgehoben.";
+    EXPECT_FALSE(source->IsBold(this_computer_node(*source))) << "Der Ort ist hervorgehoben wie eine Synchronisation.";
 
     wxTreeEvent hover(wxEVT_TREE_ITEM_GETTOOLTIP, target, find_tree_item_for_path(*target, tree.path("ziel")));
     target->GetEventHandler()->ProcessEvent(hover);
@@ -175,10 +175,10 @@ TEST_F(GuiTest, BaumGruppiertNachOrt)  // [ViewsTest.md#tree-locations]
     EXPECT_FALSE(target->GetItemText(places[2]).Contains(phone_id)) << "Das Handy zeigt seine Kennung.";
     EXPECT_TRUE(target->GetItemText(places[2]).EndsWith(SECOND)) << "Die Synchronisation mit dem ganzen Handy steht nicht an dessen Knoten.";
 
-    wxTreeItemId folder = target->GetFirstChild(places[1], cookie);
+    const wxTreeItemId folder = target->GetFirstChild(places[1], cookie);
     ASSERT_TRUE(folder.IsOk()) << "Unter dem Server hängt kein Ordner.";
-    EXPECT_EQ(target->GetItemText(folder), "sicherung") << "Der erste Ordner des Servers ist nicht der des Pfads.";
-    EXPECT_TRUE(target->GetItemText(target->GetFirstChild(folder, cookie)).EndsWith(FIRST)) << "Die Synchronisation hängt nicht unter ihrem Ordner auf dem Server.";
+    EXPECT_TRUE(target->GetItemText(folder).StartsWith("/sicherung/fotos")) << "Der Ordner auf dem Server heißt: " << target->GetItemText(folder);
+    EXPECT_TRUE(target->GetItemText(folder).EndsWith(FIRST)) << "Die Synchronisation steht nicht an ihrem Ordner auf dem Server.";
 
     wxTreeCtrl* source = source_tree(main_window());
     ASSERT_NE(source, nullptr);
@@ -186,6 +186,32 @@ TEST_F(GuiTest, BaumGruppiertNachOrt)  // [ViewsTest.md#tree-locations]
     target->SelectItem(places[2]);
     pump();
     EXPECT_EQ(source->GetSelection(), find_tree_item_for_path(*source, GuiTestSandbox::source_dir())) << "Die Auswahl des Handys hat die gemeinsame Quelle abgewählt.";
+}
+
+TEST_F(GuiTest, BaumFasstOrdnerkettenZusammen)  // [ViewsTest.md#tree-chains]
+{
+    const std::filesystem::path root = GuiTestSandbox::root();
+    Config::instance().add(SyncItem(FIRST.ToStdWstring(), SyncItemType::Tree, (root / "fotos" / "urlaub").wstring(), (root / "ziel-eins").wstring(), L"*"));
+    show_view(main_window(), id::View_Tree);
+    wxTreeCtrl* source = source_tree(main_window());
+    ASSERT_NE(source, nullptr);
+    wxTreeItemIdValue cookie;
+    const wxTreeItemId only = source->GetFirstChild(this_computer_node(*source), cookie);
+    ASSERT_TRUE(only.IsOk());
+    EXPECT_TRUE(source->GetItemText(only).StartsWith(wxString((root / "fotos" / "urlaub").wstring()))) << "Der ganze Pfad steht nicht in einem Knoten: " << source->GetItemText(only);
+    EXPECT_FALSE(source->ItemHasChildren(only));
+
+    Config::instance().add(SyncItem(SECOND.ToStdWstring(), SyncItemType::Tree, (root / "fotos" / "familie").wstring(), (root / "ziel-zwei").wstring(), L"*"));
+    show_view(main_window(), id::View_List);
+    show_view(main_window(), id::View_Tree);
+    source = source_tree(main_window());
+    ASSERT_NE(source, nullptr);
+    const wxTreeItemId shared = source->GetFirstChild(this_computer_node(*source), cookie);
+    ASSERT_TRUE(shared.IsOk());
+    EXPECT_EQ(source->GetItemText(shared), wxString((root / "fotos").wstring())) << "Der gemeinsame Ordner zweier Quellen steht nicht als ein Knoten da.";
+    EXPECT_EQ(source->GetChildrenCount(shared, false), 2u);
+    EXPECT_TRUE(source->GetItemText(find_tree_item_for_path(*source, root / "fotos" / "urlaub")).StartsWith("urlaub")) << "Unter dem gemeinsamen Ordner steht mehr als der eigene Name.";
+    EXPECT_FALSE(source->IsBold(shared)) << "Der gemeinsame Ordner ist hervorgehoben wie eine Synchronisation.";
 }
 
 TEST_F(GuiTest, KontextmenueInListeAktivWennZeileAusgewaehlt)  // [ViewsTest.md#context-menus]

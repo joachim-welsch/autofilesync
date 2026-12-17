@@ -225,6 +225,24 @@ bool Canvas::select_path(const wstring& path)
     return true;
 }
 
+std::set<wstring> Canvas::kept_paths() const
+{
+    std::set<wstring> kept;
+    std::map<wstring, std::set<wstring>> below;
+    for (const SyncItem& item : Config::instance().syncitems()) {
+        const vector<wstring> steps = TreeCtrl::prefixes(source() ? item.source() : item.target());
+        for (size_t step = 1; step < steps.size(); ++step)
+            below[steps[step - 1]].insert(steps[step]);
+        if (!steps.empty())
+            kept.insert(steps.back());
+    }
+    for (const auto& [path, folders] : below) {
+        if (folders.size() > 1)
+            kept.insert(path);
+    }
+    return kept;
+}
+
 wxTreeItemId Canvas::location_of(const SyncItem& item)
 {
     const auto* const remote_side = dynamic_cast<const SshPath*>(source() ? item.source_path() : item.target_path());
@@ -243,7 +261,7 @@ bool Canvas::is_location(wxTreeItemId node) const
 
 void Canvas::add_node(const SyncItem& item)
 {
-    nodes_.emplace_back(item.name(), tree_ctrl_->add_branch(location_of(item), source() ? item.source() : item.target(), tree_, item.sync_item_type()));
+    nodes_.emplace_back(item.name(), tree_ctrl_->add_branch(location_of(item), source() ? item.source() : item.target(), tree_, item.sync_item_type(), kept_));
     tree_ctrl_->SetItemBold(nodes_.back().second);
 }
 
@@ -388,6 +406,7 @@ void Canvas::update()
     tree_.clear();
     tree_ctrl_->update();
     local_ = tree_ctrl_->add_location(LOCAL_SYMBOL + translate("tree_root"));
+    kept_ = kept_paths();
     add_data_items();
     refresh_status();
     tree_ctrl_->ExpandAll();

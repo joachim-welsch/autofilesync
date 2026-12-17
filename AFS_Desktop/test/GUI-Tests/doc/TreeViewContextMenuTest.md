@@ -60,3 +60,9 @@ A real drag from the file manager cannot be simulated, so the test enters where 
 hands over: Canvas::on_dropped(). The three drops cover the rules - a folder becomes the side
 it was dropped on, a file as source makes a file synchronisation, a file on the target stands
 for its folder. Each dialog is read and cancelled, so nothing is added.
+
+## add_neighbour
+
+A second synchronisation beside the sandbox one, put straight into the configuration. Only
+then does the sandbox folder have a node of its own on both sides: a folder that leads to a
+single synchronisation is written into that one's label (TreeCtrl.md#chains).

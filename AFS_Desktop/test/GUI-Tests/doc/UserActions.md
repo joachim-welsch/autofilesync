@@ -209,8 +209,9 @@ The first node below the hidden root: the place all local paths hang under (Canv
 
 ## find_tree_item_for_path
 
-Walks the tree the same way TreeCtrl::add_branch() built it, from this computer's node: one child
-node per path segment, the filesystem root itself excluded. Invalid if any segment has no matching node. The segment is read
+Walks the tree from this computer's node the way TreeCtrl::add_branch() built it. A node can
+stand for several folders in a row (TreeCtrl.md#chains), so a child is taken when its folders
+are the next ones of the path, and all of them are consumed at once. Invalid if any segment has no matching node. The segment is read
 from the node's TreeItemData: the label of a SyncItem's node also carries name and status.
 
 ## select_entry
