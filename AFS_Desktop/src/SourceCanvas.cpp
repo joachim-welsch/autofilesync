@@ -32,13 +32,6 @@ SourceCanvas::SourceCanvas(wxWindow* parent)
     SetToolTip(translation::translate("source_panel"));
 }
 
-void SourceCanvas::update()
-{
-    tree_.clear();
-	tree_ctrl_->update();
-    add_data_items();
-}
-
 void SourceCanvas::on_select_root()
 {
     if (!tree_ctrl_->HasFlag(wxTR_HIDE_ROOT))
@@ -49,7 +42,7 @@ void SourceCanvas::add_data_items()
 {
     Config& cfg = Config::instance();
     for (const auto& i : cfg.syncitems()) {
-        tree_ctrl_->add_branch(i.source(), tree_, i.sync_item_type());
+        add_node(i);
     }
     tree_ctrl_->expand_node(tree_ctrl_->root_id());
 }

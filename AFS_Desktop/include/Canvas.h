@@ -30,30 +30,40 @@
 #include <map>
 #include "Tree.h"
 #include "Global.h"
+#include "SyncItem.h"
 
 class TreeCtrl;
+class wxTreeEvent;
 
 class Canvas: public wxScrolledWindow {
 public:
     Canvas(wxWindow* parent, const wxString& heading);
     virtual ~Canvas(){}
     virtual void on_select_root() = 0;
-    virtual void update() = 0;
     virtual bool source() const = 0;
     virtual void add_data_items() = 0;
+    void update();  // [Canvas.md#update]
     std::wstring selected_path() const;
-    bool mouse_clicked() const;
+    std::vector<std::wstring> selected_names() const;  // [Canvas.md#selected_names]
     void other(Canvas* o) { other_ = o; }
     Canvas* other() const { return other_; }
     void deselect();
     bool select_path(const std::wstring& path);  // [Canvas.md#select_path]
-    void on_item_left_clicked(wxTreeItemId item);  // [Canvas.md#on_item_left_clicked]
+    bool follow(const std::vector<std::wstring>& names);  // [Canvas.md#follow]
 protected:
+    void add_node(const AFS_Core::SyncItem& item);
     wxStaticText* heading_ = nullptr;
     TreeCtrl* tree_ctrl_ = nullptr;
     Tree tree_;
     Canvas* other_ = nullptr;
 private:
+    using Expansion = std::map<std::wstring, bool>;
+    std::vector<std::pair<std::wstring, wxTreeItemId>> nodes_;  // [Canvas.md#nodes_]
+    bool following_ = false;  // [Canvas.md#following_]
+    Expansion expansion() const;  // [Canvas.md#update]
+    void restore(const Expansion& expanded);
+    void select_at(const wxPoint& screen_point);  // [Canvas.md#select_at]
+    void on_selection_changed(wxTreeEvent& event);  // [Canvas.md#on_selection_changed]
     void show_context_menu(const wxPoint& pos);
     void on_right_up(wxMouseEvent& event);
     void on_context_menu(wxContextMenuEvent& event);

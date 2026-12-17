@@ -41,9 +41,8 @@ public:
     void on_select_root();
     void update();
     void set_size(int x, int y, int width, int height, int size_flags = wxSIZE_AUTO);
-    std::wstring selected_source_path() const;
-    std::wstring selected_target_path() const;
-    bool mouse_clicked() const;
+    std::wstring get_selected() const;  // [SplitterWindow.md#get_selected]
+    bool select(const std::wstring& sync_name);
 private:
     wxFrame* parent_;
     Canvas* left_ = nullptr;

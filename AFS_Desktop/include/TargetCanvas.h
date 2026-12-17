@@ -22,7 +22,6 @@
 class TargetCanvas: public Canvas {
 public:
 	TargetCanvas(wxWindow* parent);
-	void update() override;
 	void on_select_root() override;
 	bool source() const override { return false; }
 protected:

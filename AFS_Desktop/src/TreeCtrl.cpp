@@ -39,28 +39,12 @@ using std::wstring;
 using std::vector;
 using std::nullopt;
 
-wxBEGIN_EVENT_TABLE(TreeCtrl, wxTreeCtrl)
-    EVT_LEFT_DOWN(TreeCtrl::on_mouse_left_down)
-wxEND_EVENT_TABLE()
-
 TreeCtrl::TreeCtrl(Canvas* parent, const wxWindowID id,
     const wxPoint& pos, const wxSize& size, long style)
     : wxTreeCtrl(parent, id, pos, size, style)
-    , parent_(parent)
 {
     create_image_list();
     add_root_item_to_tree();
-}
-
-void TreeCtrl::on_mouse_left_down(wxMouseEvent& evt)
-{
-    wxPoint position = evt.GetPosition();
-    int flags = 0;
-    parent_->on_item_left_clicked(HitTest(position, flags));
-    if (position.x >= 0 && position.y >= 0) {
-        mouse_clicked_ = true;
-    }
-    evt.Skip();
 }
 
 void TreeCtrl::add_root_item_to_tree()
@@ -178,15 +162,19 @@ void TreeCtrl::expand_node(wxTreeItemId node)
     }
 }
 
-bool TreeCtrl::mouse_clicked() 
-{ 
-    static int requestcout = 0;
-    bool retval = mouse_clicked_;
-    if (mouse_clicked_)
-        ++requestcout;
-    if (requestcout==2) {  // there are always 2 instances of TreeCtrl asked about mouse clicked
-        mouse_clicked_ = false;
-        requestcout = 0;
-    }
-    return retval; 
+void TreeCtrl::collect_parents(wxTreeItemId node, vector<wxTreeItemId>& found) const
+{
+    if (!node.IsOk() || !ItemHasChildren(node))
+        return;
+    found.push_back(node);
+    wxTreeItemIdValue cookie;
+    for (wxTreeItemId child = GetFirstChild(node, cookie); child.IsOk(); child = GetNextChild(node, cookie))
+        collect_parents(child, found);
+}
+
+vector<wxTreeItemId> TreeCtrl::parents() const
+{
+    vector<wxTreeItemId> found;
+    collect_parents(GetRootItem(), found);
+    return found;
 }

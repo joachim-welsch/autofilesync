@@ -32,22 +32,14 @@ TargetCanvas::TargetCanvas(wxWindow* parent)
 	SetToolTip(translation::translate("target_panel"));
 }
 
-void TargetCanvas::update()
-{
-    tree_.clear();
-    tree_ctrl_->update();
-    add_data_items();
-}
-
 void TargetCanvas::on_select_root()
 {}
 
 void TargetCanvas::add_data_items()
 {
-    wxTreeItemId parent_id = tree_ctrl_->root_id();
     Config& cfg = Config::instance();
     for (const auto& i : cfg.syncitems()) {
-        tree_ctrl_->add_branch(i.target(), tree_, i.sync_item_type());
+        add_node(i);
     }
 }
 

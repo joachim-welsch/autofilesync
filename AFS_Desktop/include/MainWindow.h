@@ -84,7 +84,6 @@ private:
 	void create_tool_bar();
 	void create_help();
 	void rebuild_help();
-    void update_menu();
     void update_sync_state();  // [MainWindow.md#update_sync_state]
     void refresh_item_status();  // [MainWindow.md#refresh_item_status]
     void show_problems_in_task_bar();  // [MainWindow.md#problems-in-task-bar]

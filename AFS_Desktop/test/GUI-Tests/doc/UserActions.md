@@ -185,7 +185,7 @@ instead of aborting, so a test states what went wrong.
 
 Clicks the tree item's on-screen position, the way a user would - unlike
 wxTreeCtrl::SelectItem() this goes through the real mouse event handlers
-(TreeCtrl::on_mouse_left_down and whatever it triggers).
+and the selection event they raise (Canvas::on_selection_changed).
 
 ## text_entry_of
 

@@ -24,3 +24,7 @@ A leaf's registered path must match the SyncItem's source()/target() verbatim (C
 compares them for string equality to enable the tree view's context menu), so a leading
 separator stripped from strs above has to be put back here - only the empty segments it produced
 were the problem.
+
+## parents
+
+Every item that has children, the root first. Only these can be expanded or collapsed.

@@ -29,6 +29,7 @@
 
 #include "SourceCanvas.h"
 #include "TargetCanvas.h"
+#include <algorithm>
 
 wxBEGIN_EVENT_TABLE(SplitterWindow, wxSplitterWindow)
     EVT_SPLITTER_SASH_POS_CHANGED(wxID_ANY, SplitterWindow::on_position_changed)
@@ -84,10 +85,13 @@ void SplitterWindow::on_select_root()
     left_->on_select_root();
 }
 
-void SplitterWindow::update()
+void SplitterWindow::update()  // [SplitterWindow.md#update]
 {
+    const std::wstring sync_name = get_selected(), source = left_->selected_path(), target = right_->selected_path();
     left_->update();
     right_->update();
+    if (!select(sync_name) && !left_->select_path(source))
+        right_->select_path(target);
 }
 
 void SplitterWindow::set_size(int x, int y, int width, int height, int size_flags)
@@ -97,19 +101,17 @@ void SplitterWindow::set_size(int x, int y, int width, int height, int size_flag
     right_->SetSize(x, y, width, height);
 }
 
-std::wstring SplitterWindow::selected_source_path() const
+std::wstring SplitterWindow::get_selected() const
 {
-    return left_->selected_path();
+    const std::vector<std::wstring> targets = right_->selected_names();
+    for (const std::wstring& name : left_->selected_names()) {
+        if (std::ranges::find(targets, name) != targets.end())
+            return name;
+    }
+    return L"";
 }
 
-std::wstring SplitterWindow::selected_target_path() const
+bool SplitterWindow::select(const std::wstring& sync_name)
 {
-    return right_->selected_path();
-}
-
-bool SplitterWindow::mouse_clicked() const
-{
-    bool left_clicked = left_->mouse_clicked();  // [SplitterWindow.md#both-trees-polled]
-    bool right_clicked = right_->mouse_clicked();
-    return left_clicked || right_clicked;
+    return !sync_name.empty() && left_->follow({sync_name}) && right_->follow({sync_name});
 }

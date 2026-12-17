@@ -20,12 +20,14 @@
 #include "EventPump.h"
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
+#include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "Canvas.h"
 #include "Config.h"
 #include "id.h"
 #include "TextResources.h"
+#include "Translation.h"
 #include "utilwx.h"
 #include <wx/treectrl.h>
 
@@ -37,6 +39,40 @@ namespace guitest {
 namespace {
 
 const wxString sync_item_name = "guitest-baumansicht-gegenseite";
+const wxString FIRST_NAME = "guitest-baum-erste";
+const wxString SECOND_NAME = "guitest-baum-zweite";
+
+struct Trees {  // [TreeViewCrossSelectionTest.md#Trees]
+    wxTreeCtrl* source = nullptr;
+    wxTreeCtrl* target = nullptr;
+    explicit Trees(wxFrame& window)
+    {
+        activate_menu_item(window, tul(id::View_Tree));
+        pump();
+        if (wxWindow* canvas = wxWindow::FindWindowByName("source", &window))
+            source = dynamic_cast<wxTreeCtrl*>(find(*canvas, ID_SRC_TREE_CTRL));
+        if (wxWindow* canvas = wxWindow::FindWindowByName("target", &window))
+            target = dynamic_cast<wxTreeCtrl*>(find(*canvas, ID_SRC_TREE_CTRL));
+    }
+    bool found() const { return source != nullptr && target != nullptr; }
+    wxTreeItemId source_item(const std::filesystem::path& path) const { return find_tree_item_for_path(*source, path); }
+    wxTreeItemId target_item(const std::filesystem::path& path) const { return find_tree_item_for_path(*target, path); }
+};
+
+std::filesystem::path sandbox_dir(const char* name)
+{
+    return GuiTestSandbox::root() / name;
+}
+
+SyncItemInput sync_between(const wxString& name, const std::filesystem::path& source, const std::filesystem::path& target)
+{
+    return SyncItemInput{name, source.string(), target.string()};
+}
+
+bool exists(const wxString& name)
+{
+    return Config::instance().find_by_name(name.ToStdWstring()).has_value();
+}
 
 }
 
@@ -79,6 +115,92 @@ TEST_F(GuiTest, LinksclickImBaumZeigtDenPfadAufDerAnderenSeite)  // [TreeViewCro
     ASSERT_TRUE(click_on(*target_tree, target_item)) << "Der Zielordner konnte nicht angeklickt werden.";
     EXPECT_EQ(source_tree->GetSelection(), source_item)
         << "Der Klick auf den Zielordner haette den zugehoerigen Quellordner auswaehlen sollen.";
+}
+
+TEST_F(GuiTest, AuswahlPerTastaturNimmtDieAndereSeiteMit)  // [TreeViewCrossSelectionTest.md#AuswahlPerTastaturNimmtDieAndereSeiteMit]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sync_between(FIRST_NAME, sandbox_dir("quelle-eins"), sandbox_dir("ziel-eins"))));
+    ASSERT_TRUE(add_sync_item(main_window(), sync_between(SECOND_NAME, sandbox_dir("quelle-zwei"), sandbox_dir("ziel-zwei"))));
+    const Trees trees(main_window());
+    ASSERT_TRUE(trees.found());
+
+    trees.target->SelectItem(trees.target_item(sandbox_dir("ziel-eins")));
+    pump();
+    ASSERT_EQ(trees.source->GetSelection(), trees.source_item(sandbox_dir("quelle-eins")));
+
+    trees.target->SelectItem(trees.target_item(sandbox_dir("ziel-zwei")));
+    pump();
+    EXPECT_EQ(trees.source->GetSelection(), trees.source_item(sandbox_dir("quelle-zwei")))
+        << "Die Quellseite blieb auf der vorher ausgewählten Synchronisation stehen.";
+
+    ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
+    activate_menu_item(main_window(), tul(id::DeleteSync));
+    pump();
+    EXPECT_FALSE(exists(SECOND_NAME)) << "Gelöscht werden sollte die zuletzt ausgewählte Synchronisation.";
+    EXPECT_TRUE(exists(FIRST_NAME)) << "Die vorher ausgewählte Synchronisation wurde gelöscht.";
+}
+
+TEST_F(GuiTest, ZwischenordnerHebtDieAuswahlDerAnderenSeiteAuf)
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sync_between(FIRST_NAME, sandbox_dir("quelle-eins"), sandbox_dir("ziel-eins"))));
+    const Trees trees(main_window());
+    ASSERT_TRUE(trees.found());
+    trees.source->SelectItem(trees.source_item(sandbox_dir("quelle-eins")));
+    pump();
+    ASSERT_EQ(trees.target->GetSelection(), trees.target_item(sandbox_dir("ziel-eins")));
+
+    trees.source->SelectItem(trees.source_item(GuiTestSandbox::root()));
+    pump();
+    EXPECT_NE(trees.target->GetSelection(), trees.target_item(sandbox_dir("ziel-eins")))
+        << "Ein Ordner ohne Synchronisation darf das Ziel der vorigen nicht ausgewählt lassen.";
+    EXPECT_EQ(trees.source->GetSelection(), trees.source_item(GuiTestSandbox::root())) << "Die eigene Auswahl ging beim Abwählen der Zielseite verloren.";
+}
+
+TEST_F(GuiTest, GleicheQuelleMitZweiZielenTrifftDasGewaehlteZiel)  // [TreeViewCrossSelectionTest.md#GleicheQuelleMitZweiZielenTrifftDasGewaehlteZiel]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sync_between(FIRST_NAME, sandbox_dir("quelle"), sandbox_dir("ziel-eins"))));
+    ASSERT_TRUE(add_sync_item(main_window(), sync_between(SECOND_NAME, sandbox_dir("quelle"), sandbox_dir("ziel-zwei"))));
+    const Trees trees(main_window());
+    ASSERT_TRUE(trees.found());
+    const wxTreeItemId second_target = trees.target_item(sandbox_dir("ziel-zwei"));
+
+    trees.target->SelectItem(second_target);
+    pump();
+    ASSERT_EQ(trees.source->GetSelection(), trees.source_item(sandbox_dir("quelle")));
+    trees.source->SelectItem(trees.source->GetRootItem());
+    trees.target->SelectItem(second_target);
+    trees.source->SelectItem(trees.source_item(sandbox_dir("quelle")));
+    pump();
+    EXPECT_EQ(trees.target->GetSelection(), second_target) << "Die Auswahl der gemeinsamen Quelle sprang auf das erste Ziel zurück.";
+
+    ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
+    activate_menu_item(main_window(), tul(id::DeleteSync));
+    pump();
+    EXPECT_FALSE(exists(SECOND_NAME)) << "Gelöscht werden sollte die Synchronisation des ausgewählten Ziels.";
+    EXPECT_TRUE(exists(FIRST_NAME)) << "Gelöscht wurde die erste Synchronisation mit derselben Quelle.";
+}
+
+TEST_F(GuiTest, AuswahlUndZugeklappteOrdnerUeberstehenEineAenderung)  // [TreeViewCrossSelectionTest.md#AuswahlUndZugeklappteOrdnerUeberstehenEineAenderung]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sync_between(FIRST_NAME, sandbox_dir("quelle-eins"), sandbox_dir("ziel-eins"))));
+    Trees trees(main_window());
+    ASSERT_TRUE(trees.found());
+    trees.source->SelectItem(trees.source_item(sandbox_dir("quelle-eins")));
+    trees.target->Expand(trees.target->GetRootItem());
+    pump();
+
+    ASSERT_TRUE(add_sync_item(main_window(), sync_between(SECOND_NAME, sandbox_dir("abseits") / "quelle-zwei", sandbox_dir("ziel-zwei"))));
+    pump();
+    EXPECT_EQ(trees.source->GetSelection(), trees.source_item(sandbox_dir("quelle-eins"))) << "Die Auswahl der Quellseite ging beim Neuaufbau verloren.";
+    EXPECT_EQ(trees.target->GetSelection(), trees.target_item(sandbox_dir("ziel-eins"))) << "Die Auswahl der Zielseite ging beim Neuaufbau verloren.";
+    EXPECT_TRUE(trees.target->IsExpanded(trees.target->GetRootItem())) << "Der aufgeklappte Zielbaum klappte wieder zu.";
+
+    trees.source->Collapse(trees.source_item(sandbox_dir("abseits")));
+    ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
+    activate_menu_item(main_window(), tul(id::DeleteSync));
+    pump();
+    ASSERT_FALSE(exists(FIRST_NAME));
+    EXPECT_FALSE(trees.source->IsExpanded(trees.source_item(sandbox_dir("abseits")))) << "Der zugeklappte Ordner klappte beim Neuaufbau wieder auf.";
 }
 
 }

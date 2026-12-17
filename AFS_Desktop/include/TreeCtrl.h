@@ -26,6 +26,7 @@
 #endif
 
 #include <string>
+#include <vector>
 #include "SyncItem.h"
 
 class Tree;
@@ -57,7 +58,6 @@ class TreeCtrl: public wxTreeCtrl {
     bool reverse_sort_ = false;
     int image_size_ = 16;
     wxTreeItemId root_id_;
-    bool mouse_clicked_ = false;
 public:
     TreeCtrl() = default;
     TreeCtrl(Canvas* parent, const wxWindowID id, const wxPoint& pos, const wxSize& size, long style);
@@ -65,16 +65,13 @@ public:
     void update();
     wxTreeItemId root_id() const;
     wxTreeItemId add_branch(const std::wstring& l, Tree& tree, SyncItemType);
-    bool mouse_clicked();
     void expand_node(wxTreeItemId node);
+    std::vector<wxTreeItemId> parents() const;  // [TreeCtrl.md#parents]
 private:
 
     void create_state_image_list(bool del);
     void create_image_list(int size = 16);
     void add_root_item_to_tree();
-
-    void on_mouse_left_down(wxMouseEvent& evt);
-    Canvas* parent_;
-    wxDECLARE_EVENT_TABLE();
+    void collect_parents(wxTreeItemId node, std::vector<wxTreeItemId>& found) const;
 };
 

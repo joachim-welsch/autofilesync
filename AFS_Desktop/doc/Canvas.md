@@ -7,11 +7,51 @@ Module comment for Canvas.h / Canvas.cpp.
 Selects and scrolls to path's node if this side's tree has one for it. Returns false (and leaves
 the selection untouched) if it doesn't.
 
-## on_item_left_clicked
+## nodes_
 
-A left click on item: if it is a SyncItem's own source/target root, reveal the matching path on
-the other side instead of just clearing its selection - the two sides then always point at the
-same SyncItem, which is also what MainWindow::find_sync_item() relies on.
+The node of every SyncItem on this side, by the item's name and in the order of the
+configuration. Several names may share one node (one folder saved to two places). The two sides
+are matched through these names, not by comparing path texts: a path is not unique, and the
+text registered in Tree differs from the item's own where add_branch() dropped a separator.
+
+## selected_names
+
+The SyncItems the selected node stands for; empty for a folder that is only on the way to one.
+
+## on_selection_changed
+
+Every change of the selection moves the other side along, whether it came from the mouse, the
+keyboard or the program. The two sides therefore never point at different SyncItems, which
+SplitterWindow::get_selected() relies on.
+
+## follow
+
+Selects the node of the first of names, or nothing if names is empty or unknown here. A
+selection that already belongs to one of names stays: with one source saved to two targets the
+user picks the target, and selecting the shared source must not jump back to the first one.
+Returns whether a node of names is selected afterwards.
+
+Nothing is cleared when no SyncItem is selected here anyway: the generic wxTreeCtrl (GTK)
+selects its root as soon as nothing is selected, and clearing that again would send the two
+sides back and forth without end.
+
+## following_
+
+Set while this side is changed by the program (follow(), update()), so that the selection
+events this causes are not sent back to the other side.
+
+## select_at
+
+A right click does not select on every platform. The context menu acts on the selected
+SyncItem, so the node under the pointer is selected first; a click beside all nodes clears both
+sides, which disables the menu's entries instead of leaving them aimed at an item the user did
+not point at.
+
+## update
+
+Builds the tree again from the configuration. Folders the user collapsed or expanded keep their
+state by path; a folder that is new gets the side's default. The selection is put back by
+SplitterWindow::update(), which knows both sides.
 
 ## on_size
 

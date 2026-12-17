@@ -22,15 +22,20 @@
 #include "id.h"
 #include "Config.h"
 #include "Translation.h"
+#include <wx/treectrl.h>
+#include <wx/wupdlock.h>
+#include <algorithm>
 
 using namespace AFS_Core;
 
 using utilwx::tul;
 using std::wstring;
+using std::vector;
 using std::nullopt;
 
 wxBEGIN_EVENT_TABLE(Canvas, wxScrolledWindow)
     EVT_CONTEXT_MENU(Canvas::on_context_menu)
+    EVT_TREE_SEL_CHANGED(ID_SRC_TREE_CTRL, Canvas::on_selection_changed)
     EVT_SIZE(Canvas::on_size)
 wxEND_EVENT_TABLE()
 
@@ -82,6 +87,7 @@ void Canvas::on_context_menu(wxContextMenuEvent& event)
         point.y = size.y / 2;
     }
     else {
+        select_at(point);
         point = ScreenToClient(point);
     }
     show_context_menu(point);
@@ -90,11 +96,6 @@ void Canvas::on_context_menu(wxContextMenuEvent& event)
 void Canvas::on_right_up(wxMouseEvent& event)
 {
     show_context_menu(event.GetPosition());
-}
-
-bool Canvas::mouse_clicked() const
-{
-    return tree_ctrl_->mouse_clicked();
 }
 
 void Canvas::deselect()
@@ -116,12 +117,89 @@ bool Canvas::select_path(const wstring& path)
     return true;
 }
 
-void Canvas::on_item_left_clicked(wxTreeItemId item)
+void Canvas::add_node(const SyncItem& item)
 {
-    if (item.IsOk()) {
-        auto found = Config::instance().find(tree_.path(item), source());
-        if (found.has_value() && other()->select_path(source() ? found->target() : found->source()))
-            return;
+    nodes_.emplace_back(item.name(), tree_ctrl_->add_branch(source() ? item.source() : item.target(), tree_, item.sync_item_type()));
+}
+
+vector<wstring> Canvas::selected_names() const
+{
+    vector<wstring> names;
+    const wxTreeItemId selected = tree_ctrl_->GetSelection();
+    for (const auto& [name, node] : nodes_) {
+        if (node == selected)
+            names.push_back(name);
     }
-    other()->deselect();
+    return names;
+}
+
+bool Canvas::follow(const vector<wstring>& names)
+{
+    const vector<wstring> own = selected_names();
+    const bool selected = std::ranges::find_first_of(own, names) != own.end();
+    if (selected || (names.empty() && own.empty()))  // [Canvas.md#follow]
+        return selected;
+    const auto found = std::ranges::find_if(nodes_, [&names](const auto& node) { return std::ranges::find(names, node.first) != names.end(); });
+    following_ = true;
+    if (found == nodes_.end())
+        deselect();
+    else {
+        tree_ctrl_->SelectItem(found->second);
+        tree_ctrl_->EnsureVisible(found->second);
+    }
+    following_ = false;
+    return found != nodes_.end();
+}
+
+void Canvas::on_selection_changed(wxTreeEvent& event)
+{
+    event.Skip();
+    if (!following_ && other_ != nullptr)
+        other_->follow(selected_names());
+}
+
+void Canvas::select_at(const wxPoint& screen_point)
+{
+    int flags = 0;
+    const wxTreeItemId item = tree_ctrl_->HitTest(tree_ctrl_->ScreenToClient(screen_point), flags);
+    if (item.IsOk())
+        tree_ctrl_->SelectItem(item);
+    else {
+        deselect();
+        other_->deselect();
+    }
+}
+
+Canvas::Expansion Canvas::expansion() const
+{
+    Expansion expanded;
+    for (const wxTreeItemId& node : tree_ctrl_->parents())
+        expanded[tree_.path(node)] = tree_ctrl_->IsExpanded(node);
+    return expanded;
+}
+
+void Canvas::restore(const Expansion& expanded)
+{
+    for (const wxTreeItemId& node : tree_ctrl_->parents()) {
+        const auto found = expanded.find(tree_.path(node));
+        if (found == expanded.end())
+            continue;
+        if (found->second)
+            tree_ctrl_->Expand(node);
+        else
+            tree_ctrl_->Collapse(node);
+    }
+}
+
+void Canvas::update()
+{
+    const Expansion expanded = expansion();
+    const wxWindowUpdateLocker no_flicker(tree_ctrl_);
+    following_ = true;
+    nodes_.clear();
+    tree_.clear();
+    tree_ctrl_->update();
+    add_data_items();
+    restore(expanded);
+    following_ = false;
 }

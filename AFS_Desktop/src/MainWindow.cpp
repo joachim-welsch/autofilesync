@@ -676,20 +676,11 @@ void MainWindow::set_console_mode()
     sync_interface_.set_console_mode();
 }
 
-void MainWindow::update_menu()
-{
-    if (splitter_window_ && splitter_window_->mouse_clicked()) {
-        bool found = find_sync_item() != nullopt;
-        menu_.edit_menu()->Enable(tul(id::EditSync), found);
-    }
-}
-
 void MainWindow::on_timer(wxTimerEvent&)
 {
 	log_debug(L"MainWindow::on_timer()");
 	if (!Config::exists() || !Config::instance().ready())
 		return;
-	update_menu();
 	set_title();
 	sync_interface_.on_timer();
 	update_sync_state();
@@ -704,10 +695,9 @@ std::optional<SyncItem> MainWindow::find_sync_item()
 {
     std::optional<SyncItem> found = nullopt;
     if (splitter_window_ != nullptr) {
-        found = Config::instance().find(splitter_window_->selected_source_path(), true);
-        if (found == nullopt) {
-            found = Config::instance().find(splitter_window_->selected_target_path(), false);
-        }
+        const wstring sync_name = splitter_window_->get_selected();
+        if (!sync_name.empty())
+            found = Config::instance().find_by_name(sync_name);
     }
     else if (list_window_ != nullptr) {
         const wstring sync_name = list_window_->get_selected();
@@ -736,6 +726,8 @@ void MainWindow::on_edit_sync(wxCommandEvent&)
         Config::instance().update_by_name(original_name, *found);
         autosave::after_change(this);
         update();
+        if (splitter_window_ != nullptr)
+            splitter_window_->select(found->name());  // a renamed item is not found again by update()
     }
 }
 
