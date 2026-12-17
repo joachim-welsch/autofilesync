@@ -66,5 +66,6 @@ enum class id {  // [id.md#id]
     OpenFolder,
     NewSyncHere,
     OpenSourceFolder,
-    OpenTargetFolder
+    OpenTargetFolder,
+    GridFilter
 };

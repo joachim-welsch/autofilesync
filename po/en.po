@@ -3673,3 +3673,7 @@ msgstr "Open &source folder"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "context_open_target"
 msgstr "Open &target folder"
+
+#: AFS_Desktop/src/GridWindow.cpp
+msgid "grid_filter_hint"
+msgstr "Filter by name, folder or status"

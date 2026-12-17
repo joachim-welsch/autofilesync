@@ -31,6 +31,7 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <iterator>
 
 using namespace AFS_Core;
 using namespace grid_column;
@@ -88,6 +89,16 @@ public:
     }
     wxGridCellRenderer* Clone() const override { return new PathRenderer; }
 };
+
+bool matches(const SyncItem& item, const wxString& lowered_filter)  // [GridCtrl.md#filter]
+{
+    if (lowered_filter.empty())
+        return true;
+    for (const int column : {NAME, TYPE, MODE, SOURCE, TARGET})
+        if (text_of(item, column).Lower().Contains(lowered_filter))
+            return true;
+    return item_status_view::cell(item).text.Lower().Contains(lowered_filter);
+}
 
 class DropTarget: public wxFileDropTarget {  // [GridCtrl.md#drop]
     GridCtrl& grid_;
@@ -155,7 +166,8 @@ void GridCtrl::show_column_labels()
 std::vector<SyncItem> GridCtrl::shown_items() const  // [GridCtrl.md#sorting]
 {
     const auto configured = Config::instance().syncitems();
-    std::vector<SyncItem> items(configured.begin(), configured.end());
+    std::vector<SyncItem> items;
+    std::ranges::copy_if(configured, std::back_inserter(items), [lowered = filter_.Lower()](const SyncItem& item) { return matches(item, lowered); });
     if (sort_column_ != wxNOT_FOUND)
         std::ranges::stable_sort(items, [this](const SyncItem& left, const SyncItem& right) { return ascending_ ? before(left, right, sort_column_) : before(right, left, sort_column_); });
     return items;
@@ -172,6 +184,14 @@ void GridCtrl::sort_by(int column)  // [GridCtrl.md#sorting]
     else
         sort_column_ = wxNOT_FOUND;
     show_column_labels();
+    update();
+}
+
+void GridCtrl::filter(const wxString& text)  // [GridCtrl.md#filter]
+{
+    if (text == filter_)
+        return;
+    filter_ = text;
     update();
 }
 

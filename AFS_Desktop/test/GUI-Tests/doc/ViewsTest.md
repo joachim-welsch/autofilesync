@@ -103,6 +103,12 @@ edited and its value is what gets saved.
 A drag from a file manager cannot be simulated; the test starts where the drop target hands
 over, at on_dropped(), and reads what the dialog was opened with.
 
+## grid-filter
+
+The text is set in the field, which sends the same event as typing. Checked are the three
+things a user would look for - a folder in other case than typed, a name, a type - then a text
+nothing contains, and the emptied field, which must bring all rows back.
+
 ## grid-device-path
 
 A side on a phone is shown with the phone's name; typed back from the cell it would lose the

@@ -545,6 +545,30 @@ TEST_F(GuiTest, AbgelegterOrdnerInTabelleWirdQuelleEinerNeuenSynchronisation)  /
     EXPECT_EQ(target, "");
 }
 
+TEST_F(GuiTest, FilterfeldSchraenktDieZeilenDerTabelleEin)  // [ViewsTest.md#grid-filter]
+{
+    const std::filesystem::path root = GuiTestSandbox::root();
+    Config::instance().add(SyncItem(FIRST.ToStdWstring(), SyncItemType::Tree, (root / "Fotos").wstring(), (root / "ziel-eins").wstring(), L"*"));
+    Config::instance().add(SyncItem(SECOND.ToStdWstring(), SyncItemType::Dir, (root / "briefe").wstring(), (root / "ziel-zwei").wstring(), L"*"));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    auto* const filter = dynamic_cast<wxTextEntry*>(find(main_window(), tul(id::GridFilter)));
+    ASSERT_NE(filter, nullptr) << "Über der Tabelle steht kein Filterfeld.";
+    const auto type = [&](const wxString& text) {
+        filter->SetValue(text);
+        pump();
+        return names_in(*grid);
+    };
+
+    EXPECT_EQ(type("fotos"), (std::vector<wxString>{FIRST})) << "Der Filter fand den Ordner nicht oder achtet auf Groß- und Kleinschreibung.";
+    EXPECT_EQ(type("zweite"), (std::vector<wxString>{SECOND})) << "Der Filter fand den Namen nicht.";
+    EXPECT_EQ(type(sync_item_type_to_str(SyncItemType::Tree)), (std::vector<wxString>{FIRST})) << "Der Filter fand den Typ nicht.";
+    EXPECT_TRUE(type("gibt-es-nirgends").empty());
+    EXPECT_EQ(type(""), (std::vector<wxString>{FIRST, SECOND})) << "Das geleerte Feld zeigt nicht wieder alle Zeilen.";
+    EXPECT_EQ(Config::instance().syncitems().size(), 2u);
+}
+
 TEST_F(GuiTest, BaumZeigtDateiUndOrdnerSymbole)  // [ViewsTest.md#BaumZeigtDateiUndOrdnerSymbole]
 {
     SyncItemInput file_sync = sandbox_sync(FIRST);

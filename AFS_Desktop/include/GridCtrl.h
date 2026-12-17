@@ -52,6 +52,7 @@ public:
     void refresh_status();  // [GridCtrl.md#status-column]
     void adjust_column_widths(int window_width);
     void sort_by(int column);  // [GridCtrl.md#sorting]
+    void filter(const wxString& text);  // [GridCtrl.md#filter]
     void fill_context_menu(wxMenu& menu, bool on_row) const;  // [GridCtrl.md#context-menu]
     wxString shown(int row, int column) const;  // [GridCtrl.md#missing]
     void on_dropped(const std::wstring& path);  // [GridCtrl.md#drop]
@@ -66,6 +67,7 @@ private:
     void on_open_folder(wxCommandEvent&);
     int sort_column_ = wxNOT_FOUND;  // [GridCtrl.md#sorting]
     bool ascending_ = true;
+    wxString filter_;  // [GridCtrl.md#filter]
     std::vector<AFS_Core::SyncItem> shown_items() const;
     void show_column_labels();
     void on_label_click(wxGridEvent&);

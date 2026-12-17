@@ -22,12 +22,16 @@
 #include "id.h"
 #include "GridCtrl.h"
 #include "Translation.h"
+#include <wx/srchctrl.h>
 
 using utilwx::tul;
 using std::wstring;
 
 wxBEGIN_EVENT_TABLE(GridWindow, wxScrolledWindow)
 EVT_SIZE(GridWindow::on_size)
+EVT_TEXT(tul(id::GridFilter), GridWindow::on_filter)
+EVT_SEARCHCTRL_CANCEL_BTN(tul(id::GridFilter), GridWindow::on_filter_cancelled)
+EVT_MENU(wxID_FIND, GridWindow::on_find)
 wxEND_EVENT_TABLE()
 
 GridWindow::GridWindow(wxWindow* parent)
@@ -35,7 +39,13 @@ GridWindow::GridWindow(wxWindow* parent)
 		wxHSCROLL | wxVSCROLL)
 {
 	grid_ctrl_ = new GridCtrl(this, tul(id::GridCtrl), wxDefaultPosition, wxDefaultSize);
+	filter_ = new wxSearchCtrl(this, tul(id::GridFilter));  // [GridWindow.md#filter]
+	filter_->SetDescriptiveText(Utilities::translation::translate("grid_filter_hint"));
+	filter_->ShowCancelButton(true);
+	wxAcceleratorEntry find(wxACCEL_CTRL, 'F', wxID_FIND);
+	SetAcceleratorTable(wxAcceleratorTable(1, &find));
 	wxBoxSizer* const sizer = new wxBoxSizer(wxVERTICAL);
+	sizer->Add(filter_, wxSizerFlags().Expand());
 	sizer->Add(grid_ctrl_, wxSizerFlags(2).Expand().Expand());
 	SetSizer(sizer);
 	SetClientSize(GetBestSize());
@@ -61,6 +71,22 @@ void GridWindow::update()
 void GridWindow::refresh_status()
 {
 	grid_ctrl_->refresh_status();
+}
+
+void GridWindow::on_filter(wxCommandEvent&)
+{
+	grid_ctrl_->filter(filter_->GetValue());
+}
+
+void GridWindow::on_filter_cancelled(wxCommandEvent&)
+{
+	filter_->Clear();
+}
+
+void GridWindow::on_find(wxCommandEvent&)
+{
+	filter_->SetFocus();
+	filter_->SelectAll();
 }
 
 void GridWindow::on_size(wxSizeEvent& event)

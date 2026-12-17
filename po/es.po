@@ -3640,3 +3640,7 @@ msgstr "Abrir carpeta de &origen"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "context_open_target"
 msgstr "Abrir carpeta de &destino"
+
+#: AFS_Desktop/src/GridWindow.cpp
+msgid "grid_filter_hint"
+msgstr "Filtrar por nombre, carpeta o estado"

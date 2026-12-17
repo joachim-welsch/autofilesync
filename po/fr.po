@@ -3640,3 +3640,7 @@ msgstr "Ouvrir le dossier s&ource"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "context_open_target"
 msgstr "Ouvrir le dossier &cible"
+
+#: AFS_Desktop/src/GridWindow.cpp
+msgid "grid_filter_hint"
+msgstr "Filtrer par nom, dossier ou état"

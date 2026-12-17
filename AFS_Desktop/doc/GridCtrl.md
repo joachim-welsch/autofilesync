@@ -22,6 +22,14 @@ must sort as well, or reversing the order would need a pause. The order holds th
 re-sorted on the timer tick, rows that jump while the user reads them would be worse than an
 order that is a moment old.
 
+## filter
+
+Only the rows are shown in which the text typed into the filter field (GridWindow.md) occurs -
+in the name, the type, the mode, a path as it is shown, or the status - without regard to
+case. As with sorting, only the display is narrowed; the passes run all synchronisations. The
+status is matched as it is when the filter is set and not again on the timer tick, for the
+reason given under sorting.
+
 ## MIN_NAME_WIDTH
 
 The name column is fitted to the longest name shown, so that it is never clipped; the lower

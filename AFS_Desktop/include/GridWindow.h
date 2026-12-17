@@ -28,6 +28,7 @@
 #include <string>
 
 class GridCtrl;
+class wxSearchCtrl;
 
 class GridWindow: public wxScrolledWindow {
 public:
@@ -40,7 +41,11 @@ public:
 
     void on_size(wxSizeEvent& event);
 private:
+    void on_filter(wxCommandEvent&);  // [GridWindow.md#filter]
+    void on_filter_cancelled(wxCommandEvent&);
+    void on_find(wxCommandEvent&);
     GridCtrl* grid_ctrl_ = nullptr;
+    wxSearchCtrl* filter_ = nullptr;
     wxDECLARE_NO_COPY_CLASS(GridWindow);
     wxDECLARE_EVENT_TABLE();
 };
