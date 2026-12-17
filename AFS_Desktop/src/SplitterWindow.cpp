@@ -51,6 +51,8 @@ SplitterWindow::SplitterWindow(wxFrame *parent)
     right_ = new TargetCanvas(this);
     right_->other(left_);
     left_->other(right_);
+    left_->presence(&presence_);
+    right_->presence(&presence_);
     update();
 }
 
@@ -89,6 +91,7 @@ void SplitterWindow::update()  // [SplitterWindow.md#update]
     const std::wstring sync_name = get_selected(), source = left_->selected_path(), target = right_->selected_path();
     left_->update();
     right_->update();
+    presence_.watch(left_->local_paths(), right_->local_paths());
     if (!select(sync_name) && !left_->select_path(source))
         right_->select_path(target);
 }

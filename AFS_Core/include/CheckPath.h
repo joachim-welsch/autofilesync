@@ -38,13 +38,13 @@ class CheckPath {
     mutable std::map<std::wstring, DriveCheckCacheEntry> drive_check_cache_;
     static bool expired(const DriveCheckCacheEntry& entry);
     bool both_sides_reachable(const std::wstring& source, const std::wstring& dest) const;
-    bool path_exists(const std::wstring& pathname, bool must_exist) const;  // [CheckPath.md#path_exists]
     bool side_reachable(const std::wstring& pathname, bool must_exist) const;  // [CheckPath.md#side_reachable]
 public:
     CheckPath() = default;
     bool operator()(const std::wstring& source, const std::wstring& dest, bool ssh);
     fsu::FileInfoResult refusal(const std::wstring& source, const std::wstring& dest) const;  // [CheckPath.md#refusal]
     bool ssh_path_reachable(const std::wstring& pathname, bool must_exist) const;  // [CheckPath.md#ssh_path_reachable]
+    bool path_exists(const std::wstring& pathname, bool must_exist) const;  // [CheckPath.md#path_exists]
 };
 
 uint16_t next_check_interval(uint16_t previous_interval, bool repeats_previous_result, bool reachable);  // [CheckPath.md#next_check_interval]

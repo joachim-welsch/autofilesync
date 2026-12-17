@@ -75,7 +75,8 @@ A label is only set when it changed, since this runs on every timer tick.
 Name and status of a SyncItem's node on either side: a long status is cut off at the edge of a
 narrow pane, and the target side does not show it at all. Bound to the control itself: the
 generic wxTreeCtrl answers this event in its own table with "no tooltip", so it never reaches
-the parent. Skipping leaves that answer in place for a plain folder.
+the parent. Skipping leaves that answer in place for a plain folder. A missing folder is named first, for
+the same reason: its mark stands behind a path that can be long.
 
 ## on_item_activated
 
@@ -138,6 +139,14 @@ selected one - and queued at all because the dragging program waits until the dr
 
 Adds the folder and the side to the command and passes it on; the main window owns the dialog
 but cannot tell which of the two trees the menu was opened in.
+
+## missing
+
+A local side that is not there - a deleted folder, a drive that is not plugged in - is marked
+on its node with a warning sign, "(not found)" after the folder and the problem colour, on the
+side it is missing on. LocalPresence finds it out in the background; local_paths() tells it
+which folders this side has. Remote sides are left to the pass, which reports them through the
+status: asking them would mean connecting.
 
 ## update
 

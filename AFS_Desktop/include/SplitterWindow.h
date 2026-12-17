@@ -27,6 +27,7 @@
 #include "wx/panel.h"
 
 #include "Canvas.h"
+#include "LocalPresence.h"
 
 class SplitterWindow: public wxSplitterWindow {
 public:
@@ -46,6 +47,7 @@ public:
     bool select(const std::wstring& sync_name);
 private:
     wxFrame* parent_;
+    LocalPresence presence_;  // [SplitterWindow.md#presence_]
     Canvas* left_ = nullptr;
     Canvas* right_ = nullptr;
     wxDECLARE_EVENT_TABLE();

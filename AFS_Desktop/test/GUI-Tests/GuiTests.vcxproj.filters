@@ -372,6 +372,9 @@
     <ClInclude Include="..\..\include\ItemStatusView.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\LocalPresence.h">
+      <Filter>AFS_Desktop\include</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\RestoreTreeDialog.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
@@ -888,6 +891,9 @@
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\ItemStatusView.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\LocalPresence.cpp">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\RestoreTreeDialog.cpp">

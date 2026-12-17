@@ -3611,3 +3611,7 @@ msgstr ""
 #: AFS_Desktop/src/Canvas.cpp
 msgid "folder_not_found"
 msgstr ""
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "tree_missing"
+msgstr ""

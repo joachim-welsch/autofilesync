@@ -46,6 +46,7 @@ namespace {
 const wxString FIRST = "guitest-erste";
 const wxString SECOND = "guitest-zweite";
 constexpr int STATUS_COLUMN_OF_GRID = 3;
+constexpr int MISSING_CHECK_MILLISECONDS = 3500;  // [ViewsTest.md#tree-missing]
 
 SyncItemInput sandbox_sync(const wxString& name, SyncItemType type = SyncItemType::File)
 {
@@ -212,6 +213,36 @@ TEST_F(GuiTest, BaumFasstOrdnerkettenZusammen)  // [ViewsTest.md#tree-chains]
     EXPECT_EQ(source->GetChildrenCount(shared, false), 2u);
     EXPECT_TRUE(source->GetItemText(find_tree_item_for_path(*source, root / "fotos" / "urlaub")).StartsWith("urlaub")) << "Unter dem gemeinsamen Ordner steht mehr als der eigene Name.";
     EXPECT_FALSE(source->IsBold(shared)) << "Der gemeinsame Ordner ist hervorgehoben wie eine Synchronisation.";
+}
+
+TEST_F(GuiTest, BaumKennzeichnetFehlendeQuelle)  // [ViewsTest.md#tree-missing]
+{
+    const SandboxTree tree(GuiTestSandbox::root() / "fehlt", {{"quelle/bericht.txt", "Bericht"}, {"ziel/", ""}});
+    SyncItemInput input{FIRST, tree.path("quelle").string(), tree.path("ziel").string()};
+    input.type = SyncItemType::Dir;
+    ASSERT_TRUE(add_sync_item(main_window(), input));
+    show_view(main_window(), id::View_Tree);
+    wxTreeCtrl* source = source_tree(main_window());
+    wxTreeCtrl* target = target_tree(main_window());
+    ASSERT_NE(source, nullptr);
+    ASSERT_NE(target, nullptr);
+    const auto source_label = [&] { return source->GetItemText(find_tree_item_for_path(*source, tree.path("quelle"))); };
+    const auto target_label = [&] { return target->GetItemText(find_tree_item_for_path(*target, tree.path("ziel"))); };
+    const wxString not_found = translation::translate("tree_missing");
+    pump(MISSING_CHECK_MILLISECONDS);
+    EXPECT_FALSE(source_label().Contains(not_found)) << "Eine vorhandene Quelle ist als fehlend gekennzeichnet: " << source_label();
+
+    std::filesystem::remove_all(tree.path("quelle"));
+    std::filesystem::remove_all(tree.path("ziel"));
+    EXPECT_TRUE(wait_until([&] { return source_label().Contains(not_found); }, 2 * MISSING_CHECK_MILLISECONDS)) << "Die gelöschte Quelle ist nicht gekennzeichnet: " << source_label();
+    EXPECT_TRUE(source_label().Contains(FIRST)) << "Die Kennzeichnung hat den Namen verdrängt: " << source_label();
+    wxTreeEvent hover(wxEVT_TREE_ITEM_GETTOOLTIP, source, find_tree_item_for_path(*source, tree.path("quelle")));
+    source->GetEventHandler()->ProcessEvent(hover);
+    EXPECT_TRUE(hover.GetToolTip().Contains(not_found)) << "Der Hinweis nennt den fehlenden Ordner nicht: " << hover.GetToolTip();
+    EXPECT_FALSE(target_label().Contains(not_found)) << "Ein Ziel, das nur noch angelegt werden muss, gilt als fehlend: " << target_label();
+
+    std::filesystem::create_directories(tree.path("quelle"));
+    EXPECT_TRUE(wait_until([&] { return !source_label().Contains(not_found); }, 2 * MISSING_CHECK_MILLISECONDS)) << "Die Kennzeichnung blieb, obwohl die Quelle wieder da ist: " << source_label();
 }
 
 TEST_F(GuiTest, KontextmenueInListeAktivWennZeileAusgewaehlt)  // [ViewsTest.md#context-menus]

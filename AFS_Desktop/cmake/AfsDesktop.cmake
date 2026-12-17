@@ -31,6 +31,7 @@ set(AFS_DESKTOP_SOURCES
     EncryptionKeyDialog.cpp
     ItemStatusView.cpp
     ListCtrl.cpp
+    LocalPresence.cpp
     ListWindow.cpp
     LoggingDialog.cpp
     MainWindow.cpp

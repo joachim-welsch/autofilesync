@@ -23,6 +23,7 @@
 #include "Config.h"
 #include "Translation.h"
 #include "ItemStatusView.h"
+#include "LocalPresence.h"
 #include "StrUtil.h"
 #include <wx/treectrl.h>
 #include <wx/wupdlock.h>
@@ -41,6 +42,7 @@ using Utilities::translation::translate;
 
 namespace {
 const wxString LABEL_SEPARATOR = L"  \u2013  ";
+const wxString MISSING_SYMBOL = L"\u26A0 ";
 const wxString LOCAL_SYMBOL = L"\U0001F4BB ";
 const wxString COMPUTER_SYMBOL = L"\U0001F5A5 ";
 const wxString PHONE_SYMBOL = L"\U0001F4F1 ";
@@ -293,20 +295,39 @@ wxString Canvas::description(wxTreeItemId node, bool with_status, std::optional<
     return cell.text;
 }
 
+vector<wstring> Canvas::local_paths() const
+{
+    vector<wstring> paths;
+    for (const auto& node : nodes_) {
+        if (const wstring path = tree_.path(node.second); !path.empty() && !remote(path))
+            paths.push_back(path);
+    }
+    return paths;
+}
+
+bool Canvas::missing(wxTreeItemId node) const
+{
+    return presence_ != nullptr && presence_->missing(tree_.path(node), source());
+}
+
 void Canvas::show_status(wxTreeItemId node)
 {
     std::optional<wxColour> colour;
-    const wxString label = tree_ctrl_->folder(node) + LABEL_SEPARATOR + description(node, source(), &colour);
+    const wxString about = LABEL_SEPARATOR + description(node, source(), &colour);
+    const bool gone = missing(node);
+    const wxString label = gone ? MISSING_SYMBOL + tree_ctrl_->folder(node) + L" (" + translate("tree_missing") + L")" + about : tree_ctrl_->folder(node) + about;
     if (tree_ctrl_->GetItemText(node) == label)
         return;
     tree_ctrl_->SetItemText(node, label);
-    tree_ctrl_->SetItemTextColour(node, colour.value_or(wxNullColour));
+    tree_ctrl_->SetItemTextColour(node, gone ? item_status_view::problem_colour() : colour.value_or(wxNullColour));
 }
 
 void Canvas::on_item_tooltip(wxTreeEvent& event)
 {
     if (names_of(event.GetItem()).empty())
         event.Skip();
+    else if (missing(event.GetItem()))
+        event.SetToolTip(tree_ctrl_->folder(event.GetItem()) + L" (" + translate("tree_missing") + L")\n" + description(event.GetItem(), true));
     else
         event.SetToolTip(description(event.GetItem(), true));
 }

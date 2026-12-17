@@ -34,5 +34,6 @@ struct Cell {
 };
 Cell cell(const AFS_Core::SyncItem& item);
 Cell node(const std::vector<AFS_Core::SyncItem>& items, bool with_status);  // [ItemStatusView.md#node]
+wxColour problem_colour();
 wxString problem_names();  // [ItemStatusView.md#problem_names]
 }

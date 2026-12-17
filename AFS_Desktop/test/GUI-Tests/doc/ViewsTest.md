@@ -48,6 +48,13 @@ the folder they share becomes a node, and each of the two only says its own name
 view is switched away and back in between, since the configuration is changed behind the
 window's back and only a new tree reads it.
 
+## tree-missing
+
+The source is deleted while the tree is shown; the mark has to come by itself and go again when
+the folder is back. The times cover one round of the background check (LocalPresence.md) and
+the timer tick that shows it. The target is deleted too and must stay unmarked: a pass would
+simply create it again.
+
 ## grid-editing
 
 The grid writes straight into the configuration when a cell edit ends, so the configuration is

@@ -35,6 +35,7 @@
 #include "SyncItem.h"
 
 class TreeCtrl;
+class LocalPresence;
 class wxTreeEvent;
 
 class Canvas: public wxScrolledWindow {
@@ -45,6 +46,8 @@ public:
     virtual bool source() const = 0;
     void update();  // [Canvas.md#update]
     void refresh_status();  // [Canvas.md#refresh_status]
+    void presence(const LocalPresence* p) { presence_ = p; }
+    std::vector<std::wstring> local_paths() const;  // [Canvas.md#missing]
     std::wstring selected_path() const;
     std::vector<std::wstring> selected_names() const;  // [Canvas.md#selected_names]
     std::wstring selected_name() const;  // [Canvas.md#selected_name]
@@ -63,6 +66,8 @@ protected:
     Tree tree_;
     Canvas* other_ = nullptr;
 private:
+    const LocalPresence* presence_ = nullptr;  // [Canvas.md#missing]
+    bool missing(wxTreeItemId node) const;
     using Expansion = std::map<std::wstring, bool>;
     std::vector<std::pair<std::wstring, wxTreeItemId>> nodes_;  // [Canvas.md#nodes_]
     bool following_ = false;  // [Canvas.md#following_]

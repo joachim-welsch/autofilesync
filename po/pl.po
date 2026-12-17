@@ -3612,3 +3612,7 @@ msgstr "&Nowa synchronizacja dla tego folderu…"
 #: AFS_Desktop/src/Canvas.cpp
 msgid "folder_not_found"
 msgstr "Nie znaleziono folderu %1."
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "tree_missing"
+msgstr "nie znaleziono"

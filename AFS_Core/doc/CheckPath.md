@@ -14,6 +14,9 @@ File item names a file as target; the rule is the same, the file may be missing 
 directory. Windows keeps its own rule (target-need-not-exist): a drive letter says reliably
 whether the drive is there.
 
+Public for the tree view, which marks a local side that is missing without waiting for a pass
+(LocalPresence.md); it asks nothing of the cache and never connects anywhere.
+
 ## side_reachable
 
 Reachability of one side regardless of whether it is local or behind SSH; must_exist tells the

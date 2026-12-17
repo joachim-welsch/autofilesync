@@ -61,6 +61,11 @@ Cell node(const std::vector<SyncItem>& items, bool with_status)  // [ItemStatusV
     return {util::joined(parts, with_status ? L"; " : L", "), colour_of(problem ? StatusKind::Errors : inactive ? StatusKind::Inactive : StatusKind::Succeeded)};
 }
 
+wxColour problem_colour()
+{
+    return PROBLEM_COLOUR;
+}
+
 wxString problem_names()  // [ItemStatusView.md#problem_names]
 {
     std::vector<std::wstring> names;
