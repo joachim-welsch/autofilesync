@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <wx/utils.h>
+#include <wx/dnd.h>
 
 using namespace AFS_Core;
 
@@ -39,6 +40,19 @@ using Utilities::translation::translate;
 
 namespace {
 const wxString LABEL_SEPARATOR = L"  \u2013  ";
+
+class DropTarget: public wxFileDropTarget {  // [Canvas.md#DropTarget]
+    Canvas& canvas_;
+public:
+    explicit DropTarget(Canvas& canvas): canvas_(canvas) {}
+    bool OnDropFiles(wxCoord, wxCoord, const wxArrayString& dropped) override
+    {
+        if (dropped.empty())
+            return false;
+        canvas_.on_dropped(dropped.front().ToStdWstring());
+        return true;
+    }
+};
 
 bool remote(const wstring& path)  // [Canvas.md#remote]
 {
@@ -66,6 +80,7 @@ Canvas::Canvas(wxWindow* parent, const wxString& heading)
 	heading_->SetFont(heading_->GetFont().Bold());
 	long style = wxTR_DEFAULT_STYLE | wxTR_HAS_VARIABLE_ROW_HEIGHT | wxBORDER_THEME;  // [Canvas.md#no-inline-rename]
     tree_ctrl_ = new TreeCtrl(this, ID_SRC_TREE_CTRL, wxDefaultPosition, wxDefaultSize, style);
+    tree_ctrl_->SetDropTarget(new DropTarget(*this));
     tree_ctrl_->Bind(wxEVT_TREE_ITEM_GETTOOLTIP, &Canvas::on_item_tooltip, this);  // [Canvas.md#on_item_tooltip]
 }
 
@@ -136,6 +151,17 @@ void Canvas::on_open_folder(wxCommandEvent&)
     std::error_code ignored;
     if (!std::filesystem::is_directory(folder, ignored) || !wxLaunchDefaultApplication(folder))
         wxMessageBox(translate("folder_not_found", {folder}), translate("error"), wxOK | wxICON_ERROR, this);
+}
+
+void Canvas::on_dropped(const wstring& dropped)
+{
+    const std::filesystem::path path = dropped;
+    std::error_code ignored;
+    const bool file_on_target = !source() && std::filesystem::is_regular_file(path, ignored);
+    auto* const request = new wxCommandEvent(wxEVT_MENU, tul(id::NewSyncHere));
+    request->SetString((file_on_target ? path.parent_path() : path).wstring());
+    request->SetInt(source());
+    wxQueueEvent(GetParent(), request);
 }
 
 void Canvas::on_new_sync_here(wxCommandEvent& event)

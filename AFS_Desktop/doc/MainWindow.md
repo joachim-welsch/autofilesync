@@ -298,9 +298,10 @@ says so instead of opening a dialog whose button leads to an error page at Googl
 
 ## on_new_sync_here
 
-The tree view's context menu on a plain folder: the event carries the folder as its string and
-whether it is the source side as its int (Canvas.md#on_new_sync_here). The dialog opens with
-that side filled in and everything else as for a new synchronisation.
+The tree view's context menu on a plain folder, or something dropped on a tree
+(Canvas.md#on_dropped): the event carries the path as its string and whether it is the source
+side as its int. The dialog opens with that side filled in and everything else as for a new
+synchronisation; a single file as the source makes it a synchronisation of that file.
 
 ## refresh_item_status
 

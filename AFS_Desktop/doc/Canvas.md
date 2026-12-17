@@ -105,6 +105,19 @@ synchronises a single file.
 The folder is looked up only now, not when the menu is built: on a drive that no longer
 answers the lookup can take long, and that must not delay the menu.
 
+## DropTarget
+
+Takes files and folders dragged in from the file manager. Only the first one counts: each would
+need a dialog of its own, and a row of dialogs after one drop is not what the user asked for.
+
+## on_dropped
+
+A folder or file dropped on this side starts a new synchronisation with it as this side's
+path, the same way as the context menu's entry on a folder (MainWindow.md#on_new_sync_here). A
+file dropped on the target side stands for its folder, since a target is where files go. The
+command is queued to the parent, past on_new_sync_here(), which would replace the path by the
+selected one - and queued at all because the dragging program waits until the drop returns.
+
 ## on_new_sync_here
 
 Adds the folder and the side to the command and passes it on; the main window owns the dialog

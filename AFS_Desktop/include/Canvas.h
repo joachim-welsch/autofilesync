@@ -48,6 +48,7 @@ public:
     std::vector<std::wstring> selected_names() const;  // [Canvas.md#selected_names]
     std::wstring selected_name() const;  // [Canvas.md#selected_name]
     void fill_context_menu(wxMenu& menu) const;  // [Canvas.md#fill_context_menu]
+    void on_dropped(const std::wstring& dropped);  // [Canvas.md#on_dropped]
     void other(Canvas* o) { other_ = o; }
     Canvas* other() const { return other_; }
     void deselect();

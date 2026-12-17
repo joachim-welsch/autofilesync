@@ -48,3 +48,15 @@ the source stay empty. The dialog is read and cancelled; nothing is added.
 
 Only the failure is tested: a folder that exists would start the desktop's file manager, which
 the test could neither see nor close.
+
+## ShownDialog
+
+What the dialog for a new synchronisation showed when it opened; the placeholders tell a
+dialog that never came from one with empty fields.
+
+## drop
+
+A real drag from the file manager cannot be simulated, so the test enters where the drop target
+hands over: Canvas::on_dropped(). The three drops cover the rules - a folder becomes the side
+it was dropped on, a file as source makes a file synchronisation, a file on the target stands
+for its folder. Each dialog is read and cancelled, so nothing is added.

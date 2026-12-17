@@ -927,7 +927,9 @@ void MainWindow::on_new_sync_here(wxCommandEvent& event)
 {
     const wstring folder = event.GetString().ToStdWstring();
     const bool as_source = event.GetInt() != 0;
-    add_sync_item_from(SyncItem(L"", SyncItemType::Tree, as_source ? folder : L"", as_source ? L"" : folder, L"*"));
+    std::error_code ignored;
+    const SyncItemType type = as_source && std::filesystem::is_regular_file(folder, ignored) ? SyncItemType::File : SyncItemType::Tree;
+    add_sync_item_from(SyncItem(L"", type, as_source ? folder : L"", as_source ? L"" : folder, L"*"));
 }
 
 void MainWindow::delete_sync_item(const std::optional<SyncItem>& found)

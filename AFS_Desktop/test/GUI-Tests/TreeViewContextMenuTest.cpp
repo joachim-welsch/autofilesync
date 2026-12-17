@@ -19,6 +19,7 @@
 #include "GuiTest.h"
 #include "EventPump.h"
 #include "GuiTestSandbox.h"
+#include "SandboxTree.h"
 #include "ModalDialogWatcher.h"
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
@@ -30,6 +31,7 @@
 #include "TextResources.h"
 #include "Translation.h"
 #include "utilwx.h"
+#include <wx/choice.h>
 #include <wx/treectrl.h>
 
 using namespace AFS_Core;
@@ -69,6 +71,24 @@ void choose(wxTreeCtrl& tree, id command)  // [TreeViewContextMenuTest.md#choose
     wxCommandEvent chosen(wxEVT_MENU, tul(command));
     tree.GetParent()->GetEventHandler()->ProcessEvent(chosen);
     pump();
+}
+
+struct ShownDialog {  // [TreeViewContextMenuTest.md#ShownDialog]
+    wxString source = "<kein Dialog>";
+    wxString target = "<kein Dialog>";
+    wxString type = "<kein Dialog>";
+};
+
+ShownDialog dialog_after_drop(wxTreeCtrl& tree, const std::filesystem::path& dropped)  // [TreeViewContextMenuTest.md#drop]
+{
+    ShownDialog shown;
+    ModalDialogWatcher::instance().expect(txt::add_synchronisation(), [&shown](wxDialog& dialog) {
+        shown = {value_of(find(dialog, ID_SOURCE_DIR_BOX)), value_of(find(dialog, ID_TARGET_DIR_BOX)), dynamic_cast<wxChoice&>(*find(dialog, ID_TYPE_CHOICE)).GetStringSelection()};
+        dialog.EndModal(wxID_CANCEL);
+    });
+    dynamic_cast<Canvas&>(*tree.GetParent()).on_dropped(dropped.wstring());
+    pump();
+    return shown;
 }
 
 bool enabled_in_config()
@@ -274,6 +294,32 @@ TEST_F(GuiTest, OrdnerOeffnenMeldetEinenFehlendenOrdner)  // [TreeViewContextMen
 
     ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Der fehlende Ordner wurde nicht gemeldet.";
     EXPECT_TRUE(ModalDialogWatcher::instance().answered_messages().front().Contains("gibt-es-nicht")) << "Die Meldung nennt den Ordner nicht.";
+}
+
+TEST_F(GuiTest, AbgelegterOrdnerBelegtDieSeiteDesBaumsVor)  // [TreeViewContextMenuTest.md#drop]
+{
+    const SandboxTree dropped(GuiTestSandbox::root() / "abgelegt", {{"ordner/brief.txt", "Brief"}});
+    activate_menu_item(main_window(), tul(id::View_Tree));
+    pump();
+    wxTreeCtrl* source = dynamic_cast<wxTreeCtrl*>(find(*wxWindow::FindWindowByName("source", &main_window()), ID_SRC_TREE_CTRL));
+    wxTreeCtrl* target = dynamic_cast<wxTreeCtrl*>(find(*wxWindow::FindWindowByName("target", &main_window()), ID_SRC_TREE_CTRL));
+    ASSERT_NE(source, nullptr);
+    ASSERT_NE(target, nullptr);
+    const wxString folder = dropped.path("ordner").wstring(), file = dropped.path("ordner/brief.txt").wstring();
+
+    const ShownDialog folder_on_source = dialog_after_drop(*source, dropped.path("ordner"));
+    EXPECT_EQ(folder_on_source.source, folder) << "Der abgelegte Ordner steht nicht als Quelle im Dialog.";
+    EXPECT_TRUE(folder_on_source.target.empty()) << "Das Ziel ist vorbelegt: " << folder_on_source.target;
+    EXPECT_EQ(folder_on_source.type, wxString(sync_item_type_to_str(SyncItemType::Tree)));
+
+    const ShownDialog file_on_source = dialog_after_drop(*source, dropped.path("ordner/brief.txt"));
+    EXPECT_EQ(file_on_source.source, file) << "Die abgelegte Datei steht nicht als Quelle im Dialog.";
+    EXPECT_EQ(file_on_source.type, wxString(sync_item_type_to_str(SyncItemType::File))) << "Eine einzelne Datei ergibt keine Datei-Synchronisation.";
+
+    const ShownDialog file_on_target = dialog_after_drop(*target, dropped.path("ordner/brief.txt"));
+    EXPECT_EQ(file_on_target.target, folder) << "Eine auf das Ziel gelegte Datei steht nicht für ihren Ordner.";
+    EXPECT_TRUE(file_on_target.source.empty()) << "Die Quelle ist vorbelegt: " << file_on_target.source;
+    EXPECT_TRUE(Config::instance().syncitems().empty()) << "Ein abgebrochener Dialog hat eine Synchronisation angelegt.";
 }
 
 }
