@@ -54,7 +54,7 @@ of each synchronisation ended: <em>Synchronised 5 min ago</em>,
 with a problem are red, switched-off synchronisations grey. The status also covers passes of
 the <a href="service.html">background service</a> and is kept across a restart of the
 program. As long as there is a problem, the tooltip of the icon in the notification area
-names the synchronisations concerned. The tree view shows the same status after the name of the synchronisation, see <a href="#tree">The tree view</a>.</p>
+names the synchronisations concerned. In the table only the cell <b>Status</b> is coloured. The tree view shows the same status after the name of the synchronisation, see <a href="#tree">The tree view</a>.</p>
 
 <h2>Automatically at program start</h2>
 
@@ -106,13 +106,13 @@ program open at all, use the <a href="service.html">background service</a>.</p>
 
 <h2><a name="table"></a>The table view</h2>
 
-<p>The table view shows each synchronisation as a row with the columns <b>Name</b>, <b>Active</b>, <b>Type</b>, <b>Mode</b>, <b>Source</b>, <b>Target</b>, <b>Status</b>. A click selects the whole row. <b>Active</b>, <b>Source</b> and <b>Target</b> can be changed directly in the cell; the change is saved at once. A side on a phone or a paired computer is changed in the dialog. A double click on the name or the status opens the synchronisation for editing.</p>
+<p>The table view shows each synchronisation as a row with the columns <b>Name</b>, <b>Active</b>, <b>Type</b>, <b>Mode</b>, <b>Source</b>, <b>Target</b>, <b>Status</b>. A click selects the whole row. <b>Active</b>, <b>Source</b> and <b>Target</b> can be changed directly in the cell; the change is saved at once. An empty source or target is refused with a message. A side on a phone or a paired computer is changed in the dialog. A double click on a cell that cannot be changed directly, such as the name, the type or the status, opens the synchronisation for editing.</p>
 
 <p>Enter opens the synchronisation of the row as well, the Delete key deletes it after a question. The right mouse button on a row offers <b>Edit…</b>, <b>Active</b> (switches the synchronisation off and on again), <b>Open source folder</b>, <b>Open target folder</b> (only for folders on this computer) and <b>Delete</b>; beside the rows it offers <b>New synchronisation…</b>. If a folder on this computer is missing, its cell shows a warning sign and the addition <em>(not found)</em>, as in the <a href="#tree">tree view</a>.</p>
 
-<p><a name="filter"></a>The field above the table filters the rows: the synchronisations remain in whose name, type, mode, folders or status the typed text occurs; Ctrl+F puts the cursor into the field. With Ctrl or Shift and a click several rows can be selected and switched off and on or deleted together through the context menu or the Delete key; the question is asked only once. A folder or file dragged from the file manager onto the table opens the dialog for a new synchronisation with this entry as the source.</p>
+<p><a name="filter"></a>The field above the table filters the rows: the synchronisations remain in whose name, type, mode, folders or status the typed text occurs; Ctrl+F puts the cursor into the field. The cross in the field empties it again. As with sorting, only the display is narrowed: hidden synchronisations are still carried out. With Ctrl or Shift and a click several rows can be selected and switched off and on or deleted together through the context menu or the Delete key; the question is asked only once. Deleting through the menu <b>Edit</b> or the toolbar also acts on all selected rows. <b>Active</b> switches all of them to the opposite of the row the cursor is in. Editing and opening a folder apply to a single row only and are greyed out when several are selected. A folder or file dragged from the file manager onto the table opens the dialog for a new synchronisation with this entry as the source.</p>
 
-<p><a name="sorting"></a>A click on a column heading sorts the table by that column, a second click reverses the order, a third one restores the original order. An arrow in the heading shows the sorting. The column <b>Status</b> sorts by urgency: synchronisations with a problem come first. Only the display is sorted; the order in which the synchronisations are worked off does not change. The sorting and column widths set by hand are kept across a restart of the program; the right mouse button on a heading offers <b>Reset column widths</b>.</p>
+<p><a name="sorting"></a>A click on a column heading sorts the table by that column, a second click reverses the order, a third one restores the original order. An arrow in the heading shows the sorting. The column <b>Status</b> sorts by urgency: synchronisations with a problem come first. <b>Active</b> puts the switched-on synchronisations first. Only the display is sorted; the order in which the synchronisations are worked off does not change. The sorting and column widths set by hand are kept across a restart of the program; the right mouse button on a heading offers <b>Reset column widths</b>.</p>
 
 </body>
 </html>

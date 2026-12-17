@@ -56,7 +56,7 @@ przebieg każdej synchronizacji: <em>Zsynchronizowano 5 min temu</em>,
 Wiersze z problemem są czerwone, wyłączone synchronizacje szare. Stan obejmuje także
 przebiegi <a href="service.html">usługi w tle</a> i jest zachowywany po ponownym
 uruchomieniu programu. Dopóki występuje problem, podpowiedź ikony w obszarze powiadomień
-wymienia synchronizacje, których on dotyczy. Widok drzewa pokazuje ten sam stan za nazwą synchronizacji, zobacz <a href="#tree">Widok drzewa</a>.</p>
+wymienia synchronizacje, których on dotyczy. W tabeli kolorowana jest tylko komórka <b>Stan</b>. Widok drzewa pokazuje ten sam stan za nazwą synchronizacji, zobacz <a href="#tree">Widok drzewa</a>.</p>
 
 <h2>Automatycznie przy starcie programu</h2>
 
@@ -109,13 +109,13 @@ tle</a>.</p>
 
 <h2><a name="table"></a>Widok tabeli</h2>
 
-<p>Widok tabeli pokazuje każdą synchronizację jako wiersz z kolumnami <b>Nazwa</b>, <b>Aktywna</b>, <b>Typ</b>, <b>Tryb</b>, <b>Źródło</b>, <b>Cel</b>, <b>Stan</b>. Kliknięcie zaznacza cały wiersz. <b>Aktywna</b>, <b>Źródło</b> i <b>Cel</b> można zmieniać bezpośrednio w komórce; zmiana jest od razu zapisywana. Stronę znajdującą się na telefonie lub sparowanym komputerze zmienia się w oknie dialogowym. Dwukrotne kliknięcie nazwy lub stanu otwiera synchronizację do edycji.</p>
+<p>Widok tabeli pokazuje każdą synchronizację jako wiersz z kolumnami <b>Nazwa</b>, <b>Aktywna</b>, <b>Typ</b>, <b>Tryb</b>, <b>Źródło</b>, <b>Cel</b>, <b>Stan</b>. Kliknięcie zaznacza cały wiersz. <b>Aktywna</b>, <b>Źródło</b> i <b>Cel</b> można zmieniać bezpośrednio w komórce; zmiana jest od razu zapisywana. Puste źródło lub pusty cel są odrzucane z komunikatem. Stronę znajdującą się na telefonie lub sparowanym komputerze zmienia się w oknie dialogowym. Dwukrotne kliknięcie komórki, której nie można zmienić bezpośrednio, na przykład nazwy, typu lub stanu, otwiera synchronizację do edycji.</p>
 
 <p>Klawisz Enter również otwiera synchronizację wiersza, a klawisz Delete usuwa ją po pytaniu o potwierdzenie. Prawy przycisk myszy na wierszu udostępnia <b>Edytuj…</b>, <b>Aktywna</b> (wyłącza synchronizację i włącza ją ponownie), <b>Otwórz folder źródłowy</b>, <b>Otwórz folder docelowy</b> (tylko dla folderów na tym komputerze) oraz <b>Usuń</b>; obok wierszy udostępnia <b>Nowa synchronizacja…</b>. Jeśli brakuje folderu na tym komputerze, jego komórka pokazuje znak ostrzegawczy i dopisek <em>(nie znaleziono)</em>, tak jak w <a href="#tree">widoku drzewa</a>.</p>
 
-<p><a name="filter"></a>Pole nad tabelą filtruje wiersze: pozostają synchronizacje, w których nazwie, typie, trybie, folderach lub stanie występuje wpisany tekst; Ctrl+F ustawia kursor w tym polu. Za pomocą Ctrl lub Shift i kliknięcia można zaznaczyć kilka wierszy i razem je wyłączyć, włączyć albo usunąć z menu kontekstowego lub klawiszem Delete; pytanie pojawia się tylko raz. Folder lub plik przeciągnięty z menedżera plików na tabelę otwiera okno dialogowe nowej synchronizacji z tym elementem jako źródłem.</p>
+<p><a name="filter"></a>Pole nad tabelą filtruje wiersze: pozostają synchronizacje, w których nazwie, typie, trybie, folderach lub stanie występuje wpisany tekst; Ctrl+F ustawia kursor w tym polu. Krzyżyk w polu ponownie je czyści. Podobnie jak przy sortowaniu ograniczany jest tylko widok: ukryte synchronizacje są nadal wykonywane. Za pomocą Ctrl lub Shift i kliknięcia można zaznaczyć kilka wierszy i razem je wyłączyć, włączyć albo usunąć z menu kontekstowego lub klawiszem Delete; pytanie pojawia się tylko raz. Usuwanie z menu <b>Edycja</b> lub paska narzędzi również dotyczy wszystkich zaznaczonych wierszy. <b>Aktywna</b> przełącza wszystkie na stan przeciwny do wiersza, w którym stoi kursor. Edycja i otwieranie folderu dotyczą tylko jednego wiersza i są wyszarzone, gdy zaznaczono kilka. Folder lub plik przeciągnięty z menedżera plików na tabelę otwiera okno dialogowe nowej synchronizacji z tym elementem jako źródłem.</p>
 
-<p><a name="sorting"></a>Kliknięcie nagłówka kolumny sortuje tabelę według tej kolumny, drugie kliknięcie odwraca kolejność, trzecie przywraca kolejność pierwotną. Strzałka w nagłówku pokazuje sortowanie. Kolumna <b>Stan</b> sortuje według pilności: synchronizacje z problemem są na początku. Sortowany jest tylko widok; kolejność, w jakiej synchronizacje są wykonywane, się nie zmienia. Sortowanie i ręcznie ustawione szerokości kolumn są zachowywane po ponownym uruchomieniu programu; prawy przycisk myszy na nagłówku udostępnia <b>Przywróć szerokości kolumn</b>.</p>
+<p><a name="sorting"></a>Kliknięcie nagłówka kolumny sortuje tabelę według tej kolumny, drugie kliknięcie odwraca kolejność, trzecie przywraca kolejność pierwotną. Strzałka w nagłówku pokazuje sortowanie. Kolumna <b>Stan</b> sortuje według pilności: synchronizacje z problemem są na początku. <b>Aktywna</b> umieszcza włączone synchronizacje na początku. Sortowany jest tylko widok; kolejność, w jakiej synchronizacje są wykonywane, się nie zmienia. Sortowanie i ręcznie ustawione szerokości kolumn są zachowywane po ponownym uruchomieniu programu; prawy przycisk myszy na nagłówku udostępnia <b>Przywróć szerokości kolumn</b>.</p>
 
 </body>
 </html>

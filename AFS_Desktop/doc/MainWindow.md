@@ -4,7 +4,7 @@ Module comment for MainWindow.h / MainWindow.cpp.
 
 ## on_update_sync_item_selected
 
-Shared by EditSync and DeleteSync: both require a sync item to be selected.
+DeleteSync requires a sync item to be selected; EditSync requires exactly one (several-selected).
 
 ## report_background_service
 
@@ -328,4 +328,7 @@ The table view can have several rows selected (GridCtrl.md#several-rows); "activ
 "delete" then apply to all of them. Deleting asks once, with the number, instead of once per
 synchronisation. "Active" switches all to the opposite of the row the cursor is in, so that a
 mixed selection ends up uniform. The other views select one synchronisation, for which
-selected_sync_items() gives just that one.
+selected_sync_items() gives just that one. Editing needs exactly one: with several rows the
+edit command is greyed out in the menu, the toolbar and the table's context menu alike - the
+context menu is updated through the main window as well, so a rule of the grid alone would be
+overridden there.

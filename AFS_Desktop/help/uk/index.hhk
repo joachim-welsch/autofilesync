@@ -107,6 +107,22 @@
       <PARAM name="Local" value="runsync.html#table">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Фільтрування (подання таблиці)">
+      <PARAM name="Local" value="runsync.html#filter">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Сортування (подання таблиці)">
+      <PARAM name="Local" value="runsync.html#sorting">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Вибір кількох синхронізацій">
+      <PARAM name="Local" value="runsync.html#filter">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Ширина стовпців">
+      <PARAM name="Local" value="runsync.html#sorting">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Порівняння файлів (час, розмір, вміст)">
       <PARAM name="Local" value="options.html">
     </OBJECT></LI>

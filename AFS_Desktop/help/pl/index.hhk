@@ -155,6 +155,22 @@
       <PARAM name="Local" value="runsync.html#table">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Filtrowanie (widok tabeli)">
+      <PARAM name="Local" value="runsync.html#filter">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Sortowanie (widok tabeli)">
+      <PARAM name="Local" value="runsync.html#sorting">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Zaznaczanie kilku synchronizacji">
+      <PARAM name="Local" value="runsync.html#filter">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Szerokości kolumn">
+      <PARAM name="Local" value="runsync.html#sorting">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Wykluczenia">
       <PARAM name="Local" value="syncitems.html">
     </OBJECT></LI>

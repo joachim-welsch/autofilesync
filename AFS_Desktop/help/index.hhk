@@ -23,6 +23,22 @@
       <PARAM name="Local" value="runsync.html#table">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Filtern (Tabellenansicht)">
+      <PARAM name="Local" value="runsync.html#filter">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Sortieren (Tabellenansicht)">
+      <PARAM name="Local" value="runsync.html#sorting">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Mehrere Synchronisationen auswählen">
+      <PARAM name="Local" value="runsync.html#filter">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Spaltenbreiten">
+      <PARAM name="Local" value="runsync.html#sorting">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Assistent (Chat)">
       <PARAM name="Local" value="assistant.html">
     </OBJECT></LI>

@@ -120,7 +120,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(tul(id::StartSync), MainWindow::on_start_continuous_sync)
     EVT_MENU(tul(id::StopSync), MainWindow::on_stop_continuous_sync)
     EVT_MENU(tul(id::EditSync), MainWindow::on_edit_sync)
-    EVT_UPDATE_UI(tul(id::EditSync), MainWindow::on_update_sync_item_selected)
+    EVT_UPDATE_UI(tul(id::EditSync), MainWindow::on_update_edit_sync)
     EVT_MENU(tul(id::EditSettings), MainWindow::on_edit_settings)
     EVT_MENU(tul(id::EditSshAccounts), MainWindow::on_edit_ssh_accounts)
     EVT_MENU(tul(id::EditLogging), MainWindow::on_edit_logging)
@@ -741,6 +741,11 @@ void MainWindow::on_update_sync_item_selected(wxUpdateUIEvent& event)
 {
     auto found = find_sync_item();
     event.Enable(found.has_value());
+}
+
+void MainWindow::on_update_edit_sync(wxUpdateUIEvent& event)  // [MainWindow.md#several-selected]
+{
+    event.Enable(find_sync_item().has_value() && selected_sync_items().size() == 1);
 }
 
 void MainWindow::on_update_file_save(wxUpdateUIEvent& event)

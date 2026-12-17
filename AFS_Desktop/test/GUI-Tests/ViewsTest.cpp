@@ -615,8 +615,16 @@ TEST_F(GuiTest, MehrereZeilenDerTabelleWerdenGemeinsamGeschaltetUndGeloescht)  /
     ASSERT_EQ(grid->selected_names(), both);
     wxMenu menu;
     grid->fill_context_menu(menu, true);
-    EXPECT_FALSE(menu.IsEnabled(tul(id::EditSync))) << "Bearbeiten ist mit mehreren Zeilen wählbar.";
+    menu.SetInvokingWindow(grid);
+    menu.UpdateUI();
+    menu.SetInvokingWindow(nullptr);
+    EXPECT_FALSE(menu.IsEnabled(tul(id::EditSync))) << "Bearbeiten ist im Kontextmenü mit mehreren Zeilen wählbar.";
     EXPECT_TRUE(menu.IsEnabled(tul(id::DeleteSync)));
+    wxUpdateUIEvent edit_state(tul(id::EditSync)), delete_state(tul(id::DeleteSync));
+    main_window().ProcessWindowEvent(edit_state);
+    main_window().ProcessWindowEvent(delete_state);
+    EXPECT_FALSE(edit_state.GetEnabled()) << "Menü und Werkzeugleiste bearbeiten bei mehreren Zeilen still die mit dem Cursor.";
+    EXPECT_TRUE(delete_state.GetEnabled());
 
     activate_menu_item(main_window(), tul(id::ToggleSyncEnabled));
     pump();

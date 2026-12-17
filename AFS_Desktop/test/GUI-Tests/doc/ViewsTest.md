@@ -122,7 +122,10 @@ still follow the window.
 Three rows, the outer two selected through the grid's API - a Ctrl click cannot be simulated
 reliably. "Active" and "delete" are sent the way menu and toolbar send them. The row in
 between is the control: it must stay switched on and must be the one left. The right click on
-a selected row is checked because it used to reduce the selection to that row.
+a selected row is checked because it used to reduce the selection to that row. The context menu
+is updated the way a popup is, through the window chain up to the main window, because that
+is where the edit command's state is decided; the menu bar and toolbar ask the main window
+directly.
 
 ## grid-device-path
 
