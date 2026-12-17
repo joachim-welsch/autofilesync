@@ -106,6 +106,9 @@ public:
 #elif defined(_MACOS)
 constexpr CGKeyCode RETURN_KEY = 36;  // kVK_Return
 constexpr CGKeyCode FORWARD_DELETE_KEY = 117;  // kVK_ForwardDelete
+constexpr CGKeyCode SPACE_KEY = 49;  // kVK_Space
+constexpr CGKeyCode UP_KEY = 126;  // kVK_UpArrow
+constexpr CGKeyCode DOWN_KEY = 125;  // kVK_DownArrow
 
 CGEventFlags flags_of(int modifiers)  // [UserActions.md#macos-modifier-flags]
 {
@@ -581,6 +584,16 @@ bool press_delete()  // [UserActions.md#press_delete]
     return post_key_to_process(FORWARD_DELETE_KEY, 0, nullptr);
 #else
     return wxUIActionSimulator().Char(WXK_DELETE);
+#endif
+}
+
+bool press_key(int key, int modifiers)  // [UserActions.md#press_key]
+{
+#ifdef _MACOS
+    const CGKeyCode code = key == WXK_SPACE ? SPACE_KEY : key == WXK_UP ? UP_KEY : key == WXK_DOWN ? DOWN_KEY : 0;
+    return code != 0 && post_key_to_process(code, flags_of(modifiers), nullptr);
+#else
+    return wxUIActionSimulator().Char(key, modifiers);
 #endif
 }
 

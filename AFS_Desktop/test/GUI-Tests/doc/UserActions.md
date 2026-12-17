@@ -46,6 +46,12 @@ The other platforms keep the simulator, whose Char() presses the modifier keys f
 The Delete key for whatever has the keyboard focus, sent the same way as press_return on each
 platform.
 
+## press_key
+
+A key without text of its own - Space, Up, Down - with modifiers, for whatever has the keyboard
+focus, sent the same way as press_return on each platform. On macOS only the keys a test needs
+are known; another one gives false.
+
 ## x11-keymap-lookup
 
 The character is typed through XTest with the key that carries its keysym in the server's

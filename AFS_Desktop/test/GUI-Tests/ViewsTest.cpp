@@ -732,6 +732,30 @@ TEST_F(GuiTest, EntfInDerListeLoeschtNachRueckfrage)  // [ViewsTest.md#list-keys
     EXPECT_FALSE(Config::instance().find_by_name(FIRST.ToStdWstring()).has_value()) << "Die Synchronisation steht noch in der Konfiguration.";
 }
 
+TEST_F(GuiTest, LeertasteUndStrgPfeilWirkenInDerListe)  // [ViewsTest.md#list-keys]
+{
+    for (const wxString& name : {FIRST, SECOND})
+        Config::instance().add(SyncItem(name.ToStdWstring(), SyncItemType::Tree, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*"));
+    main_window().update();  // [GuiTest.md#window-updated]
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    ASSERT_TRUE(click_on(*list, 1));
+
+    ASSERT_TRUE(press_key(WXK_SPACE));
+    pump();
+    EXPECT_FALSE(Config::instance().find_by_name(SECOND.ToStdWstring())->enabled()) << "Die Leertaste hat die Synchronisation nicht ausgeschaltet.";
+    EXPECT_FALSE(list->IsItemChecked(1));
+    EXPECT_EQ(list->get_selected(), SECOND.ToStdWstring());
+
+    ASSERT_TRUE(press_key(WXK_UP, wxMOD_CONTROL));
+    pump();
+    std::vector<wxString> order;
+    for (const SyncItem& item : Config::instance().syncitems())
+        order.push_back(item.name());
+    EXPECT_EQ(order, (std::vector<wxString>{SECOND, FIRST})) << "Strg+Pfeil nach oben hat nicht verschoben.";
+    EXPECT_EQ(list->get_selected(), SECOND.ToStdWstring()) << "Die verschobene Synchronisation ist nicht mehr ausgewählt.";
+}
+
 TEST_F(GuiTest, OrdnerOeffnenAusDerListeMeldetFehlendenOrdner)  // [ViewsTest.md#list-keys]
 {
     SyncItemInput missing = sandbox_sync(FIRST, SyncItemType::Dir);

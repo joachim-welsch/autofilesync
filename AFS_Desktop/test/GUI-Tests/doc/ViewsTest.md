@@ -103,7 +103,9 @@ menu asks what is selected.
 The key is sent as the list's own key event, which is what a pressed key arrives as; a
 simulated key would go to whatever has the focus. "Open target folder" is tried on a folder
 that is not there, so that the message is tested and no file manager is started. The drop test
-of the list shares grid-drop.
+of the list shares grid-drop. Space and Ctrl+Up are pressed for real, because
+the list control has its own idea of both - Space would open the synchronisation, and the
+arrows would only move the selection - and only a real key shows which one wins.
 
 ## grid-clicks
 

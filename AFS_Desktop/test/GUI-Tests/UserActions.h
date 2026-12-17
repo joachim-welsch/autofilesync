@@ -40,6 +40,7 @@ bool click_on_column_label(wxGrid& grid, int column);  // [UserActions.md#click_
 bool change_grid_cell(wxGrid& grid, int row, int col, const wxString& value);  // [UserActions.md#change_grid_cell]
 bool press_return(int modifiers = wxMOD_NONE);  // [UserActions.md#press_return]
 bool press_delete();  // [UserActions.md#press_delete]
+bool press_key(int key, int modifiers = wxMOD_NONE);  // [UserActions.md#press_key]
 bool type_into(wxWindow* field, const wxString& text);
 bool replace_text(wxWindow* field, const wxString& text);  // [UserActions.md#replace_text]
 bool replace_lines(wxWindow* field, const wxString& lines);  // [UserActions.md#replace_lines]

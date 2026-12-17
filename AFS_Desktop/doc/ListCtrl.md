@@ -11,7 +11,9 @@ force the user to re-click it before they can edit/delete it again.
 
 The list shows the synchronisations in the order a pass works them off, and is the place to
 change it: "move up" and "move down" in the context menu, or Ctrl+Up and Ctrl+Down. The order
-is part of the configuration (Config.md#move_by_name) and saved at once. The table and the
+is part of the configuration (Config.md#move_by_name) and saved at once. Ctrl is read from the
+key event itself, which the list control hands to the list before its own arrow handling: the
+list event carries no modifiers, and asking the keyboard state separately missed the key. The table and the
 tree can sort or group and so are no place for it.
 
 ## sides
@@ -29,7 +31,9 @@ The check box in front of the name switches the synchronisation on and off, as t
 "Active" does in the table. While the rows are being filled the boxes are set from the
 configuration, which must not be taken for the user's clicks - some platforms report a box set
 by the program as checked or unchecked, too. A click is written to the configuration at once;
-the status column then says "switched off" or what it said before.
+the status column then says "switched off" or what it said before. Space switches the box of
+the selected row, as with any check box; the list control would otherwise take Space for
+opening the synchronisation, which Enter and the double click already do.
 
 ## activated
 
@@ -57,7 +61,7 @@ that it gets the two "open folder" commands; the others go on to the main window
 ## keys
 
 Enter opens the dialog (activated), Delete deletes after the question, as in the tree and the
-table.
+table. Space switches the check box (checkbox), Ctrl+Up and Ctrl+Down move the row (order).
 
 ## drop
 

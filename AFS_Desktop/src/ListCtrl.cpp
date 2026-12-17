@@ -38,6 +38,7 @@ wxBEGIN_EVENT_TABLE(ListCtrl, wxListCtrl)
 EVT_LIST_ITEM_ACTIVATED(wxID_ANY, ListCtrl::on_item_activated)
 EVT_LIST_ITEM_RIGHT_CLICK(wxID_ANY, ListCtrl::on_item_right_click)
 EVT_LIST_KEY_DOWN(wxID_ANY, ListCtrl::on_key_down)
+EVT_KEY_DOWN(ListCtrl::on_raw_key_down)
 EVT_LIST_ITEM_CHECKED(wxID_ANY, ListCtrl::on_item_checked)
 EVT_LIST_ITEM_UNCHECKED(wxID_ANY, ListCtrl::on_item_checked)
 EVT_CONTEXT_MENU(ListCtrl::on_context_menu)
@@ -188,11 +189,10 @@ void ListCtrl::on_item_activated(wxListEvent&)  // [ListCtrl.md#activated]
 void ListCtrl::on_key_down(wxListEvent& event)  // [ListCtrl.md#keys]
 {
     const int key = event.GetKeyCode();
-    const bool ctrl = wxGetKeyState(WXK_CONTROL);
     if ((key == WXK_DELETE || key == WXK_NUMPAD_DELETE) && !get_selected().empty())
         view_commands::request(*this, tul(id::DeleteSync));
-    else if (ctrl && (key == WXK_UP || key == WXK_DOWN))  // [ListCtrl.md#order]
-        move_selected(key == WXK_UP ? -1 : 1);
+    else if (key == WXK_SPACE && event.GetIndex() >= 0)  // [ListCtrl.md#checkbox]
+        CheckItem(event.GetIndex(), !IsItemChecked(event.GetIndex()));
     else
         event.Skip();
 }
@@ -200,6 +200,15 @@ void ListCtrl::on_key_down(wxListEvent& event)  // [ListCtrl.md#keys]
 void ListCtrl::on_dropped(const wstring& path)  // [ListCtrl.md#drop]
 {
     view_commands::request_new_sync(*this, path, true);
+}
+
+void ListCtrl::on_raw_key_down(wxKeyEvent& event)  // [ListCtrl.md#order]
+{
+    const int key = event.GetKeyCode();
+    if (event.GetModifiers() == wxMOD_CONTROL && (key == WXK_UP || key == WXK_DOWN))
+        move_selected(key == WXK_UP ? -1 : 1);
+    else
+        event.Skip();
 }
 
 void ListCtrl::move_selected(int steps)  // [ListCtrl.md#order]
