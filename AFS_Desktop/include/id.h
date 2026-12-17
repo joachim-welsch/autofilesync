@@ -64,5 +64,7 @@ enum class id {  // [id.md#id]
     File_new_S3Connection,
     ToggleSyncEnabled,
     OpenFolder,
-    NewSyncHere
+    NewSyncHere,
+    OpenSourceFolder,
+    OpenTargetFolder
 };

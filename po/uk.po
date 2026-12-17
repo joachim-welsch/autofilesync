@@ -3632,3 +3632,11 @@ msgstr "Двостороння"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "mode_move_short"
 msgstr "Переміщення"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_source"
+msgstr "Відкрити папку &джерела"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_target"
+msgstr "Відкрити папку &призначення"

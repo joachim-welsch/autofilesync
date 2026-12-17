@@ -3632,3 +3632,11 @@ msgstr "Dwukierunkowa"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "mode_move_short"
 msgstr "Przenieś"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_source"
+msgstr "Otwórz folder ź&ródłowy"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_target"
+msgstr "Otwórz folder &docelowy"

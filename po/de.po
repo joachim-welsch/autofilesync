@@ -3665,3 +3665,11 @@ msgstr "Abgleichen"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "mode_move_short"
 msgstr "Verschieben"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_source"
+msgstr "&Quellordner öffnen"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_target"
+msgstr "&Zielordner öffnen"

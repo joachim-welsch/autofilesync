@@ -3631,3 +3631,11 @@ msgstr ""
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "mode_move_short"
 msgstr ""
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_source"
+msgstr ""
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_target"
+msgstr ""

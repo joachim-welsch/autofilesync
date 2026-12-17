@@ -18,7 +18,10 @@
  */
 #pragma once
 
+#include <filesystem>
+#include <string>
 #include <type_traits>
+#include <wx/utils.h>
 #include <wx/msgdlg.h>
 #include "SshAccount.h"
 #include "Translation.h"
@@ -30,6 +33,13 @@ inline bool confirm(wxWindow* parent, const wxString& question, const wxString& 
     wxMessageDialog dialog(parent, question, caption, wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION);
     dialog.SetYesNoLabels(action, wxString(Utilities::translation::translate("button_cancel")));
     return dialog.ShowModal() == wxID_YES;
+}
+
+inline void open_folder(wxWindow* parent, const std::wstring& folder)  // [utilwx.md#open_folder]
+{
+    std::error_code ignored;
+    if (!std::filesystem::is_directory(folder, ignored) || !wxLaunchDefaultApplication(folder))
+        wxMessageBox(Utilities::translation::translate("folder_not_found", {folder}), Utilities::translation::translate("error"), wxOK | wxICON_ERROR, parent);
 }
 
 inline wxString place_of(const AFS_Core::SshAccount& account)  // [utilwx.md#place_of]

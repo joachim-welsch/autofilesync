@@ -31,6 +31,7 @@
 #include "GridCtrl.h"
 #include "ListCtrl.h"
 #include "TreeCtrl.h"
+#include "TextResources.h"
 #include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
@@ -63,6 +64,33 @@ bool edit_and_delete_enabled_for(wxWindow& invoking_window)  // [ViewsTest.md#ed
     menu.UpdateUI();
     menu.SetInvokingWindow(nullptr);
     return menu.IsEnabled(tul(id::EditSync)) && menu.IsEnabled(tul(id::DeleteSync));
+}
+
+void press(GridCtrl& grid, int key)  // [ViewsTest.md#grid-keys]
+{
+    wxKeyEvent event(wxEVT_KEY_DOWN);
+    event.m_keyCode = key;
+    event.SetEventObject(&grid);
+    grid.GetEventHandler()->ProcessEvent(event);
+    pump();
+}
+
+std::vector<int> commands_in(const GridCtrl& grid, bool on_row)
+{
+    wxMenu menu;
+    grid.fill_context_menu(menu, on_row);
+    std::vector<int> commands;
+    for (const wxMenuItem* item : menu.GetMenuItems())
+        if (!item->IsSeparator())
+            commands.push_back(item->GetId());
+    return commands;
+}
+
+void choose(GridCtrl& grid, id command)
+{
+    wxCommandEvent chosen(wxEVT_MENU, tul(command));
+    grid.GetEventHandler()->ProcessEvent(chosen);
+    pump();
 }
 
 std::vector<wxString> names_in(const GridCtrl& grid)
@@ -416,6 +444,85 @@ TEST_F(GuiTest, TabelleSortiertStatusNachDringlichkeitUndZeigtTypUndArt)  // [Vi
     grid->sort_by(grid_column::ACTIVE);
     EXPECT_EQ(names_in(*grid), (std::vector<wxString>{SECOND, FIRST})) << "Aktive Synchronisationen stehen nicht zuerst.";
     EXPECT_EQ(grid->GetColLabelValue(grid_column::STATUS), translation::translate("column_status")) << "Die alte Sortierspalte behielt ihre Markierung.";
+}
+
+TEST_F(GuiTest, EnterUndEntfInTabelleWirkenAufDieZeile)  // [ViewsTest.md#grid-keys]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    grid->SetGridCursor(0, grid_column::SOURCE);
+    wxString opened = "<kein Dialog>";
+    ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [&opened](wxDialog& dialog) {
+        opened = dialog.GetTitle();
+        dialog.EndModal(wxID_CANCEL);
+    });
+
+    press(*grid, WXK_RETURN);
+
+    EXPECT_EQ(opened, txt::edit_synchronisation()) << "Die Eingabetaste öffnete die Synchronisation nicht.";
+    grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
+
+    press(*grid, WXK_DELETE);
+
+    ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Es wurde ohne Rückfrage gelöscht oder gar nicht gefragt.";
+    EXPECT_FALSE(Config::instance().find_by_name(FIRST.ToStdWstring()).has_value()) << "Die Synchronisation steht noch in der Konfiguration.";
+}
+
+TEST_F(GuiTest, KontextmenueInTabelleRichtetSichNachDerZeile)  // [ViewsTest.md#grid-menu]
+{
+    SyncItemInput missing = sandbox_sync(FIRST, SyncItemType::Dir);
+    missing.source = (GuiTestSandbox::root() / "gibt-es-nicht").string();
+    ASSERT_TRUE(add_sync_item(main_window(), missing));
+    std::filesystem::remove_all(GuiTestSandbox::root() / "gibt-es-nicht");
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    grid->SetGridCursor(0, grid_column::NAME);
+
+    EXPECT_EQ(commands_in(*grid, true), (std::vector<int>{tul(id::EditSync), tul(id::ToggleSyncEnabled), tul(id::OpenSourceFolder), tul(id::OpenTargetFolder), tul(id::DeleteSync)}));
+    EXPECT_EQ(commands_in(*grid, false), (std::vector<int>{tul(id::File_new_Synchronization)})) << "Neben den Zeilen gälte das Menü der Zeile mit dem Cursor.";
+
+    activate_menu_item(main_window(), tul(id::ToggleSyncEnabled));
+    pump();
+    const auto item = Config::instance().find_by_name(FIRST.ToStdWstring());
+    ASSERT_TRUE(item.has_value());
+    EXPECT_FALSE(item->enabled()) << "Aktiv im Kontextmenü schaltete die Synchronisation nicht ab.";
+    grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    EXPECT_EQ(grid->GetCellValue(0, grid_column::ACTIVE), "") << "Die Tabelle zeigt die Synchronisation weiter als aktiv.";
+
+    ModalDialogWatcher::instance().answer(translation::translate("error"), wxID_OK);
+    choose(*grid, id::OpenSourceFolder);
+    ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Der fehlende Quellordner wurde nicht gemeldet.";
+    EXPECT_TRUE(ModalDialogWatcher::instance().answered_messages().front().Contains("gibt-es-nicht")) << "Die Meldung nennt den Ordner nicht.";
+}
+
+TEST_F(GuiTest, TabelleKennzeichnetFehlendeQuelle)  // [ViewsTest.md#grid-missing]
+{
+    const SandboxTree tree(GuiTestSandbox::root() / "fehlt", {{"quelle/bericht.txt", "Bericht"}, {"ziel/", ""}});
+    SyncItemInput input{FIRST, tree.path("quelle").string(), tree.path("ziel").string()};
+    input.type = SyncItemType::Dir;
+    ASSERT_TRUE(add_sync_item(main_window(), input));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    const wxString not_found = translation::translate("tree_missing");
+    pump(MISSING_CHECK_MILLISECONDS);
+    EXPECT_EQ(grid->shown(0, grid_column::SOURCE), tree.path("quelle").string()) << "Eine vorhandene Quelle ist als fehlend gekennzeichnet.";
+
+    std::filesystem::remove_all(tree.path("quelle"));
+    std::filesystem::remove_all(tree.path("ziel"));
+    EXPECT_TRUE(wait_until([&] { return grid->shown(0, grid_column::SOURCE).Contains(not_found); }, 2 * MISSING_CHECK_MILLISECONDS)) << "Die gelöschte Quelle ist nicht gekennzeichnet: " << grid->shown(0, grid_column::SOURCE);
+    EXPECT_TRUE(wait_until([&] { return grid->GetCellTextColour(0, grid_column::SOURCE) != grid->GetDefaultCellTextColour(); }, MISSING_CHECK_MILLISECONDS)) << "Die fehlende Quelle ist nicht eingefärbt.";
+    EXPECT_EQ(grid->GetCellValue(0, grid_column::SOURCE), tree.path("quelle").string()) << "Die Kennzeichnung steht im Wert der Zelle und würde beim Bearbeiten gespeichert.";
+    EXPECT_EQ(grid->shown(0, grid_column::TARGET), tree.path("ziel").string()) << "Ein Ziel, das nur noch angelegt werden muss, gilt als fehlend.";
+
+    std::filesystem::create_directories(tree.path("quelle"));
+    EXPECT_TRUE(wait_until([&] { return !grid->shown(0, grid_column::SOURCE).Contains(not_found); }, 2 * MISSING_CHECK_MILLISECONDS)) << "Die Kennzeichnung blieb, obwohl die Quelle wieder da ist.";
 }
 
 TEST_F(GuiTest, BaumZeigtDateiUndOrdnerSymbole)  // [ViewsTest.md#BaumZeigtDateiUndOrdnerSymbole]

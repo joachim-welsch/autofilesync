@@ -38,11 +38,8 @@ public:
     void update();
     void refresh_status();
 
-    void on_context_menu(wxContextMenuEvent& event);
     void on_size(wxSizeEvent& event);
 private:
-    void show_context_menu(const wxPoint& pos);
-
     GridCtrl* grid_ctrl_ = nullptr;
     wxDECLARE_NO_COPY_CLASS(GridWindow);
     wxDECLARE_EVENT_TABLE();

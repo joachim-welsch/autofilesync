@@ -78,6 +78,26 @@ click handler calls. The configuration is read at the end: sorting is display on
 there is the order of the passes. The status test uses a switched-off item and one that has
 never run, the two kinds that need no pass, and checks that urgency and not wording decides.
 
+## grid-keys
+
+The key is handed to the grid's event handler instead of typed: a simulated key goes to
+whatever has the focus, and under a window manager that is not reliably the grid. The handler
+is the one a real key reaches. Enter must open the dialog for the row the cursor is in, Delete
+must ask before it deletes.
+
+## grid-menu
+
+The menu is built without being shown - a native popup would block the test. On a row it has
+the tree's commands with both folders; beside the rows only "new synchronisation". "Active" is
+sent the way the menu sends it, to the main window; "open source folder" is tried on a folder
+that is not there, so that the message is tested and no file manager is started.
+
+## grid-missing
+
+As tree-missing, for the table: the mark comes and goes by itself. Read through shown(), which
+is what the renderer draws; the cell's value must stay the bare path, because the cell can be
+edited and its value is what gets saved.
+
 ## grid-device-path
 
 A side on a phone is shown with the phone's name; typed back from the cell it would lose the

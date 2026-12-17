@@ -3632,3 +3632,11 @@ msgstr "Bidirectionnel"
 #: AFS_Desktop/src/GridCtrl.cpp
 msgid "mode_move_short"
 msgstr "Déplacer"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_source"
+msgstr "Ouvrir le dossier s&ource"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "context_open_target"
+msgstr "Ouvrir le dossier &cible"

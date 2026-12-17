@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "LocalPresence.h"
+#include "SyncItem.h"
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -97,4 +98,9 @@ void LocalPresence::run(std::shared_ptr<State> state, Check check)
     }
     state->ended = true;
     state->changed.notify_all();
+}
+
+bool LocalPresence::remote(const std::wstring& path)  // [LocalPresence.md#remote]
+{
+    return AFS_Core::SyncItem(L"", AFS_Core::SyncItemType::Tree, path, L"", L"*").ssh_source();
 }

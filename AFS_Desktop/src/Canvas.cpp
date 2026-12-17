@@ -70,11 +70,6 @@ wxString location_label(const SshAccount& account)  // [Canvas.md#locations]
     const bool cloud = account.webdav() || account.one_drive() || account.google_drive() || account.dropbox() || account.s3();
     return (cloud ? CLOUD_SYMBOL : SERVER_SYMBOL) + name;
 }
-
-bool remote(const wstring& path)  // [Canvas.md#remote]
-{
-    return SyncItem(L"", SyncItemType::Tree, path, L"", L"*").ssh_source();
-}
 }
 
 wxBEGIN_EVENT_TABLE(Canvas, wxScrolledWindow)
@@ -135,7 +130,7 @@ wstring Canvas::folder_of_selection() const
 
 void Canvas::append_open_folder(wxMenu& menu) const
 {
-    menu.Append(tul(id::OpenFolder), translate("context_open_folder"))->Enable(!remote(selected_path()));
+    menu.Append(tul(id::OpenFolder), translate("context_open_folder"))->Enable(!LocalPresence::remote(selected_path()));
 }
 
 void Canvas::fill_context_menu(wxMenu& menu) const
@@ -164,10 +159,7 @@ void Canvas::show_context_menu(const wxPoint& pos)
 
 void Canvas::on_open_folder(wxCommandEvent&)
 {
-    const wstring folder = folder_of_selection();
-    std::error_code ignored;
-    if (!std::filesystem::is_directory(folder, ignored) || !wxLaunchDefaultApplication(folder))
-        wxMessageBox(translate("folder_not_found", {folder}), translate("error"), wxOK | wxICON_ERROR, this);
+    utilwx::open_folder(this, folder_of_selection());
 }
 
 void Canvas::on_dropped(const wstring& dropped)
@@ -299,7 +291,7 @@ vector<wstring> Canvas::local_paths() const
 {
     vector<wstring> paths;
     for (const auto& node : nodes_) {
-        if (const wstring path = tree_.path(node.second); !path.empty() && !remote(path))
+        if (const wstring path = tree_.path(node.second); !path.empty() && !LocalPresence::remote(path))
             paths.push_back(path);
     }
     return paths;

@@ -23,6 +23,7 @@
 #endif
 #include "wx/grid.h"
 
+#include "LocalPresence.h"
 #include <string>
 #include <vector>
 
@@ -51,7 +52,17 @@ public:
     void refresh_status();  // [GridCtrl.md#status-column]
     void adjust_column_widths(int window_width);
     void sort_by(int column);  // [GridCtrl.md#sorting]
+    void fill_context_menu(wxMenu& menu, bool on_row) const;  // [GridCtrl.md#context-menu]
+    wxString shown(int row, int column) const;  // [GridCtrl.md#missing]
 private:
+    LocalPresence presence_;  // [GridCtrl.md#missing]
+    void watch_local_paths(const std::vector<AFS_Core::SyncItem>& items);
+    void show_presence(int row);
+    bool missing(int row, int column) const;
+    void request(int command);
+    void on_key_down(wxKeyEvent&);  // [GridCtrl.md#keys]
+    void on_context_menu(wxContextMenuEvent&);
+    void on_open_folder(wxCommandEvent&);
     int sort_column_ = wxNOT_FOUND;  // [GridCtrl.md#sorting]
     bool ascending_ = true;
     std::vector<AFS_Core::SyncItem> shown_items() const;

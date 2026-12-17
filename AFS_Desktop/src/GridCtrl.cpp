@@ -29,6 +29,7 @@
 #include "utilwx.h"
 #include <algorithm>
 #include <array>
+#include <filesystem>
 
 using namespace AFS_Core;
 using namespace grid_column;
@@ -45,6 +46,7 @@ constexpr int MIN_SHARED_WIDTH = 100;
 constexpr std::array<const char*, COUNT> COLUMN_TITLES{"name", "active", "type", "column_mode", "source", "target", "column_status"};
 const wxString ASCENDING_MARK = L" \u25B2";  // [GridCtrl.md#sorting]
 const wxString DESCENDING_MARK = L" \u25BC";
+const wxString MISSING_SYMBOL = L"\u26A0 ";  // [GridCtrl.md#missing]
 
 wxString mode(const SyncItem& item)
 {
@@ -67,6 +69,25 @@ wxString text_of(const SyncItem& item, int column)
     }
 }
 
+wstring folder(const SyncItem& item, bool source)
+{
+    const std::filesystem::path path = source ? item.source() : item.target();
+    return item.sync_item_type() == SyncItemType::File ? path.parent_path().wstring() : path.wstring();
+}
+
+class PathRenderer: public wxGridCellStringRenderer {  // [GridCtrl.md#missing]
+public:
+    void Draw(wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, const wxRect& rect, int row, int column, bool selected) override
+    {
+        wxGridCellRenderer::Draw(grid, attr, dc, rect, row, column, selected);
+        SetTextColoursAndFont(grid, attr, dc, selected);
+        wxRect inner = rect;
+        inner.Inflate(-1);
+        grid.DrawTextRectangle(dc, static_cast<const GridCtrl&>(grid).shown(row, column), inner, attr);
+    }
+    wxGridCellRenderer* Clone() const override { return new PathRenderer; }
+};
+
 bool before(const SyncItem& left, const SyncItem& right, int column)
 {
     if (column == ACTIVE)
@@ -83,6 +104,10 @@ EVT_GRID_LABEL_LEFT_DCLICK(GridCtrl::on_label_click)  // [GridCtrl.md#sorting]
 EVT_GRID_CELL_LEFT_DCLICK(GridCtrl::on_double_click)
 EVT_GRID_CELL_RIGHT_CLICK(GridCtrl::on_right_click)
 EVT_GRID_CELL_CHANGED(GridCtrl::on_cell_value_changed)
+EVT_KEY_DOWN(GridCtrl::on_key_down)
+EVT_CONTEXT_MENU(GridCtrl::on_context_menu)
+EVT_MENU(tul(id::OpenSourceFolder), GridCtrl::on_open_folder)
+EVT_MENU(tul(id::OpenTargetFolder), GridCtrl::on_open_folder)
 wxEND_EVENT_TABLE()
 
 GridCtrl::GridCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, const wxSize& size)
@@ -136,7 +161,46 @@ void GridCtrl::show_path(int row, int column, const wstring& path)
 {
     const wxString shown = display_path(path);  // [PhoneDirDialog.md#display_path]
     SetCellValue(row, column, shown);
+    SetCellRenderer(row, column, new PathRenderer);
     SetReadOnly(row, column, shown != wxString(path));  // [GridCtrl.md#device-path]
+}
+
+void GridCtrl::watch_local_paths(const std::vector<SyncItem>& items)
+{
+    std::vector<wstring> sources, targets;
+    for (const SyncItem& item : items) {
+        if (!LocalPresence::remote(item.source()))
+            sources.push_back(item.source());
+        if (!LocalPresence::remote(item.target()))
+            targets.push_back(item.target());
+    }
+    presence_.watch(std::move(sources), std::move(targets));
+}
+
+bool GridCtrl::missing(int row, int column) const
+{
+    const bool source = column == SOURCE;
+    if (!source && column != TARGET)
+        return false;
+    const auto item = Config::instance().find_by_name(name_of(row));
+    return item && presence_.missing(source ? item->source() : item->target(), source);
+}
+
+wxString GridCtrl::shown(int row, int column) const  // [GridCtrl.md#missing]
+{
+    const wxString value = GetCellValue(row, column);
+    return missing(row, column) ? MISSING_SYMBOL + value + L" (" + translation::translate("tree_missing") + L")" : value;
+}
+
+void GridCtrl::show_presence(int row)
+{
+    for (const int column : {SOURCE, TARGET}) {
+        const wxColour colour = missing(row, column) ? item_status_view::problem_colour() : GetDefaultCellTextColour();
+        if (GetCellTextColour(row, column) == colour)
+            continue;
+        SetCellTextColour(row, column, colour);
+        RefreshBlock(row, column, row, column);
+    }
 }
 
 void GridCtrl::add_row(int row, const SyncItem& item)
@@ -163,6 +227,7 @@ void GridCtrl::add_data_items()
     int row = 0;
     for (const auto& item : items)
         add_row(row++, item);
+    watch_local_paths(items);
     for (const int column : {NAME, TYPE, MODE})
         AutoSizeColumn(column, false);  // [GridCtrl.md#MIN_NAME_WIDTH]
     if (GetColSize(NAME) < FromDIP(MIN_NAME_WIDTH))
@@ -215,8 +280,65 @@ void GridCtrl::show_status(int row)
 
 void GridCtrl::refresh_status()  // [GridCtrl.md#status-column]
 {
-    for (int row = 0; row < GetNumberRows(); ++row)
+    for (int row = 0; row < GetNumberRows(); ++row) {
         show_status(row);
+        show_presence(row);
+    }
+}
+
+void GridCtrl::request(int command)
+{
+    wxQueueEvent(wxGetTopLevelParent(this), new wxCommandEvent(wxEVT_MENU, command));
+}
+
+void GridCtrl::on_key_down(wxKeyEvent& event)  // [GridCtrl.md#keys]
+{
+    const int key = event.GetKeyCode();
+    const bool enter = key == WXK_RETURN || key == WXK_NUMPAD_ENTER, del = key == WXK_DELETE || key == WXK_NUMPAD_DELETE;
+    if ((!enter && !del) || IsCellEditControlShown() || event.HasAnyModifiers() || get_selected().empty()) {
+        event.Skip();
+        return;
+    }
+    SelectRow(GetGridCursorRow());
+    request(tul(enter ? id::EditSync : id::DeleteSync));
+}
+
+void GridCtrl::fill_context_menu(wxMenu& menu, bool on_row) const  // [GridCtrl.md#context-menu]
+{
+    const auto item = on_row ? Config::instance().find_by_name(get_selected()) : std::nullopt;
+    if (!item) {
+        menu.Append(tul(id::File_new_Synchronization), translation::translate("menu_new_synchronisation"));
+        return;
+    }
+    menu.Append(tul(id::EditSync), translation::translate("context_edit"));
+    menu.AppendCheckItem(tul(id::ToggleSyncEnabled), translation::translate("context_active"))->Check(item->enabled());
+    menu.Append(tul(id::OpenSourceFolder), translation::translate("context_open_source"))->Enable(!LocalPresence::remote(item->source()));
+    menu.Append(tul(id::OpenTargetFolder), translation::translate("context_open_target"))->Enable(!LocalPresence::remote(item->target()));
+    menu.AppendSeparator();
+    menu.Append(tul(id::DeleteSync), translation::translate("context_delete"));
+}
+
+void GridCtrl::on_context_menu(wxContextMenuEvent& event)  // [GridCtrl.md#context-menu]
+{
+    bool on_row = !get_selected().empty();
+    if (event.GetPosition() != wxDefaultPosition) {
+        const wxPoint point = CalcUnscrolledPosition(GetGridWindow()->ScreenToClient(event.GetPosition()));
+        const int row = YToRow(point.y);
+        on_row = row != wxNOT_FOUND;
+        if (on_row && row != GetGridCursorRow())
+            SetGridCursor(row, NAME);
+        if (on_row)
+            SelectRow(row);
+    }
+    wxMenu menu;
+    fill_context_menu(menu, on_row);
+    PopupMenu(&menu);
+}
+
+void GridCtrl::on_open_folder(wxCommandEvent& event)
+{
+    if (const auto item = Config::instance().find_by_name(get_selected()))
+        utilwx::open_folder(this, folder(*item, event.GetId() == tul(id::OpenSourceFolder)));
 }
 
 void GridCtrl::select_row(const wxGridEvent& event)

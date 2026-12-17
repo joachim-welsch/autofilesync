@@ -27,7 +27,6 @@ using utilwx::tul;
 using std::wstring;
 
 wxBEGIN_EVENT_TABLE(GridWindow, wxScrolledWindow)
-EVT_CONTEXT_MENU(GridWindow::on_context_menu)
 EVT_SIZE(GridWindow::on_size)
 wxEND_EVENT_TABLE()
 
@@ -62,28 +61,6 @@ void GridWindow::update()
 void GridWindow::refresh_status()
 {
 	grid_ctrl_->refresh_status();
-}
-
-void GridWindow::show_context_menu(const wxPoint& pos)
-{
-	wxMenu menu;
-	menu.Append(tul(id::EditSync), Utilities::translation::translate("context_edit"));
-	menu.Append(tul(id::DeleteSync), Utilities::translation::translate("context_delete"));
-	PopupMenu(&menu, pos);
-}
-
-void GridWindow::on_context_menu(wxContextMenuEvent& event)
-{
-	wxPoint point = event.GetPosition();
-	if (point.x == -1 && point.y == -1) {  // (-1,-1) means the menu came from the keyboard
-		wxSize size = GetSize();
-		point.x = size.x / 2;
-		point.y = size.y / 2;
-	}
-	else {
-		point = ScreenToClient(point);
-	}
-	show_context_menu(point);
 }
 
 void GridWindow::on_size(wxSizeEvent& event)

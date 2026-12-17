@@ -24,3 +24,9 @@ a colon would be wrong.
 What the lists of connections show beside the name: the host of an SSH connection, the address
 of a WebDAV connection, "Google Drive" for a Google account, whose address is the same for
 everyone.
+
+## open_folder
+
+Shows a folder in the file manager, for the tree and the table. A folder that is not there is
+reported instead of handed on: the file manager would answer with a message of its own, or
+with none at all.

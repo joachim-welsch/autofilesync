@@ -43,7 +43,31 @@ cells it starts the in-place editor, which is the grid's own answer and is left 
 ## right-click
 
 The context menu acts on the row the grid cursor is in, so the cursor is moved to the row under
-the pointer first. Skipping leaves the menu itself to GridWindow.
+the pointer first, on the cell that was clicked.
+
+## context-menu
+
+On a row: edit, switch on and off, open the source or the target folder, delete - what the
+tree offers, with both folders because a row has both. Beside the rows only "new
+synchronisation": a menu that acted on the row the cursor happens to be in would hit a row the
+user did not point at. A menu asked for by keyboard has no position and belongs to the row the
+cursor is in. The grid pops the menu up itself, so that it gets the two "open folder" commands;
+the others go on to the main window, which asks the view what is selected. A folder on another
+device cannot be shown by the file manager and is greyed out (LocalPresence.md#remote).
+
+## keys
+
+Enter opens the dialog and Delete deletes after the question, as in the list and the tree.
+While a cell is being edited both keys belong to the editor. Enter would otherwise only move
+the cursor a row down.
+
+## missing
+
+A local folder that is not there is marked in its cell as in the tree: warning sign, "(not
+found)" and the problem colour (LocalPresence.md). The mark is drawn by the renderer and is
+not part of the cell's value: source and target can be edited in place, and a mark in the
+value would be saved as part of the path. shown() is what the renderer draws. The colour is
+set on the timer tick together with the status.
 
 ## selection-restored
 

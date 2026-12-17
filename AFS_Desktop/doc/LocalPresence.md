@@ -37,3 +37,9 @@ for the file system.
 Tells the thread to stop and gives it a moment to do so. It normally sleeps and ends at once;
 if it is stuck in a question to a dead drive it is left behind and ends by itself when the
 answer comes, touching nothing but the state it still owns.
+
+## remote
+
+Whether a path lies on another device, decided by the same rule that makes a SyncItem's side
+remote. Such a side is not watched - asking it would mean connecting - and the file manager
+cannot show it, so "open folder" is greyed out for it.

@@ -107,11 +107,6 @@ SyncItem's node offers what can be done with the item, a plain folder a new sync
 starting there, and a place or an empty tree a new synchronisation. Separate from
 show_context_menu() because the native popup cannot be driven by a test.
 
-## remote
-
-Whether a path lies on another device, decided by the same rule that makes a SyncItem's side
-remote. Such a folder cannot be shown by the file manager, so "open folder" is greyed out.
-
 ## folder_of_selection
 
 The folder the file manager shall show: the selected path, or its folder for a SyncItem that
