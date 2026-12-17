@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "UserActions.h"
+#include "TreeItemData.h"
 #include <wx/combobox.h>
 #include "EventPump.h"
 #include "ForegroundApp.h"
@@ -734,12 +735,18 @@ bool activate_toolbar_tool(wxFrame& frame, int tool_id)  // [UserActions.md#acti
 
 namespace {
 
-wxTreeItemId child_named(wxTreeCtrl& tree, wxTreeItemId parent, const wxString& label)
+wxString segment_of(wxTreeCtrl& tree, wxTreeItemId item)  // [UserActions.md#find_tree_item_for_path]
+{
+    const TreeItemData* const data = dynamic_cast<TreeItemData*>(tree.GetItemData(item));
+    return data != nullptr ? data->get_desc() : tree.GetItemText(item);
+}
+
+wxTreeItemId child_named(wxTreeCtrl& tree, wxTreeItemId parent, const wxString& segment)
 {
     wxTreeItemIdValue cookie;
     for (wxTreeItemId child = tree.GetFirstChild(parent, cookie); child.IsOk();
          child = tree.GetNextChild(parent, cookie)) {
-        if (tree.GetItemText(child) == label)
+        if (segment_of(tree, child) == segment)
             return child;
     }
     return wxTreeItemId();

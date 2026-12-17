@@ -28,6 +28,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <optional>
 #include "Tree.h"
 #include "Global.h"
 #include "SyncItem.h"
@@ -41,8 +42,8 @@ public:
     virtual ~Canvas(){}
     virtual void on_select_root() = 0;
     virtual bool source() const = 0;
-    virtual void add_data_items() = 0;
     void update();  // [Canvas.md#update]
+    void refresh_status();  // [Canvas.md#refresh_status]
     std::wstring selected_path() const;
     std::vector<std::wstring> selected_names() const;  // [Canvas.md#selected_names]
     void other(Canvas* o) { other_ = o; }
@@ -51,6 +52,7 @@ public:
     bool select_path(const std::wstring& path);  // [Canvas.md#select_path]
     bool follow(const std::vector<std::wstring>& names);  // [Canvas.md#follow]
 protected:
+    virtual void add_data_items() = 0;
     void add_node(const AFS_Core::SyncItem& item);
     wxStaticText* heading_ = nullptr;
     TreeCtrl* tree_ctrl_ = nullptr;
@@ -60,6 +62,10 @@ private:
     using Expansion = std::map<std::wstring, bool>;
     std::vector<std::pair<std::wstring, wxTreeItemId>> nodes_;  // [Canvas.md#nodes_]
     bool following_ = false;  // [Canvas.md#following_]
+    std::vector<std::wstring> names_of(wxTreeItemId node) const;
+    wxString description(wxTreeItemId node, bool with_status, std::optional<wxColour>* colour = nullptr) const;
+    void show_status(wxTreeItemId node);
+    void on_item_tooltip(wxTreeEvent& event);  // [Canvas.md#on_item_tooltip]
     Expansion expansion() const;  // [Canvas.md#update]
     void restore(const Expansion& expanded);
     void select_at(const wxPoint& screen_point);  // [Canvas.md#select_at]

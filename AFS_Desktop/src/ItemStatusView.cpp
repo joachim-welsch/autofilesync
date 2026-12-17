@@ -29,6 +29,7 @@ namespace item_status_view {
 
 namespace {
 const wxColour PROBLEM_COLOUR(200, 40, 40);  // [ItemStatusView.md#colour]
+const std::wstring NAME_STATUS_SEPARATOR = L" \u00b7 ";
 
 std::optional<wxColour> colour_of(StatusKind kind)
 {
@@ -44,6 +45,20 @@ Cell cell(const SyncItem& item)
 {
     const std::optional<ItemStatus> status = item_status::of(item);
     return {item_status::text(item, status), colour_of(item_status::kind(item, status))};
+}
+
+Cell node(const std::vector<SyncItem>& items, bool with_status)  // [ItemStatusView.md#node]
+{
+    std::vector<std::wstring> parts;
+    bool problem = false, inactive = !items.empty();
+    for (const SyncItem& item : items) {
+        const std::optional<ItemStatus> status = item_status::of(item);
+        const StatusKind kind = item_status::kind(item, status);
+        problem = problem || item_status::problem(kind);
+        inactive = inactive && kind == StatusKind::Inactive;
+        parts.push_back(with_status ? item.name() + NAME_STATUS_SEPARATOR + item_status::text(item, status) : item.name());
+    }
+    return {util::joined(parts, with_status ? L"; " : L", "), colour_of(problem ? StatusKind::Errors : inactive ? StatusKind::Inactive : StatusKind::Succeeded)};
 }
 
 wxString problem_names()  // [ItemStatusView.md#problem_names]

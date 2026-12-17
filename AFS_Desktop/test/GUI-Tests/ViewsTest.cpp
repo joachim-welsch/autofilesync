@@ -118,6 +118,37 @@ TEST_F(GuiTest, ListeUndTabelleZeigenDenStatusJederSynchronisation)  // [ViewsTe
     EXPECT_TRUE(grid_view(main_window())->IsReadOnly(0, STATUS_COLUMN_OF_GRID)) << "Der Status lässt sich in der Tabelle überschreiben.";
 }
 
+TEST_F(GuiTest, BaumZeigtNameUndStatusJederSynchronisation)  // [ViewsTest.md#tree-status]
+{
+    const SandboxTree tree(GuiTestSandbox::root() / "status", {{"quelle/bericht.txt", "Bericht"}, {"ziel/", ""}});
+    SyncItemInput input{FIRST, tree.path("quelle").string(), tree.path("ziel").string()};
+    input.type = SyncItemType::Dir;
+    ASSERT_TRUE(add_sync_item(main_window(), input));
+    show_view(main_window(), id::View_Tree);
+    wxTreeCtrl* source = source_tree(main_window());
+    wxTreeCtrl* target = target_tree(main_window());
+    ASSERT_NE(source, nullptr);
+    ASSERT_NE(target, nullptr);
+    const auto source_label = [&] { return source->GetItemText(find_tree_item_for_path(*source, tree.path("quelle"))); };
+    const wxString target_label = target->GetItemText(find_tree_item_for_path(*target, tree.path("ziel")));
+    const wxString never = translation::translate("item_status_never");
+    const wxString synchronised = translation::translate("item_status_ok", {translation::translate("age_now")});
+
+    EXPECT_TRUE(source_label().StartsWith("quelle")) << "Der Ordner steht nicht mehr vorn: " << source_label();
+    EXPECT_TRUE(source_label().Contains(FIRST)) << "Die Quellseite nennt die Synchronisation nicht: " << source_label();
+    EXPECT_TRUE(source_label().EndsWith(never)) << "Die Quellseite zeigt den Status nicht: " << source_label();
+    EXPECT_TRUE(target_label.EndsWith(FIRST)) << "Die Zielseite nennt die Synchronisation nicht: " << target_label;
+    EXPECT_TRUE(source->IsBold(find_tree_item_for_path(*source, tree.path("quelle")))) << "Der Knoten der Synchronisation ist nicht hervorgehoben.";
+    EXPECT_FALSE(source->IsBold(find_tree_item_for_path(*source, tree.path("quelle").parent_path()))) << "Ein Ordner auf dem Weg ist hervorgehoben.";
+
+    wxTreeEvent hover(wxEVT_TREE_ITEM_GETTOOLTIP, target, find_tree_item_for_path(*target, tree.path("ziel")));
+    target->GetEventHandler()->ProcessEvent(hover);
+    EXPECT_TRUE(hover.GetToolTip().EndsWith(never)) << "Der Hinweis der Zielseite zeigt den Status nicht: " << hover.GetToolTip();
+
+    ASSERT_TRUE(sync_once(main_window())) << "Die Synchronisation ist nicht zu Ende gelaufen.";
+    EXPECT_TRUE(wait_until([&] { return source_label().EndsWith(synchronised); })) << "Der Baum zeigt nach dem Lauf: " << source_label();
+}
+
 TEST_F(GuiTest, KontextmenueInListeAktivWennZeileAusgewaehlt)  // [ViewsTest.md#context-menus]
 {
     ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));

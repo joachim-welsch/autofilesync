@@ -219,7 +219,9 @@ void MainWindow::refresh_item_status()  // [MainWindow.md#refresh_item_status]
     show_problems_in_task_bar();
     if (!IsShown())
         return;
-    if (list_window_ != nullptr)
+    if (splitter_window_ != nullptr)
+        splitter_window_->refresh_status();
+    else if (list_window_ != nullptr)
         list_window_->refresh_status();
     else if (grid_window_ != nullptr)
         grid_window_->refresh_status();

@@ -22,6 +22,7 @@
 #include "id.h"
 #include "Config.h"
 #include "Translation.h"
+#include "ItemStatusView.h"
 #include <wx/treectrl.h>
 #include <wx/wupdlock.h>
 #include <algorithm>
@@ -32,6 +33,10 @@ using utilwx::tul;
 using std::wstring;
 using std::vector;
 using std::nullopt;
+
+namespace {
+const wxString LABEL_SEPARATOR = L"  \u2013  ";
+}
 
 wxBEGIN_EVENT_TABLE(Canvas, wxScrolledWindow)
     EVT_CONTEXT_MENU(Canvas::on_context_menu)
@@ -49,6 +54,7 @@ Canvas::Canvas(wxWindow* parent, const wxString& heading)
 	heading_->SetFont(heading_->GetFont().Bold());
 	long style = wxTR_DEFAULT_STYLE | wxTR_HAS_VARIABLE_ROW_HEIGHT | wxBORDER_THEME;  // [Canvas.md#no-inline-rename]
     tree_ctrl_ = new TreeCtrl(this, ID_SRC_TREE_CTRL, wxDefaultPosition, wxDefaultSize, style);
+    tree_ctrl_->Bind(wxEVT_TREE_ITEM_GETTOOLTIP, &Canvas::on_item_tooltip, this);  // [Canvas.md#on_item_tooltip]
 }
 
 void Canvas::on_size(wxSizeEvent& event)
@@ -120,17 +126,59 @@ bool Canvas::select_path(const wstring& path)
 void Canvas::add_node(const SyncItem& item)
 {
     nodes_.emplace_back(item.name(), tree_ctrl_->add_branch(source() ? item.source() : item.target(), tree_, item.sync_item_type()));
+    tree_ctrl_->SetItemBold(nodes_.back().second);
+}
+
+vector<wstring> Canvas::names_of(wxTreeItemId node) const
+{
+    vector<wstring> names;
+    for (const auto& [name, own_node] : nodes_) {
+        if (own_node == node)
+            names.push_back(name);
+    }
+    return names;
 }
 
 vector<wstring> Canvas::selected_names() const
 {
-    vector<wstring> names;
-    const wxTreeItemId selected = tree_ctrl_->GetSelection();
-    for (const auto& [name, node] : nodes_) {
-        if (node == selected)
-            names.push_back(name);
+    return names_of(tree_ctrl_->GetSelection());
+}
+
+wxString Canvas::description(wxTreeItemId node, bool with_status, std::optional<wxColour>* colour) const
+{
+    vector<SyncItem> items;
+    for (const wstring& name : names_of(node)) {
+        if (const auto item = Config::instance().find_by_name(name))
+            items.push_back(*item);
     }
-    return names;
+    const item_status_view::Cell cell = item_status_view::node(items, with_status);
+    if (colour != nullptr)
+        *colour = cell.colour;
+    return cell.text;
+}
+
+void Canvas::show_status(wxTreeItemId node)
+{
+    std::optional<wxColour> colour;
+    const wxString label = tree_ctrl_->folder(node) + LABEL_SEPARATOR + description(node, source(), &colour);
+    if (tree_ctrl_->GetItemText(node) == label)
+        return;
+    tree_ctrl_->SetItemText(node, label);
+    tree_ctrl_->SetItemTextColour(node, colour.value_or(wxNullColour));
+}
+
+void Canvas::on_item_tooltip(wxTreeEvent& event)
+{
+    if (names_of(event.GetItem()).empty())
+        event.Skip();
+    else
+        event.SetToolTip(description(event.GetItem(), true));
+}
+
+void Canvas::refresh_status()
+{
+    for (const auto& node : nodes_)
+        show_status(node.second);
 }
 
 bool Canvas::follow(const vector<wstring>& names)
@@ -200,6 +248,8 @@ void Canvas::update()
     tree_.clear();
     tree_ctrl_->update();
     add_data_items();
+    refresh_status();
+    tree_ctrl_->ExpandAll();
     restore(expanded);
     following_ = false;
 }

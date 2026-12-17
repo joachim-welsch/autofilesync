@@ -47,10 +47,24 @@ SyncItem, so the node under the pointer is selected first; a click beside all no
 sides, which disables the menu's entries instead of leaving them aimed at an item the user did
 not point at.
 
+## refresh_status
+
+A SyncItem's node is bold and says after the folder which item it is; the source side adds the
+status the list and the grid show (ItemStatusView.md#node). The status stands on one side only:
+it can be a long line, and twice it would only push the folders apart. The colour is on both.
+A label is only set when it changed, since this runs on every timer tick.
+
+## on_item_tooltip
+
+Name and status of a SyncItem's node on either side: a long status is cut off at the edge of a
+narrow pane, and the target side does not show it at all. Bound to the control itself: the
+generic wxTreeCtrl answers this event in its own table with "no tooltip", so it never reaches
+the parent. Skipping leaves that answer in place for a plain folder.
+
 ## update
 
 Builds the tree again from the configuration. Folders the user collapsed or expanded keep their
-state by path; a folder that is new gets the side's default. The selection is put back by
+state by path; a folder that is new is expanded, so that every SyncItem can be seen at once. The selection is put back by
 SplitterWindow::update(), which knows both sides.
 
 ## on_size

@@ -27,6 +27,13 @@ A new item says that it has not run; after "Einmal" the list shows the pass on i
 the timer tick of the main window, and the grid shows the same text in a cell that cannot be
 edited. The status files are removed with the sync state in TearDown (GuiTest.md#sync-state-removed).
 
+## tree-status
+
+The tree shows the same status text as the list, after the folder and the name of the
+synchronisation, and follows a pass through the same timer tick. The folder must stay in front,
+since it is what the tree is sorted by in the reader's eye. The hint of a node is asked for with
+the event the control sends on hovering; the pointer itself cannot be parked reliably.
+
 ## grid-editing
 
 The grid writes straight into the configuration when a cell edit ends, so the configuration is

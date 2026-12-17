@@ -28,3 +28,8 @@ were the problem.
 ## parents
 
 Every item that has children, the root first. Only these can be expanded or collapsed.
+
+## folder
+
+The path segment a node was created for. The label cannot be asked for it: on a SyncItem's node
+it also carries the item's name and status (Canvas.md#refresh_status).

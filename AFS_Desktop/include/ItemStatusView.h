@@ -24,6 +24,7 @@
 #endif
 
 #include <optional>
+#include <vector>
 #include "SyncItem.h"
 
 namespace item_status_view {  // [ItemStatusView.md#item_status_view]
@@ -32,5 +33,6 @@ struct Cell {
     std::optional<wxColour> colour;  // [ItemStatusView.md#colour]
 };
 Cell cell(const AFS_Core::SyncItem& item);
+Cell node(const std::vector<AFS_Core::SyncItem>& items, bool with_status);  // [ItemStatusView.md#node]
 wxString problem_names();  // [ItemStatusView.md#problem_names]
 }

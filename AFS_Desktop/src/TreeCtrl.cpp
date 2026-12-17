@@ -149,19 +149,6 @@ void TreeCtrl::update()
     add_root_item_to_tree();
 }
 
-void TreeCtrl::expand_node(wxTreeItemId node)
-{
-    if (node != GetRootItem())
-        Expand(node);
-    wxTreeItemIdValue cookie;
-    wxTreeItemId child = GetFirstChild(node, cookie);
-    while (child.IsOk())
-    {
-        expand_node(child);
-        child = GetNextChild(node, cookie);
-    }
-}
-
 void TreeCtrl::collect_parents(wxTreeItemId node, vector<wxTreeItemId>& found) const
 {
     if (!node.IsOk() || !ItemHasChildren(node))
@@ -170,6 +157,12 @@ void TreeCtrl::collect_parents(wxTreeItemId node, vector<wxTreeItemId>& found) c
     wxTreeItemIdValue cookie;
     for (wxTreeItemId child = GetFirstChild(node, cookie); child.IsOk(); child = GetNextChild(node, cookie))
         collect_parents(child, found);
+}
+
+wxString TreeCtrl::folder(wxTreeItemId node) const
+{
+    const TreeItemData* const data = dynamic_cast<TreeItemData*>(GetItemData(node));
+    return data != nullptr ? data->get_desc() : GetItemText(node);
 }
 
 vector<wxTreeItemId> TreeCtrl::parents() const

@@ -48,11 +48,10 @@ SplitterWindow::SplitterWindow(wxFrame *parent)
 {
     parent_ = parent;
     left_ = new SourceCanvas(this);
-    left_->add_data_items();
     right_ = new TargetCanvas(this);
     right_->other(left_);
     left_->other(right_);
-    right_->add_data_items();
+    update();
 }
 
 void SplitterWindow::on_position_changed(wxSplitterEvent& event)
@@ -92,6 +91,12 @@ void SplitterWindow::update()  // [SplitterWindow.md#update]
     right_->update();
     if (!select(sync_name) && !left_->select_path(source))
         right_->select_path(target);
+}
+
+void SplitterWindow::refresh_status()
+{
+    left_->refresh_status();
+    right_->refresh_status();
 }
 
 void SplitterWindow::set_size(int x, int y, int width, int height, int size_flags)

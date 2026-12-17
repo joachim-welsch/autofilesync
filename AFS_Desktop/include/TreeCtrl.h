@@ -65,7 +65,7 @@ public:
     void update();
     wxTreeItemId root_id() const;
     wxTreeItemId add_branch(const std::wstring& l, Tree& tree, SyncItemType);
-    void expand_node(wxTreeItemId node);
+    wxString folder(wxTreeItemId node) const;  // [TreeCtrl.md#folder]
     std::vector<wxTreeItemId> parents() const;  // [TreeCtrl.md#parents]
 private:
 

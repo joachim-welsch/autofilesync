@@ -298,9 +298,9 @@ says so instead of opening a dialog whose button leads to an error page at Googl
 
 ## refresh_item_status
 
-Once per timer tick the list or the grid shows the current status of every item
+Once per timer tick the view shows the current status of every item
 (ItemStatus.md#ItemStatus). The files are read again each time, since the background service
-may have written them. A hidden window is skipped; the tree view has no status column.
+may have written them. A hidden window is skipped.
 
 ## problems-in-task-bar
 

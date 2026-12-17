@@ -40,6 +40,7 @@ public:
     void split_vertically();
     void on_select_root();
     void update();
+    void refresh_status();
     void set_size(int x, int y, int width, int height, int size_flags = wxSIZE_AUTO);
     std::wstring get_selected() const;  // [SplitterWindow.md#get_selected]
     bool select(const std::wstring& sync_name);

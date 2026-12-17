@@ -17,3 +17,9 @@ The colour only supports the text; the text alone says everything.
 
 The names of the items whose last pass failed, comma separated, for the tooltip of the icon in
 the notification area (MainWindow.md#problems-in-task-bar). Empty when there is none.
+
+## node
+
+What a node of the tree view says about the items it stands for: their names, and with
+with_status each name followed by its status text. The colour is the problem colour as soon as
+one item failed, and grey only if every item is switched off.

@@ -44,5 +44,4 @@ void SourceCanvas::add_data_items()
     for (const auto& i : cfg.syncitems()) {
         add_node(i);
     }
-    tree_ctrl_->expand_node(tree_ctrl_->root_id());
 }

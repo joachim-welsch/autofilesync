@@ -186,14 +186,13 @@ TEST_F(GuiTest, AuswahlUndZugeklappteOrdnerUeberstehenEineAenderung)  // [TreeVi
     Trees trees(main_window());
     ASSERT_TRUE(trees.found());
     trees.source->SelectItem(trees.source_item(sandbox_dir("quelle-eins")));
-    trees.target->Expand(trees.target->GetRootItem());
     pump();
 
     ASSERT_TRUE(add_sync_item(main_window(), sync_between(SECOND_NAME, sandbox_dir("abseits") / "quelle-zwei", sandbox_dir("ziel-zwei"))));
     pump();
     EXPECT_EQ(trees.source->GetSelection(), trees.source_item(sandbox_dir("quelle-eins"))) << "Die Auswahl der Quellseite ging beim Neuaufbau verloren.";
     EXPECT_EQ(trees.target->GetSelection(), trees.target_item(sandbox_dir("ziel-eins"))) << "Die Auswahl der Zielseite ging beim Neuaufbau verloren.";
-    EXPECT_TRUE(trees.target->IsExpanded(trees.target->GetRootItem())) << "Der aufgeklappte Zielbaum klappte wieder zu.";
+    EXPECT_TRUE(trees.source->IsExpanded(trees.source_item(sandbox_dir("abseits")))) << "Ein neuer Ordner ist zugeklappt und versteckt seine Synchronisation.";
 
     trees.source->Collapse(trees.source_item(sandbox_dir("abseits")));
     ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
