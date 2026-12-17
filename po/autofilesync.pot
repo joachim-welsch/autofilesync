@@ -3615,3 +3615,19 @@ msgstr ""
 #: AFS_Desktop/src/Canvas.cpp
 msgid "tree_missing"
 msgstr ""
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "column_mode"
+msgstr ""
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_backup_short"
+msgstr ""
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_two_way_short"
+msgstr ""
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_move_short"
+msgstr ""

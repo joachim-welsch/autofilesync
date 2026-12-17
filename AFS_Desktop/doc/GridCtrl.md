@@ -9,10 +9,24 @@ single click and cannot be sorted by its heading, a column can. The name cell is
 row (name_of), so nothing depends on the order of the rows. The numbers are in the header for
 the tests. A click selects the whole row, because a row is one synchronisation.
 
+## sorting
+
+A click on a heading sorts by that column: first ascending, then descending, the third click
+gives back the order of the configuration, which is the order the synchronisations are worked
+off in. Only the rows are sorted - the configuration is never reordered. The sort is stable, so
+equal rows keep that order. Text columns compare what they show, without regard to case;
+"Active" puts the switched-on ones first; the status sorts by urgency, problems first, instead
+of by its wording. The mark is part of the heading text, because the grid draws its own sort
+arrow only with native headings. A second click that follows quickly arrives as a double click and
+must sort as well, or reversing the order would need a pause. The order holds through update(); the status column is not
+re-sorted on the timer tick, rows that jump while the user reads them would be worse than an
+order that is a moment old.
+
 ## MIN_NAME_WIDTH
 
 The name column is fitted to the longest name shown, so that it is never clipped; the lower
-bound keeps short names from leaving it needlessly narrow.
+bound keeps short names from leaving it needlessly narrow. Type and mode are short and fitted
+to their text as well; source, target and status share the rest.
 
 ## device-path
 

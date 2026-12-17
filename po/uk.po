@@ -3616,3 +3616,19 @@ msgstr "Папку %1 не знайдено."
 #: AFS_Desktop/src/Canvas.cpp
 msgid "tree_missing"
 msgstr "не знайдено"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "column_mode"
+msgstr "Режим"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_backup_short"
+msgstr "Копіювання"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_two_way_short"
+msgstr "Двостороння"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_move_short"
+msgstr "Переміщення"

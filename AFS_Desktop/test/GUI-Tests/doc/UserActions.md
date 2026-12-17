@@ -300,7 +300,8 @@ double click - ListCtrl::on_double_click run the way they do for a user.
 ## click_on-grid-cell
 
 The cells live in their own child window of the grid, positioned in scrolled coordinates; the
-cell rectangle is unscrolled and is scrolled here.
+cell rectangle is unscrolled and is scrolled here. The column headings are another child
+window, scrolled only sideways; the rectangle of the first row gives a column its place.
 
 ## change_grid_cell
 

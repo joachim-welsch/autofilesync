@@ -19,6 +19,10 @@
       <PARAM name="Local" value="runsync.html#tree">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Tabellenansicht">
+      <PARAM name="Local" value="runsync.html#table">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Assistent (Chat)">
       <PARAM name="Local" value="assistant.html">
     </OBJECT></LI>

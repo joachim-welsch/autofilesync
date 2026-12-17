@@ -3649,3 +3649,19 @@ msgstr "The folder %1 was not found."
 #: AFS_Desktop/src/Canvas.cpp
 msgid "tree_missing"
 msgstr "not found"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "column_mode"
+msgstr "Mode"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_backup_short"
+msgstr "Back up"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_two_way_short"
+msgstr "Two-way"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_move_short"
+msgstr "Move"

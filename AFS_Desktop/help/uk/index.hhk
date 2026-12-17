@@ -103,6 +103,10 @@
       <PARAM name="Local" value="runsync.html#tree">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Подання таблиці">
+      <PARAM name="Local" value="runsync.html#table">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Порівняння файлів (час, розмір, вміст)">
       <PARAM name="Local" value="options.html">
     </OBJECT></LI>

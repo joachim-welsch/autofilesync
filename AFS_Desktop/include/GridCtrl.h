@@ -24,16 +24,19 @@
 #include "wx/grid.h"
 
 #include <string>
+#include <vector>
 
 namespace AFS_Core { class SyncItem; }
 
 namespace grid_column {  // [GridCtrl.md#columns]
 constexpr int NAME = 0;
 constexpr int ACTIVE = 1;
-constexpr int SOURCE = 2;
-constexpr int TARGET = 3;
-constexpr int STATUS = 4;
-constexpr int COUNT = 5;
+constexpr int TYPE = 2;
+constexpr int MODE = 3;
+constexpr int SOURCE = 4;
+constexpr int TARGET = 5;
+constexpr int STATUS = 6;
+constexpr int COUNT = 7;
 }
 
 class GridCtrl: public wxGrid {
@@ -47,7 +50,13 @@ public:
     void update();
     void refresh_status();  // [GridCtrl.md#status-column]
     void adjust_column_widths(int window_width);
+    void sort_by(int column);  // [GridCtrl.md#sorting]
 private:
+    int sort_column_ = wxNOT_FOUND;  // [GridCtrl.md#sorting]
+    bool ascending_ = true;
+    std::vector<AFS_Core::SyncItem> shown_items() const;
+    void show_column_labels();
+    void on_label_click(wxGridEvent&);
     void add_row(int row, const AFS_Core::SyncItem& item);
     void show_path(int row, int column, const std::wstring& path);  // [GridCtrl.md#device-path]
     void show_status(int row);

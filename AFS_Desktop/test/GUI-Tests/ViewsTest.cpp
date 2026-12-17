@@ -359,6 +359,65 @@ TEST_F(GuiTest, GeraetePfadInTabelleIstNichtInDerZelleAenderbar)  // [ViewsTest.
     EXPECT_EQ(item->source(), on_phone);
 }
 
+TEST_F(GuiTest, KlickAufUeberschriftSortiertDieTabelle)  // [ViewsTest.md#grid-sorting]
+{
+    const std::vector<wxString> configured{SECOND, FIRST};
+    for (const wxString& name : configured)
+        Config::instance().add(SyncItem(name.ToStdWstring(), SyncItemType::Tree, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*"));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    ASSERT_EQ(names_in(*grid), configured);
+    grid->select(SECOND.ToStdWstring());
+
+    ASSERT_TRUE(click_on_column_label(*grid, grid_column::NAME));
+    pump();
+    EXPECT_EQ(names_in(*grid), (std::vector<wxString>{FIRST, SECOND})) << "Der Klick auf die Überschrift sortierte nicht aufsteigend.";
+    EXPECT_TRUE(grid->GetColLabelValue(grid_column::NAME).EndsWith(L"\u25B2")) << "Die Überschrift zeigt die Sortierung nicht: " << grid->GetColLabelValue(grid_column::NAME);
+    EXPECT_EQ(grid->get_selected(), SECOND.ToStdWstring()) << "Das Sortieren verlor die Auswahl.";
+
+    ASSERT_TRUE(click_on_column_label(*grid, grid_column::NAME));
+    pump();
+    EXPECT_EQ(names_in(*grid), (std::vector<wxString>{SECOND, FIRST})) << "Der zweite Klick sortierte nicht absteigend.";
+    EXPECT_TRUE(grid->GetColLabelValue(grid_column::NAME).EndsWith(L"\u25BC"));
+
+    grid->sort_by(grid_column::NAME);
+    EXPECT_EQ(names_in(*grid), configured) << "Der dritte Klick stellte die Reihenfolge der Konfiguration nicht wieder her.";
+    EXPECT_EQ(grid->GetColLabelValue(grid_column::NAME), translation::translate("name"));
+
+    grid->sort_by(grid_column::NAME);
+    std::vector<wxString> in_config;
+    for (const SyncItem& item : Config::instance().syncitems())
+        in_config.push_back(item.name());
+    EXPECT_EQ(in_config, configured) << "Das Sortieren der Anzeige hat die Reihenfolge der Abarbeitung geändert.";
+}
+
+TEST_F(GuiTest, TabelleSortiertStatusNachDringlichkeitUndZeigtTypUndArt)  // [ViewsTest.md#grid-sorting]
+{
+    SyncItem switched_off(FIRST.ToStdWstring(), SyncItemType::Tree, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*");
+    switched_off.enabled(false);
+    SyncItem two_way(SECOND.ToStdWstring(), SyncItemType::Dir, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*");
+    two_way.two_way_sync(true);
+    Config::instance().add(switched_off);
+    Config::instance().add(two_way);
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    ASSERT_EQ(names_in(*grid), (std::vector<wxString>{FIRST, SECOND}));
+    EXPECT_EQ(grid->GetCellValue(0, grid_column::TYPE), sync_item_type_to_str(SyncItemType::Tree));
+    EXPECT_EQ(grid->GetCellValue(1, grid_column::TYPE), sync_item_type_to_str(SyncItemType::Dir));
+    EXPECT_EQ(grid->GetCellValue(0, grid_column::MODE), translation::translate("mode_backup_short"));
+    EXPECT_EQ(grid->GetCellValue(1, grid_column::MODE), translation::translate("mode_two_way_short"));
+    EXPECT_TRUE(grid->IsReadOnly(0, grid_column::TYPE) && grid->IsReadOnly(0, grid_column::MODE));
+
+    grid->sort_by(grid_column::STATUS);
+    EXPECT_EQ(names_in(*grid), (std::vector<wxString>{SECOND, FIRST})) << "Die ausgeschaltete Synchronisation steht vor der, die noch laufen muss.";
+
+    grid->sort_by(grid_column::ACTIVE);
+    EXPECT_EQ(names_in(*grid), (std::vector<wxString>{SECOND, FIRST})) << "Aktive Synchronisationen stehen nicht zuerst.";
+    EXPECT_EQ(grid->GetColLabelValue(grid_column::STATUS), translation::translate("column_status")) << "Die alte Sortierspalte behielt ihre Markierung.";
+}
+
 TEST_F(GuiTest, BaumZeigtDateiUndOrdnerSymbole)  // [ViewsTest.md#BaumZeigtDateiUndOrdnerSymbole]
 {
     SyncItemInput file_sync = sandbox_sync(FIRST);

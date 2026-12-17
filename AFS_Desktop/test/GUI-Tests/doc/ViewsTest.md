@@ -69,6 +69,15 @@ is sent as the grid's own event, because the popup menu that follows a real one 
 would block the test; what counts is that the cursor is on the clicked row before the menu
 asks what is selected.
 
+## grid-sorting
+
+The items are put into the configuration in an order no sorting gives, so that each of the
+three states of a heading - ascending, descending, as configured - is told apart. The first
+two clicks are real ones on the heading, the rest goes through sort_by(), which is all the
+click handler calls. The configuration is read at the end: sorting is display only, the order
+there is the order of the passes. The status test uses a switched-off item and one that has
+never run, the two kinds that need no pass, and checks that urgency and not wording decides.
+
 ## grid-device-path
 
 A side on a phone is shown with the phone's name; typed back from the cell it would lose the

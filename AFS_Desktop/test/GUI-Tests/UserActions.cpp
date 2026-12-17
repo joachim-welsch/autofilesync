@@ -485,6 +485,17 @@ bool click_on(wxGrid& grid, int row, int column, bool double_click)  // [UserAct
     return click_at(grid, grid.GetGridWindow()->ClientToScreen(wxPoint(x + cell.width / 2, y + cell.height / 2)), double_click);
 }
 
+bool click_on_column_label(wxGrid& grid, int column)  // [UserActions.md#click_on-grid-cell]
+{
+    if (!grid.IsShownOnScreen() || column < 0 || column >= grid.GetNumberCols())
+        return false;
+    wait_until_settled(grid);
+    const wxRect cell = grid.CellToRect(0, column);
+    int x = 0, y = 0;
+    grid.CalcScrolledPosition(cell.x, 0, &x, &y);
+    return click_at(grid, grid.GetGridColLabelWindow()->ClientToScreen(wxPoint(x + cell.width / 2, grid.GetColLabelSize() / 2)));
+}
+
 bool change_grid_cell(wxGrid& grid, int row, int col, const wxString& value)  // [UserActions.md#change_grid_cell]
 {
     if (row < 0 || row >= grid.GetNumberRows() || col < 0 || col >= grid.GetNumberCols())

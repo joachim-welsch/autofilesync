@@ -75,8 +75,7 @@ synchronisation sans que le programme soit ouvert du tout, utilisez le
 <ul>
 <li><b>Liste</b> – une ligne par synchronisation</li>
 <li><b>Arborescence</b> – organisée par source et cible, voir <a href="#tree">La vue Arborescence</a></li>
-<li><b>Tableau</b> – tous les champs côte à côte, pratique pour comparer
-    plusieurs tâches</li>
+<li><b>Tableau</b> – les principales informations de chaque synchronisation côte à côte, triable et pratique pour comparer plusieurs tâches, voir <a href="#table">La vue Tableau</a></li>
 <li><b>Afficher le fichier journal</b> – ouvre le journal dans l'éditeur
     configuré, voir <a href="logging.html">Journal et notification</a></li>
 <li><b>Arrière-plan</b> – affiche l'état du
@@ -108,6 +107,12 @@ synchronisation sans que le programme soit ouvert du tout, utilisez le
 </table>
 
 <p>Les dossiers repliés et la sélection sont conservés lorsqu'une synchronisation est créée, modifiée ou supprimée.</p>
+
+<h2><a name="table"></a>La vue Tableau</h2>
+
+<p>La vue Tableau présente chaque synchronisation sur une ligne avec les colonnes <b>Nom</b>, <b>Active</b>, <b>Type</b>, <b>Mode</b>, <b>Source</b>, <b>Cible</b>, <b>État</b>. Un clic sélectionne toute la ligne. <b>Active</b>, <b>Source</b> et <b>Cible</b> se modifient directement dans la cellule ; la modification est enregistrée aussitôt. Un côté situé sur un téléphone ou un ordinateur associé se modifie dans la boîte de dialogue. Un double clic sur le nom ou sur l'état ouvre la synchronisation pour la modifier ; le bouton droit propose <b>Modifier…</b> et <b>Supprimer</b> pour la ligne cliquée.</p>
+
+<p><a name="sorting"></a>Un clic sur l'en-tête d'une colonne trie le tableau selon cette colonne, un deuxième clic inverse l'ordre, un troisième rétablit l'ordre d'origine. Une flèche dans l'en-tête indique le tri. La colonne <b>État</b> trie par urgence : les synchronisations présentant un problème viennent en premier. Seul l'affichage est trié ; l'ordre dans lequel les synchronisations sont traitées ne change pas.</p>
 
 </body>
 </html>

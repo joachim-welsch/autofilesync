@@ -3616,3 +3616,19 @@ msgstr "Le dossier %1 est introuvable."
 #: AFS_Desktop/src/Canvas.cpp
 msgid "tree_missing"
 msgstr "introuvable"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "column_mode"
+msgstr "Mode"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_backup_short"
+msgstr "Sauvegarder"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_two_way_short"
+msgstr "Bidirectionnel"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "mode_move_short"
+msgstr "Déplacer"
