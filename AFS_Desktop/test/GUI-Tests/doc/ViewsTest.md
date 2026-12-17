@@ -62,6 +62,18 @@ the thing to read afterwards. The empty source is the one value the grid rejects
 message box and the old value put back - both are checked, because a rejected value that stays
 on screen would look accepted.
 
+## grid-clicks
+
+A single click on the name only selects the row - it used to open the dialog. The right click
+is sent as the grid's own event, because the popup menu that follows a real one is native and
+would block the test; what counts is that the cursor is on the clicked row before the menu
+asks what is selected.
+
+## grid-device-path
+
+A side on a phone is shown with the phone's name; typed back from the cell it would lose the
+device's id. The cell must refuse editing, while the ordinary folder next to it stays editable.
+
 ## BaumZeigtDateiUndOrdnerSymbole
 
 A synchronisation of type Datei ends in a file leaf, the other types in a folder; the image

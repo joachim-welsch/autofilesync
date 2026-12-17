@@ -21,173 +21,178 @@
 
 #include "AutoSave.h"
 #include "Config.h"
+#include "id.h"
 #include "ItemStatusView.h"
-#include "SyncItemDialog.h"
 #include "TextResources.h"
 #include "Translation.h"
+#include "utilwx.h"
 
 using namespace AFS_Core;
+using namespace grid_column;
 
 using std::wstring;
-using std::nullopt;
+using utilwx::tul;
 
 namespace {
-	constexpr int MIN_ROW_LABEL_SIZE = 150;  // [GridCtrl.md#MIN_ROW_LABEL_SIZE]
-	constexpr int STATUS_COLUMN = 3;  // [GridCtrl.md#status-column]
-	constexpr int PATH_COLUMNS = 3;
+constexpr int MIN_NAME_WIDTH = 150;  // [GridCtrl.md#MIN_NAME_WIDTH]
+constexpr int ACTIVE_WIDTH = 50;
+constexpr int SHARED_COLUMNS = 3;
+constexpr int WINDOW_MARGIN = 20;
+constexpr int MIN_SHARED_WIDTH = 100;
 }
 
 wxBEGIN_EVENT_TABLE(GridCtrl, wxGrid)
-EVT_GRID_LABEL_LEFT_CLICK(GridCtrl::on_modify_entry)
+EVT_GRID_CELL_LEFT_DCLICK(GridCtrl::on_double_click)
+EVT_GRID_CELL_RIGHT_CLICK(GridCtrl::on_right_click)
 EVT_GRID_CELL_CHANGED(GridCtrl::on_cell_value_changed)
 wxEND_EVENT_TABLE()
 
-GridCtrl::GridCtrl(wxWindow* parent,
-	const wxWindowID id,
-	const wxPoint& pos,
-	const wxSize& size)
-	: wxGrid(parent, id, pos, size)
+GridCtrl::GridCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, const wxSize& size)
+    : wxGrid(parent, id, pos, size)
 {
-	CreateGrid(0, 0);
-	AppendCols(4);
-	SetCornerLabelValue(translation::translate("name"));
-	SetColLabelValue(0, translation::translate("active"));
-	SetColLabelValue(1, translation::translate("source"));
-	SetColLabelValue(2, translation::translate("target"));
-	SetColLabelValue(STATUS_COLUMN, translation::translate("column_status"));
-	SetColSize(0, FromDIP(40));
-	SetColSize(1, FromDIP(200));
-	SetColSize(2, FromDIP(200));
-	SetColSize(STATUS_COLUMN, FromDIP(200));
-	SetColLabelSize(FromDIP(25));
-	SetRowLabelSize(FromDIP(MIN_ROW_LABEL_SIZE));
-	SetRowLabelAlignment(wxALIGN_LEFT, wxALIGN_CENTRE);  // [GridCtrl.md#row-label-alignment]
+    CreateGrid(0, COUNT, wxGridSelectRows);
+    HideRowLabels();  // [GridCtrl.md#columns]
+    SetColLabelValue(NAME, translation::translate("name"));
+    SetColLabelValue(ACTIVE, translation::translate("active"));
+    SetColLabelValue(SOURCE, translation::translate("source"));
+    SetColLabelValue(TARGET, translation::translate("target"));
+    SetColLabelValue(STATUS, translation::translate("column_status"));
+    SetColLabelSize(FromDIP(25));
+    SetColSize(ACTIVE, FromDIP(ACTIVE_WIDTH));
 }
 
+void GridCtrl::show_path(int row, int column, const wstring& path)
+{
+    const wxString shown = display_path(path);  // [PhoneDirDialog.md#display_path]
+    SetCellValue(row, column, shown);
+    SetReadOnly(row, column, shown != wxString(path));  // [GridCtrl.md#device-path]
+}
+
+void GridCtrl::add_row(int row, const SyncItem& item)
+{
+    SetCellValue(row, NAME, item.name());
+    SetReadOnly(row, NAME);
+    SetCellRenderer(row, ACTIVE, new wxGridCellBoolRenderer);
+    SetCellEditor(row, ACTIVE, new wxGridCellBoolEditor);
+    SetCellValue(row, ACTIVE, item.enabled() ? L"1" : L"");
+    show_path(row, SOURCE, item.source());
+    show_path(row, TARGET, item.target());
+    SetReadOnly(row, STATUS);
+    show_status(row);
+}
 
 void GridCtrl::add_data_items()
 {
-	Config& cfg = Config::instance();
-	int index = 0;
-	for (const auto& i : cfg.syncitems()) {
-		AppendRows(1);
-		SetRowLabelValue(index, i.name());
-		SetCellRenderer(index, 0, new wxGridCellBoolRenderer);
-		SetCellEditor(index, 0, new wxGridCellBoolEditor);
-		SetCellValue(index, 0, i.enabled() ? L"1" : L"");
+    const auto items = Config::instance().syncitems();
+    AppendRows(static_cast<int>(items.size()));
+    int row = 0;
+    for (const auto& item : items)
+        add_row(row++, item);
+    AutoSizeColumn(NAME, false);  // [GridCtrl.md#MIN_NAME_WIDTH]
+    if (GetColSize(NAME) < FromDIP(MIN_NAME_WIDTH))
+        SetColSize(NAME, FromDIP(MIN_NAME_WIDTH));
+    adjust_column_widths(GetSize().GetWidth());
+}
 
-		SetCellValue(index, 1, display_path(i.source()));  // [PhoneDirDialog.md#display_path]
-		SetCellValue(index, 2, display_path(i.target()));
-		SetReadOnly(index, STATUS_COLUMN);
-		show_status(index);
-		index++;
-	}
-	SetRowLabelSize(wxGRID_AUTOSIZE);  // [GridCtrl.md#autosize-row-label]
-	if (GetRowLabelSize() < FromDIP(MIN_ROW_LABEL_SIZE))
-		SetRowLabelSize(FromDIP(MIN_ROW_LABEL_SIZE));
-	adjust_column_widths(GetSize().GetWidth());
+wstring GridCtrl::name_of(int row) const
+{
+    return row < 0 || row >= GetNumberRows() ? wstring() : GetCellValue(row, NAME).ToStdWstring();
 }
 
 wstring GridCtrl::get_selected() const
 {
-	int row = GetGridCursorRow();
-	if (row < 0 || row >= GetNumberRows())
-		return L"";
-	return GetRowLabelValue(row).ToStdWstring();
+    return name_of(GetGridCursorRow());
+}
+
+void GridCtrl::select(const wstring& name)
+{
+    for (int row = 0; row < GetNumberRows(); ++row) {
+        if (name_of(row) != name)
+            continue;
+        SetGridCursor(row, NAME);
+        SelectRow(row);
+        return;
+    }
 }
 
 void GridCtrl::update()
 {
-	const wstring selected_name = get_selected();  // [GridCtrl.md#selection-restored]
-	DeleteRows(0, GetNumberRows());
-	add_data_items();
-	if (!selected_name.empty()) {
-		for (int row = 0; row < GetNumberRows(); ++row) {
-			if (GetRowLabelValue(row).ToStdWstring() == selected_name) {
-				SetGridCursor(row, 0);
-				SelectRow(row);
-				break;
-			}
-		}
-	}
+    const wstring selected_name = get_selected();  // [GridCtrl.md#selection-restored]
+    if (GetNumberRows() > 0)
+        DeleteRows(0, GetNumberRows());
+    add_data_items();
+    if (!selected_name.empty())
+        select(selected_name);
 }
 
 void GridCtrl::show_status(int row)
 {
-	const std::optional<SyncItem> item = Config::instance().find_by_name(GetRowLabelValue(row).ToStdWstring());
-	if (!item)
-		return;
-	const item_status_view::Cell cell = item_status_view::cell(*item);
-	if (GetCellValue(row, STATUS_COLUMN) == cell.text)
-		return;
-	SetCellValue(row, STATUS_COLUMN, cell.text);
-	SetCellTextColour(row, STATUS_COLUMN, cell.colour.value_or(GetDefaultCellTextColour()));
+    const std::optional<SyncItem> item = Config::instance().find_by_name(name_of(row));
+    if (!item)
+        return;
+    const item_status_view::Cell cell = item_status_view::cell(*item);
+    if (GetCellValue(row, STATUS) == cell.text)
+        return;
+    SetCellValue(row, STATUS, cell.text);
+    SetCellTextColour(row, STATUS, cell.colour.value_or(GetDefaultCellTextColour()));
 }
 
 void GridCtrl::refresh_status()  // [GridCtrl.md#status-column]
 {
-	for (int row = 0; row < GetNumberRows(); ++row)
-		show_status(row);
+    for (int row = 0; row < GetNumberRows(); ++row)
+        show_status(row);
 }
 
-void GridCtrl::on_modify_entry(wxGridEvent& ev)
+void GridCtrl::select_row(const wxGridEvent& event)
 {
-	int row = ev.GetRow();
-	if (row < 0)
-		return;
-	auto name = GetRowLabelValue(row);
-	std::optional<SyncItem> found = nullopt;
-	if (!name.empty())
-		found = Config::instance().find_by_name(name.ToStdWstring());
-	if (!found.has_value()) // click on a row label with no matching item
-		return;
-	const std::wstring original_name = found->name();  // [GridCtrl.md#copy-written-back]
-	SyncItemDialog dlg(&*found, this, wxID_ANY, txt::edit_synchronisation());
-	if (dlg.ShowModal() == wxID_OK) {
-		dlg.save_data(*found);
-		Config::instance().update_by_name(original_name, *found);
-		autosave::after_change(this);  // [AutoSave.md#after_change]
-		update();
-	}
+    SetGridCursor(event.GetRow(), event.GetCol());
+    SelectRow(event.GetRow());
 }
 
-void GridCtrl::on_cell_value_changed(wxGridEvent& ev)
+void GridCtrl::on_double_click(wxGridEvent& event)  // [GridCtrl.md#double-click]
 {
-	int row = ev.GetRow(),
-		col = ev.GetCol();
-	auto value = GetCellValue(row, col);
-	auto name = GetRowLabelValue(row);
-	auto& cfg = Config::instance();
-	auto found = Config::instance().find_by_name(name.ToStdWstring());
-	if (found != std::nullopt) {
-		if ((col == 1 || col == 2) && value.IsEmpty()) {  // [GridCtrl.md#empty-source-or-target-rejected]
-			wxMessageBox(translation::translate("source_target_required"), translation::translate("error"), wxOK | wxICON_WARNING, this);
-			SetCellValue(row, col, col == 1 ? found->source() : found->target());
-			ev.Skip();
-			return;
-		}
-		switch (col) {
-		case 0: found->enabled(value==L"1"); break;
-		case 1:	found->source(value.ToStdWstring()); break;
-		case 2:	found->target(value.ToStdWstring()); break;
-		}
-		cfg.update_by_name(name.ToStdWstring(), *found);  // [GridCtrl.md#copy-written-back]
-		autosave::after_change(this);
-	}
-	ev.Skip();
+    if (!IsReadOnly(event.GetRow(), event.GetCol())) {
+        event.Skip();
+        return;
+    }
+    select_row(event);
+    wxQueueEvent(wxGetTopLevelParent(this), new wxCommandEvent(wxEVT_MENU, tul(id::EditSync)));
+}
+
+void GridCtrl::on_right_click(wxGridEvent& event)  // [GridCtrl.md#right-click]
+{
+    select_row(event);
+    event.Skip();
+}
+
+void GridCtrl::on_cell_value_changed(wxGridEvent& event)
+{
+    const int row = event.GetRow(), column = event.GetCol();
+    const wxString value = GetCellValue(row, column);
+    auto found = Config::instance().find_by_name(name_of(row));
+    event.Skip();
+    if (!found)
+        return;
+    if ((column == SOURCE || column == TARGET) && value.IsEmpty()) {  // [GridCtrl.md#empty-source-or-target-rejected]
+        wxMessageBox(translation::translate("source_target_required"), translation::translate("error"), wxOK | wxICON_WARNING, this);
+        show_path(row, column, column == SOURCE ? found->source() : found->target());
+        return;
+    }
+    switch (column) {
+    case ACTIVE: found->enabled(value == L"1"); break;
+    case SOURCE: found->source(value.ToStdWstring()); break;
+    case TARGET: found->target(value.ToStdWstring()); break;
+    default: return;
+    }
+    Config::instance().update_by_name(found->name(), *found);  // [GridCtrl.md#copy-written-back]
+    autosave::after_change(this);
 }
 
 void GridCtrl::adjust_column_widths(int window_width)
 {
-	int available_width = window_width - GetRowLabelSize() - 20;
-	if (available_width < 100) return;
-	
-	const int aktiv_width = 50;
-	int remaining_width = available_width - aktiv_width;
-	int col_width = remaining_width / PATH_COLUMNS;
-	
-	SetColSize(0, aktiv_width);
-	SetColSize(1, col_width);
-	SetColSize(2, col_width);
-	SetColSize(STATUS_COLUMN, col_width);
+    const int shared = window_width - GetColSize(NAME) - FromDIP(ACTIVE_WIDTH) - WINDOW_MARGIN;
+    if (shared < MIN_SHARED_WIDTH)
+        return;
+    for (const int column : {SOURCE, TARGET, STATUS})
+        SetColSize(column, shared / SHARED_COLUMNS);
 }

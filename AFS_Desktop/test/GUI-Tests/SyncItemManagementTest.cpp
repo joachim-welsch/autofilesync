@@ -105,7 +105,7 @@ TEST_F(GuiTest, SynchronisationBearbeitenUeberDoppelklickInListe)  // [SyncItemM
     EXPECT_EQ(source_of(ITEM_NAME), edited.source.ToStdWstring()) << "Der Doppelklick öffnete keinen Dialog oder die Änderung kam nicht an.";
 }
 
-TEST_F(GuiTest, SynchronisationBearbeitenUeberZeilenkopfInTabelle)  // [SyncItemManagementTest.md#edit-routes]
+TEST_F(GuiTest, SynchronisationBearbeitenUeberDoppelklickInTabelle)  // [SyncItemManagementTest.md#edit-routes]
 {
     const SyncItemInput input = sandbox_sync();
     ASSERT_TRUE(add_sync_item(main_window(), input));
@@ -113,15 +113,17 @@ TEST_F(GuiTest, SynchronisationBearbeitenUeberZeilenkopfInTabelle)  // [SyncItem
     GridCtrl* grid = grid_view(main_window());
     ASSERT_NE(grid, nullptr) << "Die Tabellenansicht wurde nicht angezeigt.";
     ASSERT_EQ(grid->GetNumberRows(), 1);
-    ASSERT_EQ(grid->GetRowLabelValue(0), ITEM_NAME);
+    ASSERT_EQ(grid->name_of(0), ITEM_NAME);
 
     const SyncItemInput edited = with_new_source(input);
     ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), fill_sync_item_dialog(edited));
-    ASSERT_TRUE(click_on_row_label(*grid, 0)) << "Der Zeilenkopf ließ sich nicht anklicken.";
+    ASSERT_TRUE(click_on(*grid, 0, grid_column::NAME, true)) << "Der Name ließ sich nicht doppelt anklicken.";
     pump();
 
-    EXPECT_EQ(source_of(ITEM_NAME), edited.source.ToStdWstring()) << "Der Klick auf den Zeilenkopf öffnete keinen Dialog oder die Änderung kam nicht an.";
-    EXPECT_EQ(grid->GetCellValue(0, 1), edited.source) << "Die Tabelle zeigt die neue Quelle nicht.";
+    EXPECT_EQ(source_of(ITEM_NAME), edited.source.ToStdWstring()) << "Der Doppelklick auf den Namen öffnete keinen Dialog oder die Änderung kam nicht an.";
+    grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    EXPECT_EQ(grid->GetCellValue(0, grid_column::SOURCE), edited.source) << "Die Tabelle zeigt die neue Quelle nicht.";
 }
 
 TEST_F(GuiTest, SynchronisationLoeschenFragtNachUndEntfernt)  // [SyncItemManagementTest.md#delete]

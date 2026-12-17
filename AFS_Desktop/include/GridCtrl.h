@@ -23,19 +23,37 @@
 #endif
 #include "wx/grid.h"
 
+#include <string>
+
+namespace AFS_Core { class SyncItem; }
+
+namespace grid_column {  // [GridCtrl.md#columns]
+constexpr int NAME = 0;
+constexpr int ACTIVE = 1;
+constexpr int SOURCE = 2;
+constexpr int TARGET = 3;
+constexpr int STATUS = 4;
+constexpr int COUNT = 5;
+}
+
 class GridCtrl: public wxGrid {
 public:
     GridCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, const wxSize& size);
 
     void add_data_items();
     std::wstring get_selected() const;
+    std::wstring name_of(int row) const;
+    void select(const std::wstring& name);  // [GridCtrl.md#selection-restored]
     void update();
     void refresh_status();  // [GridCtrl.md#status-column]
     void adjust_column_widths(int window_width);
 private:
+    void add_row(int row, const AFS_Core::SyncItem& item);
+    void show_path(int row, int column, const std::wstring& path);  // [GridCtrl.md#device-path]
     void show_status(int row);
+    void select_row(const wxGridEvent& event);
     void on_cell_value_changed(wxGridEvent&);
-    void on_modify_entry(wxGridEvent&);
+    void on_double_click(wxGridEvent&);  // [GridCtrl.md#double-click]
+    void on_right_click(wxGridEvent&);  // [GridCtrl.md#right-click]
     wxDECLARE_EVENT_TABLE();
 };
-

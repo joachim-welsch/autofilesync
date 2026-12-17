@@ -45,7 +45,6 @@ namespace {
 
 const wxString FIRST = "guitest-erste";
 const wxString SECOND = "guitest-zweite";
-constexpr int STATUS_COLUMN_OF_GRID = 3;
 constexpr int MISSING_CHECK_MILLISECONDS = 3500;  // [ViewsTest.md#tree-missing]
 
 SyncItemInput sandbox_sync(const wxString& name, SyncItemType type = SyncItemType::File)
@@ -66,12 +65,12 @@ bool edit_and_delete_enabled_for(wxWindow& invoking_window)  // [ViewsTest.md#ed
     return menu.IsEnabled(tul(id::EditSync)) && menu.IsEnabled(tul(id::DeleteSync));
 }
 
-std::vector<wxString> row_labels(const GridCtrl& grid)
+std::vector<wxString> names_in(const GridCtrl& grid)
 {
-    std::vector<wxString> labels;
+    std::vector<wxString> names;
     for (int row = 0; row < grid.GetNumberRows(); ++row)
-        labels.push_back(grid.GetRowLabelValue(row));
-    return labels;
+        names.push_back(grid.name_of(row));
+    return names;
 }
 
 }
@@ -90,8 +89,8 @@ TEST_F(GuiTest, AnsichtWechselZeigtGleicheSynchronisationen)  // [ViewsTest.md#A
     show_view(main_window(), id::View_Grid);
     ASSERT_NE(grid_view(main_window()), nullptr) << "Die Tabellenansicht erschien nicht.";
     EXPECT_EQ(source_tree(main_window()), nullptr) << "Der Baum blieb neben der Tabelle bestehen.";
-    EXPECT_EQ(row_labels(*grid_view(main_window())), (std::vector<wxString>{FIRST, SECOND}));
-    EXPECT_EQ(grid_view(main_window())->GetCellValue(0, 1), GuiTestSandbox::source_dir().string());
+    EXPECT_EQ(names_in(*grid_view(main_window())), (std::vector<wxString>{FIRST, SECOND}));
+    EXPECT_EQ(grid_view(main_window())->GetCellValue(0, grid_column::SOURCE), GuiTestSandbox::source_dir().string());
 
     show_view(main_window(), id::View_List);
     ASSERT_NE(sync_item_list(), nullptr) << "Die Listenansicht erschien nicht.";
@@ -117,8 +116,8 @@ TEST_F(GuiTest, ListeUndTabelleZeigenDenStatusJederSynchronisation)  // [ViewsTe
         << "Die Liste zeigt nach dem Lauf: " << sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN);
     show_view(main_window(), id::View_Grid);
     ASSERT_NE(grid_view(main_window()), nullptr);
-    EXPECT_EQ(grid_view(main_window())->GetCellValue(0, STATUS_COLUMN_OF_GRID), synchronised);
-    EXPECT_TRUE(grid_view(main_window())->IsReadOnly(0, STATUS_COLUMN_OF_GRID)) << "Der Status lässt sich in der Tabelle überschreiben.";
+    EXPECT_EQ(grid_view(main_window())->GetCellValue(0, grid_column::STATUS), synchronised);
+    EXPECT_TRUE(grid_view(main_window())->IsReadOnly(0, grid_column::STATUS)) << "Der Status lässt sich in der Tabelle überschreiben.";
 }
 
 TEST_F(GuiTest, BaumZeigtNameUndStatusJederSynchronisation)  // [ViewsTest.md#tree-status]
@@ -268,7 +267,7 @@ TEST_F(GuiTest, KontextmenueInTabelleAktivWennZeileAusgewaehlt)  // [ViewsTest.m
     ASSERT_NE(grid, nullptr);
     wxWindow* grid_window = grid->GetParent();
 
-    grid->SetGridCursor(0, 1);
+    grid->SetGridCursor(0, grid_column::SOURCE);
     pump();
     EXPECT_TRUE(edit_and_delete_enabled_for(*grid_window)) << "Das Kontextmenü bleibt mit Cursor auf einer Zeile gesperrt.";
 }
@@ -279,9 +278,9 @@ TEST_F(GuiTest, AktivPerKlickInTabelleAendertKonfiguration)  // [ViewsTest.md#gr
     show_view(main_window(), id::View_Grid);
     GridCtrl* grid = grid_view(main_window());
     ASSERT_NE(grid, nullptr);
-    ASSERT_EQ(grid->GetCellValue(0, 0), "1") << "Eine neue Synchronisation ist in der Tabelle nicht aktiv.";
+    ASSERT_EQ(grid->GetCellValue(0, grid_column::ACTIVE), "1") << "Eine neue Synchronisation ist in der Tabelle nicht aktiv.";
 
-    ASSERT_TRUE(change_grid_cell(*grid, 0, 0, ""));
+    ASSERT_TRUE(change_grid_cell(*grid, 0, grid_column::ACTIVE, ""));
 
     const auto item = Config::instance().find_by_name(FIRST.ToStdWstring());
     ASSERT_TRUE(item.has_value());
@@ -296,14 +295,68 @@ TEST_F(GuiTest, LeereQuelleInTabelleWirdAbgelehntUndZurueckgesetzt)  // [ViewsTe
     ASSERT_NE(grid, nullptr);
     ModalDialogWatcher::instance().answer(translation::translate("error"), wxID_OK);
 
-    ASSERT_TRUE(change_grid_cell(*grid, 0, 1, ""));
+    ASSERT_TRUE(change_grid_cell(*grid, 0, grid_column::SOURCE, ""));
 
     ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Die leere Quelle wurde ohne Meldung angenommen.";
     EXPECT_EQ(ModalDialogWatcher::instance().answered_messages().front(), translation::translate("source_target_required"));
-    EXPECT_EQ(grid->GetCellValue(0, 1), GuiTestSandbox::source_dir().string()) << "Die Tabelle zeigt die leere Quelle weiter an.";
+    EXPECT_EQ(grid->GetCellValue(0, grid_column::SOURCE), GuiTestSandbox::source_dir().string()) << "Die Tabelle zeigt die leere Quelle weiter an.";
     const auto item = Config::instance().find_by_name(FIRST.ToStdWstring());
     ASSERT_TRUE(item.has_value());
     EXPECT_EQ(item->source(), GuiTestSandbox::source_dir().wstring()) << "Die leere Quelle kam in die Konfiguration.";
+}
+
+TEST_F(GuiTest, EinfacherKlickAufNameInTabelleWaehltNurAus)  // [ViewsTest.md#grid-clicks]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(SECOND, SyncItemType::Dir)));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    const int dialogs_before = ModalDialogWatcher::instance().dialogs_entered();
+
+    ASSERT_TRUE(click_on(*grid, 1, grid_column::NAME));
+    pump();
+
+    EXPECT_EQ(ModalDialogWatcher::instance().dialogs_entered(), dialogs_before) << "Ein einfacher Klick auf den Namen öffnete einen Dialog.";
+    EXPECT_EQ(grid->get_selected(), SECOND.ToStdWstring()) << "Der Klick wählte die Zeile nicht aus.";
+    EXPECT_TRUE(grid->IsInSelection(1, grid_column::TARGET)) << "Der Klick markierte nicht die ganze Zeile.";
+}
+
+TEST_F(GuiTest, RechtsklickInTabelleWaehltDieZeileUnterDemZeiger)  // [ViewsTest.md#grid-clicks]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(SECOND, SyncItemType::Dir)));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    grid->SetGridCursor(0, grid_column::SOURCE);
+
+    wxGridEvent right_click(grid->GetId(), wxEVT_GRID_CELL_RIGHT_CLICK, grid, 1, grid_column::STATUS);
+    grid->GetEventHandler()->ProcessEvent(right_click);
+    pump();
+
+    EXPECT_EQ(grid->get_selected(), SECOND.ToStdWstring()) << "Das Kontextmenü gälte der Zeile mit dem Cursor statt der angeklickten.";
+    EXPECT_TRUE(edit_and_delete_enabled_for(*grid->GetParent()));
+}
+
+TEST_F(GuiTest, GeraetePfadInTabelleIstNichtInDerZelleAenderbar)  // [ViewsTest.md#grid-device-path]
+{
+    const std::string phone_id(32, 'a');
+    const std::wstring on_phone = util::string_to_wstring(phone_id) + L":/DCIM";
+    Config::instance().add(Device{phone_id, "Mein Handy", std::string(64, 'b'), "ssh-ed25519 AAAA"});
+    Config::instance().add(SyncItem(FIRST.ToStdWstring(), SyncItemType::Tree, on_phone, GuiTestSandbox::target_dir().wstring(), L"*"));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    ASSERT_EQ(grid->GetNumberRows(), 1);
+
+    EXPECT_TRUE(grid->GetCellValue(0, grid_column::SOURCE).Contains("Mein Handy")) << "Die Tabelle zeigt die Kennung statt des Namens: " << grid->GetCellValue(0, grid_column::SOURCE);
+    EXPECT_TRUE(grid->IsReadOnly(0, grid_column::SOURCE)) << "Der angezeigte Name des Handys ließe sich als Pfad speichern.";
+    EXPECT_FALSE(grid->IsReadOnly(0, grid_column::TARGET)) << "Ein gewöhnlicher Ordner ist in der Zelle nicht mehr änderbar.";
+    EXPECT_TRUE(grid->IsReadOnly(0, grid_column::NAME));
+    const auto item = Config::instance().find_by_name(FIRST.ToStdWstring());
+    ASSERT_TRUE(item.has_value());
+    EXPECT_EQ(item->source(), on_phone);
 }
 
 TEST_F(GuiTest, BaumZeigtDateiUndOrdnerSymbole)  // [ViewsTest.md#BaumZeigtDateiUndOrdnerSymbole]

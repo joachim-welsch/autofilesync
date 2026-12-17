@@ -34,6 +34,7 @@ public:
     GridWindow(wxWindow* parent);
     GridWindow() {}
     std::wstring get_selected() const;
+    void select(const std::wstring& name);
     void update();
     void refresh_status();
 

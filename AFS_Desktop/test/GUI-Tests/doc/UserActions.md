@@ -297,11 +297,10 @@ swallow the Return as "OK".
 Clicks the row's on-screen rectangle, so the list's own selection handling and - with a
 double click - ListCtrl::on_double_click run the way they do for a user.
 
-## click_on_row_label
+## click_on-grid-cell
 
-The row labels live in their own child window of the grid, positioned in scrolled
-coordinates; the cell rectangle gives the row's height and unscrolled top, which is scrolled
-here. A click on the label is what opens the edit dialog in the grid view.
+The cells live in their own child window of the grid, positioned in scrolled coordinates; the
+cell rectangle is unscrolled and is scrolled here.
 
 ## change_grid_cell
 

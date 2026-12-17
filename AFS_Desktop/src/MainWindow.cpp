@@ -732,6 +732,8 @@ void MainWindow::on_edit_sync(wxCommandEvent&)
         update();
         if (splitter_window_ != nullptr)
             splitter_window_->select(found->name());  // a renamed item is not found again by update()
+        else if (grid_window_ != nullptr)
+            grid_window_->select(found->name());
     }
 }
 

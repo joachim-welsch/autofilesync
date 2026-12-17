@@ -48,6 +48,11 @@ wstring GridWindow::get_selected() const
 	return grid_ctrl_->get_selected();
 }
 
+void GridWindow::select(const wstring& name)
+{
+	grid_ctrl_->select(name);
+}
+
 void GridWindow::update()
 {
 	grid_ctrl_->update();
@@ -62,13 +67,9 @@ void GridWindow::refresh_status()
 void GridWindow::show_context_menu(const wxPoint& pos)
 {
 	wxMenu menu;
-	if (wxGetKeyState(WXK_SHIFT)) {
-	}
-	else {
-		menu.Append(tul(id::EditSync), Utilities::translation::translate("context_edit"));
-		menu.Append(tul(id::DeleteSync), Utilities::translation::translate("context_delete"));
-		PopupMenu(&menu, pos);
-	}
+	menu.Append(tul(id::EditSync), Utilities::translation::translate("context_edit"));
+	menu.Append(tul(id::DeleteSync), Utilities::translation::translate("context_delete"));
+	PopupMenu(&menu, pos);
 }
 
 void GridWindow::on_context_menu(wxContextMenuEvent& event)

@@ -474,16 +474,15 @@ bool click_on(wxListCtrl& list, long item, bool double_click)  // [UserActions.m
     return click_at(list, list.ClientToScreen(rect.GetPosition() + wxPoint(rect.width / 2, rect.height / 2)), double_click);
 }
 
-bool click_on_row_label(wxGrid& grid, int row)  // [UserActions.md#click_on_row_label]
+bool click_on(wxGrid& grid, int row, int column, bool double_click)  // [UserActions.md#click_on-grid-cell]
 {
-    if (!grid.IsShownOnScreen() || row < 0 || row >= grid.GetNumberRows())
+    if (!grid.IsShownOnScreen() || row < 0 || row >= grid.GetNumberRows() || column < 0 || column >= grid.GetNumberCols())
         return false;
     wait_until_settled(grid);
-    const wxRect cell = grid.CellToRect(row, 0);
+    const wxRect cell = grid.CellToRect(row, column);
     int x = 0, y = 0;
-    grid.CalcScrolledPosition(0, cell.y, &x, &y);
-    wxWindow* labels = grid.GetGridRowLabelWindow();
-    return click_at(grid, labels->ClientToScreen(wxPoint(grid.GetRowLabelSize() / 2, y + cell.height / 2)));
+    grid.CalcScrolledPosition(cell.x, cell.y, &x, &y);
+    return click_at(grid, grid.GetGridWindow()->ClientToScreen(wxPoint(x + cell.width / 2, y + cell.height / 2)), double_click);
 }
 
 bool change_grid_cell(wxGrid& grid, int row, int col, const wxString& value)  // [UserActions.md#change_grid_cell]
