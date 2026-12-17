@@ -109,7 +109,7 @@ TEST_F(GuiTest, LinksclickImBaumZeigtDenPfadAufDerAnderenSeite)  // [TreeViewCro
     EXPECT_EQ(target_tree->GetSelection(), target_item)
         << "Der Klick auf den Quellordner haette den zugehoerigen Zielordner auswaehlen sollen.";
 
-    source_tree->SelectItem(source_tree->GetRootItem(), false);  // and the other way round: clicking the target side reveals the source
+    source_tree->SelectItem(this_computer_node(*source_tree));  // and the other way round: clicking the target side reveals the source
     target_tree->EnsureVisible(target_item);
     pump();
     ASSERT_TRUE(click_on(*target_tree, target_item)) << "Der Zielordner konnte nicht angeklickt werden.";
@@ -167,7 +167,7 @@ TEST_F(GuiTest, GleicheQuelleMitZweiZielenTrifftDasGewaehlteZiel)  // [TreeViewC
     trees.target->SelectItem(second_target);
     pump();
     ASSERT_EQ(trees.source->GetSelection(), trees.source_item(sandbox_dir("quelle")));
-    trees.source->SelectItem(trees.source->GetRootItem());
+    trees.source->SelectItem(this_computer_node(*trees.source));
     trees.target->SelectItem(second_target);
     trees.source->SelectItem(trees.source_item(sandbox_dir("quelle")));
     pump();

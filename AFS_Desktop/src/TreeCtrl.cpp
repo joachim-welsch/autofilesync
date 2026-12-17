@@ -39,6 +39,10 @@ using std::wstring;
 using std::vector;
 using std::nullopt;
 
+namespace {
+constexpr int NO_IMAGE = -1;
+}
+
 TreeCtrl::TreeCtrl(Canvas* parent, const wxWindowID id,
     const wxPoint& pos, const wxSize& size, long style)
     : wxTreeCtrl(parent, id, pos, size, style)
@@ -102,14 +106,19 @@ wxTreeItemId TreeCtrl::root_id() const
     return root_id_;
 }
 
-wxTreeItemId TreeCtrl::add_branch(const wstring& l, Tree& tree, SyncItemType sync_type)
+wxTreeItemId TreeCtrl::add_location(const wxString& label)
+{
+    return AppendItem(root_id_, label, NO_IMAGE, NO_IMAGE, new TreeItemData(label));
+}
+
+wxTreeItemId TreeCtrl::add_branch(wxTreeItemId parent, const wstring& l, Tree& tree, SyncItemType sync_type)
 {
     vector<wstring> strs;
     const bool backslash_path = l.find(L'\\') != wstring::npos;  // [TreeCtrl.md#separator-detected-from-path]
     boost::split(strs, l, boost::is_any_of(backslash_path ? "\\" : "/"));
     strs.erase(std::remove_if(strs.begin(), strs.end(), [](const wstring& s) { return s.empty(); }), strs.end());  // [TreeCtrl.md#empty-segments-removed]
     int image = 0;
-    wxTreeItemId id = root_id_;
+    wxTreeItemId id = parent;
     const wchar_t separator = backslash_path ? L'\\' : L'/';
     wstring path = l.substr(0, l.find_first_not_of(separator));  // [TreeCtrl.md#leading-separator-restored]
     for (const wstring& i: strs) {
@@ -153,7 +162,8 @@ void TreeCtrl::collect_parents(wxTreeItemId node, vector<wxTreeItemId>& found) c
 {
     if (!node.IsOk() || !ItemHasChildren(node))
         return;
-    found.push_back(node);
+    if (node != root_id_)  // the hidden root can be neither expanded nor collapsed
+        found.push_back(node);
     wxTreeItemIdValue cookie;
     for (wxTreeItemId child = GetFirstChild(node, cookie); child.IsOk(); child = GetNextChild(node, cookie))
         collect_parents(child, found);

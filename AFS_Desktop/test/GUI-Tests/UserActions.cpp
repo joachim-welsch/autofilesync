@@ -764,9 +764,15 @@ wxTreeItemId child_named(wxTreeCtrl& tree, wxTreeItemId parent, const wxString& 
 
 }
 
+wxTreeItemId this_computer_node(wxTreeCtrl& tree)
+{
+    wxTreeItemIdValue cookie;
+    return tree.GetFirstChild(tree.GetRootItem(), cookie);
+}
+
 wxTreeItemId find_tree_item_for_path(wxTreeCtrl& tree, const std::filesystem::path& path)
 {
-    wxTreeItemId current = tree.GetRootItem();
+    wxTreeItemId current = this_computer_node(tree);
     for (const auto& segment : path) {
         if (segment == path.root_directory())
             continue;

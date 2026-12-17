@@ -26,6 +26,8 @@
 #include "UserActions.h"
 #include "ViewActions.h"
 #include "Config.h"
+#include "Device.h"
+#include "StrUtil.h"
 #include "GridCtrl.h"
 #include "ListCtrl.h"
 #include "TreeCtrl.h"
@@ -147,6 +149,43 @@ TEST_F(GuiTest, BaumZeigtNameUndStatusJederSynchronisation)  // [ViewsTest.md#tr
 
     ASSERT_TRUE(sync_once(main_window())) << "Die Synchronisation ist nicht zu Ende gelaufen.";
     EXPECT_TRUE(wait_until([&] { return source_label().EndsWith(synchronised); })) << "Der Baum zeigt nach dem Lauf: " << source_label();
+}
+
+TEST_F(GuiTest, BaumGruppiertNachOrt)  // [ViewsTest.md#tree-locations]
+{
+    const std::string phone_id(32, 'a');
+    Config::instance().add(Device{phone_id, "Mein Handy", std::string(64, 'b'), "ssh-ed25519 AAAA"});
+    SshAccount server;
+    server.set_name("lager");
+    Config::instance().add(server);
+    Config::instance().add(SyncItem(FIRST.ToStdWstring(), SyncItemType::Tree, GuiTestSandbox::source_dir().wstring(), L"lager:/sicherung/fotos", L"*"));
+    Config::instance().add(SyncItem(SECOND.ToStdWstring(), SyncItemType::Tree, GuiTestSandbox::source_dir().wstring(), util::string_to_wstring(phone_id) + L":/", L"*"));
+    show_view(main_window(), id::View_Tree);
+    wxTreeCtrl* target = target_tree(main_window());
+    ASSERT_NE(target, nullptr);
+
+    std::vector<wxTreeItemId> places;
+    wxTreeItemIdValue cookie;
+    for (wxTreeItemId place = target->GetFirstChild(target->GetRootItem(), cookie); place.IsOk(); place = target->GetNextChild(target->GetRootItem(), cookie))
+        places.push_back(place);
+    ASSERT_EQ(places.size(), 3u) << "Erwartet sind dieser Computer, der Server und das Handy.";
+    EXPECT_TRUE(target->GetItemText(places[0]).EndsWith(translation::translate("tree_root"))) << "Dieser Computer steht nicht an erster Stelle: " << target->GetItemText(places[0]);
+    EXPECT_TRUE(target->GetItemText(places[1]).EndsWith("lager")) << "Der Server heißt: " << target->GetItemText(places[1]);
+    EXPECT_TRUE(target->GetItemText(places[2]).Contains("Mein Handy")) << "Das Handy heißt: " << target->GetItemText(places[2]);
+    EXPECT_FALSE(target->GetItemText(places[2]).Contains(phone_id)) << "Das Handy zeigt seine Kennung.";
+    EXPECT_TRUE(target->GetItemText(places[2]).EndsWith(SECOND)) << "Die Synchronisation mit dem ganzen Handy steht nicht an dessen Knoten.";
+
+    wxTreeItemId folder = target->GetFirstChild(places[1], cookie);
+    ASSERT_TRUE(folder.IsOk()) << "Unter dem Server hängt kein Ordner.";
+    EXPECT_EQ(target->GetItemText(folder), "sicherung") << "Der erste Ordner des Servers ist nicht der des Pfads.";
+    EXPECT_TRUE(target->GetItemText(target->GetFirstChild(folder, cookie)).EndsWith(FIRST)) << "Die Synchronisation hängt nicht unter ihrem Ordner auf dem Server.";
+
+    wxTreeCtrl* source = source_tree(main_window());
+    ASSERT_NE(source, nullptr);
+    source->SelectItem(find_tree_item_for_path(*source, GuiTestSandbox::source_dir()));
+    target->SelectItem(places[2]);
+    pump();
+    EXPECT_EQ(source->GetSelection(), find_tree_item_for_path(*source, GuiTestSandbox::source_dir())) << "Die Auswahl des Handys hat die gemeinsame Quelle abgewählt.";
 }
 
 TEST_F(GuiTest, KontextmenueInListeAktivWennZeileAusgewaehlt)  // [ViewsTest.md#context-menus]

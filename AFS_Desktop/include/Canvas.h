@@ -65,6 +65,9 @@ private:
     using Expansion = std::map<std::wstring, bool>;
     std::vector<std::pair<std::wstring, wxTreeItemId>> nodes_;  // [Canvas.md#nodes_]
     bool following_ = false;  // [Canvas.md#following_]
+    wxTreeItemId local_;  // [Canvas.md#locations]
+    wxTreeItemId location_of(const AFS_Core::SyncItem& item);  // [Canvas.md#locations]
+    bool is_location(wxTreeItemId node) const;
     std::vector<std::wstring> names_of(wxTreeItemId node) const;
     wxString description(wxTreeItemId node, bool with_status, std::optional<wxColour>* colour = nullptr) const;
     void show_status(wxTreeItemId node);

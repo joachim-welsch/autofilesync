@@ -7,6 +7,16 @@ Module comment for Canvas.h / Canvas.cpp.
 Selects and scrolls to path's node if this side's tree has one for it. Returns false (and leaves
 the selection untouched) if it doesn't.
 
+## locations
+
+The first level of the tree says where the paths lie: this computer first, then one node for
+every server, cloud drive, phone and paired computer a SyncItem of this side uses, each with a
+symbol. A phone or computer shows the name the user gave it; its path only carries a 32-digit
+id. The node of a remote place is registered in Tree under the path's prefix ("name:"), so
+TreeCtrl::add_branch() finds it as the first segment and hangs the folders below it; local
+paths are started at local_. This computer is always there, so an empty configuration still
+shows where a dropped folder or a new synchronisation goes.
+
 ## nodes_
 
 The node of every SyncItem on this side, by the item's name and in the order of the
@@ -87,7 +97,7 @@ can stand for several items (nodes_); only the pair is unambiguous.
 
 The entries depend on what is selected, so that none of them is ever aimed at nothing: a
 SyncItem's node offers what can be done with the item, a plain folder a new synchronisation
-starting there, and the root or an empty tree a new synchronisation. Separate from
+starting there, and a place or an empty tree a new synchronisation. Separate from
 show_context_menu() because the native popup cannot be driven by a test.
 
 ## remote

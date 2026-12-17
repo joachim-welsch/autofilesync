@@ -203,10 +203,14 @@ step instead of leaving the preset value standing.
 For a field that already holds a value: selects it first, the way a user overwrites an entry
 instead of appending to it.
 
+## this_computer_node
+
+The first node below the hidden root: the place all local paths hang under (Canvas.md#locations).
+
 ## find_tree_item_for_path
 
-Walks the tree the same way TreeCtrl::add_branch() built it: one child node per path segment, the
-filesystem root itself excluded. Invalid if any segment has no matching node. The segment is read
+Walks the tree the same way TreeCtrl::add_branch() built it, from this computer's node: one child
+node per path segment, the filesystem root itself excluded. Invalid if any segment has no matching node. The segment is read
 from the node's TreeItemData: the label of a SyncItem's node also carries name and status.
 
 ## select_entry

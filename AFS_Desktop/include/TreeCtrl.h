@@ -64,7 +64,8 @@ public:
     virtual ~TreeCtrl() = default;
     void update();
     wxTreeItemId root_id() const;
-    wxTreeItemId add_branch(const std::wstring& l, Tree& tree, SyncItemType);
+    wxTreeItemId add_location(const wxString& label);  // [TreeCtrl.md#add_location]
+    wxTreeItemId add_branch(wxTreeItemId parent, const std::wstring& l, Tree& tree, SyncItemType);
     wxString folder(wxTreeItemId node) const;  // [TreeCtrl.md#folder]
     std::vector<wxTreeItemId> parents() const;  // [TreeCtrl.md#parents]
 private:

@@ -52,6 +52,7 @@ bool show_page_of(wxWindow* control);  // [UserActions.md#show_page_of]
 bool click_when_enabled(wxWindow* control, int timeout_milliseconds = 5000);
 void activate_menu_item(wxFrame& frame, int menu_item_id);
 bool activate_toolbar_tool(wxFrame& frame, int tool_id);  // [UserActions.md#activate_toolbar_tool]
+wxTreeItemId this_computer_node(wxTreeCtrl& tree);  // [UserActions.md#this_computer_node]
 wxTreeItemId find_tree_item_for_path(wxTreeCtrl& tree, const std::filesystem::path& path);  // [UserActions.md#find_tree_item_for_path]
 void set_typing_delay(int milliseconds);  // [UserActions.md#set_typing_delay]
 using ClickObserver = std::function<void(const wxPoint& screen_point, bool double_click)>;

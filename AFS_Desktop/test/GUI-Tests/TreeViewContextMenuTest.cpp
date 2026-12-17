@@ -145,7 +145,7 @@ TEST_F(GuiTest, KontextmenueInBaumansichtAktivWennSyncItemAusgewaehlt)
     wxTreeCtrl* tree = dynamic_cast<wxTreeCtrl*>(find(*source_canvas, ID_SRC_TREE_CTRL));
     ASSERT_NE(tree, nullptr) << "Der Baum des Quell-Panels wurde nicht gefunden.";
 
-    tree->SelectItem(tree->GetRootItem());  // nothing belonging to the SyncItem selected yet: still grayed out
+    tree->SelectItem(this_computer_node(*tree));  // nothing belonging to the SyncItem selected yet: still grayed out
     pump();
     EXPECT_FALSE(edit_and_delete_enabled_for(*source_canvas))
         << "Das Kontextmenue sollte ohne Auswahl eines SyncItem deaktiviert sein.";
@@ -228,11 +228,11 @@ TEST_F(GuiTest, KontextmenueImBaumRichtetSichNachDemKnoten)  // [TreeViewContext
     EXPECT_TRUE(on_folder.offers(id::NewSyncHere) && on_folder.offers(id::OpenFolder)) << "Ein bloßer Ordner bietet keine neue Synchronisation an.";
     EXPECT_FALSE(on_folder.offers(id::EditSync) || on_folder.offers(id::DeleteSync)) << "Ein bloßer Ordner bietet Bearbeiten oder Löschen an.";
 
-    source.tree->SelectItem(source.tree->GetRootItem());
+    source.tree->SelectItem(this_computer_node(*source.tree));
     pump();
-    const ContextMenu on_root(*source.tree);
-    EXPECT_TRUE(on_root.offers(id::File_new_Synchronization));
-    EXPECT_EQ(on_root.menu.GetMenuItemCount(), 1u) << "Die Wurzel bietet mehr an als eine neue Synchronisation.";
+    const ContextMenu on_place(*source.tree);
+    EXPECT_TRUE(on_place.offers(id::File_new_Synchronization));
+    EXPECT_EQ(on_place.menu.GetMenuItemCount(), 1u) << "Der Ort bietet mehr an als eine neue Synchronisation.";
 }
 
 TEST_F(GuiTest, AktivImKontextmenueSchaltetDieSynchronisationAbUndAn)  // [TreeViewContextMenuTest.md#toggle]

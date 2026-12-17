@@ -34,6 +34,13 @@ synchronisation, and follows a pass through the same timer tick. The folder must
 since it is what the tree is sorted by in the reader's eye. The hint of a node is asked for with
 the event the control sends on hovering; the pointer itself cannot be parked reliably.
 
+## tree-locations
+
+A server and a phone are put straight into the configuration; pairing a phone needs the phone.
+The target tree then has three places in a fixed order, the phone under its name instead of its
+id, and the folders of a remote path below their place. The item that takes the whole phone has
+no folder of its own: its node is the phone's.
+
 ## grid-editing
 
 The grid writes straight into the configuration when a cell edit ends, so the configuration is

@@ -23,6 +23,7 @@
 #include "Config.h"
 #include "Translation.h"
 #include "ItemStatusView.h"
+#include "StrUtil.h"
 #include <wx/treectrl.h>
 #include <wx/wupdlock.h>
 #include <algorithm>
@@ -40,6 +41,11 @@ using Utilities::translation::translate;
 
 namespace {
 const wxString LABEL_SEPARATOR = L"  \u2013  ";
+const wxString LOCAL_SYMBOL = L"\U0001F4BB ";
+const wxString COMPUTER_SYMBOL = L"\U0001F5A5 ";
+const wxString PHONE_SYMBOL = L"\U0001F4F1 ";
+const wxString CLOUD_SYMBOL = L"\u2601 ";
+const wxString SERVER_SYMBOL = L"\U0001F310 ";
 
 class DropTarget: public wxFileDropTarget {  // [Canvas.md#DropTarget]
     Canvas& canvas_;
@@ -53,6 +59,15 @@ public:
         return true;
     }
 };
+
+wxString location_label(const SshAccount& account)  // [Canvas.md#locations]
+{
+    const wxString name = wxString::FromUTF8(account.name());
+    if (const auto device = Config::instance().find_device(account.name()))
+        return (device->computer() ? COMPUTER_SYMBOL : PHONE_SYMBOL) + wxString::FromUTF8(device->name);
+    const bool cloud = account.webdav() || account.one_drive() || account.google_drive() || account.dropbox() || account.s3();
+    return (cloud ? CLOUD_SYMBOL : SERVER_SYMBOL) + name;
+}
 
 bool remote(const wstring& path)  // [Canvas.md#remote]
 {
@@ -78,7 +93,7 @@ Canvas::Canvas(wxWindow* parent, const wxString& heading)
 	heading_ = new wxStaticText(this, wxID_ANY, heading, wxDefaultPosition, wxDefaultSize,
 		wxALIGN_CENTRE_HORIZONTAL | wxST_NO_AUTORESIZE);
 	heading_->SetFont(heading_->GetFont().Bold());
-	long style = wxTR_DEFAULT_STYLE | wxTR_HAS_VARIABLE_ROW_HEIGHT | wxBORDER_THEME;  // [Canvas.md#no-inline-rename]
+	long style = wxTR_DEFAULT_STYLE | wxTR_HIDE_ROOT | wxTR_LINES_AT_ROOT | wxTR_HAS_VARIABLE_ROW_HEIGHT | wxBORDER_THEME;  // [Canvas.md#no-inline-rename]
     tree_ctrl_ = new TreeCtrl(this, ID_SRC_TREE_CTRL, wxDefaultPosition, wxDefaultSize, style);
     tree_ctrl_->SetDropTarget(new DropTarget(*this));
     tree_ctrl_->Bind(wxEVT_TREE_ITEM_GETTOOLTIP, &Canvas::on_item_tooltip, this);  // [Canvas.md#on_item_tooltip]
@@ -130,7 +145,7 @@ void Canvas::fill_context_menu(wxMenu& menu) const
         menu.AppendSeparator();
         menu.Append(tul(id::DeleteSync), translate("context_delete"));
     }
-    else if (!selected_path().empty()) {
+    else if (!selected_path().empty() && !is_location(tree_ctrl_->GetSelection())) {
         menu.Append(tul(id::NewSyncHere), translate("context_new_sync_here"));
         append_open_folder(menu);
     }
@@ -210,9 +225,25 @@ bool Canvas::select_path(const wstring& path)
     return true;
 }
 
+wxTreeItemId Canvas::location_of(const SyncItem& item)
+{
+    const auto* const remote_side = dynamic_cast<const SshPath*>(source() ? item.source_path() : item.target_path());
+    if (remote_side == nullptr)
+        return local_;
+    const wstring prefix = util::string_to_wstring(remote_side->account().name()) + L":";
+    if (!tree_.id(prefix))
+        tree_.add_node(tree_ctrl_->root_id(), tree_ctrl_->add_location(location_label(remote_side->account())), prefix);
+    return tree_ctrl_->root_id();
+}
+
+bool Canvas::is_location(wxTreeItemId node) const
+{
+    return node.IsOk() && tree_ctrl_->GetItemParent(node) == tree_ctrl_->root_id();
+}
+
 void Canvas::add_node(const SyncItem& item)
 {
-    nodes_.emplace_back(item.name(), tree_ctrl_->add_branch(source() ? item.source() : item.target(), tree_, item.sync_item_type()));
+    nodes_.emplace_back(item.name(), tree_ctrl_->add_branch(location_of(item), source() ? item.source() : item.target(), tree_, item.sync_item_type()));
     tree_ctrl_->SetItemBold(nodes_.back().second);
 }
 
@@ -356,6 +387,7 @@ void Canvas::update()
     nodes_.clear();
     tree_.clear();
     tree_ctrl_->update();
+    local_ = tree_ctrl_->add_location(LOCAL_SYMBOL + translate("tree_root"));
     add_data_items();
     refresh_status();
     tree_ctrl_->ExpandAll();

@@ -2,10 +2,11 @@
 
 Module comment for TreeCtrl.h / TreeCtrl.cpp.
 
-## root-label
+## add_location
 
-The root is only a heading for the tree ("Dieser Computer", translated); the paths come
-from Tree's maps, not from labels, so the text is free to follow the language.
+A node of the first level, one per place the paths lie in (Canvas.md#locations). The root above
+them is hidden; it only exists because the control needs one. No folder image: a place is not a
+folder, and its label starts with a symbol of its own.
 
 ## separator-detected-from-path
 
@@ -27,7 +28,7 @@ were the problem.
 
 ## parents
 
-Every item that has children, the root first. Only these can be expanded or collapsed.
+Every item that has children, without the hidden root. Only these can be expanded or collapsed.
 
 ## folder
 
