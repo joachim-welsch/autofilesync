@@ -3596,3 +3596,19 @@ msgstr "с"
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "tab_mode"
 msgstr "Режим"
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_active"
+msgstr "&Активна"
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_open_folder"
+msgstr "&Відкрити папку"
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_new_sync_here"
+msgstr "&Нова синхронізація для цієї папки…"
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "folder_not_found"
+msgstr "Папку %1 не знайдено."

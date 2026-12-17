@@ -26,6 +26,8 @@
 #include <wx/treectrl.h>
 #include <wx/wupdlock.h>
 #include <algorithm>
+#include <filesystem>
+#include <wx/utils.h>
 
 using namespace AFS_Core;
 
@@ -33,9 +35,15 @@ using utilwx::tul;
 using std::wstring;
 using std::vector;
 using std::nullopt;
+using Utilities::translation::translate;
 
 namespace {
 const wxString LABEL_SEPARATOR = L"  \u2013  ";
+
+bool remote(const wstring& path)  // [Canvas.md#remote]
+{
+    return SyncItem(L"", SyncItemType::Tree, path, L"", L"*").ssh_source();
+}
 }
 
 wxBEGIN_EVENT_TABLE(Canvas, wxScrolledWindow)
@@ -43,6 +51,8 @@ wxBEGIN_EVENT_TABLE(Canvas, wxScrolledWindow)
     EVT_TREE_SEL_CHANGED(ID_SRC_TREE_CTRL, Canvas::on_selection_changed)
     EVT_TREE_ITEM_ACTIVATED(ID_SRC_TREE_CTRL, Canvas::on_item_activated)
     EVT_TREE_KEY_DOWN(ID_SRC_TREE_CTRL, Canvas::on_key_down)
+    EVT_MENU(tul(id::OpenFolder), Canvas::on_open_folder)
+    EVT_MENU(tul(id::NewSyncHere), Canvas::on_new_sync_here)
     EVT_SIZE(Canvas::on_size)
 wxEND_EVENT_TABLE()
 
@@ -74,16 +84,65 @@ wstring Canvas::selected_path() const
     return tree_.path(sel_item);
 }
 
+wstring Canvas::selected_name() const
+{
+    const vector<wstring> others = other_->selected_names();
+    for (const wstring& name : selected_names()) {
+        if (std::ranges::find(others, name) != others.end())
+            return name;
+    }
+    return L"";
+}
+
+wstring Canvas::folder_of_selection() const
+{
+    const std::filesystem::path path = selected_path();
+    const auto item = Config::instance().find_by_name(selected_name());
+    return item && item->sync_item_type() == SyncItemType::File ? path.parent_path().wstring() : path.wstring();
+}
+
+void Canvas::append_open_folder(wxMenu& menu) const
+{
+    menu.Append(tul(id::OpenFolder), translate("context_open_folder"))->Enable(!remote(selected_path()));
+}
+
+void Canvas::fill_context_menu(wxMenu& menu) const
+{
+    if (const auto item = Config::instance().find_by_name(selected_name())) {
+        menu.Append(tul(id::EditSync), translate("context_edit"));
+        menu.AppendCheckItem(tul(id::ToggleSyncEnabled), translate("context_active"))->Check(item->enabled());
+        append_open_folder(menu);
+        menu.AppendSeparator();
+        menu.Append(tul(id::DeleteSync), translate("context_delete"));
+    }
+    else if (!selected_path().empty()) {
+        menu.Append(tul(id::NewSyncHere), translate("context_new_sync_here"));
+        append_open_folder(menu);
+    }
+    else
+        menu.Append(tul(id::File_new_Synchronization), translate("menu_new_synchronisation"));
+}
+
 void Canvas::show_context_menu(const wxPoint& pos)
 {
     wxMenu menu;
-    if (wxGetKeyState(WXK_SHIFT)) {
-    }
-    else {
-        menu.Append(tul(id::EditSync), Utilities::translation::translate("context_edit"));
-        menu.Append(tul(id::DeleteSync), Utilities::translation::translate("context_delete"));
-        PopupMenu(&menu, pos);
-    }
+    fill_context_menu(menu);
+    PopupMenu(&menu, pos);
+}
+
+void Canvas::on_open_folder(wxCommandEvent&)
+{
+    const wstring folder = folder_of_selection();
+    std::error_code ignored;
+    if (!std::filesystem::is_directory(folder, ignored) || !wxLaunchDefaultApplication(folder))
+        wxMessageBox(translate("folder_not_found", {folder}), translate("error"), wxOK | wxICON_ERROR, this);
+}
+
+void Canvas::on_new_sync_here(wxCommandEvent& event)
+{
+    event.SetString(selected_path());
+    event.SetInt(source());
+    event.Skip();
 }
 
 void Canvas::on_context_menu(wxContextMenuEvent& event)

@@ -16,7 +16,7 @@ PopupMenu() primes it, which runs MainWindow::on_update_sync_item_selected for t
 
 ## context-menus
 
-The list and the grid have the same two entries as the tree, guarded by the same update rule,
+The list and the grid have Edit and Delete as the tree has, guarded by the same update rule,
 but each view answers "what is selected" differently (ListCtrl::get_selected, the grid cursor).
 The grid test moves the cursor through the grid's API: a click on a cell would start the
 in-place editor on some platforms, and the cursor is what GridCtrl::get_selected reads.

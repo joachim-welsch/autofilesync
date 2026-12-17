@@ -108,12 +108,7 @@ void SplitterWindow::set_size(int x, int y, int width, int height, int size_flag
 
 std::wstring SplitterWindow::get_selected() const
 {
-    const std::vector<std::wstring> targets = right_->selected_names();
-    for (const std::wstring& name : left_->selected_names()) {
-        if (std::ranges::find(targets, name) != targets.end())
-            return name;
-    }
-    return L"";
+    return left_->selected_name();
 }
 
 bool SplitterWindow::select(const std::wstring& sync_name)

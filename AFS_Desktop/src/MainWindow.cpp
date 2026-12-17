@@ -127,6 +127,8 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(tul(id::EditEncryptionKey), MainWindow::on_edit_encryption_key)
     EVT_MENU(tul(id::DeleteSync), MainWindow::on_delete_sync)
     EVT_UPDATE_UI(tul(id::DeleteSync), MainWindow::on_update_sync_item_selected)
+    EVT_MENU(tul(id::ToggleSyncEnabled), MainWindow::on_toggle_sync_enabled)
+    EVT_MENU(tul(id::NewSyncHere), MainWindow::on_new_sync_here)
     EVT_MENU(tul(id::File_new_Synchronization), MainWindow::on_add_sync_item)
     EVT_MENU(tul(id::File_new_from_template), MainWindow::on_add_from_template)
     EVT_MENU(tul(id::File_new_SshConnection), MainWindow::on_add_ssh_connection)
@@ -908,6 +910,24 @@ void MainWindow::on_chat(wxCommandEvent&)
 void MainWindow::on_delete_sync(wxCommandEvent&)
 {
     delete_sync_item(find_sync_item());
+}
+
+void MainWindow::on_toggle_sync_enabled(wxCommandEvent&)
+{
+    auto found = find_sync_item();
+    if (found == nullopt)
+        return;
+    found->enabled(!found->enabled());
+    Config::instance().update_by_name(found->name(), *found);
+    autosave::after_change(this);
+    update();
+}
+
+void MainWindow::on_new_sync_here(wxCommandEvent& event)
+{
+    const wstring folder = event.GetString().ToStdWstring();
+    const bool as_source = event.GetInt() != 0;
+    add_sync_item_from(SyncItem(L"", SyncItemType::Tree, as_source ? folder : L"", as_source ? L"" : folder, L"*"));
 }
 
 void MainWindow::delete_sync_item(const std::optional<SyncItem>& found)

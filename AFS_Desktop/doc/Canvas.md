@@ -78,6 +78,38 @@ Sends a menu command to the main window, which owns editing and deleting. Queued
 processed at once: the dialog would otherwise open in the middle of the control's own mouse or
 key handling.
 
+## selected_name
+
+The SyncItem both sides point at, empty if there is none. Both sides are asked because one node
+can stand for several items (nodes_); only the pair is unambiguous.
+
+## fill_context_menu
+
+The entries depend on what is selected, so that none of them is ever aimed at nothing: a
+SyncItem's node offers what can be done with the item, a plain folder a new synchronisation
+starting there, and the root or an empty tree a new synchronisation. Separate from
+show_context_menu() because the native popup cannot be driven by a test.
+
+## remote
+
+Whether a path lies on another device, decided by the same rule that makes a SyncItem's side
+remote. Such a folder cannot be shown by the file manager, so "open folder" is greyed out.
+
+## folder_of_selection
+
+The folder the file manager shall show: the selected path, or its folder for a SyncItem that
+synchronises a single file.
+
+## on_open_folder
+
+The folder is looked up only now, not when the menu is built: on a drive that no longer
+answers the lookup can take long, and that must not delay the menu.
+
+## on_new_sync_here
+
+Adds the folder and the side to the command and passes it on; the main window owns the dialog
+but cannot tell which of the two trees the menu was opened in.
+
 ## update
 
 Builds the tree again from the configuration. Folders the user collapsed or expanded keep their

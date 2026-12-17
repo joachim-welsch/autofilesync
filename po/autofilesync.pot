@@ -3595,3 +3595,19 @@ msgstr ""
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "tab_mode"
 msgstr ""
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_active"
+msgstr ""
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_open_folder"
+msgstr ""
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_new_sync_here"
+msgstr ""
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "folder_not_found"
+msgstr ""

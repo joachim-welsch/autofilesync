@@ -296,6 +296,12 @@ has no length limit. Deleting an entry that is not there counts as done.
 Without a client identifier (GoogleAuth.md#client) a sign-in cannot work. The menu entry then
 says so instead of opening a dialog whose button leads to an error page at Google.
 
+## on_new_sync_here
+
+The tree view's context menu on a plain folder: the event carries the folder as its string and
+whether it is the source side as its int (Canvas.md#on_new_sync_here). The dialog opens with
+that side filled in and everything else as for a new synchronisation.
+
 ## refresh_item_status
 
 Once per timer tick the view shows the current status of every item

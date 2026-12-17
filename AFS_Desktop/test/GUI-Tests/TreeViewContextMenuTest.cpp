@@ -25,6 +25,7 @@
 #include "UserActions.h"
 #include "Canvas.h"
 #include "Config.h"
+#include "SyncItemDialog.h"
 #include "id.h"
 #include "TextResources.h"
 #include "Translation.h"
@@ -53,6 +54,28 @@ struct SourceTree {  // [TreeViewContextMenuTest.md#SourceTree]
             item = find_tree_item_for_path(*tree, GuiTestSandbox::source_dir());
     }
 };
+
+struct ContextMenu {  // [TreeViewContextMenuTest.md#ContextMenu]
+    wxMenu menu;
+    explicit ContextMenu(wxTreeCtrl& tree)
+    {
+        dynamic_cast<Canvas&>(*tree.GetParent()).fill_context_menu(menu);
+    }
+    bool offers(id command) const { return menu.FindItem(tul(command)) != nullptr; }
+};
+
+void choose(wxTreeCtrl& tree, id command)  // [TreeViewContextMenuTest.md#choose]
+{
+    wxCommandEvent chosen(wxEVT_MENU, tul(command));
+    tree.GetParent()->GetEventHandler()->ProcessEvent(chosen);
+    pump();
+}
+
+bool enabled_in_config()
+{
+    const auto item = Config::instance().find_by_name(sync_item_name.ToStdWstring());
+    return item && item->enabled();
+}
 
 SyncItemInput sandbox_sync()
 {
@@ -162,6 +185,95 @@ TEST_F(GuiTest, EntfImBaumLoeschtNachRueckfrage)  // [TreeViewContextMenuTest.md
 
     ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Es wurde ohne Rückfrage gelöscht.";
     EXPECT_FALSE(Config::instance().find_by_name(sync_item_name.ToStdWstring()).has_value()) << "Die Synchronisation steht noch in der Konfiguration.";
+}
+
+TEST_F(GuiTest, KontextmenueImBaumRichtetSichNachDemKnoten)  // [TreeViewContextMenuTest.md#menu-by-node]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync()));
+    const SourceTree source(main_window());
+    ASSERT_TRUE(source.item.IsOk()) << "Der Quellordner der Synchronisation fehlt im Baum.";
+
+    source.tree->SelectItem(source.item);
+    pump();
+    const ContextMenu on_item(*source.tree);
+    EXPECT_TRUE(on_item.offers(id::EditSync) && on_item.offers(id::DeleteSync)) << "Bearbeiten oder Löschen fehlt auf der Synchronisation.";
+    ASSERT_TRUE(on_item.offers(id::ToggleSyncEnabled) && on_item.offers(id::OpenFolder));
+    EXPECT_TRUE(on_item.menu.IsChecked(tul(id::ToggleSyncEnabled))) << "Eine aktive Synchronisation ist nicht als aktiv angehakt.";
+    EXPECT_TRUE(on_item.menu.IsEnabled(tul(id::OpenFolder))) << "Ein Ordner dieses Computers lässt sich nicht öffnen.";
+    EXPECT_FALSE(on_item.offers(id::NewSyncHere));
+
+    source.tree->SelectItem(source.tree->GetItemParent(source.item));
+    pump();
+    const ContextMenu on_folder(*source.tree);
+    EXPECT_TRUE(on_folder.offers(id::NewSyncHere) && on_folder.offers(id::OpenFolder)) << "Ein bloßer Ordner bietet keine neue Synchronisation an.";
+    EXPECT_FALSE(on_folder.offers(id::EditSync) || on_folder.offers(id::DeleteSync)) << "Ein bloßer Ordner bietet Bearbeiten oder Löschen an.";
+
+    source.tree->SelectItem(source.tree->GetRootItem());
+    pump();
+    const ContextMenu on_root(*source.tree);
+    EXPECT_TRUE(on_root.offers(id::File_new_Synchronization));
+    EXPECT_EQ(on_root.menu.GetMenuItemCount(), 1u) << "Die Wurzel bietet mehr an als eine neue Synchronisation.";
+}
+
+TEST_F(GuiTest, AktivImKontextmenueSchaltetDieSynchronisationAbUndAn)  // [TreeViewContextMenuTest.md#toggle]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync()));
+    const SourceTree source(main_window());
+    ASSERT_TRUE(source.item.IsOk()) << "Der Quellordner der Synchronisation fehlt im Baum.";
+    source.tree->SelectItem(source.item);
+    pump();
+
+    choose(*source.tree, id::ToggleSyncEnabled);
+    EXPECT_FALSE(enabled_in_config()) << "Die Synchronisation ist noch aktiv.";
+    ASSERT_EQ(source.tree->GetSelection(), find_tree_item_for_path(*source.tree, GuiTestSandbox::source_dir())) << "Die Auswahl ging beim Abschalten verloren.";
+    EXPECT_FALSE(ContextMenu(*source.tree).menu.IsChecked(tul(id::ToggleSyncEnabled))) << "Eine abgeschaltete Synchronisation ist noch angehakt.";
+
+    choose(*source.tree, id::ToggleSyncEnabled);
+    EXPECT_TRUE(enabled_in_config()) << "Die Synchronisation ließ sich nicht wieder einschalten.";
+}
+
+TEST_F(GuiTest, NeueSynchronisationFuerOrdnerBelegtDieAngeklickteSeiteVor)  // [TreeViewContextMenuTest.md#new-here]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync()));
+    const SourceTree source(main_window());
+    ASSERT_TRUE(source.item.IsOk()) << "Der Quellordner der Synchronisation fehlt im Baum.";
+    wxTreeCtrl* target = dynamic_cast<wxTreeCtrl*>(find(*wxWindow::FindWindowByName("target", &main_window()), ID_SRC_TREE_CTRL));
+    ASSERT_NE(target, nullptr);
+    target->SelectItem(find_tree_item_for_path(*target, GuiTestSandbox::root()));
+    pump();
+
+    wxString shown_source = "<kein Dialog>", shown_target = "<kein Dialog>";
+    ModalDialogWatcher::instance().expect(txt::add_synchronisation(), [&](wxDialog& dialog) {
+        shown_source = value_of(find(dialog, ID_SOURCE_DIR_BOX));
+        shown_target = value_of(find(dialog, ID_TARGET_DIR_BOX));
+        dialog.EndModal(wxID_CANCEL);
+    });
+    choose(*target, id::NewSyncHere);
+
+    EXPECT_EQ(shown_target, wxString(GuiTestSandbox::root().wstring())) << "Der angeklickte Ordner steht nicht als Ziel im Dialog.";
+    EXPECT_TRUE(shown_source.empty()) << "Die Quelle ist vorbelegt: " << shown_source;
+}
+
+TEST_F(GuiTest, OrdnerOeffnenMeldetEinenFehlendenOrdner)  // [TreeViewContextMenuTest.md#open-folder]
+{
+    SyncItemInput missing = sandbox_sync();
+    missing.source = (GuiTestSandbox::root() / "gibt-es-nicht").string();
+    missing.type = SyncItemType::Dir;  // a file synchronisation would open the folder above, which exists
+    ASSERT_TRUE(add_sync_item(main_window(), missing));
+    activate_menu_item(main_window(), tul(id::View_Tree));
+    pump();
+    wxTreeCtrl* tree = dynamic_cast<wxTreeCtrl*>(find(*wxWindow::FindWindowByName("source", &main_window()), ID_SRC_TREE_CTRL));
+    ASSERT_NE(tree, nullptr);
+    tree->SelectItem(find_tree_item_for_path(*tree, GuiTestSandbox::root() / "gibt-es-nicht"));
+    pump();
+    std::filesystem::remove_all(GuiTestSandbox::root() / "gibt-es-nicht");
+    ASSERT_FALSE(std::filesystem::exists(GuiTestSandbox::root() / "gibt-es-nicht"));
+
+    ModalDialogWatcher::instance().answer(translation::translate("error"), wxID_OK);
+    choose(*tree, id::OpenFolder);
+
+    ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Der fehlende Ordner wurde nicht gemeldet.";
+    EXPECT_TRUE(ModalDialogWatcher::instance().answered_messages().front().Contains("gibt-es-nicht")) << "Die Meldung nennt den Ordner nicht.";
 }
 
 }

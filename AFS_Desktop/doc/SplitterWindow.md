@@ -4,8 +4,7 @@ Module comment for SplitterWindow.h / SplitterWindow.cpp.
 
 ## get_selected
 
-The name of the SyncItem both sides point at, empty if there is none. Both sides are asked
-because one node can stand for several items (Canvas.md#nodes_); only the pair is unambiguous.
+The name of the SyncItem both sides point at, empty if there is none (Canvas.md#selected_name).
 
 ## update
 

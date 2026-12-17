@@ -20,3 +20,31 @@ Double click and Return open the dialog, Delete asks and deletes - each with the
 key, since each reaches Canvas through an event of the control. The proof for the dialog is the
 one of the list (SyncItemManagementTest.md#edit-routes): the source typed into it is in the
 configuration afterwards. Delete is pressed on a plain folder first, where nothing may happen.
+
+## ContextMenu
+
+The menu as Canvas builds it for the current selection (Canvas.md#fill_context_menu), without
+the native popup, which cannot be driven.
+
+## choose
+
+Stands for picking an entry: the popup sends the same menu event to the Canvas it was opened on.
+
+## menu-by-node
+
+The three kinds of node offer different entries, and none offers one that could not act on it.
+
+## toggle
+
+"Active" switches the synchronisation off and on again in the configuration. The tree is built
+anew by that, so the selection is checked too: the second pick must still find the item.
+
+## new-here
+
+Picked on the target side, so that the side matters: the folder must arrive as the target and
+the source stay empty. The dialog is read and cancelled; nothing is added.
+
+## open-folder
+
+Only the failure is tested: a folder that exists would start the desktop's file manager, which
+the test could neither see nor close.

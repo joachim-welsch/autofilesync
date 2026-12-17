@@ -137,6 +137,8 @@ private:
     void on_edit_encryption_key(wxCommandEvent& event);
     void on_add_from_template(wxCommandEvent& event);
     void on_delete_sync(wxCommandEvent&);
+    void on_toggle_sync_enabled(wxCommandEvent&);
+    void on_new_sync_here(wxCommandEvent& event);  // [MainWindow.md#on_new_sync_here]
     void on_start_background_service(wxCommandEvent&);
     void on_stop_background_service(wxCommandEvent&);
     void on_chat(wxCommandEvent&);

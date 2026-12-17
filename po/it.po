@@ -3596,3 +3596,19 @@ msgstr "secondi"
 #: AFS_Desktop/src/SyncItemDialog.cpp
 msgid "tab_mode"
 msgstr "Modalità"
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_active"
+msgstr "&Attiva"
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_open_folder"
+msgstr "A&pri cartella"
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "context_new_sync_here"
+msgstr "&Nuova sincronizzazione per questa cartella…"
+
+#: AFS_Desktop/src/Canvas.cpp
+msgid "folder_not_found"
+msgstr "La cartella %1 non è stata trovata."

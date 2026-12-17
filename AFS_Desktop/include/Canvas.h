@@ -46,6 +46,8 @@ public:
     void refresh_status();  // [Canvas.md#refresh_status]
     std::wstring selected_path() const;
     std::vector<std::wstring> selected_names() const;  // [Canvas.md#selected_names]
+    std::wstring selected_name() const;  // [Canvas.md#selected_name]
+    void fill_context_menu(wxMenu& menu) const;  // [Canvas.md#fill_context_menu]
     void other(Canvas* o) { other_ = o; }
     Canvas* other() const { return other_; }
     void deselect();
@@ -69,6 +71,10 @@ private:
     void on_item_activated(wxTreeEvent& event);  // [Canvas.md#on_item_activated]
     void on_key_down(wxTreeEvent& event);  // [Canvas.md#on_key_down]
     void request(int command);  // [Canvas.md#request]
+    std::wstring folder_of_selection() const;  // [Canvas.md#folder_of_selection]
+    void append_open_folder(wxMenu& menu) const;
+    void on_open_folder(wxCommandEvent& event);  // [Canvas.md#on_open_folder]
+    void on_new_sync_here(wxCommandEvent& event);  // [Canvas.md#on_new_sync_here]
     Expansion expansion() const;  // [Canvas.md#update]
     void restore(const Expansion& expanded);
     void select_at(const wxPoint& screen_point);  // [Canvas.md#select_at]
