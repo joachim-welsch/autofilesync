@@ -3677,3 +3677,7 @@ msgstr "&Zielordner öffnen"
 #: AFS_Desktop/src/GridWindow.cpp
 msgid "grid_filter_hint"
 msgstr "Filtern nach Name, Ordner oder Status"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "grid_reset_column_widths"
+msgstr "Spaltenbreiten zurücksetzen"

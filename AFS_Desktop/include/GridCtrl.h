@@ -24,6 +24,7 @@
 #include "wx/grid.h"
 
 #include "LocalPresence.h"
+#include <array>
 #include <string>
 #include <vector>
 
@@ -68,6 +69,12 @@ private:
     int sort_column_ = wxNOT_FOUND;  // [GridCtrl.md#sorting]
     bool ascending_ = true;
     wxString filter_;  // [GridCtrl.md#filter]
+    std::array<int, grid_column::COUNT> user_widths_{};  // [GridCtrl.md#remembered]
+    void restore_layout();
+    void remember_sorting() const;
+    void on_column_sized(wxGridSizeEvent&);
+    void on_label_right_click(wxGridEvent&);
+    void on_reset_column_widths(wxCommandEvent&);
     std::vector<AFS_Core::SyncItem> shown_items() const;
     void show_column_labels();
     void on_label_click(wxGridEvent&);

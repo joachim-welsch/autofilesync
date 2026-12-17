@@ -569,6 +569,38 @@ TEST_F(GuiTest, FilterfeldSchraenktDieZeilenDerTabelleEin)  // [ViewsTest.md#gri
     EXPECT_EQ(Config::instance().syncitems().size(), 2u);
 }
 
+TEST_F(GuiTest, TabelleMerktSichSortierungUndSpaltenbreiten)  // [ViewsTest.md#grid-remembered]
+{
+    constexpr int CHOSEN_WIDTH = 321, OTHER_WINDOW_WIDTH = 1500;
+    for (const wxString& name : {SECOND, FIRST})
+        Config::instance().add(SyncItem(name.ToStdWstring(), SyncItemType::Tree, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*"));
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    grid->sort_by(grid_column::NAME);
+    grid->SetColSize(grid_column::SOURCE, CHOSEN_WIDTH);
+    wxGridSizeEvent dragged(grid->GetId(), wxEVT_GRID_COL_SIZE, grid, grid_column::SOURCE);
+    grid->GetEventHandler()->ProcessEvent(dragged);
+
+    show_view(main_window(), id::View_List);
+    show_view(main_window(), id::View_Grid);
+    grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+
+    EXPECT_EQ(names_in(*grid), (std::vector<wxString>{FIRST, SECOND})) << "Die Sortierung ging beim Wechsel der Ansicht verloren.";
+    EXPECT_TRUE(grid->GetColLabelValue(grid_column::NAME).EndsWith(L"\u25B2"));
+    EXPECT_EQ(grid->GetColSize(grid_column::SOURCE), grid->FromDIP(CHOSEN_WIDTH)) << "Die gewählte Spaltenbreite ging verloren.";
+    const int automatic_target_width = grid->GetColSize(grid_column::TARGET);
+    grid->adjust_column_widths(OTHER_WINDOW_WIDTH);
+    EXPECT_EQ(grid->GetColSize(grid_column::SOURCE), grid->FromDIP(CHOSEN_WIDTH)) << "Eine andere Fenstergröße setzte die gewählte Breite zurück.";
+    EXPECT_NE(grid->GetColSize(grid_column::TARGET), automatic_target_width) << "Die übrigen Spalten passen sich dem Fenster nicht mehr an.";
+
+    wxCommandEvent reset(wxEVT_MENU, tul(id::ResetColumnWidths));
+    grid->GetEventHandler()->ProcessEvent(reset);
+    grid->adjust_column_widths(OTHER_WINDOW_WIDTH);
+    EXPECT_EQ(grid->GetColSize(grid_column::SOURCE), grid->GetColSize(grid_column::TARGET)) << "Das Zurücksetzen gab die Breite nicht an den Automatismus zurück.";
+}
+
 TEST_F(GuiTest, BaumZeigtDateiUndOrdnerSymbole)  // [ViewsTest.md#BaumZeigtDateiUndOrdnerSymbole]
 {
     SyncItemInput file_sync = sandbox_sync(FIRST);

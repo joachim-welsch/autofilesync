@@ -3644,3 +3644,7 @@ msgstr "Apri cartella di &destinazione"
 #: AFS_Desktop/src/GridWindow.cpp
 msgid "grid_filter_hint"
 msgstr "Filtra per nome, cartella o stato"
+
+#: AFS_Desktop/src/GridCtrl.cpp
+msgid "grid_reset_column_widths"
+msgstr "Ripristina la larghezza delle colonne"

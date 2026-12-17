@@ -112,3 +112,9 @@ of the test through its fixture.
 Reading the configuration again clears the "unsaved" state, but the title of the window is
 only set when the application is told to; without this the marker of a test stayed in the
 title until a later test happened to refresh it.
+
+## grid-layout-forgotten
+
+The table view remembers its sorting and column widths in the program's settings
+(GridCtrl.md#remembered). A test that sorts would otherwise hand a sorted table to the tests
+after it, which expect the order of the configuration.

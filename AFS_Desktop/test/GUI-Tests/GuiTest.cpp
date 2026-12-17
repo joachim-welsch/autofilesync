@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "GuiTest.h"
+#include <wx/config.h>
 #include "SyncState.h"
 #include "ItemStatus.h"
 #include "GuiTestSandbox.h"
@@ -142,6 +143,7 @@ void GuiTest::SetUp()
 
 void GuiTest::TearDown()
 {
+    wxConfig::Get()->DeleteGroup("/Grid");  // [GuiTest.md#grid-layout-forgotten]
     const bool sync_left_running = stop_running_sync(main_window());  // [GuiTest.md#sync-stopped]
     const fs::path recycle_bin_left = RecycleBin::instance().bin_path();  // [GuiTest.md#compared-before-restored]
     const std::wstring config_pathname_left = Config::instance().pathname();

@@ -109,6 +109,14 @@ The text is set in the field, which sends the same event as typing. Checked are 
 things a user would look for - a folder in other case than typed, a name, a type - then a text
 nothing contains, and the emptied field, which must bring all rows back.
 
+## grid-remembered
+
+Changing the view destroys the table and builds a new one, which reads the settings as a
+start of the program does. Dragging a column border cannot be simulated reliably, so the width
+is set and the grid's "column sized" event sent, which is what the drag ends with. The other
+window width shows both halves of the rule: the chosen width stays, the untouched columns
+still follow the window.
+
 ## grid-device-path
 
 A side on a phone is shown with the phone's name; typed back from the cell it would lose the

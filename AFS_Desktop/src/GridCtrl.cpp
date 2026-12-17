@@ -27,6 +27,7 @@
 #include "TextResources.h"
 #include "Translation.h"
 #include "utilwx.h"
+#include <wx/config.h>
 #include <wx/dnd.h>
 #include <algorithm>
 #include <array>
@@ -48,7 +49,14 @@ constexpr int MIN_SHARED_WIDTH = 100;
 constexpr std::array<const char*, COUNT> COLUMN_TITLES{"name", "active", "type", "column_mode", "source", "target", "column_status"};
 const wxString ASCENDING_MARK = L" \u25B2";  // [GridCtrl.md#sorting]
 const wxString DESCENDING_MARK = L" \u25BC";
+const wxString SORT_COLUMN_KEY = "/Grid/sort_column";  // [GridCtrl.md#remembered]
+const wxString SORT_ASCENDING_KEY = "/Grid/sort_ascending";
 const wxString MISSING_SYMBOL = L"\u26A0 ";  // [GridCtrl.md#missing]
+
+wxString width_key(int column)
+{
+    return wxString::Format("/Grid/width_%d", column);
+}
 
 wxString mode(const SyncItem& item)
 {
@@ -129,6 +137,9 @@ EVT_GRID_LABEL_LEFT_DCLICK(GridCtrl::on_label_click)  // [GridCtrl.md#sorting]
 EVT_GRID_CELL_LEFT_DCLICK(GridCtrl::on_double_click)
 EVT_GRID_CELL_RIGHT_CLICK(GridCtrl::on_right_click)
 EVT_GRID_CELL_CHANGED(GridCtrl::on_cell_value_changed)
+EVT_GRID_COL_SIZE(GridCtrl::on_column_sized)
+EVT_GRID_LABEL_RIGHT_CLICK(GridCtrl::on_label_right_click)
+EVT_MENU(tul(id::ResetColumnWidths), GridCtrl::on_reset_column_widths)
 EVT_KEY_DOWN(GridCtrl::on_key_down)
 EVT_CONTEXT_MENU(GridCtrl::on_context_menu)
 EVT_MENU(tul(id::OpenSourceFolder), GridCtrl::on_open_folder)
@@ -140,10 +151,56 @@ GridCtrl::GridCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, co
 {
     CreateGrid(0, COUNT, wxGridSelectRows);
     HideRowLabels();  // [GridCtrl.md#columns]
+    restore_layout();
     show_column_labels();
     SetColLabelSize(FromDIP(25));
     SetColSize(ACTIVE, FromDIP(ACTIVE_WIDTH));
     GetGridWindow()->SetDropTarget(new DropTarget(*this));
+}
+
+void GridCtrl::restore_layout()  // [GridCtrl.md#remembered]
+{
+    const wxConfigBase* const config = wxConfig::Get();
+    const long column = config->ReadLong(SORT_COLUMN_KEY, wxNOT_FOUND);
+    sort_column_ = column >= 0 && column < COUNT ? static_cast<int>(column) : wxNOT_FOUND;
+    ascending_ = config->ReadBool(SORT_ASCENDING_KEY, true);
+    for (int i = 0; i < COUNT; ++i)
+        user_widths_[static_cast<size_t>(i)] = std::max(0, static_cast<int>(config->ReadLong(width_key(i), 0)));
+}
+
+void GridCtrl::remember_sorting() const
+{
+    wxConfigBase* const config = wxConfig::Get();
+    config->Write(SORT_COLUMN_KEY, static_cast<long>(sort_column_));
+    config->Write(SORT_ASCENDING_KEY, ascending_);
+    config->Flush();
+}
+
+void GridCtrl::on_column_sized(wxGridSizeEvent& event)  // [GridCtrl.md#remembered]
+{
+    const int column = event.GetRowOrCol();
+    event.Skip();
+    if (column < 0 || column >= COUNT)
+        return;
+    user_widths_[static_cast<size_t>(column)] = ToDIP(GetColSize(column));
+    wxConfig::Get()->Write(width_key(column), static_cast<long>(user_widths_[static_cast<size_t>(column)]));
+    wxConfig::Get()->Flush();
+}
+
+void GridCtrl::on_label_right_click(wxGridEvent&)
+{
+    wxMenu menu;
+    menu.Append(tul(id::ResetColumnWidths), translation::translate("grid_reset_column_widths"));
+    PopupMenu(&menu);
+}
+
+void GridCtrl::on_reset_column_widths(wxCommandEvent&)  // [GridCtrl.md#remembered]
+{
+    user_widths_.fill(0);
+    for (int i = 0; i < COUNT; ++i)
+        wxConfig::Get()->DeleteEntry(width_key(i));
+    wxConfig::Get()->Flush();
+    update();
 }
 
 void GridCtrl::on_dropped(const wstring& path)  // [GridCtrl.md#drop]
@@ -183,6 +240,7 @@ void GridCtrl::sort_by(int column)  // [GridCtrl.md#sorting]
         ascending_ = false;
     else
         sort_column_ = wxNOT_FOUND;
+    remember_sorting();
     show_column_labels();
     update();
 }
@@ -276,6 +334,10 @@ void GridCtrl::add_data_items()
         AutoSizeColumn(column, false);  // [GridCtrl.md#MIN_NAME_WIDTH]
     if (GetColSize(NAME) < FromDIP(MIN_NAME_WIDTH))
         SetColSize(NAME, FromDIP(MIN_NAME_WIDTH));
+    SetColSize(ACTIVE, FromDIP(ACTIVE_WIDTH));
+    for (int column = 0; column < COUNT; ++column)
+        if (const int width = user_widths_[static_cast<size_t>(column)]; width > 0)
+            SetColSize(column, FromDIP(width));  // [GridCtrl.md#remembered]
     adjust_column_widths(GetSize().GetWidth());
 }
 
@@ -430,11 +492,17 @@ void GridCtrl::on_cell_value_changed(wxGridEvent& event)
     autosave::after_change(this);
 }
 
-void GridCtrl::adjust_column_widths(int window_width)
+void GridCtrl::adjust_column_widths(int window_width)  // [GridCtrl.md#remembered]
 {
-    const int shared = window_width - GetColSize(NAME) - GetColSize(TYPE) - GetColSize(MODE) - FromDIP(ACTIVE_WIDTH) - WINDOW_MARGIN;
-    if (shared < MIN_SHARED_WIDTH)
+    int shared = window_width - WINDOW_MARGIN, sharing = 0;
+    for (int column = 0; column < COUNT; ++column) {
+        const bool shares = (column == SOURCE || column == TARGET || column == STATUS) && user_widths_[static_cast<size_t>(column)] == 0;
+        sharing += shares;
+        shared -= shares ? 0 : GetColSize(column);
+    }
+    if (sharing == 0 || shared / sharing < MIN_SHARED_WIDTH / SHARED_COLUMNS)
         return;
     for (const int column : {SOURCE, TARGET, STATUS})
-        SetColSize(column, shared / SHARED_COLUMNS);
+        if (user_widths_[static_cast<size_t>(column)] == 0)
+            SetColSize(column, shared / sharing);
 }

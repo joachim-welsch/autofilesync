@@ -30,6 +30,17 @@ case. As with sorting, only the display is narrowed; the passes run all synchron
 status is matched as it is when the filter is set and not again on the timer tick, for the
 reason given under sorting.
 
+## remembered
+
+The sorting and the widths the user gave to columns are kept in the program's settings
+(wxConfig, group /Grid) and are back after a change of view and after a restart. A width is
+stored when the user drags a column border, in device-independent pixels; a column sized that
+way is left alone from then on - before, every resize of the window reset all widths. Columns
+the user did not touch are laid out as before: name, type and mode fitted to their text,
+source, target and status sharing what is left. A right click on a heading offers to give all
+widths back to that automatism. A stored sorting column outside the columns there are - from
+another version - counts as none.
+
 ## MIN_NAME_WIDTH
 
 The name column is fitted to the longest name shown, so that it is never clipped; the lower
