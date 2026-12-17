@@ -41,6 +41,11 @@ Cmd+Return in the chat as a plain line break. Posted to the process with its mod
 set on the event itself, the key lands in the same field as the text before it, in order.
 The other platforms keep the simulator, whose Char() presses the modifier keys for them.
 
+## press_delete
+
+The Delete key for whatever has the keyboard focus, sent the same way as press_return on each
+platform.
+
 ## x11-keymap-lookup
 
 The character is typed through XTest with the key that carries its keysym in the server's

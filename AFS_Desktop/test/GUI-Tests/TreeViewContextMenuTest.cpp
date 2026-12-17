@@ -20,12 +20,14 @@
 #include "EventPump.h"
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
+#include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "Canvas.h"
 #include "Config.h"
 #include "id.h"
 #include "TextResources.h"
+#include "Translation.h"
 #include "utilwx.h"
 #include <wx/treectrl.h>
 
@@ -37,6 +39,37 @@ namespace guitest {
 namespace {
 
 const wxString sync_item_name = "guitest-baumansicht";
+
+struct SourceTree {  // [TreeViewContextMenuTest.md#SourceTree]
+    wxTreeCtrl* tree = nullptr;
+    wxTreeItemId item;
+    explicit SourceTree(wxFrame& window)
+    {
+        activate_menu_item(window, tul(id::View_Tree));
+        pump();
+        if (wxWindow* canvas = wxWindow::FindWindowByName("source", &window))
+            tree = dynamic_cast<wxTreeCtrl*>(find(*canvas, ID_SRC_TREE_CTRL));
+        if (tree != nullptr)
+            item = find_tree_item_for_path(*tree, GuiTestSandbox::source_dir());
+    }
+};
+
+SyncItemInput sandbox_sync()
+{
+    return SyncItemInput{sync_item_name, GuiTestSandbox::source_dir().string(), GuiTestSandbox::target_dir().string()};
+}
+
+SyncItemInput with_new_source(SyncItemInput input)
+{
+    input.source = (GuiTestSandbox::root() / "neue-quelle").string();
+    return input;
+}
+
+std::wstring source_in_config()
+{
+    const auto item = Config::instance().find_by_name(sync_item_name.ToStdWstring());
+    return item ? item->source() : L"<fehlt>";
+}
 
 bool edit_and_delete_enabled_for(wxWindow& invoking_canvas)  // [TreeViewContextMenuTest.md#edit_and_delete_enabled_for]
 {
@@ -80,6 +113,55 @@ TEST_F(GuiTest, KontextmenueInBaumansichtAktivWennSyncItemAusgewaehlt)
     pump();
     EXPECT_TRUE(edit_and_delete_enabled_for(*source_canvas))
         << "Das Kontextmenue sollte bedienbar sein, wenn der Quellordner des SyncItem ausgewaehlt ist.";
+}
+
+TEST_F(GuiTest, DoppelklickImBaumOeffnetDieSynchronisation)  // [TreeViewContextMenuTest.md#keys-and-double-click]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync()));
+    const SourceTree source(main_window());
+    ASSERT_TRUE(source.item.IsOk()) << "Der Quellordner der Synchronisation fehlt im Baum.";
+
+    const SyncItemInput edited = with_new_source(sandbox_sync());
+    ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), fill_sync_item_dialog(edited));
+    ASSERT_TRUE(click_on(*source.tree, source.item, true)) << "Der Quellordner ließ sich nicht doppelt anklicken.";
+    pump();
+
+    EXPECT_EQ(source_in_config(), edited.source.ToStdWstring()) << "Der Doppelklick öffnete keinen Dialog oder die Änderung kam nicht an.";
+}
+
+TEST_F(GuiTest, EnterImBaumOeffnetDieSynchronisation)  // [TreeViewContextMenuTest.md#keys-and-double-click]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync()));
+    const SourceTree source(main_window());
+    ASSERT_TRUE(source.item.IsOk()) << "Der Quellordner der Synchronisation fehlt im Baum.";
+    ASSERT_TRUE(click_on(*source.tree, source.item));
+
+    const SyncItemInput edited = with_new_source(sandbox_sync());
+    ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), fill_sync_item_dialog(edited));
+    ASSERT_TRUE(press_return());
+    pump();
+
+    EXPECT_EQ(source_in_config(), edited.source.ToStdWstring()) << "Enter öffnete keinen Dialog oder die Änderung kam nicht an.";
+}
+
+TEST_F(GuiTest, EntfImBaumLoeschtNachRueckfrage)  // [TreeViewContextMenuTest.md#keys-and-double-click]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync()));
+    const SourceTree source(main_window());
+    ASSERT_TRUE(source.item.IsOk()) << "Der Quellordner der Synchronisation fehlt im Baum.";
+    ASSERT_TRUE(click_on(*source.tree, source.tree->GetItemParent(source.item)));
+    ASSERT_TRUE(press_delete());
+    pump();
+    ASSERT_TRUE(Config::instance().find_by_name(sync_item_name.ToStdWstring()).has_value()) << "Entf auf einem bloßen Ordner hat gelöscht.";
+    EXPECT_TRUE(ModalDialogWatcher::instance().answered_messages().empty()) << "Entf auf einem bloßen Ordner hat etwas gefragt.";
+
+    ASSERT_TRUE(click_on(*source.tree, source.item));
+    ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
+    ASSERT_TRUE(press_delete());
+    pump();
+
+    ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Es wurde ohne Rückfrage gelöscht.";
+    EXPECT_FALSE(Config::instance().find_by_name(sync_item_name.ToStdWstring()).has_value()) << "Die Synchronisation steht noch in der Konfiguration.";
 }
 
 }

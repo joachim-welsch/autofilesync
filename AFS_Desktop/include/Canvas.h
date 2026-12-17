@@ -66,6 +66,9 @@ private:
     wxString description(wxTreeItemId node, bool with_status, std::optional<wxColour>* colour = nullptr) const;
     void show_status(wxTreeItemId node);
     void on_item_tooltip(wxTreeEvent& event);  // [Canvas.md#on_item_tooltip]
+    void on_item_activated(wxTreeEvent& event);  // [Canvas.md#on_item_activated]
+    void on_key_down(wxTreeEvent& event);  // [Canvas.md#on_key_down]
+    void request(int command);  // [Canvas.md#request]
     Expansion expansion() const;  // [Canvas.md#update]
     void restore(const Expansion& expanded);
     void select_at(const wxPoint& screen_point);  // [Canvas.md#select_at]

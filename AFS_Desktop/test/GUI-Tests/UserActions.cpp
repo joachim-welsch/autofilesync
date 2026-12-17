@@ -104,6 +104,7 @@ public:
 };
 #elif defined(_MACOS)
 constexpr CGKeyCode RETURN_KEY = 36;  // kVK_Return
+constexpr CGKeyCode FORWARD_DELETE_KEY = 117;  // kVK_ForwardDelete
 
 CGEventFlags flags_of(int modifiers)  // [UserActions.md#macos-modifier-flags]
 {
@@ -452,7 +453,7 @@ bool click_on(wxWindow* control)
     return click_on(*control, wxPoint(size.x / 2, size.y / 2));
 }
 
-bool click_on(wxTreeCtrl& tree, wxTreeItemId item)
+bool click_on(wxTreeCtrl& tree, wxTreeItemId item, bool double_click)
 {
     if (!item.IsOk() || !tree.IsShownOnScreen())
         return false;
@@ -460,7 +461,7 @@ bool click_on(wxTreeCtrl& tree, wxTreeItemId item)
     if (!tree.GetBoundingRect(item, rect, true))  // [UserActions.md#caller-ensures-visibility]
         return false;
     wait_until_settled(tree);
-    return click_at(tree, tree.ClientToScreen(rect.GetPosition() + wxPoint(rect.width / 2, rect.height / 2)));
+    return click_at(tree, tree.ClientToScreen(rect.GetPosition() + wxPoint(rect.width / 2, rect.height / 2)), double_click);
 }
 
 bool click_on(wxListCtrl& list, long item, bool double_click)  // [UserActions.md#click_on-list-item]
@@ -560,6 +561,15 @@ bool press_return(int modifiers)  // [UserActions.md#press_return]
     return post_key_to_process(RETURN_KEY, flags_of(modifiers), nullptr);
 #else
     return wxUIActionSimulator().Char(WXK_RETURN, modifiers);
+#endif
+}
+
+bool press_delete()  // [UserActions.md#press_delete]
+{
+#ifdef _MACOS
+    return post_key_to_process(FORWARD_DELETE_KEY, 0, nullptr);
+#else
+    return wxUIActionSimulator().Char(WXK_DELETE);
 #endif
 }
 

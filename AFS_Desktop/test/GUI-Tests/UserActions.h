@@ -33,11 +33,12 @@ wxWindow* find(wxWindow& parent, wxWindowID id);
 wxString value_of(wxWindow* control);
 bool click_on(wxWindow* control);
 bool click_on(wxWindow& control, const wxPoint& client_point);  // [UserActions.md#click_on-point]
-bool click_on(wxTreeCtrl& tree, wxTreeItemId item);  // [UserActions.md#click_on-tree-item]
+bool click_on(wxTreeCtrl& tree, wxTreeItemId item, bool double_click = false);  // [UserActions.md#click_on-tree-item]
 bool click_on(wxListCtrl& list, long item, bool double_click = false);  // [UserActions.md#click_on-list-item]
 bool click_on_row_label(wxGrid& grid, int row);  // [UserActions.md#click_on_row_label]
 bool change_grid_cell(wxGrid& grid, int row, int col, const wxString& value);  // [UserActions.md#change_grid_cell]
 bool press_return(int modifiers = wxMOD_NONE);  // [UserActions.md#press_return]
+bool press_delete();  // [UserActions.md#press_delete]
 bool type_into(wxWindow* field, const wxString& text);
 bool replace_text(wxWindow* field, const wxString& text);  // [UserActions.md#replace_text]
 bool replace_lines(wxWindow* field, const wxString& lines);  // [UserActions.md#replace_lines]

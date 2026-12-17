@@ -61,6 +61,23 @@ narrow pane, and the target side does not show it at all. Bound to the control i
 generic wxTreeCtrl answers this event in its own table with "no tooltip", so it never reaches
 the parent. Skipping leaves that answer in place for a plain folder.
 
+## on_item_activated
+
+A double click or the Return key on a SyncItem's node opens its dialog, as a double click does
+in the list. On a plain folder the event is skipped, which leaves the control's own answer in
+place: the folder opens or closes.
+
+## on_key_down
+
+The Delete key on a SyncItem's node deletes it after the same question as the menu entry. Any
+other key, and Delete on a plain folder, stays with the control.
+
+## request
+
+Sends a menu command to the main window, which owns editing and deleting. Queued rather than
+processed at once: the dialog would otherwise open in the middle of the control's own mouse or
+key handling.
+
 ## update
 
 Builds the tree again from the configuration. Folders the user collapsed or expanded keep their

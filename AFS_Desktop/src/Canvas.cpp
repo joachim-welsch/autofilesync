@@ -41,6 +41,8 @@ const wxString LABEL_SEPARATOR = L"  \u2013  ";
 wxBEGIN_EVENT_TABLE(Canvas, wxScrolledWindow)
     EVT_CONTEXT_MENU(Canvas::on_context_menu)
     EVT_TREE_SEL_CHANGED(ID_SRC_TREE_CTRL, Canvas::on_selection_changed)
+    EVT_TREE_ITEM_ACTIVATED(ID_SRC_TREE_CTRL, Canvas::on_item_activated)
+    EVT_TREE_KEY_DOWN(ID_SRC_TREE_CTRL, Canvas::on_key_down)
     EVT_SIZE(Canvas::on_size)
 wxEND_EVENT_TABLE()
 
@@ -204,6 +206,28 @@ void Canvas::on_selection_changed(wxTreeEvent& event)
     event.Skip();
     if (!following_ && other_ != nullptr)
         other_->follow(selected_names());
+}
+
+void Canvas::request(int command)
+{
+    wxQueueEvent(this, new wxCommandEvent(wxEVT_MENU, command));
+}
+
+void Canvas::on_item_activated(wxTreeEvent& event)
+{
+    if (names_of(event.GetItem()).empty())
+        event.Skip();
+    else
+        request(tul(id::EditSync));
+}
+
+void Canvas::on_key_down(wxTreeEvent& event)
+{
+    const int key = event.GetKeyCode();
+    if ((key == WXK_DELETE || key == WXK_NUMPAD_DELETE) && !selected_names().empty())
+        request(tul(id::DeleteSync));
+    else
+        event.Skip();
 }
 
 void Canvas::select_at(const wxPoint& screen_point)
