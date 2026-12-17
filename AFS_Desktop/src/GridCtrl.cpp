@@ -27,6 +27,7 @@
 #include "TextResources.h"
 #include "Translation.h"
 #include "utilwx.h"
+#include <wx/dnd.h>
 #include <algorithm>
 #include <array>
 #include <filesystem>
@@ -88,6 +89,19 @@ public:
     wxGridCellRenderer* Clone() const override { return new PathRenderer; }
 };
 
+class DropTarget: public wxFileDropTarget {  // [GridCtrl.md#drop]
+    GridCtrl& grid_;
+public:
+    explicit DropTarget(GridCtrl& grid): grid_(grid) {}
+    bool OnDropFiles(wxCoord, wxCoord, const wxArrayString& dropped) override
+    {
+        if (dropped.empty())
+            return false;
+        grid_.on_dropped(dropped.front().ToStdWstring());
+        return true;
+    }
+};
+
 bool before(const SyncItem& left, const SyncItem& right, int column)
 {
     if (column == ACTIVE)
@@ -118,6 +132,16 @@ GridCtrl::GridCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, co
     show_column_labels();
     SetColLabelSize(FromDIP(25));
     SetColSize(ACTIVE, FromDIP(ACTIVE_WIDTH));
+    GetGridWindow()->SetDropTarget(new DropTarget(*this));
+}
+
+void GridCtrl::on_dropped(const wstring& path)  // [GridCtrl.md#drop]
+{
+    constexpr int AS_SOURCE = 1;
+    auto* const request = new wxCommandEvent(wxEVT_MENU, tul(id::NewSyncHere));
+    request->SetString(path);
+    request->SetInt(AS_SOURCE);
+    wxQueueEvent(wxGetTopLevelParent(this), request);
 }
 
 void GridCtrl::show_column_labels()

@@ -31,6 +31,7 @@
 #include "GridCtrl.h"
 #include "ListCtrl.h"
 #include "TreeCtrl.h"
+#include "SyncItemDialog.h"
 #include "TextResources.h"
 #include "Translation.h"
 #include "id.h"
@@ -523,6 +524,25 @@ TEST_F(GuiTest, TabelleKennzeichnetFehlendeQuelle)  // [ViewsTest.md#grid-missin
 
     std::filesystem::create_directories(tree.path("quelle"));
     EXPECT_TRUE(wait_until([&] { return !grid->shown(0, grid_column::SOURCE).Contains(not_found); }, 2 * MISSING_CHECK_MILLISECONDS)) << "Die Kennzeichnung blieb, obwohl die Quelle wieder da ist.";
+}
+
+TEST_F(GuiTest, AbgelegterOrdnerInTabelleWirdQuelleEinerNeuenSynchronisation)  // [ViewsTest.md#grid-drop]
+{
+    show_view(main_window(), id::View_Grid);
+    GridCtrl* grid = grid_view(main_window());
+    ASSERT_NE(grid, nullptr);
+    wxString source = "<kein Dialog>", target = "<kein Dialog>";
+    ModalDialogWatcher::instance().expect(txt::add_synchronisation(), [&](wxDialog& dialog) {
+        source = value_of(find(dialog, ID_SOURCE_DIR_BOX));
+        target = value_of(find(dialog, ID_TARGET_DIR_BOX));
+        dialog.EndModal(wxID_CANCEL);
+    });
+
+    grid->on_dropped(GuiTestSandbox::source_dir().wstring());
+    pump();
+
+    EXPECT_EQ(source, GuiTestSandbox::source_dir().string()) << "Der abgelegte Ordner steht nicht als Quelle im Dialog.";
+    EXPECT_EQ(target, "");
 }
 
 TEST_F(GuiTest, BaumZeigtDateiUndOrdnerSymbole)  // [ViewsTest.md#BaumZeigtDateiUndOrdnerSymbole]

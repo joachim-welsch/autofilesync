@@ -55,6 +55,15 @@ cursor is in. The grid pops the menu up itself, so that it gets the two "open fo
 the others go on to the main window, which asks the view what is selected. A folder on another
 device cannot be shown by the file manager and is greyed out (LocalPresence.md#remote).
 
+## drop
+
+A folder or file dragged from the file manager onto the rows starts a new synchronisation with
+it as the source, through the command the tree uses (Canvas.md#DropTarget). The table has no
+side to drop on as the two trees have, and what a user drags in is what they want synchronised.
+The target is on the area with the rows, which is a window of its own inside the grid. Only
+the first entry counts; the dialog is opened later, from the event queue, because a modal
+dialog inside the drop would keep the file manager waiting.
+
 ## keys
 
 Enter opens the dialog and Delete deletes after the question, as in the list and the tree.

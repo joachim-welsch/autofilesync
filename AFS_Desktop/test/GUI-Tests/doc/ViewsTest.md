@@ -98,6 +98,11 @@ As tree-missing, for the table: the mark comes and goes by itself. Read through 
 is what the renderer draws; the cell's value must stay the bare path, because the cell can be
 edited and its value is what gets saved.
 
+## grid-drop
+
+A drag from a file manager cannot be simulated; the test starts where the drop target hands
+over, at on_dropped(), and reads what the dialog was opened with.
+
 ## grid-device-path
 
 A side on a phone is shown with the phone's name; typed back from the cell it would lose the

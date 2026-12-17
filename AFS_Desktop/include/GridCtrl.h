@@ -54,6 +54,7 @@ public:
     void sort_by(int column);  // [GridCtrl.md#sorting]
     void fill_context_menu(wxMenu& menu, bool on_row) const;  // [GridCtrl.md#context-menu]
     wxString shown(int row, int column) const;  // [GridCtrl.md#missing]
+    void on_dropped(const std::wstring& path);  // [GridCtrl.md#drop]
 private:
     LocalPresence presence_;  // [GridCtrl.md#missing]
     void watch_local_paths(const std::vector<AFS_Core::SyncItem>& items);
