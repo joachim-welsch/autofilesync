@@ -35,13 +35,9 @@ public:
     std::wstring get_selected() const;
     void update();
     void refresh_status();
-    
-    void on_context_menu(wxContextMenuEvent& event);
+    void select(const std::wstring& name);
 private:
-    void show_context_menu(const wxPoint& pos);
-
     ListCtrl* list_ctrl_ = nullptr;
     wxDECLARE_NO_COPY_CLASS(ListWindow);
-    wxDECLARE_EVENT_TABLE();
 };
 

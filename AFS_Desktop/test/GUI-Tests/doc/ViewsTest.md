@@ -62,6 +62,49 @@ the thing to read afterwards. The empty source is the one value the grid rejects
 message box and the old value put back - both are checked, because a rejected value that stays
 on screen would look accepted.
 
+## empty-hint
+
+Starts from the empty configuration the fixture provides. The button is clicked for real,
+because the hint is all a new user has to go on. The hint must give way to the view with the
+first synchronisation, in every view, and come back with the last one deleted - here from the
+table, so that the rule is seen to hold outside the list too. The hint is waited for: the fixture reads the
+configuration of the previous test back in without telling the window, and the hint follows on
+the next status tick (MainWindow.md#empty_hint).
+
+## list-entries
+
+What a row of the list says: source and target by their last names with the arrow, the check
+box for "active", the sign in front of the status, and the mark of a missing source. The box
+is cleared through the control and the "unchecked" event sent, which is what a click on it
+amounts to; the configuration is what must change.
+
+## list-order
+
+The order is the configuration's, so that is what is read after "move up"; the list must show
+it and keep the moved item selected, so that it can be moved on. The items are added to the
+configuration directly, and the view is rebuilt by switching views.
+
+## remembered-view
+
+A test cannot restart the program, so only the writing is checked: each view switch stores the
+view under the key the start reads.
+
+## list-clicks
+
+The double click beside the rows is a real one, below the last row: the list reports
+activation only for rows, and that is the point. The rename is done in the dialog, which is
+how a name changes; afterwards the main window selects the item under its new name. The right
+click is sent as the list's own item event, because the popup menu that follows a real one is
+native and would block the test; what counts is that the clicked row is selected before the
+menu asks what is selected.
+
+## list-keys
+
+The key is sent as the list's own key event, which is what a pressed key arrives as; a
+simulated key would go to whatever has the focus. "Open target folder" is tried on a folder
+that is not there, so that the message is tested and no file manager is started. The drop test
+of the list shares grid-drop.
+
 ## grid-clicks
 
 A single click on the name only selects the row - it used to open the dialog. The right click
@@ -100,7 +143,7 @@ edited and its value is what gets saved.
 
 ## grid-drop
 
-A drag from a file manager cannot be simulated; the test starts where the drop target hands
+For the table and the list alike: a drag from a file manager cannot be simulated; the test starts where the drop target hands
 over, at on_dropped(), and reads what the dialog was opened with.
 
 ## grid-filter

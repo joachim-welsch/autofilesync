@@ -73,7 +73,7 @@ sincronizzazione senza tenere aperto il programma usa il
 <p>Il menu <b>Visualizza</b> cambia la panoramica:</p>
 
 <ul>
-<li><b>Elenco</b> – una riga per sincronizzazione</li>
+<li><b>Elenco</b> – una riga per sincronizzazione, vedere <a href="#list">La visualizzazione a elenco</a></li>
 <li><b>Albero</b> – ordinato per origine e destinazione, vedere <a href="#tree">La visualizzazione ad albero</a></li>
 <li><b>Tabella</b> – i dati più importanti di ogni sincronizzazione affiancati, ordinabile e utile per confrontare più attività, vedere <a href="#table">La visualizzazione a tabella</a></li>
 <li><b>Mostra file di log</b> – apre il log nell'editor impostato, vedere
@@ -81,6 +81,16 @@ sincronizzazione senza tenere aperto il programma usa il
 <li><b>Background</b> – mostra lo stato del
     <a href="service.html">servizio in background</a></li>
 </ul>
+
+<p>La visualizzazione scelta ricompare all'avvio successivo. Finché non esiste ancora nessuna sincronizzazione, la finestra mostra al posto della visualizzazione un avviso con i pulsanti <b>Nuova sincronizzazione…</b> e <b>Nuova sincronizzazione da modello…</b>; anche una cartella trascinata lì dal gestore dei file crea una sincronizzazione.</p>
+
+<h2><a name="list"></a>La visualizzazione a elenco</h2>
+
+<p>La visualizzazione a elenco mostra ogni sincronizzazione come una riga: davanti una casella che la attiva e disattiva, poi il nome, lo <a href="#status">stato</a> e nella colonna <b>Origine → destinazione</b> da dove e verso dove si sincronizza. Le cartelle di questo computer compaiono con il loro ultimo nome, quelle di un altro dispositivo per intero; se una cartella di questo computer manca, compare con un segnale di avviso e l'aggiunta <em>(introvabile)</em>. Davanti allo stato c'è un segno: ✓ sincronizzato, ⚠ non raggiungibile, ✗ errori, ○ non ancora sincronizzato, – disattivato.</p>
+
+<p>Un doppio clic o il tasto Invio apre la sincronizzazione per modificarla, il tasto Canc la elimina dopo una richiesta di conferma. Il pulsante destro su una riga offre <b>Modifica…</b>, <b>Attiva</b>, <b>Apri cartella di origine</b>, <b>Apri cartella di destinazione</b>, <b>Elimina</b>, <b>Sposta in alto</b> e <b>Sposta in basso</b>; accanto alle righe offre <b>Nuova sincronizzazione…</b>. Una cartella o un file trascinato dal gestore dei file sull'elenco apre la finestra di dialogo di una nuova sincronizzazione con quell'elemento come origine.</p>
+
+<p><a name="order"></a>L'elenco mostra le sincronizzazioni nell'ordine in cui un passaggio le elabora. <b>Sposta in alto</b> e <b>Sposta in basso</b>, oppure Ctrl+freccia su e giù, cambiano quest'ordine; viene salvato subito.</p>
 
 <h2><a name="tree"></a>La visualizzazione ad albero</h2>
 

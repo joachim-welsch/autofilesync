@@ -66,22 +66,20 @@ the pointer first, on the cell that was clicked.
 
 ## context-menu
 
-On a row: edit, switch on and off, open the source or the target folder, delete - what the
-tree offers, with both folders because a row has both. Beside the rows only "new
+On a row the menu of the synchronisation (ViewCommands.md#fill_item_menu), the same as in the
+list. Beside the rows only "new
 synchronisation": a menu that acted on the row the cursor happens to be in would hit a row the
 user did not point at. A menu asked for by keyboard has no position and belongs to the row the
 cursor is in. The grid pops the menu up itself, so that it gets the two "open folder" commands;
-the others go on to the main window, which asks the view what is selected. A folder on another
-device cannot be shown by the file manager and is greyed out (LocalPresence.md#remote).
+the others go on to the main window, which asks the view what is selected.
 
 ## drop
 
 A folder or file dragged from the file manager onto the rows starts a new synchronisation with
-it as the source, through the command the tree uses (Canvas.md#DropTarget). The table has no
+it as the source, through the command the tree uses (ViewCommands.md#request_new_sync). The table has no
 side to drop on as the two trees have, and what a user drags in is what they want synchronised.
 The target is on the area with the rows, which is a window of its own inside the grid. Only
-the first entry counts; the dialog is opened later, from the event queue, because a modal
-dialog inside the drop would keep the file manager waiting.
+the first entry counts (ViewCommands.md#PathDropTarget).
 
 ## several-rows
 

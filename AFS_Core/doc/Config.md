@@ -20,6 +20,12 @@ find/find_by_name return copies, not pointers into syncitems_: a raw pointer wou
 
 Returns a snapshot copy, not a reference: the sync worker thread reads this concurrently with GUI-thread add()/set()/remove()/erase() calls, and SyncDir/ SyncFile/SyncTree hold their SyncItem for the duration of a (possibly slow) copy, so a live reference into syncitems_ could be reallocated/erased from under them.
 
+## move_by_name
+
+Moves a synchronisation the given number of places towards the end (positive) or the start
+(negative) of the order, which is the order a pass works them off in. Clamped to the ends;
+false when the name is not there or nothing moved, so that the caller saves only a real change.
+
 ## ssh-account-access
 
 No direct ssh_accounts_ reference is exposed: callers on different threads must not iterate/mutate the shared vector without going through the lock.

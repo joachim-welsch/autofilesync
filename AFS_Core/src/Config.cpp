@@ -967,6 +967,24 @@ std::optional<SyncItem> Config::find_by_name(const std::wstring& name) const
     return std::nullopt;
 }
 
+bool Config::move_by_name(const std::wstring& name, int steps)  // [Config.md#move_by_name]
+{
+    std::lock_guard<std::mutex> lock(syncitems_mutex_);
+    const auto found = std::ranges::find_if(syncitems_, [&name](const SyncItem& item) { return item.name() == name; });
+    if (found == syncitems_.end())
+        return false;
+    const auto from = found - syncitems_.begin();
+    const auto to = std::clamp<std::ptrdiff_t>(from + steps, 0, std::ssize(syncitems_) - 1);
+    if (to == from)
+        return false;
+    if (to < from)
+        std::rotate(syncitems_.begin() + to, syncitems_.begin() + from, syncitems_.begin() + from + 1);
+    else
+        std::rotate(syncitems_.begin() + from, syncitems_.begin() + from + 1, syncitems_.begin() + to + 1);
+    changed_ = true;
+    return true;
+}
+
 bool Config::update_by_name(const std::wstring& name, const SyncItem& updated)
 {
     std::lock_guard<std::mutex> lock(syncitems_mutex_);

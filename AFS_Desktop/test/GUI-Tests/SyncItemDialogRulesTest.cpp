@@ -184,8 +184,7 @@ TEST_F(GuiTest, BearbeitenZeigtUndSpeichertDieStaendeGrenze)  // [SyncItemDialog
     item.father_son_principle(true);
     item.max_generations(3);
     Config::instance().add(item);
-    if (ListCtrl* list = sync_item_list())
-        list->update();
+    main_window().update();  // [GuiTest.md#window-updated]
     ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [](wxDialog& dialog) {
         auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_MAX_GENERATIONS_SPIN));
         EXPECT_EQ(spin->GetValue(), 3) << "Der Dialog zeigt die gespeicherte Grenze nicht.";
@@ -203,8 +202,7 @@ TEST_F(GuiTest, ZeitplanWirdGespeichertUndIstOhneHakenGesperrt)  // [SyncItemDia
 {
     SyncItem item(L"guitest-zeitplan", SyncItemType::Dir, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*.*");
     Config::instance().add(item);
-    if (ListCtrl* list = sync_item_list())
-        list->update();
+    main_window().update();  // [GuiTest.md#window-updated]
     ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [](wxDialog& dialog) {
         EXPECT_TRUE(show_notebook_page(dialog, translation::translate("tab_schedule")));
         wxWindow* from_hour = find(dialog, ID_SCHEDULE_FROM_HOUR);
@@ -236,8 +234,7 @@ TEST_F(GuiTest, GroessenfilterWirdGespeichert)  // [SyncItemDialogRulesTest.md#s
 {
     SyncItem item(L"guitest-groesse", SyncItemType::Dir, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*.*");
     Config::instance().add(item);
-    if (ListCtrl* list = sync_item_list())
-        list->update();
+    main_window().update();  // [GuiTest.md#window-updated]
     ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), [](wxDialog& dialog) {
         EXPECT_TRUE(show_notebook_page(dialog, translation::translate("tab_selection")));
         auto* spin = dynamic_cast<wxSpinCtrl*>(find(dialog, ID_MAX_FILE_MB_SPIN));
@@ -313,8 +310,7 @@ TEST_F(GuiTest, BearbeitenZeigtDieGespeichertenAusschluesseZeilenweise)  // [Syn
     exclusions.push_back(L"geheim*");
     item.exclusions(exclusions);
     Config::instance().add(item);
-    if (ListCtrl* list = sync_item_list())
-        list->update();
+    main_window().update();  // [GuiTest.md#window-updated]
     ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), inspect_and_cancel([](wxDialog& dialog) {
         ASSERT_TRUE(show_notebook_page(dialog, translation::translate("tab_selection")));
         EXPECT_EQ(value_of(find(dialog, ID_EXCLUSIONS_BOX)), "*.log\ngeheim*");

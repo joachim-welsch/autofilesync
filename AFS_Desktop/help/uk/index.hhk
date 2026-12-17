@@ -103,6 +103,18 @@
       <PARAM name="Local" value="runsync.html#tree">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Подання списку">
+      <PARAM name="Local" value="runsync.html#list">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Порядок синхронізацій">
+      <PARAM name="Local" value="runsync.html#order">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Порожнє вікно">
+      <PARAM name="Local" value="runsync.html#list">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Подання таблиці">
       <PARAM name="Local" value="runsync.html#table">
     </OBJECT></LI>

@@ -25,10 +25,6 @@
 using utilwx::tul;
 using std::wstring;
 
-wxBEGIN_EVENT_TABLE(ListWindow, wxScrolledWindow)
-EVT_CONTEXT_MENU(ListWindow::on_context_menu)
-wxEND_EVENT_TABLE()
-
 ListWindow::ListWindow(wxWindow* parent)
 	: wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
 		wxHSCROLL | wxVSCROLL)
@@ -46,6 +42,11 @@ wstring ListWindow::get_selected() const
 	return list_ctrl_->get_selected();
 }
 
+void ListWindow::select(const wstring& name)
+{
+	list_ctrl_->select(name);
+}
+
 void ListWindow::update()
 {
 	list_ctrl_->update();
@@ -55,30 +56,4 @@ void ListWindow::update()
 void ListWindow::refresh_status()
 {
 	list_ctrl_->refresh_status();
-}
-
-void ListWindow::show_context_menu(const wxPoint& pos)
-{
-	wxMenu menu;
-	if (wxGetKeyState(WXK_SHIFT)) {
-	}
-	else {
-		menu.Append(tul(id::EditSync), Utilities::translation::translate("context_edit"));
-		menu.Append(tul(id::DeleteSync), Utilities::translation::translate("context_delete"));
-		PopupMenu(&menu, pos);
-	}
-}
-
-void ListWindow::on_context_menu(wxContextMenuEvent& event)
-{
-	wxPoint point = event.GetPosition();
-	if (point.x == -1 && point.y == -1) {  // (-1,-1) means the menu came from the keyboard
-		wxSize size = GetSize();
-		point.x = size.x / 2;
-		point.y = size.y / 2;
-	}
-	else {
-		point = ScreenToClient(point);
-	}
-	show_context_menu(point);
 }

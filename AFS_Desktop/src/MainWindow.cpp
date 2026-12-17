@@ -24,6 +24,7 @@
 #include "EncryptionKeyDialog.h"
 #include "SyncTemplateDialog.h"
 #include "RestoreTreeDialog.h"
+#include "EmptyHint.h"
 #include "GridWindow.h"
 #include "id.h"
 #include "utilwx.h"
@@ -110,6 +111,13 @@ id menu_id_of(sync_proposal::Command command)
 }
 }
 
+namespace {
+const wxString VIEW_KEY = "/MainWindow/view";  // [MainWindow.md#remembered-view]
+const wxString VIEW_LIST = "list";
+const wxString VIEW_TREE = "tree";
+const wxString VIEW_GRID = "grid";
+}
+
 wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_SIZE(MainWindow::on_size)
     EVT_CLOSE(MainWindow::on_close)
@@ -180,7 +188,7 @@ MainWindow::MainWindow(wxWindow *parent,
 	CreateStatusBar(2);
 	update_sync_state();
 	create_tool_bar();
-	create_list_window();
+	create_remembered_view();  // [MainWindow.md#remembered-view]
 	create_help();
 	create_task_bar();
 	LogCut()();
@@ -221,6 +229,8 @@ void MainWindow::refresh_item_status()  // [MainWindow.md#refresh_item_status]
     show_problems_in_task_bar();
     if (!IsShown())
         return;
+    if ((empty_hint_ != nullptr && empty_hint_->IsShown()) != Config::instance().syncitems().empty())  // [MainWindow.md#empty_hint]
+        show_empty_hint();
     if (splitter_window_ != nullptr)
         splitter_window_->refresh_status();
     else if (list_window_ != nullptr)
@@ -392,11 +402,27 @@ void MainWindow::resize()
     else if (grid_window_ != nullptr) {
         grid_window_->SetSize(0, 0, size.x, size.y);
     }
+    show_empty_hint();
+}
+
+void MainWindow::show_empty_hint()  // [MainWindow.md#empty_hint]
+{
+    const bool empty = Config::instance().syncitems().empty();
+    for (wxWindow* const view : {static_cast<wxWindow*>(splitter_window_), static_cast<wxWindow*>(list_window_), static_cast<wxWindow*>(grid_window_)})
+        if (view != nullptr)
+            view->Show(!empty);
+    if (empty && empty_hint_ == nullptr)
+        empty_hint_ = new EmptyHint(this);
+    if (empty_hint_ == nullptr)
+        return;
+    empty_hint_->Show(empty);
+    if (empty)
+        empty_hint_->SetSize(GetClientSize());
 }
 
 void MainWindow::on_size(wxSizeEvent& event)
 {
-    if (splitter_window_)
+    if (splitter_window_ || (empty_hint_ && empty_hint_->IsShown()))
         resize();
     event.Skip();
 }
@@ -559,6 +585,7 @@ void MainWindow::update()
         grid_window_->update();
         resize();
     }
+    show_empty_hint();
     set_title();
 }
 
@@ -734,6 +761,8 @@ void MainWindow::on_edit_sync(wxCommandEvent&)
             splitter_window_->select(found->name());  // a renamed item is not found again by update()
         else if (grid_window_ != nullptr)
             grid_window_->select(found->name());
+        else if (list_window_ != nullptr)
+            list_window_->select(found->name());
     }
 }
 
@@ -861,6 +890,7 @@ void MainWindow::rebuild_tool_bar()
 
 void MainWindow::rebuild_view()  // [MainWindow.md#switch_language]
 {
+    delete_window(empty_hint_);
     if (list_window_ != nullptr) {
         delete_window(list_window_);
         create_list_window();
@@ -988,6 +1018,26 @@ void MainWindow::on_view_tree(wxCommandEvent& )
     delete_window(list_window_);
     delete_window(grid_window_);
     create_splitter_window();
+    remember_view(VIEW_TREE);
+}
+
+void MainWindow::remember_view(const wxString& view)  // [MainWindow.md#remembered-view]
+{
+    wxConfig::Get()->Write(VIEW_KEY, view);
+    wxConfig::Get()->Flush();
+}
+
+void MainWindow::create_remembered_view()  // [MainWindow.md#remembered-view]
+{
+    const wxString view = wxConfig::Get()->Read(VIEW_KEY, VIEW_LIST);
+    if (view == VIEW_TREE)
+        create_splitter_window();
+    else if (view == VIEW_GRID)
+        create_grid_window();
+    else
+        create_list_window();
+    const id shown = view == VIEW_TREE ? id::View_Tree : view == VIEW_GRID ? id::View_Grid : id::View_List;
+    GetMenuBar()->Check(tul(shown), true);
 }
 
 void MainWindow::on_view_list(wxCommandEvent& )
@@ -995,6 +1045,7 @@ void MainWindow::on_view_list(wxCommandEvent& )
     delete_window(splitter_window_);
     delete_window(grid_window_);
     create_list_window();
+    remember_view(VIEW_LIST);
 }
 
 void MainWindow::on_view_grid(wxCommandEvent&)
@@ -1002,6 +1053,7 @@ void MainWindow::on_view_grid(wxCommandEvent&)
     delete_window(splitter_window_);
     delete_window(list_window_);
     create_grid_window();
+    remember_view(VIEW_GRID);
 }
 
 #ifndef WIN32

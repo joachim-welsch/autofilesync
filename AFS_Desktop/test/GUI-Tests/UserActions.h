@@ -32,7 +32,7 @@ namespace guitest {  // [UserActions.md#UserActions]
 wxWindow* find(wxWindow& parent, wxWindowID id);
 wxString value_of(wxWindow* control);
 bool click_on(wxWindow* control);
-bool click_on(wxWindow& control, const wxPoint& client_point);  // [UserActions.md#click_on-point]
+bool click_on(wxWindow& control, const wxPoint& client_point, bool double_click = false);  // [UserActions.md#click_on-point]
 bool click_on(wxTreeCtrl& tree, wxTreeItemId item, bool double_click = false);  // [UserActions.md#click_on-tree-item]
 bool click_on(wxListCtrl& list, long item, bool double_click = false);  // [UserActions.md#click_on-list-item]
 bool click_on(wxGrid& grid, int row, int column, bool double_click = false);  // [UserActions.md#click_on-grid-cell]

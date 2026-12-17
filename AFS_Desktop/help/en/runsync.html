@@ -69,7 +69,7 @@ program open at all, use the <a href="service.html">background service</a>.</p>
 <p>The <b>View</b> menu switches the overview:</p>
 
 <ul>
-<li><b>List</b> – one line per synchronisation</li>
+<li><b>List</b> – one line per synchronisation, see <a href="#list">The list view</a></li>
 <li><b>Tree</b> – arranged by source and target, see <a href="#tree">The tree view</a></li>
 <li><b>Table</b> – the most important details of each synchronisation side by side, sortable and good for comparing several tasks, see <a href="#table">The table view</a></li>
 <li><b>Show log file</b> – opens the log in the configured editor, see
@@ -77,6 +77,16 @@ program open at all, use the <a href="service.html">background service</a>.</p>
 <li><b>Background</b> – shows the state of the
     <a href="service.html">background service</a></li>
 </ul>
+
+<p>The view chosen is shown again at the next start. As long as there is no synchronisation yet, the window shows a hint with the buttons <b>New synchronisation…</b> and <b>New synchronisation from a template…</b> instead of the view; a folder dragged there from the file manager also creates a synchronisation.</p>
+
+<h2><a name="list"></a>The list view</h2>
+
+<p>The list view shows each synchronisation as a row: in front a check box that switches it on and off, then the name, the <a href="#status">status</a> and in the column <b>Source → target</b> where it synchronises from and to. Folders on this computer are given by their last name, folders on another device in full; if a folder on this computer is missing, a warning sign and the addition <em>(not found)</em> appear with it. A sign stands in front of the status: ✓ synchronised, ⚠ not reachable, ✗ errors, ○ not yet synchronised, – switched off.</p>
+
+<p>A double click or Enter opens the synchronisation for editing, the Delete key deletes it after a question. The right mouse button on a row offers <b>Edit…</b>, <b>Active</b>, <b>Open source folder</b>, <b>Open target folder</b>, <b>Delete</b>, <b>Move up</b> and <b>Move down</b>; beside the rows it offers <b>New synchronisation…</b>. A folder or file dragged from the file manager onto the list opens the dialog for a new synchronisation with this entry as the source.</p>
+
+<p><a name="order"></a>The list shows the synchronisations in the order in which a pass works them off. <b>Move up</b> and <b>Move down</b>, or Ctrl+Up and Ctrl+Down, change this order; it is saved at once.</p>
 
 <h2><a name="tree"></a>The tree view</h2>
 

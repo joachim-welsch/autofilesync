@@ -24,13 +24,13 @@
 #include "Translation.h"
 #include "ItemStatusView.h"
 #include "LocalPresence.h"
+#include "ViewCommands.h"
 #include "StrUtil.h"
 #include <wx/treectrl.h>
 #include <wx/wupdlock.h>
 #include <algorithm>
 #include <filesystem>
 #include <wx/utils.h>
-#include <wx/dnd.h>
 
 using namespace AFS_Core;
 
@@ -48,19 +48,6 @@ const wxString COMPUTER_SYMBOL = L"\U0001F5A5 ";
 const wxString PHONE_SYMBOL = L"\U0001F4F1 ";
 const wxString CLOUD_SYMBOL = L"\u2601 ";
 const wxString SERVER_SYMBOL = L"\U0001F310 ";
-
-class DropTarget: public wxFileDropTarget {  // [Canvas.md#DropTarget]
-    Canvas& canvas_;
-public:
-    explicit DropTarget(Canvas& canvas): canvas_(canvas) {}
-    bool OnDropFiles(wxCoord, wxCoord, const wxArrayString& dropped) override
-    {
-        if (dropped.empty())
-            return false;
-        canvas_.on_dropped(dropped.front().ToStdWstring());
-        return true;
-    }
-};
 
 wxString location_label(const SshAccount& account)  // [Canvas.md#locations]
 {
@@ -92,7 +79,7 @@ Canvas::Canvas(wxWindow* parent, const wxString& heading)
 	heading_->SetFont(heading_->GetFont().Bold());
 	long style = wxTR_DEFAULT_STYLE | wxTR_HIDE_ROOT | wxTR_LINES_AT_ROOT | wxTR_HAS_VARIABLE_ROW_HEIGHT | wxBORDER_THEME;  // [Canvas.md#no-inline-rename]
     tree_ctrl_ = new TreeCtrl(this, ID_SRC_TREE_CTRL, wxDefaultPosition, wxDefaultSize, style);
-    tree_ctrl_->SetDropTarget(new DropTarget(*this));
+    tree_ctrl_->SetDropTarget(new view_commands::PathDropTarget([this](const wstring& path) { on_dropped(path); }));
     tree_ctrl_->Bind(wxEVT_TREE_ITEM_GETTOOLTIP, &Canvas::on_item_tooltip, this);  // [Canvas.md#on_item_tooltip]
 }
 
@@ -167,10 +154,7 @@ void Canvas::on_dropped(const wstring& dropped)
     const std::filesystem::path path = dropped;
     std::error_code ignored;
     const bool file_on_target = !source() && std::filesystem::is_regular_file(path, ignored);
-    auto* const request = new wxCommandEvent(wxEVT_MENU, tul(id::NewSyncHere));
-    request->SetString((file_on_target ? path.parent_path() : path).wstring());
-    request->SetInt(source());
-    wxQueueEvent(GetParent(), request);
+    view_commands::request_new_sync(*this, (file_on_target ? path.parent_path() : path).wstring(), source());
 }
 
 void Canvas::on_new_sync_here(wxCommandEvent& event)

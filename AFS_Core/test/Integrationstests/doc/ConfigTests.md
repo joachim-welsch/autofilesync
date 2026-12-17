@@ -329,3 +329,8 @@ The limit on earlier versions of an item and the period of the recycle bin are w
 read back. With both keys replaced by unknown ones the file reads like one from before the
 options: no limit and no period, so nothing starts to be deleted after an update
 (SyncItem.md#max_generations_, Settings.md#recycle_bin_days_).
+
+## MoveByNameChangesTheOrderOfThePasses
+
+The order of the synchronisations is the order of the passes; moving one up, past the end and
+against the start checks the clamping and that nothing is reported as moved when nothing did.

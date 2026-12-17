@@ -27,8 +27,8 @@
 #include "TextResources.h"
 #include "Translation.h"
 #include "utilwx.h"
+#include "ViewCommands.h"
 #include <wx/config.h>
-#include <wx/dnd.h>
 #include <algorithm>
 #include <array>
 #include <filesystem>
@@ -79,12 +79,6 @@ wxString text_of(const SyncItem& item, int column)
     }
 }
 
-wstring folder(const SyncItem& item, bool source)
-{
-    const std::filesystem::path path = source ? item.source() : item.target();
-    return item.sync_item_type() == SyncItemType::File ? path.parent_path().wstring() : path.wstring();
-}
-
 class PathRenderer: public wxGridCellStringRenderer {  // [GridCtrl.md#missing]
 public:
     void Draw(wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, const wxRect& rect, int row, int column, bool selected) override
@@ -107,19 +101,6 @@ bool matches(const SyncItem& item, const wxString& lowered_filter)  // [GridCtrl
             return true;
     return item_status_view::cell(item).text.Lower().Contains(lowered_filter);
 }
-
-class DropTarget: public wxFileDropTarget {  // [GridCtrl.md#drop]
-    GridCtrl& grid_;
-public:
-    explicit DropTarget(GridCtrl& grid): grid_(grid) {}
-    bool OnDropFiles(wxCoord, wxCoord, const wxArrayString& dropped) override
-    {
-        if (dropped.empty())
-            return false;
-        grid_.on_dropped(dropped.front().ToStdWstring());
-        return true;
-    }
-};
 
 bool before(const SyncItem& left, const SyncItem& right, int column)
 {
@@ -155,7 +136,7 @@ GridCtrl::GridCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, co
     show_column_labels();
     SetColLabelSize(FromDIP(25));
     SetColSize(ACTIVE, FromDIP(ACTIVE_WIDTH));
-    GetGridWindow()->SetDropTarget(new DropTarget(*this));
+    GetGridWindow()->SetDropTarget(new view_commands::PathDropTarget([this](const wstring& path) { on_dropped(path); }));
 }
 
 void GridCtrl::restore_layout()  // [GridCtrl.md#remembered]
@@ -205,11 +186,7 @@ void GridCtrl::on_reset_column_widths(wxCommandEvent&)  // [GridCtrl.md#remember
 
 void GridCtrl::on_dropped(const wstring& path)  // [GridCtrl.md#drop]
 {
-    constexpr int AS_SOURCE = 1;
-    auto* const request = new wxCommandEvent(wxEVT_MENU, tul(id::NewSyncHere));
-    request->SetString(path);
-    request->SetInt(AS_SOURCE);
-    wxQueueEvent(wxGetTopLevelParent(this), request);
+    view_commands::request_new_sync(*this, path, true);
 }
 
 void GridCtrl::show_column_labels()
@@ -267,18 +244,6 @@ void GridCtrl::show_path(int row, int column, const wstring& path)
     SetReadOnly(row, column, shown != wxString(path));  // [GridCtrl.md#device-path]
 }
 
-void GridCtrl::watch_local_paths(const std::vector<SyncItem>& items)
-{
-    std::vector<wstring> sources, targets;
-    for (const SyncItem& item : items) {
-        if (!LocalPresence::remote(item.source()))
-            sources.push_back(item.source());
-        if (!LocalPresence::remote(item.target()))
-            targets.push_back(item.target());
-    }
-    presence_.watch(std::move(sources), std::move(targets));
-}
-
 bool GridCtrl::missing(int row, int column) const
 {
     const bool source = column == SOURCE;
@@ -329,7 +294,7 @@ void GridCtrl::add_data_items()
     int row = 0;
     for (const auto& item : items)
         add_row(row++, item);
-    watch_local_paths(items);
+    presence_.watch(items);
     for (const int column : {NAME, TYPE, MODE})
         AutoSizeColumn(column, false);  // [GridCtrl.md#MIN_NAME_WIDTH]
     if (GetColSize(NAME) < FromDIP(MIN_NAME_WIDTH))
@@ -408,11 +373,6 @@ void GridCtrl::refresh_status()  // [GridCtrl.md#status-column]
     }
 }
 
-void GridCtrl::request(int command)
-{
-    wxQueueEvent(wxGetTopLevelParent(this), new wxCommandEvent(wxEVT_MENU, command));
-}
-
 void GridCtrl::on_key_down(wxKeyEvent& event)  // [GridCtrl.md#keys]
 {
     const int key = event.GetKeyCode();
@@ -422,7 +382,7 @@ void GridCtrl::on_key_down(wxKeyEvent& event)  // [GridCtrl.md#keys]
         return;
     }
     select(selected_names(), get_selected());
-    request(tul(enter ? id::EditSync : id::DeleteSync));
+    view_commands::request(*this, tul(enter ? id::EditSync : id::DeleteSync));
 }
 
 void GridCtrl::fill_context_menu(wxMenu& menu, bool on_row) const  // [GridCtrl.md#context-menu]
@@ -432,13 +392,7 @@ void GridCtrl::fill_context_menu(wxMenu& menu, bool on_row) const  // [GridCtrl.
         menu.Append(tul(id::File_new_Synchronization), translation::translate("menu_new_synchronisation"));
         return;
     }
-    const bool one = selected_names().size() == 1;  // [GridCtrl.md#several-rows]
-    menu.Append(tul(id::EditSync), translation::translate("context_edit"))->Enable(one);
-    menu.AppendCheckItem(tul(id::ToggleSyncEnabled), translation::translate("context_active"))->Check(item->enabled());
-    menu.Append(tul(id::OpenSourceFolder), translation::translate("context_open_source"))->Enable(one && !LocalPresence::remote(item->source()));
-    menu.Append(tul(id::OpenTargetFolder), translation::translate("context_open_target"))->Enable(one && !LocalPresence::remote(item->target()));
-    menu.AppendSeparator();
-    menu.Append(tul(id::DeleteSync), translation::translate("context_delete"));
+    view_commands::fill_item_menu(menu, *item, selected_names().size() == 1);  // [GridCtrl.md#several-rows]
 }
 
 void GridCtrl::on_context_menu(wxContextMenuEvent& event)  // [GridCtrl.md#context-menu]
@@ -459,7 +413,7 @@ void GridCtrl::on_context_menu(wxContextMenuEvent& event)  // [GridCtrl.md#conte
 void GridCtrl::on_open_folder(wxCommandEvent& event)
 {
     if (const auto item = Config::instance().find_by_name(get_selected()))
-        utilwx::open_folder(this, folder(*item, event.GetId() == tul(id::OpenSourceFolder)));
+        view_commands::open_folder(*this, *item, event.GetId());
 }
 
 void GridCtrl::select_row(const wxGridEvent& event)  // [GridCtrl.md#several-rows]
@@ -479,7 +433,7 @@ void GridCtrl::on_double_click(wxGridEvent& event)  // [GridCtrl.md#double-click
         return;
     }
     select_row(event);
-    wxQueueEvent(wxGetTopLevelParent(this), new wxCommandEvent(wxEVT_MENU, tul(id::EditSync)));
+    view_commands::request(*this, tul(id::EditSync));
 }
 
 void GridCtrl::on_right_click(wxGridEvent& event)  // [GridCtrl.md#right-click]

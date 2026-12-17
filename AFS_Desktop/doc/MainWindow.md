@@ -332,3 +332,27 @@ selected_sync_items() gives just that one. Editing needs exactly one: with sever
 edit command is greyed out in the menu, the toolbar and the table's context menu alike - the
 context menu is updated through the main window as well, so a rule of the grid alone would be
 overridden there.
+
+## empty_hint
+
+While there is no synchronisation, the view - list, table or tree - is hidden and the hint is
+shown in its place (EmptyHint.md#EmptyHint); with the first synchronisation the view comes
+back, after the last one is deleted the hint again. Decided on every resize and update, which
+is when the view is (re)built or its content changes, and checked again on the status timer
+tick (MainWindow.md#refresh_item_status): the configuration can also change without an update
+of the window, when it is read in anew, and the hint must not stay behind then. The view stays in existence while hidden,
+so that the menus that ask it for a selection keep working - they find none. The hint is built
+once, when first needed, and again after a change of language, with the views.
+
+## remembered-view
+
+The view chosen last - list, tree or table - is the one shown at the next start, kept in the
+program's settings next to the window's size and position. Before, every start showed the list,
+also for a user who always works with the table. An unknown value, from another version, gives
+the list. The View menu's radio item is set to match, since it starts on the list.
+
+## update
+
+Brings the window in line with the configuration: the view shown, the hint for an empty
+configuration (empty_hint) and the title. Public for whoever changes the configuration from
+outside the window, as the GUI tests do.

@@ -23,3 +23,10 @@ the notification area (MainWindow.md#problems-in-task-bar). Empty when there is 
 What a node of the tree view says about the items it stands for: their names, and with
 with_status each name followed by its status text. The colour is the problem colour as soon as
 one item failed, and grey only if every item is switched off.
+
+## symbol
+
+A sign for the status, put in front of its text in the list: a tick for a pass that went
+through, a warning sign for a side that could not be reached, a cross for errors, a circle for
+"not yet synchronised" and a dash for switched off. With the sign the state can be told at a
+glance and without the colour, which not everyone can tell apart.

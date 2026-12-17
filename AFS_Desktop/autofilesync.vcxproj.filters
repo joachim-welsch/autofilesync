@@ -327,6 +327,12 @@
     <ClInclude Include="include\LocalPresence.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
+    <ClInclude Include="include\ViewCommands.h">
+      <Filter>AFS_Desktop\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\EmptyHint.h">
+      <Filter>AFS_Desktop\include</Filter>
+    </ClInclude>
     <ClInclude Include="include\RestoreTreeDialog.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
@@ -735,6 +741,12 @@
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="src\LocalPresence.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ViewCommands.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="src\EmptyHint.cpp">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="src\RestoreTreeDialog.cpp">

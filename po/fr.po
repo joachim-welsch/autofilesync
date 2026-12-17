@@ -3652,3 +3652,27 @@ msgstr "Réinitialiser la largeur des colonnes"
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "confirm_delete_syncs"
 msgstr "Supprimer vraiment les %1 synchronisations sélectionnées ?"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_title"
+msgstr "Aucune synchronisation pour le moment"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_text"
+msgstr "Une synchronisation tient un dossier ou un fichier à jour avec un autre emplacement, par exemple un second disque, un serveur, un cloud ou un téléphone."
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_drop"
+msgstr "Ou faites glisser ici un dossier depuis le gestionnaire de fichiers."
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "column_sides"
+msgstr "Source → cible"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_up"
+msgstr "Monter"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_down"
+msgstr "Descendre"

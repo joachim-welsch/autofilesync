@@ -22,6 +22,8 @@
 #include <string>
 #include <vector>
 
+namespace AFS_Core { class SyncItem; }
+
 class LocalPresence {  // [LocalPresence.md#LocalPresence]
 public:
     using Check = std::function<bool(const std::wstring& path, bool must_exist)>;
@@ -30,6 +32,7 @@ public:
     LocalPresence(const LocalPresence&) = delete;
     LocalPresence& operator=(const LocalPresence&) = delete;
     void watch(std::vector<std::wstring> sources, std::vector<std::wstring> targets);  // [LocalPresence.md#watch]
+    void watch(const std::vector<AFS_Core::SyncItem>& items);  // [LocalPresence.md#watch]
     bool missing(const std::wstring& path, bool source) const;  // [LocalPresence.md#missing]
     static bool remote(const std::wstring& path);  // [LocalPresence.md#remote]
 private:

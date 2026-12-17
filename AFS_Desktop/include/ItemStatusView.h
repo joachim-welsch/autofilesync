@@ -33,6 +33,7 @@ struct Cell {
     std::optional<wxColour> colour;  // [ItemStatusView.md#colour]
 };
 Cell cell(const AFS_Core::SyncItem& item);
+wxString symbol(const AFS_Core::SyncItem& item);  // [ItemStatusView.md#symbol]
 Cell node(const std::vector<AFS_Core::SyncItem>& items, bool with_status);  // [ItemStatusView.md#node]
 wxColour problem_colour();
 wxString problem_names();  // [ItemStatusView.md#problem_names]

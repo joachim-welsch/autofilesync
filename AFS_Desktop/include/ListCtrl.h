@@ -22,21 +22,38 @@
 #ifndef WX_PRECOMP
 #endif
 #include "wx/listctrl.h"
+#include "LocalPresence.h"
 
 class ListCtrl: public wxListCtrl {
 public:
     ListCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, const wxSize& size, long style);
     void add_data_items();
     std::wstring get_selected() const;
+    void select(const std::wstring& name);  // [ListCtrl.md#selection-restored]
+    void fill_context_menu(wxMenu& menu, bool on_row) const;  // [ListCtrl.md#context-menu]
+    void on_dropped(const std::wstring& path);  // [ListCtrl.md#drop]
     void update();
     void refresh_status();  // [ListCtrl.md#refresh_status]
     static constexpr int NAME_COLUMN = 0;
     static constexpr int STATUS_COLUMN = 1;
+    static constexpr int SIDES_COLUMN = 2;  // [ListCtrl.md#sides]
 private:
     bool show_status(long row);
     void fit_columns();  // [ListCtrl.md#fit_columns]
     int fitting_width(int column, int minimum) const;
-    void on_double_click(wxMouseEvent& evt);
+    long right_clicked_ = wxNOT_FOUND;  // [ListCtrl.md#right-click]
+    bool filling_ = false;  // [ListCtrl.md#checkbox]
+    LocalPresence presence_;  // [ListCtrl.md#sides]
+    wxString sides(const AFS_Core::SyncItem& item) const;
+    wxString side(const std::wstring& path, bool source) const;
+    void on_item_checked(wxListEvent&);  // [ListCtrl.md#checkbox]
+    void on_key_down(wxListEvent&);  // [ListCtrl.md#keys]
+    void on_open_folder(wxCommandEvent&);
+    void on_move(wxCommandEvent&);  // [ListCtrl.md#order]
+    void move_selected(int steps);
+    void on_item_activated(wxListEvent&);  // [ListCtrl.md#activated]
+    void on_item_right_click(wxListEvent&);  // [ListCtrl.md#right-click]
+    void on_context_menu(wxContextMenuEvent&);
     wxDECLARE_EVENT_TABLE();
 };
 

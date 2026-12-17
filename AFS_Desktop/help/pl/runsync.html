@@ -72,7 +72,7 @@ tle</a>.</p>
 <p>Menu <b>Widok</b> przełącza przegląd:</p>
 
 <ul>
-<li><b>Lista</b> – jeden wiersz na synchronizację</li>
+<li><b>Lista</b> – jeden wiersz na synchronizację, zobacz <a href="#list">Widok listy</a></li>
 <li><b>Drzewo</b> – uporządkowane według źródła i celu, zobacz <a href="#tree">Widok drzewa</a></li>
 <li><b>Tabela</b> – najważniejsze dane każdej synchronizacji obok siebie, z możliwością sortowania, wygodne do porównywania wielu zadań, zobacz <a href="#table">Widok tabeli</a></li>
 <li><b>Pokaż plik dziennika</b> – otwiera dziennik w ustawionym edytorze,
@@ -80,6 +80,16 @@ tle</a>.</p>
 <li><b>Usługa w tle</b> – pokazuje stan <a href="service.html">usługi w
     tle</a></li>
 </ul>
+
+<p>Wybrany widok pojawia się ponownie przy następnym uruchomieniu. Dopóki nie ma jeszcze żadnej synchronizacji, okno pokazuje zamiast widoku wskazówkę z przyciskami <b>Nowa synchronizacja…</b> i <b>Nowa synchronizacja z szablonu…</b>; folder przeciągnięty tam z menedżera plików również tworzy synchronizację.</p>
+
+<h2><a name="list"></a>Widok listy</h2>
+
+<p>Widok listy pokazuje każdą synchronizację jako wiersz: z przodu pole wyboru, które ją włącza i wyłącza, potem nazwę, <a href="#status">stan</a> i w kolumnie <b>Źródło → cel</b>, skąd i dokąd odbywa się synchronizacja. Foldery na tym komputerze są podane ostatnią nazwą, foldery na innym urządzeniu w całości; jeśli brakuje folderu na tym komputerze, pojawia się przy nim znak ostrzegawczy i dopisek <em>(nie znaleziono)</em>. Przed stanem stoi znak: ✓ zsynchronizowano, ⚠ niedostępne, ✗ błędy, ○ jeszcze nie zsynchronizowano, – wyłączone.</p>
+
+<p>Dwukrotne kliknięcie lub klawisz Enter otwiera synchronizację do edycji, klawisz Delete usuwa ją po pytaniu o potwierdzenie. Prawy przycisk myszy na wierszu udostępnia <b>Edytuj…</b>, <b>Aktywna</b>, <b>Otwórz folder źródłowy</b>, <b>Otwórz folder docelowy</b>, <b>Usuń</b>, <b>Przesuń w górę</b> i <b>Przesuń w dół</b>; obok wierszy udostępnia <b>Nowa synchronizacja…</b>. Folder lub plik przeciągnięty z menedżera plików na listę otwiera okno dialogowe nowej synchronizacji z tym elementem jako źródłem.</p>
+
+<p><a name="order"></a>Lista pokazuje synchronizacje w kolejności, w jakiej przebieg je wykonuje. <b>Przesuń w górę</b> i <b>Przesuń w dół</b> albo Ctrl+strzałka w górę i w dół zmieniają tę kolejność; jest ona od razu zapisywana.</p>
 
 <h2><a name="tree"></a>Widok drzewa</h2>
 

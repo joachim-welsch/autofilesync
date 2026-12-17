@@ -86,6 +86,7 @@ public:
     std::optional<SyncItem> find(const std::wstring& path, bool source = true) const;  // [Config.md#find]
     std::optional<SyncItem> find_by_name(const std::wstring& name) const;
     bool update_by_name(const std::wstring& name, const SyncItem& updated);
+    bool move_by_name(const std::wstring& name, int steps);  // [Config.md#move_by_name]
     SyncItem item(unsigned) const;
     SyncItems syncitems() const;  // [Config.md#syncitems]
     void refresh_last_sync(const std::wstring& name);

@@ -61,10 +61,8 @@ public:
     void on_dropped(const std::wstring& path);  // [GridCtrl.md#drop]
 private:
     LocalPresence presence_;  // [GridCtrl.md#missing]
-    void watch_local_paths(const std::vector<AFS_Core::SyncItem>& items);
     void show_presence(int row);
     bool missing(int row, int column) const;
-    void request(int command);
     void on_key_down(wxKeyEvent&);  // [GridCtrl.md#keys]
     void on_context_menu(wxContextMenuEvent&);
     void on_open_folder(wxCommandEvent&);

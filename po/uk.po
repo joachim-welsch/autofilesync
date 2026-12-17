@@ -3652,3 +3652,27 @@ msgstr "Скинути ширину стовпців"
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "confirm_delete_syncs"
 msgstr "Справді видалити вибрані синхронізації (%1)?"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_title"
+msgstr "Ще немає жодної синхронізації"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_text"
+msgstr "Синхронізація узгоджує папку чи файл з іншим місцем, наприклад другим диском, сервером, хмарою або телефоном."
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_drop"
+msgstr "Або перетягніть сюди папку з файлового менеджера."
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "column_sides"
+msgstr "Джерело → призначення"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_up"
+msgstr "Перемістити &вгору"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_down"
+msgstr "Перемістити &вниз"

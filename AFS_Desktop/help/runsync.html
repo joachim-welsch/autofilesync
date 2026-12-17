@@ -72,7 +72,7 @@ ohne geöffnetes Programm möchte, verwendet den
 <p>Das Menü <b>Ansicht</b> stellt die Übersicht um:</p>
 
 <ul>
-<li><b>Liste</b> – eine Zeile je Synchronisation</li>
+<li><b>Liste</b> – eine Zeile je Synchronisation, siehe <a href="#list">Die Listenansicht</a></li>
 <li><b>Baum</b> – nach Quelle und Ziel gegliedert, siehe <a href="#tree">Die Baum-Ansicht</a></li>
 <li><b>Tabelle</b> – die wichtigsten Angaben jeder Synchronisation nebeneinander, sortierbar und gut zum Vergleichen mehrerer Aufgaben, siehe <a href="#table">Die Tabellenansicht</a></li>
 <li><b>Log-Datei anzeigen</b> – öffnet das Protokoll im eingestellten Editor,
@@ -80,6 +80,16 @@ ohne geöffnetes Programm möchte, verwendet den
 <li><b>Hintergrund</b> – zeigt den Zustand des
     <a href="service.html">Hintergrunddienstes</a></li>
 </ul>
+
+<p>Die gewählte Ansicht erscheint auch beim nächsten Start wieder. Solange es noch keine Synchronisation gibt, zeigt das Fenster statt der Ansicht einen Hinweis mit den Schaltflächen <b>Neue Synchronisation…</b> und <b>Neue Synchronisation aus Vorlage…</b>; auch ein Ordner, der aus dem Dateimanager dorthin gezogen wird, legt eine Synchronisation an.</p>
+
+<h2><a name="list"></a>Die Listenansicht</h2>
+
+<p>Die Listenansicht zeigt jede Synchronisation als Zeile: vorn ein Häkchen, das sie ein- und ausschaltet, dann den Namen, den <a href="#status">Status</a> und in der Spalte <b>Quelle → Ziel</b>, woher und wohin abgeglichen wird. Ordner auf diesem Computer stehen dort mit ihrem letzten Namen, Ordner auf einem anderen Gerät vollständig; fehlt ein Ordner auf diesem Computer, steht ein Warnzeichen und der Zusatz <em>(nicht gefunden)</em> davor. Vor dem Status steht ein Zeichen: ✓ synchronisiert, ⚠ nicht erreichbar, ✗ Fehler, ○ noch nicht synchronisiert, – ausgeschaltet.</p>
+
+<p>Ein Doppelklick oder die Eingabetaste öffnet die Synchronisation zum Ändern, die Taste Entf löscht sie nach einer Rückfrage. Die rechte Maustaste auf einer Zeile bietet <b>Bearbeiten…</b>, <b>Aktiv</b>, <b>Quellordner öffnen</b>, <b>Zielordner öffnen</b>, <b>Löschen</b>, <b>Nach oben</b> und <b>Nach unten</b>; neben den Zeilen bietet sie <b>Neue Synchronisation…</b>. Ein Ordner oder eine Datei, aus dem Dateimanager auf die Liste gezogen, öffnet den Dialog für eine neue Synchronisation mit diesem Eintrag als Quelle.</p>
+
+<p><a name="order"></a>Die Liste zeigt die Synchronisationen in der Reihenfolge, in der ein Durchlauf sie abarbeitet. Mit <b>Nach oben</b> und <b>Nach unten</b> oder mit Strg+Pfeil nach oben und unten lässt sich diese Reihenfolge ändern; sie wird sofort gespeichert.</p>
 
 <h2><a name="tree"></a>Die Baum-Ansicht</h2>
 

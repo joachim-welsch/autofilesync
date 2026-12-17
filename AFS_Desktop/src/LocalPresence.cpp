@@ -104,3 +104,15 @@ bool LocalPresence::remote(const std::wstring& path)  // [LocalPresence.md#remot
 {
     return AFS_Core::SyncItem(L"", AFS_Core::SyncItemType::Tree, path, L"", L"*").ssh_source();
 }
+
+void LocalPresence::watch(const std::vector<AFS_Core::SyncItem>& items)  // [LocalPresence.md#watch]
+{
+    std::vector<std::wstring> sources, targets;
+    for (const AFS_Core::SyncItem& item : items) {
+        if (!remote(item.source()))
+            sources.push_back(item.source());
+        if (!remote(item.target()))
+            targets.push_back(item.target());
+    }
+    watch(std::move(sources), std::move(targets));
+}

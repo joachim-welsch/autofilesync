@@ -32,6 +32,8 @@ set(AFS_DESKTOP_SOURCES
     ItemStatusView.cpp
     ListCtrl.cpp
     LocalPresence.cpp
+    ViewCommands.cpp
+    EmptyHint.cpp
     ListWindow.cpp
     LoggingDialog.cpp
     MainWindow.cpp

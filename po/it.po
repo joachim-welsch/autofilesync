@@ -3652,3 +3652,27 @@ msgstr "Ripristina la larghezza delle colonne"
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "confirm_delete_syncs"
 msgstr "Eliminare davvero le %1 sincronizzazioni selezionate?"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_title"
+msgstr "Ancora nessuna sincronizzazione"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_text"
+msgstr "Una sincronizzazione mantiene allineata una cartella o un file con un altro luogo, ad esempio un secondo disco, un server, un cloud o un telefono."
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_drop"
+msgstr "Oppure trascinare qui una cartella dal gestore dei file."
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "column_sides"
+msgstr "Origine → destinazione"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_up"
+msgstr "Sposta in &alto"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_down"
+msgstr "Sposta in &basso"

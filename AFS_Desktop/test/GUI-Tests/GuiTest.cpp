@@ -158,8 +158,7 @@ void GuiTest::TearDown()
     std::filesystem::remove_all(sync_state_dir(), ignored);  // [GuiTest.md#sync-state-removed]
     std::filesystem::remove_all(item_status::directory(), ignored);
     show_view(main_window(), id::View_List);  // [GuiTest.md#list-view-restored]
-    if (ListCtrl* list = sync_item_list())
-        list->update();
+    main_window().update();  // [GuiTest.md#window-updated]
     const ApplicationState after = capture_state();
     EXPECT_EQ(before_.sync_item_names, after.sync_item_names) << "Die Konfiguration wurde verändert.";
     EXPECT_EQ(before_.ssh_account_names, after.ssh_account_names) << "Die SSH-Verbindungen wurden verändert.";

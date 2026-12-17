@@ -3651,3 +3651,27 @@ msgstr ""
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "confirm_delete_syncs"
 msgstr ""
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_title"
+msgstr ""
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_text"
+msgstr ""
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_drop"
+msgstr ""
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "column_sides"
+msgstr ""
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_up"
+msgstr ""
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_down"
+msgstr ""

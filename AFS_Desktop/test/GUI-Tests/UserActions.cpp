@@ -433,13 +433,13 @@ bool click_at(wxWindow& target, const wxPoint& screen_point, bool double_click =
 
 }
 
-bool click_on(wxWindow& control, const wxPoint& client_point)
+bool click_on(wxWindow& control, const wxPoint& client_point, bool double_click)
 {
     if (!control.IsShownOnScreen())
         return false;
     wait_until_settled(control);
     const int dialogs_before = ModalDialogWatcher::instance().dialogs_entered();
-    if (!click_at(control, control.ClientToScreen(client_point)))
+    if (!click_at(control, control.ClientToScreen(client_point), double_click))
         return false;
     if (ModalDialogWatcher::instance().dialogs_entered() != dialogs_before)
         pump(SETTLE_AFTER_DIALOG_MILLISECONDS);  // [UserActions.md#settle-after-dialog]

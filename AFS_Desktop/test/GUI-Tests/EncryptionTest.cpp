@@ -160,8 +160,7 @@ TEST_F(GuiTest, VerschluesselteSynchronisationLegtAgeDateienInsZiel)  // [Encryp
     SyncItem item(L"guitest-verschluesselt", SyncItemType::Dir, tree.path("quelle").wstring(), tree.path("ziel").wstring(), L"*.*");
     item.encrypt_target(true);
     Config::instance().add(item);
-    if (ListCtrl* list = sync_item_list())
-        list->update();
+    main_window().update();  // [GuiTest.md#window-updated]
 
     ASSERT_TRUE(sync_once(main_window())) << "Die Synchronisation ist nicht zu Ende gelaufen.";
 
@@ -196,8 +195,7 @@ TEST_F(GuiTest, VerschluesseltesZielWirdGanzZurueckgeholt)  // [EncryptionTest.m
     SyncItem item(L"guitest-zurueckholen", SyncItemType::Tree, tree.path("quelle").wstring(), tree.path("ziel").wstring(), L"*");
     item.encrypt_target(true);
     Config::instance().add(item);
-    if (ListCtrl* list = sync_item_list())
-        list->update();
+    main_window().update();  // [GuiTest.md#window-updated]
     ASSERT_TRUE(sync_once(main_window())) << "Die Synchronisation ist nicht zu Ende gelaufen.";
     ASSERT_TRUE(target_encryption::encrypted_file(tree.path("ziel/sub/tief.txt")));
     const wxString target = tree.path("ziel").wstring(), back = tree.path("zurueck").wstring();

@@ -73,7 +73,7 @@ synchronisation sans que le programme soit ouvert du tout, utilisez le
 <p>Le menu <b>Affichage</b> change la vue d'ensemble :</p>
 
 <ul>
-<li><b>Liste</b> – une ligne par synchronisation</li>
+<li><b>Liste</b> – une ligne par synchronisation, voir <a href="#list">La vue Liste</a></li>
 <li><b>Arborescence</b> – organisée par source et cible, voir <a href="#tree">La vue Arborescence</a></li>
 <li><b>Tableau</b> – les principales informations de chaque synchronisation côte à côte, triable et pratique pour comparer plusieurs tâches, voir <a href="#table">La vue Tableau</a></li>
 <li><b>Afficher le fichier journal</b> – ouvre le journal dans l'éditeur
@@ -81,6 +81,16 @@ synchronisation sans que le programme soit ouvert du tout, utilisez le
 <li><b>Arrière-plan</b> – affiche l'état du
     <a href="service.html">service en arrière-plan</a></li>
 </ul>
+
+<p>La vue choisie réapparaît au démarrage suivant. Tant qu'il n'existe aucune synchronisation, la fenêtre affiche à la place de la vue un message avec les boutons <b>Nouvelle synchronisation…</b> et <b>Nouvelle synchronisation à partir d’un modèle…</b> ; un dossier glissé à cet endroit depuis le gestionnaire de fichiers crée lui aussi une synchronisation.</p>
+
+<h2><a name="list"></a>La vue Liste</h2>
+
+<p>La vue Liste présente chaque synchronisation sur une ligne : devant, une case qui l'active et la désactive, puis le nom, l'<a href="#status">état</a> et, dans la colonne <b>Source → cible</b>, d'où et vers où elle synchronise. Les dossiers de cet ordinateur sont indiqués par leur dernier nom, ceux d'un autre appareil en entier ; si un dossier de cet ordinateur est absent, il est accompagné d'un signe d'avertissement et de la mention <em>(introuvable)</em>. Un signe précède l'état : ✓ synchronisé, ⚠ inaccessible, ✗ erreurs, ○ pas encore synchronisé, – désactivé.</p>
+
+<p>Un double clic ou la touche Entrée ouvre la synchronisation pour la modifier, la touche Suppr la supprime après une demande de confirmation. Le bouton droit sur une ligne propose <b>Modifier…</b>, <b>Active</b>, <b>Ouvrir le dossier source</b>, <b>Ouvrir le dossier cible</b>, <b>Supprimer</b>, <b>Monter</b> et <b>Descendre</b> ; à côté des lignes, il propose <b>Nouvelle synchronisation…</b>. Un dossier ou un fichier glissé du gestionnaire de fichiers sur la liste ouvre la boîte de dialogue d'une nouvelle synchronisation avec cet élément comme source.</p>
+
+<p><a name="order"></a>La liste présente les synchronisations dans l'ordre où un passage les traite. <b>Monter</b> et <b>Descendre</b>, ou Ctrl+flèche haut et bas, modifient cet ordre ; il est enregistré aussitôt.</p>
 
 <h2><a name="tree"></a>La vue Arborescence</h2>
 

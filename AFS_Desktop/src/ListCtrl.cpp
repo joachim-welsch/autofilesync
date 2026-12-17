@@ -18,25 +18,41 @@
  */
 #include "ListCtrl.h"
 #include <algorithm>
+#include <filesystem>
 #include "AutoSave.h"
 #include "Config.h"
+#include "id.h"
 #include "ItemStatusView.h"
+#include "PhoneDirDialog.h"
 #include "Translation.h"
-#include "SyncItemDialog.h"
-#include "TextResources.h"
+#include "utilwx.h"
+#include "ViewCommands.h"
+#include <wx/menu.h>
 
 using namespace AFS_Core;
 
 using std::wstring;
-using std::nullopt;
+using utilwx::tul;
 
 wxBEGIN_EVENT_TABLE(ListCtrl, wxListCtrl)
-EVT_LEFT_DCLICK(ListCtrl::on_double_click)
+EVT_LIST_ITEM_ACTIVATED(wxID_ANY, ListCtrl::on_item_activated)
+EVT_LIST_ITEM_RIGHT_CLICK(wxID_ANY, ListCtrl::on_item_right_click)
+EVT_LIST_KEY_DOWN(wxID_ANY, ListCtrl::on_key_down)
+EVT_LIST_ITEM_CHECKED(wxID_ANY, ListCtrl::on_item_checked)
+EVT_LIST_ITEM_UNCHECKED(wxID_ANY, ListCtrl::on_item_checked)
+EVT_CONTEXT_MENU(ListCtrl::on_context_menu)
+EVT_MENU(tul(id::OpenSourceFolder), ListCtrl::on_open_folder)
+EVT_MENU(tul(id::OpenTargetFolder), ListCtrl::on_open_folder)
+EVT_MENU(tul(id::MoveSyncUp), ListCtrl::on_move)
+EVT_MENU(tul(id::MoveSyncDown), ListCtrl::on_move)
 wxEND_EVENT_TABLE()
 
 namespace {
 constexpr int MIN_NAME_WIDTH = 150;
 constexpr int MIN_STATUS_WIDTH = 200;
+constexpr int MIN_SIDES_WIDTH = 200;
+const wxString SIDES_ARROW = L" \u2192 ";
+const wxString MISSING_SYMBOL = L"\u26A0 ";  // [ListCtrl.md#sides]
 constexpr int CELL_PADDING = 24;  // [ListCtrl.md#fit_columns]
 }
 
@@ -45,16 +61,23 @@ ListCtrl::ListCtrl(wxWindow* parent, const wxWindowID id, const wxPoint& pos, co
 {
     InsertColumn(NAME_COLUMN, translation::translate("name"));
     InsertColumn(STATUS_COLUMN, translation::translate("column_status"));
+    InsertColumn(SIDES_COLUMN, translation::translate("column_sides"));
+    EnableCheckBoxes();  // [ListCtrl.md#checkbox]
+    SetDropTarget(new view_commands::PathDropTarget([this](const wstring& path) { on_dropped(path); }));
 }
 
 void ListCtrl::add_data_items()
 {
-    Config& cfg = Config::instance();
-    long index = 0;
-    for (const auto& i : cfg.syncitems()) {
-        InsertItem(index, i.name());
-        index++;
+    const auto configured = Config::instance().syncitems();
+    const std::vector<SyncItem> items(configured.begin(), configured.end());
+    filling_ = true;
+    long row = 0;
+    for (const SyncItem& item : items) {
+        InsertItem(row, item.name());
+        CheckItem(row++, item.enabled());
     }
+    filling_ = false;
+    presence_.watch(items);
     refresh_status();
 }
 
@@ -64,9 +87,12 @@ bool ListCtrl::show_status(long row)
     if (!item)
         return false;
     const item_status_view::Cell cell = item_status_view::cell(*item);
-    if (GetItemText(row, STATUS_COLUMN) == cell.text)  // [ListCtrl.md#refresh_status]
+    const wxString status = item_status_view::symbol(*item) + L" " + cell.text;
+    const wxString shown_sides = sides(*item);
+    if (GetItemText(row, STATUS_COLUMN) == status && GetItemText(row, SIDES_COLUMN) == shown_sides)  // [ListCtrl.md#refresh_status]
         return false;
-    SetItem(row, STATUS_COLUMN, cell.text);
+    SetItem(row, STATUS_COLUMN, status);
+    SetItem(row, SIDES_COLUMN, shown_sides);
     SetItemTextColour(row, cell.colour.value_or(GetTextColour()));
     return true;
 }
@@ -92,50 +118,139 @@ void ListCtrl::fit_columns()  // [ListCtrl.md#fit_columns]
 {
     SetColumnWidth(NAME_COLUMN, fitting_width(NAME_COLUMN, MIN_NAME_WIDTH));
     SetColumnWidth(STATUS_COLUMN, fitting_width(STATUS_COLUMN, MIN_STATUS_WIDTH));
+    SetColumnWidth(SIDES_COLUMN, fitting_width(SIDES_COLUMN, MIN_SIDES_WIDTH));
     for (wxWindow* part : GetChildren())  // [ListCtrl.md#header-repaint]
         part->Refresh();
 }
 
+wxString ListCtrl::side(const wstring& path, bool source) const  // [ListCtrl.md#sides]
+{
+    const wxString shown = display_path(path);  // [PhoneDirDialog.md#display_path]
+    const wxString name = std::filesystem::path(path).filename().wstring();
+    const wxString brief = LocalPresence::remote(path) || name.empty() ? shown : name;
+    return presence_.missing(path, source) ? MISSING_SYMBOL + brief + L" (" + translation::translate("tree_missing") + L")" : brief;
+}
+
+wxString ListCtrl::sides(const SyncItem& item) const
+{
+    return side(item.source(), true) + SIDES_ARROW + side(item.target(), false);
+}
+
+void ListCtrl::on_item_checked(wxListEvent& event)  // [ListCtrl.md#checkbox]
+{
+    if (filling_)
+        return;
+    const long row = event.GetIndex();
+    auto item = Config::instance().find_by_name(GetItemText(row).ToStdWstring());
+    if (!item || item->enabled() == IsItemChecked(row))
+        return;
+    item->enabled(IsItemChecked(row));
+    Config::instance().update_by_name(item->name(), *item);
+    autosave::after_change(this);  // [AutoSave.md#after_change]
+    refresh_status();
+}
+
 wstring ListCtrl::get_selected() const
 {
-	const long sel = GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
-	if (sel != wxNOT_FOUND) {
-		return GetItemText(sel).ToStdWstring();
-	}
-	else
-		return L"";
+    const long sel = GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+    if (sel != wxNOT_FOUND) {
+        return GetItemText(sel).ToStdWstring();
+    }
+    else
+        return L"";
+}
+
+void ListCtrl::select(const wstring& name)
+{
+    for (long row = 0; row < GetItemCount(); ++row) {
+        if (GetItemText(row).ToStdWstring() != name)
+            continue;
+        SetItemState(row, wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED, wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED);
+        EnsureVisible(row);
+        return;
+    }
 }
 
 void ListCtrl::update()
 {
-	const wstring selected_name = get_selected();  // [ListCtrl.md#selection-restored]
-	DeleteAllItems();  // [ListCtrl.md#items-only]
-	add_data_items();
-	if (!selected_name.empty()) {
-		for (long i = 0; i < GetItemCount(); ++i) {
-			if (GetItemText(i).ToStdWstring() == selected_name) {
-				SetItemState(i, wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED, wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED);
-				EnsureVisible(i);
-				break;
-			}
-		}
-	}
+    const wstring selected_name = get_selected();  // [ListCtrl.md#selection-restored]
+    DeleteAllItems();  // [ListCtrl.md#items-only]
+    add_data_items();
+    if (!selected_name.empty())
+        select(selected_name);
 }
 
-void ListCtrl::on_double_click(wxMouseEvent&)
+void ListCtrl::on_item_activated(wxListEvent&)  // [ListCtrl.md#activated]
 {
-	const wstring sync_name = get_selected();
-	std::optional<SyncItem> found = nullopt;
-	if (!sync_name.empty())
-		found = Config::instance().find_by_name(sync_name);
-	if (!found.has_value()) // double-click on empty list area, or item no longer exists
-		return;
-	const std::wstring original_name = found->name();  // [ListCtrl.md#copy-written-back]
-	SyncItemDialog dlg(&*found, this, wxID_ANY, txt::edit_synchronisation());
-	if (dlg.ShowModal() == wxID_OK) {
-		dlg.save_data(*found);
-		Config::instance().update_by_name(original_name, *found);
-		autosave::after_change(this);  // [AutoSave.md#after_change]
-		update();
-	}
+    view_commands::request(*this, tul(id::EditSync));
+}
+
+void ListCtrl::on_key_down(wxListEvent& event)  // [ListCtrl.md#keys]
+{
+    const int key = event.GetKeyCode();
+    const bool ctrl = wxGetKeyState(WXK_CONTROL);
+    if ((key == WXK_DELETE || key == WXK_NUMPAD_DELETE) && !get_selected().empty())
+        view_commands::request(*this, tul(id::DeleteSync));
+    else if (ctrl && (key == WXK_UP || key == WXK_DOWN))  // [ListCtrl.md#order]
+        move_selected(key == WXK_UP ? -1 : 1);
+    else
+        event.Skip();
+}
+
+void ListCtrl::on_dropped(const wstring& path)  // [ListCtrl.md#drop]
+{
+    view_commands::request_new_sync(*this, path, true);
+}
+
+void ListCtrl::move_selected(int steps)  // [ListCtrl.md#order]
+{
+    if (!Config::instance().move_by_name(get_selected(), steps))
+        return;
+    autosave::after_change(this);  // [AutoSave.md#after_change]
+    update();
+}
+
+void ListCtrl::on_move(wxCommandEvent& event)
+{
+    move_selected(event.GetId() == tul(id::MoveSyncUp) ? -1 : 1);
+}
+
+void ListCtrl::on_open_folder(wxCommandEvent& event)
+{
+    if (const auto item = Config::instance().find_by_name(get_selected()))
+        view_commands::open_folder(*this, *item, event.GetId());
+}
+
+void ListCtrl::on_item_right_click(wxListEvent& event)  // [ListCtrl.md#right-click]
+{
+    right_clicked_ = event.GetIndex();
+    select(GetItemText(right_clicked_).ToStdWstring());
+    event.Skip();
+}
+
+void ListCtrl::fill_context_menu(wxMenu& menu, bool on_row) const  // [ListCtrl.md#context-menu]
+{
+    const auto item = on_row ? Config::instance().find_by_name(get_selected()) : std::nullopt;
+    if (!item) {
+        menu.Append(tul(id::File_new_Synchronization), translation::translate("menu_new_synchronisation"));
+        return;
+    }
+    view_commands::fill_item_menu(menu, *item, true);
+    const long row = GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
+    menu.AppendSeparator();
+    menu.Append(tul(id::MoveSyncUp), translation::translate("context_move_up"))->Enable(row > 0);  // [ListCtrl.md#order]
+    menu.Append(tul(id::MoveSyncDown), translation::translate("context_move_down"))->Enable(row + 1 < GetItemCount());
+}
+
+void ListCtrl::on_context_menu(wxContextMenuEvent& event)  // [ListCtrl.md#context-menu]
+{
+    const bool from_keyboard = event.GetPosition() == wxDefaultPosition;
+    const bool on_row = from_keyboard || right_clicked_ != wxNOT_FOUND;
+    right_clicked_ = wxNOT_FOUND;
+    if (!on_row)
+        for (long row = 0; row < GetItemCount(); ++row)
+            SetItemState(row, 0, wxLIST_STATE_SELECTED);
+    wxMenu menu;
+    fill_context_menu(menu, on_row);
+    PopupMenu(&menu);
 }

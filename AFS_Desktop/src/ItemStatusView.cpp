@@ -47,6 +47,17 @@ Cell cell(const SyncItem& item)
     return {item_status::text(item, status), colour_of(item_status::kind(item, status))};
 }
 
+wxString symbol(const SyncItem& item)  // [ItemStatusView.md#symbol]
+{
+    switch (item_status::kind(item, item_status::of(item))) {
+    case StatusKind::Succeeded: return L"\u2713";
+    case StatusKind::Unreachable: return L"\u26A0";
+    case StatusKind::Errors: return L"\u2717";
+    case StatusKind::NeverRun: return L"\u25CB";
+    default: return L"\u2013";
+    }
+}
+
 Cell node(const std::vector<SyncItem>& items, bool with_status)  // [ItemStatusView.md#node]
 {
     std::vector<std::wstring> parts;

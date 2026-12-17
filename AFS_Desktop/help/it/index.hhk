@@ -167,6 +167,18 @@
       <PARAM name="Local" value="runsync.html#tree">
     </OBJECT></LI>
     <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Visualizzazione a elenco">
+      <PARAM name="Local" value="runsync.html#list">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Ordine delle sincronizzazioni">
+      <PARAM name="Local" value="runsync.html#order">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
+      <PARAM name="Name" value="Finestra vuota">
+      <PARAM name="Local" value="runsync.html#list">
+    </OBJECT></LI>
+    <LI> <OBJECT type="text/sitemap">
       <PARAM name="Name" value="Visualizzazione a tabella">
       <PARAM name="Local" value="runsync.html#table">
     </OBJECT></LI>

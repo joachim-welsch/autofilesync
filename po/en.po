@@ -3685,3 +3685,27 @@ msgstr "Reset column widths"
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "confirm_delete_syncs"
 msgstr "Really delete the %1 selected synchronisations?"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_title"
+msgstr "No synchronisation yet"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_text"
+msgstr "A synchronisation keeps a folder or a file in step with another place, such as a second disk, a server, a cloud or a phone."
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_drop"
+msgstr "Or drag a folder here from the file manager."
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "column_sides"
+msgstr "Source → target"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_up"
+msgstr "Move &up"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_down"
+msgstr "Move &down"

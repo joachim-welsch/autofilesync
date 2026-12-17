@@ -68,5 +68,8 @@ enum class id {  // [id.md#id]
     OpenSourceFolder,
     OpenTargetFolder,
     GridFilter,
-    ResetColumnWidths
+    ResetColumnWidths,
+    EmptyHint,
+    MoveSyncUp,
+    MoveSyncDown
 };

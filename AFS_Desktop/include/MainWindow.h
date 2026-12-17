@@ -36,6 +36,7 @@
 #include "SyncInterface.h"
 #include "SyncProposal.h"
 
+class EmptyHint;
 class SplitterWindow;
 class ListWindow;
 class GridWindow;
@@ -76,9 +77,12 @@ public:
 	wxHelpControllerBase& get_help_controller() { return *html_help_controller_; }
 	void add_sync_item_from(SyncItem preset);  // [MainWindow.md#add_sync_item_from]
 	void apply_proposal(const AFS_Core::sync_proposal::Proposal& proposal);  // [MainWindow.md#apply_proposal]
+	void update();  // [MainWindow.md#update]
 private:
 	void resize();
-	void update();
+	void show_empty_hint();  // [MainWindow.md#empty_hint]
+	void create_remembered_view();  // [MainWindow.md#remembered-view]
+	void remember_view(const wxString& view);
 	void run_add_sync_item_dialog(SyncItem* preset);
 	void delete_sync_item(const std::optional<SyncItem>& found);  // [MainWindow.md#delete_sync_item]
 	void delete_sync_items(const std::vector<SyncItem>& items);  // [MainWindow.md#several-selected]
@@ -167,6 +171,7 @@ private:
 	SplitterWindow* splitter_window_ = nullptr;
 	ListWindow*     list_window_ = nullptr;
 	GridWindow*     grid_window_ = nullptr;
+	EmptyHint*      empty_hint_ = nullptr;  // [MainWindow.md#empty_hint]
 	wxTimer         sync_timer_;
 	wxTimer         status_timer_;
 	Toolbar         toolbar_;

@@ -196,6 +196,8 @@
     <ClInclude Include="..\..\include\id.h" />
     <ClInclude Include="..\..\include\ItemStatusView.h" />
     <ClInclude Include="..\..\include\LocalPresence.h" />
+    <ClInclude Include="..\..\include\ViewCommands.h" />
+    <ClInclude Include="..\..\include\EmptyHint.h" />
     <ClInclude Include="..\..\include\RestoreTreeDialog.h" />
     <ClInclude Include="..\..\include\SyncTemplateDialog.h" />
     <ClInclude Include="..\..\include\EncryptionKeyDialog.h" />
@@ -346,6 +348,8 @@
     <ClCompile Include="..\..\src\GridWindow.cpp" />
     <ClCompile Include="..\..\src\ItemStatusView.cpp" />
     <ClCompile Include="..\..\src\LocalPresence.cpp" />
+    <ClCompile Include="..\..\src\ViewCommands.cpp" />
+    <ClCompile Include="..\..\src\EmptyHint.cpp" />
     <ClCompile Include="..\..\src\RestoreTreeDialog.cpp" />
     <ClCompile Include="..\..\src\SyncTemplateDialog.cpp" />
     <ClCompile Include="..\..\src\EncryptionKeyDialog.cpp" />

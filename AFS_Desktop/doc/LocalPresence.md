@@ -19,7 +19,8 @@ test passes its own to answer without a file system.
 
 The sides to keep an eye on, replacing the ones before. Given by the window, from the
 configuration it shows; the thread never reads the configuration itself. A round that was
-under way with the old sides is thrown away, the new ones are checked at once.
+under way with the old sides is thrown away, the new ones are checked at once. Given the
+synchronisations, their local sides are watched - what the list and the table show.
 
 ## missing
 

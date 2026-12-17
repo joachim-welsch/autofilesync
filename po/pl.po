@@ -3652,3 +3652,27 @@ msgstr "Przywróć szerokości kolumn"
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "confirm_delete_syncs"
 msgstr "Czy na pewno usunąć zaznaczone synchronizacje (%1)?"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_title"
+msgstr "Nie ma jeszcze żadnej synchronizacji"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_text"
+msgstr "Synchronizacja uzgadnia folder lub plik z innym miejscem, na przykład drugim dyskiem, serwerem, chmurą lub telefonem."
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_drop"
+msgstr "Albo przeciągnij tutaj folder z menedżera plików."
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "column_sides"
+msgstr "Źródło → cel"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_up"
+msgstr "Przesuń w &górę"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_down"
+msgstr "Przesuń w &dół"

@@ -36,6 +36,7 @@
 #include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
+#include <wx/config.h>
 #include <wx/treectrl.h>
 
 using namespace AFS_Core;
@@ -137,11 +138,11 @@ TEST_F(GuiTest, ListeUndTabelleZeigenDenStatusJederSynchronisation)  // [ViewsTe
     const wxString never = translation::translate("item_status_never");
     const wxString synchronised = translation::translate("item_status_ok", {translation::translate("age_now")});
     ASSERT_NE(sync_item_list(), nullptr);
-    EXPECT_EQ(sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN), never);
+    EXPECT_EQ(sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN), L"\u25CB " + never) << "Der Status steht nicht mit seinem Zeichen in der Liste.";
 
     ASSERT_TRUE(sync_once(main_window())) << "Die Synchronisation ist nicht zu Ende gelaufen.";
 
-    EXPECT_TRUE(wait_until([&] { return sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN) == synchronised; }))
+    EXPECT_TRUE(wait_until([&] { return sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN) == L"\u2713 " + synchronised; }))
         << "Die Liste zeigt nach dem Lauf: " << sync_item_list()->GetItemText(0, ListCtrl::STATUS_COLUMN);
     show_view(main_window(), id::View_Grid);
     ASSERT_NE(grid_view(main_window()), nullptr);
@@ -647,6 +648,220 @@ TEST_F(GuiTest, MehrereZeilenDerTabelleWerdenGemeinsamGeschaltetUndGeloescht)  /
     for (const SyncItem& item : Config::instance().syncitems())
         left.push_back(item.name());
     EXPECT_EQ(left, (std::vector<wxString>{middle}));
+}
+
+TEST_F(GuiTest, DoppelklickNebenDieZeilenDerListeOeffnetNichts)  // [ViewsTest.md#list-clicks]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    ASSERT_TRUE(click_on(*list, 0));
+    wxRect row;
+    ASSERT_TRUE(list->GetItemRect(0, row));
+    const wxPoint beside(row.x + row.width / 2, row.GetBottom() + 3 * row.height);
+    ASSERT_LT(beside.y, list->GetClientSize().y) << "Die Liste ist zu niedrig für einen Klick unter die Zeilen.";
+    const int dialogs_before = ModalDialogWatcher::instance().dialogs_entered();
+
+    ASSERT_TRUE(click_on(*list, beside, true));
+    pump();
+
+    EXPECT_EQ(ModalDialogWatcher::instance().dialogs_entered(), dialogs_before) << "Ein Doppelklick unter die Zeilen öffnete die zuvor gewählte Synchronisation.";
+}
+
+TEST_F(GuiTest, UmbenannteSynchronisationBleibtInDerListeAusgewaehlt)  // [ViewsTest.md#list-clicks]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(SECOND, SyncItemType::Dir)));
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    SyncItemInput renamed = sandbox_sync(FIRST);
+    renamed.name = "guitest-umbenannt";
+    ModalDialogWatcher::instance().expect(txt::edit_synchronisation(), fill_sync_item_dialog(renamed));
+
+    ASSERT_TRUE(click_on(*list, 0, true));
+    pump();
+
+    ASSERT_TRUE(Config::instance().find_by_name(renamed.name.ToStdWstring()).has_value()) << "Der neue Name kam nicht in die Konfiguration.";
+    list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    EXPECT_EQ(list->get_selected(), renamed.name.ToStdWstring()) << "Nach dem Umbenennen ist keine oder eine andere Zeile ausgewählt.";
+}
+
+TEST_F(GuiTest, KontextmenueDerListeRichtetSichNachDemKlickort)  // [ViewsTest.md#list-clicks]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(SECOND, SyncItemType::Dir)));
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    ASSERT_TRUE(click_on(*list, 0));
+
+    wxListEvent right_click(wxEVT_LIST_ITEM_RIGHT_CLICK, list->GetId());
+    right_click.SetEventObject(list);
+    right_click.m_itemIndex = 1;
+    list->GetEventHandler()->ProcessEvent(right_click);
+
+    EXPECT_EQ(list->get_selected(), SECOND.ToStdWstring()) << "Das Kontextmenü gälte der zuvor gewählten Zeile statt der angeklickten.";
+    wxMenu on_row, beside;
+    list->fill_context_menu(on_row, true);
+    list->fill_context_menu(beside, false);
+    std::vector<int> commands;
+    for (const wxMenuItem* entry : on_row.GetMenuItems())
+        if (!entry->IsSeparator())
+            commands.push_back(entry->GetId());
+    EXPECT_EQ(commands, (std::vector<int>{tul(id::EditSync), tul(id::ToggleSyncEnabled), tul(id::OpenSourceFolder), tul(id::OpenTargetFolder), tul(id::DeleteSync), tul(id::MoveSyncUp), tul(id::MoveSyncDown)}))
+        << "Die Liste bietet nicht das Menü der Tabelle und das Verschieben.";
+    ASSERT_EQ(beside.GetMenuItemCount(), 1u);
+    EXPECT_NE(beside.FindItem(tul(id::File_new_Synchronization)), nullptr) << "Neben den Zeilen bietet das Menü nicht das Anlegen an.";
+}
+
+TEST_F(GuiTest, EntfInDerListeLoeschtNachRueckfrage)  // [ViewsTest.md#list-keys]
+{
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    ASSERT_TRUE(click_on(*list, 0));
+    ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
+
+    wxListEvent key(wxEVT_LIST_KEY_DOWN, list->GetId());
+    key.SetEventObject(list);
+    key.m_code = WXK_DELETE;
+    list->GetEventHandler()->ProcessEvent(key);
+    pump();
+
+    ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Es wurde ohne Rückfrage gelöscht oder gar nicht gefragt.";
+    EXPECT_FALSE(Config::instance().find_by_name(FIRST.ToStdWstring()).has_value()) << "Die Synchronisation steht noch in der Konfiguration.";
+}
+
+TEST_F(GuiTest, OrdnerOeffnenAusDerListeMeldetFehlendenOrdner)  // [ViewsTest.md#list-keys]
+{
+    SyncItemInput missing = sandbox_sync(FIRST, SyncItemType::Dir);
+    missing.target = (GuiTestSandbox::root() / "gibt-es-nicht").string();
+    ASSERT_TRUE(add_sync_item(main_window(), missing));
+    std::filesystem::remove_all(GuiTestSandbox::root() / "gibt-es-nicht");
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    ASSERT_TRUE(click_on(*list, 0));
+    ModalDialogWatcher::instance().answer(translation::translate("error"), wxID_OK);
+
+    wxCommandEvent chosen(wxEVT_MENU, tul(id::OpenTargetFolder));
+    list->GetEventHandler()->ProcessEvent(chosen);
+    pump();
+
+    ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u) << "Der fehlende Zielordner wurde nicht gemeldet.";
+    EXPECT_TRUE(ModalDialogWatcher::instance().answered_messages().front().Contains("gibt-es-nicht"));
+}
+
+TEST_F(GuiTest, AbgelegterOrdnerInDerListeWirdQuelleEinerNeuenSynchronisation)  // [ViewsTest.md#grid-drop]
+{
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    wxString source = "<kein Dialog>";
+    ModalDialogWatcher::instance().expect(txt::add_synchronisation(), [&](wxDialog& dialog) {
+        source = value_of(find(dialog, ID_SOURCE_DIR_BOX));
+        dialog.EndModal(wxID_CANCEL);
+    });
+
+    list->on_dropped(GuiTestSandbox::source_dir().wstring());
+    pump();
+
+    EXPECT_EQ(source, GuiTestSandbox::source_dir().string()) << "Der abgelegte Ordner steht nicht als Quelle im Dialog.";
+}
+
+TEST_F(GuiTest, OhneSynchronisationErscheintStattDerAnsichtEinHinweis)  // [ViewsTest.md#empty-hint]
+{
+    ASSERT_TRUE(Config::instance().syncitems().empty()) << "Der Test braucht eine leere Konfiguration.";
+    show_view(main_window(), id::View_List);
+    ASSERT_TRUE(wait_until([this] { const wxWindow* shown = find(main_window(), tul(id::EmptyHint)); return shown != nullptr && shown->IsShownOnScreen(); }))
+        << "Ohne Synchronisation erscheint kein Hinweis.";
+    wxWindow* hint = find(main_window(), tul(id::EmptyHint));
+    EXPECT_FALSE(sync_item_list()->IsShownOnScreen()) << "Die leere Liste steht neben dem Hinweis.";
+    wxString opened = "<kein Dialog>";
+    ModalDialogWatcher::instance().expect(txt::add_synchronisation(), [&opened](wxDialog& dialog) {
+        opened = dialog.GetTitle();
+        dialog.EndModal(wxID_CANCEL);
+    });
+    ASSERT_TRUE(click_on(find(*hint, tul(id::File_new_Synchronization)))) << "Der Hinweis bietet keine Schaltfläche zum Anlegen.";
+    pump();
+    EXPECT_EQ(opened, txt::add_synchronisation()) << "Die Schaltfläche öffnete nicht den Dialog zum Anlegen.";
+
+    ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync(FIRST)));
+    EXPECT_FALSE(hint->IsShown()) << "Der Hinweis blieb nach der ersten Synchronisation stehen.";
+    EXPECT_TRUE(sync_item_list()->IsShownOnScreen()) << "Die Liste erschien mit der ersten Synchronisation nicht.";
+    for (const id view : {id::View_Grid, id::View_Tree}) {
+        show_view(main_window(), view);
+        EXPECT_FALSE(find(main_window(), tul(id::EmptyHint))->IsShown()) << "Der Hinweis erschien in einer anderen Ansicht trotz Synchronisation.";
+    }
+    show_view(main_window(), id::View_Grid);
+    grid_view(main_window())->SetGridCursor(0, grid_column::NAME);
+    ModalDialogWatcher::instance().answer(translation::translate("confirm_delete_title"), wxID_YES);
+    activate_menu_item(main_window(), tul(id::DeleteSync));
+    pump();
+    EXPECT_TRUE(find(main_window(), tul(id::EmptyHint))->IsShownOnScreen()) << "Nach dem Löschen der letzten Synchronisation fehlt der Hinweis.";
+    EXPECT_FALSE(grid_view(main_window())->IsShownOnScreen());
+}
+
+TEST_F(GuiTest, ListeZeigtQuelleUndZielUndSchaltetPerHaekchen)  // [ViewsTest.md#list-entries]
+{
+    const SandboxTree tree(GuiTestSandbox::root() / "liste", {{"Dokumente/bericht.txt", "Bericht"}, {"Sicherung/", ""}});
+    SyncItemInput input{FIRST, tree.path("Dokumente").string(), tree.path("Sicherung").string()};
+    input.type = SyncItemType::Dir;
+    ASSERT_TRUE(add_sync_item(main_window(), input));
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    EXPECT_EQ(list->GetItemText(0, ListCtrl::SIDES_COLUMN), L"Dokumente \u2192 Sicherung") << "Die Liste sagt nicht, woher und wohin.";
+    EXPECT_TRUE(list->IsItemChecked(0)) << "Eine aktive Synchronisation hat kein Häkchen.";
+
+    list->CheckItem(0, false);
+    wxListEvent unchecked(wxEVT_LIST_ITEM_UNCHECKED, list->GetId());
+    unchecked.SetEventObject(list);
+    unchecked.m_itemIndex = 0;
+    list->GetEventHandler()->ProcessEvent(unchecked);
+    pump();
+
+    const auto item = Config::instance().find_by_name(FIRST.ToStdWstring());
+    ASSERT_TRUE(item.has_value());
+    EXPECT_FALSE(item->enabled()) << "Das entfernte Häkchen kam nicht in der Konfiguration an.";
+    EXPECT_TRUE(list->GetItemText(0, ListCtrl::STATUS_COLUMN).StartsWith(L"\u2013")) << "Der Status zeigt das Abschalten nicht: " << list->GetItemText(0, ListCtrl::STATUS_COLUMN);
+
+    std::filesystem::remove_all(tree.path("Dokumente"));
+    const wxString not_found = translation::translate("tree_missing");
+    EXPECT_TRUE(wait_until([&] { return list->GetItemText(0, ListCtrl::SIDES_COLUMN).Contains(not_found); }, 2 * MISSING_CHECK_MILLISECONDS)) << "Die gelöschte Quelle ist in der Liste nicht gekennzeichnet: " << list->GetItemText(0, ListCtrl::SIDES_COLUMN);
+}
+
+TEST_F(GuiTest, ListeVerschiebtSynchronisationInDerReihenfolge)  // [ViewsTest.md#list-order]
+{
+    for (const wxString& name : {FIRST, SECOND})
+        Config::instance().add(SyncItem(name.ToStdWstring(), SyncItemType::Tree, GuiTestSandbox::source_dir().wstring(), GuiTestSandbox::target_dir().wstring(), L"*"));
+    show_view(main_window(), id::View_Grid);
+    show_view(main_window(), id::View_List);
+    ListCtrl* list = sync_item_list();
+    ASSERT_NE(list, nullptr);
+    ASSERT_TRUE(click_on(*list, 1));
+    wxMenu menu;
+    list->fill_context_menu(menu, true);
+    EXPECT_TRUE(menu.IsEnabled(tul(id::MoveSyncUp)));
+    EXPECT_FALSE(menu.IsEnabled(tul(id::MoveSyncDown))) << "Die letzte Zeile lässt sich nach unten schieben.";
+
+    wxCommandEvent up(wxEVT_MENU, tul(id::MoveSyncUp));
+    list->GetEventHandler()->ProcessEvent(up);
+    pump();
+
+    std::vector<wxString> order;
+    for (const SyncItem& item : Config::instance().syncitems())
+        order.push_back(item.name());
+    EXPECT_EQ(order, (std::vector<wxString>{SECOND, FIRST})) << "Die Reihenfolge der Abarbeitung hat sich nicht geändert.";
+    EXPECT_EQ(list->GetItemText(0), SECOND) << "Die Liste zeigt die neue Reihenfolge nicht.";
+    EXPECT_EQ(list->get_selected(), SECOND.ToStdWstring()) << "Die verschobene Synchronisation ist nicht mehr ausgewählt.";
+}
+
+TEST_F(GuiTest, GewaehlteAnsichtWirdFuerDenNaechstenStartGemerkt)  // [ViewsTest.md#remembered-view]
+{
+    show_view(main_window(), id::View_Grid);
+    EXPECT_EQ(wxConfig::Get()->Read("/MainWindow/view"), "grid");
+    show_view(main_window(), id::View_Tree);
+    EXPECT_EQ(wxConfig::Get()->Read("/MainWindow/view"), "tree");
+    show_view(main_window(), id::View_List);
+    EXPECT_EQ(wxConfig::Get()->Read("/MainWindow/view"), "list");
 }
 
 TEST_F(GuiTest, BaumZeigtDateiUndOrdnerSymbole)  // [ViewsTest.md#BaumZeigtDateiUndOrdnerSymbole]

@@ -3652,3 +3652,27 @@ msgstr "Restablecer el ancho de las columnas"
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "confirm_delete_syncs"
 msgstr "¿Eliminar realmente las %1 sincronizaciones seleccionadas?"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_title"
+msgstr "Todavía no hay ninguna sincronización"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_text"
+msgstr "Una sincronización mantiene una carpeta o un archivo al día con otro lugar, por ejemplo un segundo disco, un servidor, una nube o un teléfono."
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_drop"
+msgstr "O arrastre aquí una carpeta desde el administrador de archivos."
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "column_sides"
+msgstr "Origen → destino"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_up"
+msgstr "Su&bir"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_down"
+msgstr "Ba&jar"

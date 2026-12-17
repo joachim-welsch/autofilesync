@@ -3685,3 +3685,27 @@ msgstr "Spaltenbreiten zurücksetzen"
 #: AFS_Desktop/src/MainWindow.cpp
 msgid "confirm_delete_syncs"
 msgstr "Sollen die %1 ausgewählten Synchronisationen wirklich gelöscht werden?"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_title"
+msgstr "Noch keine Synchronisation"
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_text"
+msgstr "Eine Synchronisation gleicht einen Ordner oder eine Datei mit einem anderen Ort ab, etwa einer zweiten Platte, einem Server, einer Cloud oder einem Handy."
+
+#: AFS_Desktop/src/EmptyHint.cpp
+msgid "empty_hint_drop"
+msgstr "Oder einen Ordner aus dem Dateimanager hierher ziehen."
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "column_sides"
+msgstr "Quelle → Ziel"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_up"
+msgstr "Nach &oben"
+
+#: AFS_Desktop/src/ListCtrl.cpp
+msgid "context_move_down"
+msgstr "Nach &unten"

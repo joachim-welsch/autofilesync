@@ -17,6 +17,13 @@ the content captured in SetUp back and re-reads it: that undoes the changes in t
 memory alike and clears the "unsaved changes" flag that a failed write would leave behind, which
 would otherwise make the application ask for saving while it shuts down.
 
+## window-updated
+
+A test that puts synchronisations into the configuration directly has the whole main window
+brought up to date, not just the list: with an empty configuration before, the window shows
+the hint in place of the view (MainWindow.md#empty_hint), and the list stays hidden until the
+window itself is told. The fixture does the same after reading the configuration back.
+
 ## list-view-restored
 
 TearDown switches back to the list view: a grid or tree test that fails in the middle, or

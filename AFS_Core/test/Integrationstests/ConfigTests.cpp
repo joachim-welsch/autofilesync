@@ -462,6 +462,27 @@ TEST_F(ConfigPathTest, WriteFailureDoesNotCorruptExistingConfig)  // [ConfigTest
     Config::instance().reset();
 }
 
+TEST_F(ConfigPathTest, MoveByNameChangesTheOrderOfThePasses)  // [ConfigTests.md#MoveByNameChangesTheOrderOfThePasses]
+{
+    Config::instance().reset();
+    for (const wchar_t* name : {L"a", L"b", L"c"})
+        Config::instance().add(SyncItem(name, SyncItemType::File, L"src", L"dst", L""));
+    const auto order = [] {
+        std::wstring names;
+        for (const SyncItem& item : Config::instance().syncitems())
+            names += item.name();
+        return names;
+    };
+    EXPECT_TRUE(Config::instance().move_by_name(L"c", -1));
+    EXPECT_EQ(order(), L"acb");
+    EXPECT_TRUE(Config::instance().move_by_name(L"a", 5));
+    EXPECT_EQ(order(), L"cba") << "Moving past the end must stop at the end.";
+    EXPECT_FALSE(Config::instance().move_by_name(L"c", -1)) << "The first item cannot move up.";
+    EXPECT_FALSE(Config::instance().move_by_name(L"x", 1));
+    EXPECT_EQ(order(), L"cba");
+    Config::instance().reset();
+}
+
 TEST_F(ConfigPathTest, FindByNameReturnsCopyAndUpdateByNameWritesBack)  // [ConfigTests.md#FindByNameReturnsCopyAndUpdateByNameWritesBack]
 {
     Config::instance().reset();
