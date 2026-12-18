@@ -164,9 +164,8 @@ target aside (SyncFile.md#refused): a file can have a size and a time and still 
 
 ## compare_content
 
-Compares two files block by block and keeps apart what files_equal() cannot: "equal" false
-with refusal OK means both were read and differ; with any other refusal one of them could not
-be opened or read, refused_file says which, and nothing is known about their contents.
+Compares two files block by block and keeps apart what files_equal() cannot: files that
+differ and files that could not be read (FileComparisonUtil.md#ContentComparison).
 files_equal() remains for callers that verify a copy they have just made, where "could not
 read it back" and "differs" are the same failure.
 
@@ -238,13 +237,6 @@ and left an empty file. The callers write a ".tmp" file and rename it over the r
 (the configuration, the state of an item, the proof of a backup), so an unnoticed failure
 replaced the real file with an empty one. write_private_file() checks the close on Windows
 for the same reason; on other systems it always did.
-
-## FileInfoResult
-
-The catalogue of reasons a file operation can fail for, shared by everything that reports a
-failure. A reason is more than a text: what follows from it for the rest of the pass is
-decided by the reason, not by the place that met it (CopyLog.md#reach). UnknownError stays
-the last value - the test that every reason has a text of its own counts up to it.
 
 ## make_error_message
 
