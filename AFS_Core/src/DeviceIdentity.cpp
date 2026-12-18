@@ -18,7 +18,6 @@
  */
 #include "pch.h"
 #include "DeviceIdentity.h"
-#include "Hex.h"
 #include "SecretBlob.h"
 #include "Logging.h"
 #include "Translation.h"
@@ -37,6 +36,7 @@
 #include <openssl/pem.h>
 #include <openssl/rand.h>
 #include <openssl/x509.h>
+import utilities.hex;
 
 namespace AFS_Core {
 

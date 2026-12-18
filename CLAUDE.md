@@ -16,6 +16,9 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
   Die Tests liegen in `Utilities/test` und laufen im Programm `Integrationtests`.
   Darf nichts aus AFS_Core, AFS_Desktop oder backgroundsync einbinden, außer
   `pch.h` und `UtilitiesConfig.h` (Programmname), die das einbindende Projekt stellt.
+  Pilot C++-Module: `Hex` ist das Modul `utilities.hex` (Schnittstelle
+  `Utilities/src/Hex.cppm`, kein Header mehr); Modulschnittstellen stehen in
+  `UTILITIES_MODULES`. Verwender schreiben `import` hinter alle `#include`-Zeilen.
 - Quelllisten stehen in `AFS_Core/cmake/AfsCore.cmake`,
   `Utilities/cmake/Utilities.cmake` und `AFS_Desktop/cmake/AfsDesktop.cmake`;
   neue Dateien dort eintragen (und in den `.vcxproj`-Dateien für Windows).

@@ -16,8 +16,12 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <Hex.h>
+#include <span>
+#include <string>
+#include <string_view>
+module utilities.hex;
 
 namespace Utilities {
 

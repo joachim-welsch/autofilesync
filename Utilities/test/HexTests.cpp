@@ -17,7 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <Hex.h>
+#include <UtilitiesConfig.h>
+import utilities.hex;
 
 using namespace AFS_Core;
 

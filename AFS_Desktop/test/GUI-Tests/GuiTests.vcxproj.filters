@@ -273,9 +273,6 @@
     <ClInclude Include="..\..\..\Utilities\include\Base64.h">
       <Filter>Utilities</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\Hex.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\Utilities\include\PercentEncoding.h">
       <Filter>Utilities</Filter>
     </ClInclude>
@@ -813,6 +810,9 @@
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Utilities\src\Hex.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\src\Hex.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Utilities\src\PercentEncoding.cpp">

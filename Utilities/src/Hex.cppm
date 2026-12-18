@@ -16,13 +16,13 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-#include <UtilitiesConfig.h>
+module;
 #include <span>
 #include <string>
 #include <string_view>
+export module utilities.hex;
 
-namespace Utilities {
+export namespace Utilities {
 
 namespace hex {
 

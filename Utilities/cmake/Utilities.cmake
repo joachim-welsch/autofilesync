@@ -52,6 +52,15 @@ set(UTILITIES_SOURCES
 )
 list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 
+# Module interface units: afs_core_add_library() adds them as a PUBLIC file set
+# CXX_MODULES, so every build of the core compiles its own interface (the
+# preprocessor definitions differ) and the programs linking it can import them.
+# Needs the Ninja or a Visual Studio generator.
+set(UTILITIES_MODULES
+    Hex.cppm
+)
+list(TRANSFORM UTILITIES_MODULES PREPEND ${UTILITIES_DIR}/src/)
+
 # Compiled into the test program of the consuming project
 # (AFS_Core/test/Integrationstests), which supplies main(), pch.h with Google
 # Test and the helpers the tests include (ScopedLog.h, ScopedEnv.h, ScopedFstab.h,

@@ -308,6 +308,9 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\StrUtil.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\Base64.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\Hex.cpp" />
+    <ClCompile Include="$(LibDir)\..\Utilities\src\Hex.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\PercentEncoding.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\FileTime.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\SymlinkUtil.cpp" />
@@ -455,7 +458,6 @@
     <ClInclude Include="$(LibDir)\include\SshUnreachable.h" />
     <ClInclude Include="$(LibDir)\..\Utilities\include\StrUtil.h" />
     <ClInclude Include="$(LibDir)\..\Utilities\include\Base64.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\Hex.h" />
     <ClInclude Include="$(LibDir)\..\Utilities\include\PercentEncoding.h" />
     <ClInclude Include="$(LibDir)\include\SyncArbiter.h" />
     <ClInclude Include="$(LibDir)\include\SyncBase.h" />

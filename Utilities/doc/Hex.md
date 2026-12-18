@@ -1,6 +1,6 @@
 # Hex
 
-Module comment for Hex.h / Hex.cpp.
+Module comment for the module `utilities.hex` (Hex.cppm / Hex.cpp).
 
 ## encoded
 

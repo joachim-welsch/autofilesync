@@ -169,7 +169,6 @@
     <ClInclude Include="..\AFS_Core\include\SshUnreachable.h" />
     <ClInclude Include="..\Utilities\include\StrUtil.h" />
     <ClInclude Include="..\Utilities\include\Base64.h" />
-    <ClInclude Include="..\Utilities\include\Hex.h" />
     <ClInclude Include="..\Utilities\include\PercentEncoding.h" />
     <ClInclude Include="..\AFS_Core\include\SyncArbiter.h" />
     <ClInclude Include="..\AFS_Core\include\SyncBase.h" />
@@ -263,6 +262,9 @@
     <ClCompile Include="..\Utilities\src\StrUtil.cpp" />
     <ClCompile Include="..\Utilities\src\Base64.cpp" />
     <ClCompile Include="..\Utilities\src\Hex.cpp" />
+    <ClCompile Include="..\Utilities\src\Hex.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\Utilities\src\PercentEncoding.cpp" />
     <ClCompile Include="..\Utilities\src\FileTime.cpp" />
     <ClCompile Include="..\Utilities\src\SymlinkUtil.cpp" />

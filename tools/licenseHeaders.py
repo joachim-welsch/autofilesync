@@ -40,7 +40,7 @@ OLD_HEADER = re.compile(r"\A/\*\n \* Copyright \(C\) \d{4} Joachim Welsch.*?\*/\
 def sources():
     for part in PARTS:
         for path in sorted((ROOT / part).rglob("*")):
-            if path.suffix in (".cpp", ".h", ".mm") and not EXCLUDED.intersection(path.parts):  # third-party trees and build output are not ours
+            if path.suffix in (".cpp", ".cppm", ".h", ".mm") and not EXCLUDED.intersection(path.parts):  # third-party trees and build output are not ours
                 yield part, path
 
 def wanted(part):
