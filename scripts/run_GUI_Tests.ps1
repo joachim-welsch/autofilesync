@@ -166,18 +166,39 @@ function Set-ContentIfChanged([string]$path, [string[]]$lines) {
     [IO.File]::WriteAllText($path, $text, [Text.Encoding]::ASCII)
 }
 
+function Test-ModuleInterface([string]$source) { return $source.EndsWith('.cppm') }
+
+# Schnittstelle und Implementierung eines Moduls heissen gleich (Hex.cppm, Hex.cpp);
+# ohne eigenen Namen ueberschriebe das eine Objekt das andere.
 function Get-ObjectPath([string]$source) {
-    return Join-Path $buildDir ([IO.Path]::GetFileNameWithoutExtension($source) + '.obj')
+    $name = if (Test-ModuleInterface $source) { [IO.Path]::GetFileName($source) } else { [IO.Path]::GetFileNameWithoutExtension($source) }
+    return Join-Path $buildDir ($name + '.obj')
 }
 
-# cl /sourceDependencies legt je Quelle <Name>.cpp.json mit allen Headern ab,
-# die sie beim letzten Uebersetzen eingebunden hat.
+# cl /sourceDependencies legt je Quelle <Name>.cpp.json mit allen Headern und den
+# .ifc-Dateien der importierten Module ab, die sie beim letzten Uebersetzen las.
 function Test-ObjectOutdated([string]$source, [string]$flagsFile, [string]$depDir) {
     $deps = Join-Path $depDir ([IO.Path]::GetFileName($source) + '.json')
     if (-not (Test-Path $deps)) { return $true }
-    $includes = @((Get-Content $deps -Raw | ConvertFrom-Json).Data.Includes)
+    $data = (Get-Content $deps -Raw | ConvertFrom-Json).Data
+    $inputs = @($data.Includes) + @($data.ImportedModules | ForEach-Object { $_.BMI })
     $fullSource = [IO.Path]::GetFullPath((Join-Path $guiDir $source))
-    return Test-Outdated (Get-ObjectPath $source) (@($flagsFile, $fullSource) + $includes)
+    return Test-Outdated (Get-ObjectPath $source) (@($flagsFile, $fullSource) + @($inputs | Where-Object { $_ }))
+}
+
+# Die Importeure brauchen die .ifc der Schnittstelle, bevor cl /MP sie parallel
+# uebersetzt; deshalb laufen die Schnittstellen vorab einzeln in Projektreihenfolge.
+function Build-ModuleInterfaces([string[]]$interfaces, [string[]]$clArgs, [string]$flagsFile, [string]$depDir) {
+    foreach ($s in $interfaces) {
+        if (-not (Test-ObjectOutdated $s $flagsFile $depDir)) { continue }
+        $obj = Get-ObjectPath $s
+        Remove-Item -LiteralPath $obj -ErrorAction SilentlyContinue
+        $rsp = Join-Path $buildDir 'cl_interface.rsp'
+        Set-Content -Path $rsp -Value ($clArgs + '/interface', '/TP', "/Fo`"$obj`"", "`"$s`"") -Encoding ascii
+        Write-Host "Uebersetze Modulschnittstelle $s..."
+        Push-Location $guiDir
+        try { Invoke-InVcEnv "cl @`"$rsp`"" } finally { Pop-Location }
+    }
 }
 
 function Get-ResourceInputs {
@@ -217,7 +238,8 @@ if (-not $NoBuild) {
     # /FC: __FILE__ wird zum vollen Pfad. WebDavTestServer.cpp findet darueber die
     # Testserver-Skripte; der relative Pfad aus dem Projekt gaelte zur Laufzeit nur
     # im Verzeichnis der GUI-Tests.
-    $clArgs = @('/nologo', '/c', '/EHsc', '/std:c++20', '/MP', '/utf-8', '/FC')
+    # /std:c++latest wie LanguageStandard stdcpplatest in GuiTests.vcxproj (C++23).
+    $clArgs = @('/nologo', '/c', '/EHsc', '/std:c++latest', '/MP', '/utf-8', '/FC')
     if ($debug) { $clArgs += '/MDd', '/Zi' } else { $clArgs += '/MD', '/O2' }
     foreach ($d in $defines) { $clArgs += "/D$d" }
     # UsbPhone liest die Knopftexte der App aus deren Quellen; Schraegstriche,
@@ -230,20 +252,22 @@ if (-not $NoBuild) {
     # eines Verzeichnisses und lehnt mehrere Quellen ab (D8036).
     $depDir = Join-Path $buildDir 'deps'
     if ($Rebuild) { Remove-Item -LiteralPath $depDir, (Join-Path $buildDir 'autofilesync.res') -Recurse -Force -ErrorAction SilentlyContinue }
-    $clArgs += "/Fo`"$buildDir\\`"", "/Fd`"$buildDir\vc.pdb`"", "/sourceDependencies `"$depDir\\`""
+    $clArgs += "/Fd`"$buildDir\vc.pdb`"", "/sourceDependencies `"$depDir\\`"",
+               "/ifcOutput `"$buildDir\\`"", "/ifcSearchDir `"$buildDir`""
     $flagsFile = Join-Path $buildDir 'cl.flags'
     Set-ContentIfChanged $flagsFile $clArgs
     $sources = Get-ProjectSources
-    $outdated = @($sources | Where-Object { Test-ObjectOutdated $_ $flagsFile $depDir })
+    New-Item -ItemType Directory -Force $depDir | Out-Null
+    Build-ModuleInterfaces @($sources | Where-Object { Test-ModuleInterface $_ }) $clArgs $flagsFile $depDir
+    $outdated = @($sources | Where-Object { -not (Test-ModuleInterface $_) -and (Test-ObjectOutdated $_ $flagsFile $depDir) })
 
     if ($outdated.Count -gt 0) {
-        New-Item -ItemType Directory -Force $depDir | Out-Null
         # Ein Objekt, dessen Uebersetzung scheitert, darf nicht als aktuell durchgehen.
         foreach ($s in $outdated) { Remove-Item -LiteralPath (Get-ObjectPath $s) -ErrorAction SilentlyContinue }
         # Antwortdateien: die Kommandozeile aus ~70 Quellen und ebenso vielen
         # Objekten sprengt das Laengenlimit von cmd.
         $clRsp = Join-Path $buildDir 'cl.rsp'
-        Set-Content -Path $clRsp -Value ($clArgs + ($outdated | ForEach-Object { "`"$_`"" })) -Encoding ascii
+        Set-Content -Path $clRsp -Value ($clArgs + "/Fo`"$buildDir\\`"" + ($outdated | ForEach-Object { "`"$_`"" })) -Encoding ascii
         Write-Host "Uebersetze $($outdated.Count) von $($sources.Count) Quellen der GUI-Tests ($Configuration)..."
         Push-Location $guiDir
         try { Invoke-InVcEnv "cl @`"$clRsp`"" } finally { Pop-Location }
