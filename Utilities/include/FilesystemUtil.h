@@ -52,8 +52,6 @@ namespace FilesystemUtil
     std::optional<uint64_t> free_space(const std::filesystem::path& directory);  // [FilesystemUtil.md#free_space]
     bool read_only_filesystem(const std::filesystem::path& path);  // [FilesystemUtil.md#read_only_filesystem]
     FileInfoResult read_refusal(const std::wstring& file);  // [FilesystemUtil.md#read_refusal]
-    ContentComparison compare_content(const std::wstring& input1, const std::wstring& input2);  // [FilesystemUtil.md#compare_content]
-    bool files_equal(const std::wstring& input1, const std::wstring& input2);
     FileInfoResult rename_refusal(const std::wstring& oldname, const std::wstring& newname);  // [FilesystemUtil.md#rename_refusal]
     bool rename_file(const std::wstring& oldname, const std::wstring& newname);
     bool remove_file(const std::wstring& name, LogLevel ll = LogLevel::None);

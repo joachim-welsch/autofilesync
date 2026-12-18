@@ -46,6 +46,10 @@ namespace FilesystemUtil
         FileInfoResult refusal = FileInfoResult::OK;
         std::wstring refused_file;
     };
+
+    ContentComparison compare_content(const std::wstring& input1, const std::wstring& input2);  // [FilesystemUtil.md#compare_content]
+    bool files_equal(const std::wstring& input1, const std::wstring& input2);
+
 }
 
 }

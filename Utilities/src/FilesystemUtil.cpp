@@ -362,15 +362,6 @@ bool read_only_filesystem(const fs::path& path)  // [FilesystemUtil.md#read_only
 #endif
 }
 
-std::error_code last_stream_error()  // [FilesystemUtil.md#last_stream_error]
-{
-#ifdef WIN32
-    return std::error_code(static_cast<int>(_doserrno), std::system_category());
-#else
-    return std::error_code(errno, std::generic_category());
-#endif
-}
-
 static FileInfoResult reason_for_missing(const fs::path& file)  // [FilesystemUtil.md#reason_for_missing]
 {
     if (!MountedDrives::instance().drive_mounted(file))
@@ -660,20 +651,6 @@ void handle_last_error(std::filesystem::filesystem_error const& ex)
 }
 
 namespace {
-    using FilePtr = std::unique_ptr<FILE, int(*)(FILE*)>;
-
-    FilePtr open_for_reading(const wstring& name, std::error_code& ec)
-    {
-        FILE* file = nullptr;
-#ifdef WIN32
-        _wfopen_s(&file, name.c_str(), L"rb");
-#else
-        file = std::fopen(wstring_to_string(name).c_str(), "rb");
-#endif
-        if (file == nullptr)
-            ec = last_stream_error();
-        return FilePtr(file, std::fclose);
-    }
 
     bool same_block(FILE* file1, FILE* file2)
     {
@@ -690,28 +667,6 @@ FileInfoResult read_refusal(const wstring& file)  // [FilesystemUtil.md#read_ref
 {
     std::error_code ec;
     return open_for_reading(file, ec) ? FileInfoResult::OK : reason_for_failure(ec);
-}
-
-ContentComparison compare_content(const wstring& input1, const wstring& input2)  // [FilesystemUtil.md#compare_content]
-{
-    std::error_code ec1, ec2;
-    const FilePtr f1 = open_for_reading(input1, ec1);
-    const FilePtr f2 = open_for_reading(input2, ec2);
-    if (!f1)
-        return {false, reason_for_failure(ec1), input1};
-    if (!f2)
-        return {false, reason_for_failure(ec2), input2};
-    bool same = true;
-    while (same && !(std::feof(f1.get()) && std::feof(f2.get())))
-        same = same_block(f1.get(), f2.get());
-    if (std::ferror(f1.get()) || std::ferror(f2.get()))
-        return {false, reason_for_failure(last_stream_error()), std::ferror(f1.get()) ? input1 : input2};
-    return {same, FileInfoResult::OK, {}};
-}
-
-bool files_equal(const wstring& input1, const wstring& input2)
-{
-    return compare_content(input1, input2).equal;
 }
 
 #ifdef _TEST

@@ -1,0 +1,53 @@
+/*
+ * Copyright (C) 2026 Joachim Welsch <https://welsch-software.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * This file is part of Utilities, the general-purpose helpers of AutoFileSync.
+ *
+ * AutoFileSync is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
+ * version.
+ *
+ * AutoFileSync is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
+ */
+#include "pch.h"
+#include "FileComparisonUtil.h"
+#include "FilesystemUtil.h"
+#include "Logging.h"
+
+namespace Utilities {
+
+using std::wstring;
+
+namespace FilesystemUtil {
+
+ContentComparison compare_content(const wstring& input1, const wstring& input2)  // [FilesystemUtil.md#compare_content]
+{
+    std::error_code ec1, ec2;
+    const FilePtr f1 = open_for_reading(input1, ec1);
+    const FilePtr f2 = open_for_reading(input2, ec2);
+    if (!f1)
+        return {false, reason_for_failure(ec1), input1};
+    if (!f2)
+        return {false, reason_for_failure(ec2), input2};
+    bool same = true;
+    while (same && !(std::feof(f1.get()) && std::feof(f2.get())))
+        same = same_block(f1.get(), f2.get());
+    if (std::ferror(f1.get()) || std::ferror(f2.get()))
+        return {false, reason_for_failure(last_stream_error()), std::ferror(f1.get()) ? input1 : input2};
+    return {same, FileInfoResult::OK, {}};
+}
+
+bool files_equal(const wstring& input1, const wstring& input2)
+{
+    return compare_content(input1, input2).equal;
+}
+
+}
+}
