@@ -274,6 +274,8 @@
     <ClCompile Include="SshPathEncodingTests.cpp" />
     <ClCompile Include="SshTest.cpp" />
     <ClCompile Include="TestMain.cpp" />
+    <ClCompile Include="$(LibDir)\..\Utilities\src\FileComparisonUtil.cpp" />
+    <ClCompile Include="$(LibDir)\..\Utilities\src\FileOperation.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\FilesystemUtil.cpp" />
     <ClCompile Include="$(LibDir)\src\ModelLocation.cpp" />
     <ClCompile Include="$(LibDir)\src\CloudFolders.cpp" />

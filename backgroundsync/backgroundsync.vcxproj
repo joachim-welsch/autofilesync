@@ -99,6 +99,8 @@
     <ClCompile Include="..\Utilities\src\JsonText.cpp" />
     <ClCompile Include="..\AFS_Core\src\FileDelete.cpp" />
     <ClCompile Include="..\AFS_Core\src\FileDifference.cpp" />
+    <ClCompile Include="..\Utilities\src\FileComparisonUtil.cpp" />
+    <ClCompile Include="..\Utilities\src\FileOperation.cpp" />
     <ClCompile Include="..\Utilities\src\FilesystemUtil.cpp" />
     <ClCompile Include="..\AFS_Core\src\Global.cpp" />
     <ClCompile Include="..\AFS_Core\src\Libssh2Init.cpp" />

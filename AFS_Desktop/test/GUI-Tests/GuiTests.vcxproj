@@ -428,6 +428,8 @@
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="..\..\..\Utilities\src\PercentEncoding.cpp" />
+    <ClCompile Include="..\..\..\Utilities\src\FileComparisonUtil.cpp" />
+    <ClCompile Include="..\..\..\Utilities\src\FileOperation.cpp" />
     <ClCompile Include="..\..\..\Utilities\src\FilesystemUtil.cpp" />
   </ItemGroup>
   <ItemGroup>
