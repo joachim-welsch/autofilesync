@@ -26,6 +26,6 @@ namespace FilesystemUtil
 {
     using FilePtr = std::unique_ptr<FILE, int(*)(FILE*)>;
 
-    FilePtr open_for_reading(const wstring& name, std::error_code& ec);
+    FilePtr open_for_reading(const std::wstring& name, std::error_code& ec);
 }
 }

@@ -251,6 +251,8 @@
     <ResourceCompile Include="autofilesync.rc" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Utilities\src\FileComparisonUtil.cpp" />
+    <ClCompile Include="..\Utilities\src\FileOperation.cpp" />
     <ClCompile Include="..\Utilities\src\FilesystemUtil.cpp" />
     <ClCompile Include="..\Utilities\src\LogCut.cpp" />
     <ClCompile Include="..\Utilities\src\LogEmail.cpp" />

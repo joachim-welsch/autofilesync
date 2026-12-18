@@ -860,6 +860,12 @@
     <ClCompile Include="src\TreeItemData.cpp">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
+    <ClCompile Include="..\Utilities\src\FileComparisonUtil.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\FileOperation.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="autofilesync.rc">

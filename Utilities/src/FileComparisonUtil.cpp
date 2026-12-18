@@ -20,6 +20,7 @@
 #include "FileComparisonUtil.h"
 #include "FilesystemUtil.h"
 #include "Logging.h"
+#include "FileOperation.h"
 
 namespace Utilities {
 
@@ -27,7 +28,20 @@ using std::wstring;
 
 namespace FilesystemUtil {
 
-ContentComparison compare_content(const wstring& input1, const wstring& input2)  // [FilesystemUtil.md#compare_content]
+namespace {
+
+    bool same_block(FILE* file1, FILE* file2)
+    {
+        constexpr size_t BLOCK_BYTES = 4096;
+        char block1[BLOCK_BYTES];
+        char block2[BLOCK_BYTES];
+        const size_t read1 = std::fread(block1, 1, BLOCK_BYTES, file1);
+        const size_t read2 = std::fread(block2, 1, BLOCK_BYTES, file2);
+        return read1 == read2 && std::memcmp(block1, block2, read1) == 0;
+    }
+}
+
+ContentComparison compare_content(const wstring& input1, const wstring& input2)  // [FileComparisonUtil.md#compare_content]
 {
     std::error_code ec1, ec2;
     const FilePtr f1 = open_for_reading(input1, ec1);

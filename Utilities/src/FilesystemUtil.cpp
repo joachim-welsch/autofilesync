@@ -21,6 +21,7 @@
 #include "Logging.h"
 #include "MountedDrives.h"
 #include "Translation.h"
+#include "FileOperation.h"
 #include <StrUtil.h>
 #include <algorithm>
 #include <cerrno>
@@ -648,19 +649,6 @@ void handle_last_error(std::filesystem::filesystem_error const& ex)
         << "code().message():  " << ex.code().message() << ' '
         << "code().category(): " << ex.code().category().name() << ' ';
     log_error(msg.str());
-}
-
-namespace {
-
-    bool same_block(FILE* file1, FILE* file2)
-    {
-        constexpr size_t BLOCK_BYTES = 4096;
-        char block1[BLOCK_BYTES];
-        char block2[BLOCK_BYTES];
-        const size_t read1 = std::fread(block1, 1, BLOCK_BYTES, file1);
-        const size_t read2 = std::fread(block2, 1, BLOCK_BYTES, file2);
-        return read1 == read2 && std::memcmp(block1, block2, read1) == 0;
-    }
 }
 
 FileInfoResult read_refusal(const wstring& file)  // [FilesystemUtil.md#read_refusal]
