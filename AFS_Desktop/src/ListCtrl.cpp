@@ -191,10 +191,17 @@ void ListCtrl::on_key_down(wxListEvent& event)  // [ListCtrl.md#keys]
     const int key = event.GetKeyCode();
     if ((key == WXK_DELETE || key == WXK_NUMPAD_DELETE) && !get_selected().empty())
         view_commands::request(*this, tul(id::DeleteSync));
-    else if (key == WXK_SPACE && event.GetIndex() >= 0)  // [ListCtrl.md#checkbox]
-        CheckItem(event.GetIndex(), !IsItemChecked(event.GetIndex()));
     else
         event.Skip();
+}
+
+bool ListCtrl::toggle_focused_check()  // [ListCtrl.md#checkbox]
+{
+    const long row = GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_FOCUSED);
+    if (row < 0)
+        return false;
+    CheckItem(row, !IsItemChecked(row));
+    return true;
 }
 
 void ListCtrl::on_dropped(const wstring& path)  // [ListCtrl.md#drop]
@@ -202,12 +209,12 @@ void ListCtrl::on_dropped(const wstring& path)  // [ListCtrl.md#drop]
     view_commands::request_new_sync(*this, path, true);
 }
 
-void ListCtrl::on_raw_key_down(wxKeyEvent& event)  // [ListCtrl.md#order]
+void ListCtrl::on_raw_key_down(wxKeyEvent& event)  // [ListCtrl.md#keys]
 {
     const int key = event.GetKeyCode();
     if (event.GetModifiers() == wxMOD_CONTROL && (key == WXK_UP || key == WXK_DOWN))
         move_selected(key == WXK_UP ? -1 : 1);
-    else
+    else if (event.GetModifiers() != wxMOD_NONE || key != WXK_SPACE || !toggle_focused_check())  // [ListCtrl.md#checkbox]
         event.Skip();
 }
 

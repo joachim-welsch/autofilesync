@@ -50,7 +50,8 @@ private:
     void on_key_down(wxListEvent&);  // [ListCtrl.md#keys]
     void on_open_folder(wxCommandEvent&);
     void on_move(wxCommandEvent&);  // [ListCtrl.md#order]
-    void on_raw_key_down(wxKeyEvent&);
+    void on_raw_key_down(wxKeyEvent&);  // [ListCtrl.md#keys]
+    bool toggle_focused_check();  // [ListCtrl.md#checkbox]
     void move_selected(int steps);
     void on_item_activated(wxListEvent&);  // [ListCtrl.md#activated]
     void on_item_right_click(wxListEvent&);  // [ListCtrl.md#right-click]

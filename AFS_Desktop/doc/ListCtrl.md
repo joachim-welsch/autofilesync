@@ -32,8 +32,10 @@ The check box in front of the name switches the synchronisation on and off, as t
 configuration, which must not be taken for the user's clicks - some platforms report a box set
 by the program as checked or unchecked, too. A click is written to the configuration at once;
 the status column then says "switched off" or what it said before. Space switches the box of
-the selected row, as with any check box; the list control would otherwise take Space for
-opening the synchronisation, which Enter and the double click already do.
+the focused row, as with any check box; the list control would otherwise take Space for
+opening the synchronisation, which Enter and the double click already do. Space is therefore
+taken from the plain key event, before the control sees it: wxMSW turns Space into an
+activation and never reports it as a list key, so a list key handler would not get it there.
 
 ## activated
 
