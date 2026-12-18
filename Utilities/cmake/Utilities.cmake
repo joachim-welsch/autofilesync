@@ -47,6 +47,8 @@ set(UTILITIES_SOURCES
     FilesystemUtil.cpp
     SymlinkUtil.cpp
     RecycleBin.cpp
+    FileComparisonUtil.cpp
+    FileOperation.cpp
 )
 list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 

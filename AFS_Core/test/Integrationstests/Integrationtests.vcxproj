@@ -98,7 +98,7 @@
   <!-- ===================== Gemeinsame Compilereinstellungen ===================== -->
   <ItemDefinitionGroup>
     <ClCompile>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
       <ConformanceMode>true</ConformanceMode>
       <WarningLevel>Level4</WarningLevel>
       <SDLCheck>true</SDLCheck>

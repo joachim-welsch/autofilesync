@@ -20,7 +20,7 @@ cmake_minimum_required(VERSION 3.16)
 # top-level project with -DAFS_BUILD_TESTS=ON.
 project(IntegrationtestProject LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_FLAGS_DEBUG "-g -O0 -Wall -Wextra")
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")

@@ -21,6 +21,7 @@
 #include "FilesystemUtil.h"
 #include "Logging.h"
 #include "FileOperation.h"
+#include <cstring>
 
 namespace Utilities {
 

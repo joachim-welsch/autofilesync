@@ -21,7 +21,7 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
   neue Dateien dort eintragen (und in den `.vcxproj`-Dateien für Windows).
 
 ### Sprache
-modernstes C++ (mindestens C++20)
+modernstes C++ (mindestens C++23)
 
 ### GUI
 Bibliothek: wxWidgets
