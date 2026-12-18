@@ -37,7 +37,8 @@ Do not report security vulnerabilities in public issues. Use GitHub's private vu
 ### Dependencies
 
 - A C++20 compiler (GCC, Clang, or MSVC from Visual Studio 2022)
-- CMake
+- CMake 3.28 or newer
+- Ninja
 - wxWidgets
 - libssh2
 - OpenSSL
@@ -51,7 +52,7 @@ Install the dependencies with your package manager, then:
 ```sh
 git clone https://github.com/joachim-welsch/autofilesync.git
 cd autofilesync
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ```
 

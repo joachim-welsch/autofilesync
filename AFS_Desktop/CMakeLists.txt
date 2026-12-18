@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.28)
 project(AFS_Desktop LANGUAGES CXX)
 
 option(AFS_BUILD_TESTS "Build the GUI tests" OFF)

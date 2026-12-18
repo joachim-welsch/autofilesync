@@ -85,6 +85,7 @@ mkdir -p "${BUILD_DIR}"
 echo -e "${YELLOW}Configuring CMake...${NC}"
 cmake -S "${SOURCE_DIR}" \
       -B "${BUILD_DIR}" \
+      -G Ninja \
       -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
       -DCMAKE_CXX_STANDARD=20
 

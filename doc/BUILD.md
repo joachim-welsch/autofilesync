@@ -2,7 +2,8 @@
 
 ## Voraussetzungen
 
-- **CMake** >= 3.14
+- **CMake** >= 3.28
+- **Ninja** >= 1.11
 - **C++20** Compiler (g++ oder clang++)
 - **wxWidgets** >= 3.0
 - **Boost** (property_tree)
@@ -12,7 +13,7 @@
 
 ### Debug-Build (Standard)
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build -j 10
 ```
 - Keine Optimierungen
@@ -24,7 +25,7 @@ cmake --build build -j 10
 
 ### Release-Build
 ```bash
-cmake -S . -B build/Release -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/Release -j 10
 ```
 - Volle Optimierungen (-O3)
@@ -63,7 +64,7 @@ Test-Explorer (CTest) erscheinen.
 ## Build in Xcode
 
 Das Xcode-Projekt wird von CMake erzeugt, in einem eigenen Baubaum neben dem
-Makefile-Build:
+Ninja-Build:
 ```bash
 cmake -S . -B xcode -G Xcode -DAFS_BUILD_TESTS=ON
 cmake --build xcode --config Debug --target autofilesync
@@ -378,9 +379,18 @@ msgfmt -o locale\uk\LC_MESSAGES\autofilesync.mo po\uk.po
 ```bash
 # Build-Verzeichnis löschen und neu konfigurieren
 rm -rf build
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build -j 10
 ```
+
+### "generator : Ninja Does not match the generator used previously"
+Der Baubaum stammt noch aus der Zeit der Makefiles. Den CMake-Zustand verwerfen,
+auch den des llama.cpp-Unterbaus; Quellen, Pakete und Archive bleiben liegen:
+```bash
+rm -rf build/_deps/llama_cpp-subbuild/CMakeCache.txt build/_deps/llama_cpp-subbuild/CMakeFiles
+cmake --fresh -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+```
+Für `build/Release` entsprechend.
 
 ### wxWidgets nicht gefunden
 ```bash
@@ -409,7 +419,7 @@ Programm gebaut; die Skripte im Wurzelverzeichnis erledigen das:
 ```bash
 scripts/run_Integrationtests.sh                 # Argumente gehen an gtest durch
 # oder von Hand:
-cmake -S . -B build -DAFS_BUILD_TESTS=ON
+cmake -S . -B build -G Ninja -DAFS_BUILD_TESTS=ON
 cmake --build build --target Integrationtests
 ./build/Integrationtests
 ```

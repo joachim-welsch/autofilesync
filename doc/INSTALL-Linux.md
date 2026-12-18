@@ -69,7 +69,7 @@ funktioniert also gleichermaßen.
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake git pkg-config \
+sudo apt install build-essential cmake ninja-build git pkg-config \
                  libwxgtk3.2-dev libboost-filesystem-dev \
                  libssh-dev libcurl4-openssl-dev libssl-dev imagemagick gettext
 ```
@@ -77,7 +77,7 @@ sudo apt install build-essential cmake git pkg-config \
 ### Fedora
 
 ```bash
-sudo dnf install gcc-c++ cmake git pkgconf-pkg-config \
+sudo dnf install gcc-c++ cmake ninja-build git pkgconf-pkg-config \
                  wxGTK-devel boost-devel \
                  libssh-devel libcurl-devel openssl-devel ImageMagick gettext
 ```
@@ -86,7 +86,8 @@ sudo dnf install gcc-c++ cmake git pkgconf-pkg-config \
 
 | Paket | Mindestversion | Prüfen mit |
 |---|---|---|
-| CMake | 3.12 | `cmake --version` |
+| CMake | 3.28 | `cmake --version` |
+| Ninja | 1.11 | `ninja --version` |
 | C++-Compiler | C++20 (g++ 10+, clang 12+) | `g++ --version` |
 | wxWidgets | 3.2 (mit `core base aui html`) | `wx-config --version` |
 | Boost | 1.83 (Komponente `filesystem`) | `dpkg -s libboost-dev` |
@@ -124,7 +125,7 @@ Das Ergebnis sind `build/Release/autofilesync` und der Hintergrunddienst
 Alternativ direkt mit CMake:
 
 ```bash
-cmake -S . -B build/Release -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/Release --target autofilesync backgroundsync -j $(nproc)
 ```
 
@@ -426,7 +427,7 @@ exec /opt/autofilesync/autofilesync "$@"
 installiert, hilft ein expliziter Verweis:
 
 ```bash
-cmake -S . -B build/Release -DCMAKE_BUILD_TYPE=Release \
+cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DwxWidgets_CONFIG_EXECUTABLE=$(which wx-config-3.2)
 ```
 
@@ -441,7 +442,7 @@ Der erste Lauf klont llama.cpp vollständig. Bei abgebrochenem Klon hilft:
 
 ```bash
 rm -rf build/Release/_deps
-cmake -S . -B build/Release -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release
 ```
 
 ### Menüeintrag erscheint nicht

@@ -28,7 +28,7 @@ afs_stamp_version() {
 afs_check_dependencies() {
     afs_info "=== Abhängigkeiten prüfen ==="
     local missing=()
-    for cmd in cmake pkg-config install_name_tool codesign hdiutil; do
+    for cmd in cmake ninja pkg-config install_name_tool codesign hdiutil; do
         command -v "$cmd" &>/dev/null || missing+=("$cmd")
     done
     local formula
@@ -44,7 +44,7 @@ afs_check_dependencies() {
 afs_build_release() {
     local build_dir="$1"
     afs_info "=== Release bauen ==="
-    cmake -S "${AFS_SOURCE_DIR}" -B "${build_dir}" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    cmake -S "${AFS_SOURCE_DIR}" -B "${build_dir}" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     cmake --build "${build_dir}" --config Release --target autofilesync backgroundsync -j "$(sysctl -n hw.ncpu)"
     [ -x "${build_dir}/autofilesync.app/Contents/MacOS/autofilesync" ] \
         || afs_fail "Build hat kein Programmbündel erzeugt."

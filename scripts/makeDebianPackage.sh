@@ -56,10 +56,10 @@ check_dependencies()
 {
     info "=== Abhängigkeiten prüfen ==="
     local missing=() cmd
-    for cmd in cmake msgfmt dpkg-deb dpkg-shlibdeps dpkg-architecture identify convert strip strings git; do
+    for cmd in cmake ninja msgfmt dpkg-deb dpkg-shlibdeps dpkg-architecture identify convert strip strings git; do
         command -v "$cmd" &>/dev/null || missing+=("$cmd")
     done
-    [ ${#missing[@]} -eq 0 ] || fail "Fehlt: ${missing[*]} (sudo apt install cmake gettext dpkg-dev imagemagick binutils git)"
+    [ ${#missing[@]} -eq 0 ] || fail "Fehlt: ${missing[*]} (sudo apt install cmake ninja-build gettext dpkg-dev imagemagick binutils git)"
     [ -x "$(distribution_wx_config)" ] || fail "wxWidgets der Distribution fehlt: sudo apt install libwxgtk3.2-dev"  # a self-built wxWidgets under /usr/local does not exist on the target systems
 }
 
@@ -86,7 +86,7 @@ build_release()
 {
     info "=== Release bauen ==="
     local llama; llama="$(existing_llama_checkout)"
-    cmake -S "${SOURCE_DIR}" -B "${BUILD_DIR}" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 \
+    cmake -S "${SOURCE_DIR}" -B "${BUILD_DIR}" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 \
         -DwxWidgets_CONFIG_EXECUTABLE="$(distribution_wx_config)" \
         -DGGML_NATIVE=OFF ${llama:+-DFETCHCONTENT_SOURCE_DIR_LLAMA_CPP="${llama}"}  # the package runs on other CPUs than the build machine
     cmake --build "${BUILD_DIR}" --config Release --target autofilesync backgroundsync translations -j "$(nproc)"

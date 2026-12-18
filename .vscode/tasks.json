@@ -9,7 +9,7 @@
         {
             "label": "CMake: configure",
             "type": "shell",
-            "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAFS_BUILD_TESTS=ON",
+            "command": "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAFS_BUILD_TESTS=ON",
             "problemMatcher": []
         },
         {
@@ -53,7 +53,7 @@
         {
             "label": "CMake: configure Release",
             "type": "shell",
-            "command": "cmake -S . -B build/Release -DCMAKE_BUILD_TYPE=Release",
+            "command": "cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release",
             "problemMatcher": []
         },
         {

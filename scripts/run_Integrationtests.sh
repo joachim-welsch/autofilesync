@@ -4,6 +4,6 @@
 #   scripts/run_Integrationtests.sh --gtest_filter='*Sync*'
 set -e
 cd "$(dirname "$0")/.."
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DAFS_BUILD_TESTS=ON
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DAFS_BUILD_TESTS=ON
 cmake --build build --target Integrationtests -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
 exec ./build/Integrationtests "$@"

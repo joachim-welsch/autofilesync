@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # AFS_Core. If not, see <https://www.gnu.org/licenses/>.
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.28)
 project(AFS_Core LANGUAGES CXX)
 
 # The core still carries a few wxWidgets hooks (Global::getApp, message boxes

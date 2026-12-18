@@ -6,7 +6,7 @@
       "CXX": "/usr/bin/g++"
     },
     "preferredGenerator": {
-      "name": "Unix Makefiles"
+      "name": "Ninja"
     },
     "environmentVariables": {
       "CMAKE_C_COMPILER": "/usr/bin/gcc",

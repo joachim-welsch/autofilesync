@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.28)
 
 # afs_demo: drives the complete application through the scenes of the
 # introduction video while a screen recorder watches. Linux and macOS only -

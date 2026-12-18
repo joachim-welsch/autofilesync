@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.28)
 
 # Build for Linux and macOS; Windows uses GuiTests.vcxproj. Builds standalone
 # (cmake -S AFS_Desktop/test/GUI-Tests) or as part of the top-level project

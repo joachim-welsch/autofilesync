@@ -3,7 +3,7 @@
     // launch configurations and the run_*Tests.sh scripts. AFS_BUILD_TESTS
     // registers Integrationtests and GuiTests with CTest (Test Explorer).
     "cmake.buildDirectory": "${workspaceFolder}/build",
-    "cmake.generator": "Unix Makefiles",
+    "cmake.generator": "Ninja",
     "cmake.configureOnOpen": true,
     "cmake.configureSettings": {
         "CMAKE_BUILD_TYPE": "Debug",

@@ -26,7 +26,7 @@ if [ $# -gt 0 ] && [[ $1 != -* ]]; then
         selection+=(--gtest_also_run_disabled_tests)
     fi
 fi
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DAFS_BUILD_TESTS=ON
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DAFS_BUILD_TESTS=ON
 cmake --build build --target GuiTests -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
 # Google Test meldet Erfolg, wenn der Filter auf nichts passt - ein Tippfehler
 # im Namen saehe sonst wie ein bestandener Lauf aus.

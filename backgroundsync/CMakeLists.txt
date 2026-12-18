@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.28)
 project(backgroundsync LANGUAGES CXX)
 
 # The daemon is headless: it never links AFS_Desktop, so it cannot use an

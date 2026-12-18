@@ -65,7 +65,7 @@ License версії 3 або новішої; працює у Windows, macOS і 
 Коротко для Linux:
 
 ```bash
-sudo apt install build-essential cmake git pkg-config libwxgtk3.2-dev \
+sudo apt install build-essential cmake ninja-build git pkg-config libwxgtk3.2-dev \
                  libboost-filesystem-dev libssh-dev libcurl4-openssl-dev libssl-dev \
                  imagemagick gettext
 scripts/build.sh

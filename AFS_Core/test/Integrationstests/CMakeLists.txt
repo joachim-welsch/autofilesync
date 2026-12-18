@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License along with
 # AFS_Core. If not, see <https://www.gnu.org/licenses/>.
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.28)
 
 # Builds standalone (cmake -S AFS_Core/test/Integrationstests) or as part of the
 # top-level project with -DAFS_BUILD_TESTS=ON.

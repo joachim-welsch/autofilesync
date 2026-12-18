@@ -39,7 +39,7 @@ Rückfrage nicht (siehe Abschnitt 3).
 ## 2. Voraussetzungen zum Selbstübersetzen
 
 ```bash
-brew install wxwidgets@3.2 libssh boost openssl cmake
+brew install wxwidgets@3.2 libssh boost openssl cmake ninja
 ```
 
 Der Build klont beim Konfigurieren zusätzlich llama.cpp (siehe
