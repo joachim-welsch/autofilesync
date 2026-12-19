@@ -1,6 +1,6 @@
 # LogCut
 
-Module comment for LogCut.h / LogCut.cpp.
+Module comment for the module `utilities.log_cut` (LogCut.cppm / LogCut.cpp).
 
 ## temp-file-created-late
 

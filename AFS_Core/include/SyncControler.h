@@ -24,7 +24,14 @@
 #include "Global.h"
 #include "SyncMessage.h"
 #include "SyncPlan.h"
-#include "Logging.h"
+#include <UtilitiesConfig.h>
+#include <string>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <vector>
+#include <fstream>
+import utilities.logging;
 
 namespace AFS_Core {
 

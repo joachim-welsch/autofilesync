@@ -16,11 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <FileName.h>
+#include <UtilitiesConfig.h>
+#include <chrono>
+#include <filesystem>
+#include <string>
 #include <ctime>
 #include <iomanip>
 #include <sstream>
+module utilities.file_name;
 
 namespace Utilities {
 

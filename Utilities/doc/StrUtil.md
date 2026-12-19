@@ -1,6 +1,6 @@
 # StrUtil
 
-Module comment for StrUtil.h / StrUtil.cpp.
+Module comment for the module `utilities.str_util` (StrUtil.cppm / StrUtil.cpp).
 
 ## utf8-conversions-never-throw
 

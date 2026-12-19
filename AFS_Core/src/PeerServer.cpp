@@ -18,10 +18,7 @@
  */
 #include "pch.h"
 #include "PeerServer.h"
-#include "FileTime.h"
-#include "FilesystemUtil.h"
 #include "PeerProtocol.h"
-#include "StrUtil.h"
 #include "SyncItem.h"
 #include <algorithm>
 #include <chrono>
@@ -30,6 +27,10 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+import utilities.file_time;
+import utilities.filesystem_util;
+import utilities.str_util;
+import utilities.file_operation;
 
 namespace AFS_Core {
 

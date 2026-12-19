@@ -19,12 +19,7 @@
 #include "pch.h"
 #include "Restore.h"
 #include "CheckPath.h"
-#include "FileTime.h"
-#include "Logging.h"
-#include "RecycleBin.h"
-#include "StrUtil.h"
 #include "SyncBase.h"
-#include "Translation.h"
 #include "TargetEncryption.h"
 #include <algorithm>
 #include <ctime>
@@ -32,6 +27,11 @@
 #include <regex>
 #include <sstream>
 #include <system_error>
+import utilities.file_time;
+import utilities.logging;
+import utilities.recycle_bin;
+import utilities.str_util;
+import utilities.translation;
 
 namespace AFS_Core {
 

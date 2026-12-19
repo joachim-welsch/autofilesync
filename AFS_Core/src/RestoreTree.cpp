@@ -21,14 +21,14 @@
 #include "CheckPath.h"
 #include "EncryptionKey.h"
 #include "SftpConnection.h"
-#include "StrUtil.h"
 #include "SyncBase.h"
 #include "SyncFileSsh.h"
 #include "SyncItem.h"
 #include "Synchronize.h"
 #include "TargetEncryption.h"
-#include "Translation.h"
 #include <optional>
+import utilities.str_util;
+import utilities.translation;
 
 namespace AFS_Core {
 

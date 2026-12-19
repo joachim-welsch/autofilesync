@@ -22,8 +22,6 @@
 #include "UserObject.h"
 #include <chrono>
 #include <thread>
-#include <Logging.h>
-#include <Translation.h>
 #include <string>
 #include <filesystem>
 #ifdef WIN32
@@ -34,6 +32,8 @@
     #include <unistd.h>
     #include <cerrno>
 #endif
+import utilities.logging;
+import utilities.translation;
 
 namespace AFS_Core {
 

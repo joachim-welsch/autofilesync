@@ -19,7 +19,6 @@
 #include "pch.h"
 #include "SyncFileSsh.h"
 #include <functional>
-#include "Translation.h"
 #include "HostConnect.h"
 #include "SshHostKeyVerification.h"
 #include "SshLogin.h"
@@ -54,12 +53,13 @@
 #endif
 #endif
 #include "Config.h"
-#include "FilesystemUtil.h"
-#include "StrUtil.h"
-#include "FileTime.h"
-#include "FileName.h"
-#include "Logging.h"
 #include "Synchronize.h"
+import utilities.translation;
+import utilities.filesystem_util;
+import utilities.str_util;
+import utilities.file_time;
+import utilities.file_name;
+import utilities.logging;
 
 namespace AFS_Core {
 

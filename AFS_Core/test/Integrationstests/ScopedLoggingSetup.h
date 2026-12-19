@@ -17,8 +17,17 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include "Logging.h"
 #include <string>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+import utilities.logging;
 
 namespace tu {
 class ScopedLoggingSetup {  // [ScopedLoggingSetup.md#ScopedLoggingSetup]

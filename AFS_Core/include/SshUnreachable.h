@@ -19,7 +19,20 @@
 #pragma once
 #include <stdexcept>
 #include <string>
-#include <FilesystemUtil.h>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <filesystem>
+#include <string_view>
+#include <optional>
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

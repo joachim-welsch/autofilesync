@@ -21,9 +21,9 @@
 #include <clocale>
 #include <string>
 #include "ScopedEnv.h"
-#include "StrUtil.h"
-#include "Translation.h"
 #include "Languages.h"
+import utilities.str_util;
+import utilities.translation;
 
 using namespace AFS_Core;
 using std::wstring;

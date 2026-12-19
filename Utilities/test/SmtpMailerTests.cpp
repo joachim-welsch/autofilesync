@@ -19,16 +19,12 @@
 #include "pch.h"
 #ifdef _UNIX
 #include "FileUtil.h"
-#include "Logging.h"
 #include "ScopedEnv.h"
 #include "ScopedLog.h"
 #include "ScopedLoggingSetup.h"
-#include "SmtpMailer.h"
 #include "SmtpSink.h"
 #include "TestPaths.h"
-#include "Translation.h"
 #include "Languages.h"
-#include "StrUtil.h"
 #include <filesystem>
 #include <algorithm>
 #include <clocale>
@@ -37,6 +33,10 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
+import utilities.logging;
+import utilities.smtp_mailer;
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 using namespace std::chrono_literals;

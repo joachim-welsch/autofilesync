@@ -28,12 +28,13 @@
 #include "SshAccountDialog.h"
 #include "id.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include <fstream>
 #ifndef _WIN32
     #include <libssh/libssh.h>
 #endif
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

@@ -25,11 +25,9 @@
 #include "ScopedLoggingSetup.h"
 #include "SshAccount.h"
 #include "SshTest.h"
-#include "StrUtil.h"
 #include "SyncFileSsh.h"
 #include "SyncState.h"
 #include "Synchronize.h"
-#include "Logging.h"
 #include <chrono>
 #include <filesystem>
 #include <memory>
@@ -38,6 +36,8 @@
 #ifndef _WIN32
 #include <unistd.h>
 #endif
+import utilities.str_util;
+import utilities.logging;
 
 using namespace AFS_Core;
 

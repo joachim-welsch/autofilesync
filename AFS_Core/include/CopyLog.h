@@ -26,7 +26,15 @@
 #include <vector>
 #include "SyncItem.h"
 #include "Global.h"
-#include <FilesystemUtil.h>
+#include <UtilitiesConfig.h>
+#include <mutex>
+#include <chrono>
+#include <memory>
+#include <utility>
+#include <fstream>
+#include <system_error>
+#include <string_view>
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

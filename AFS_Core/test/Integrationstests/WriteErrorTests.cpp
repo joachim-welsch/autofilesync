@@ -24,7 +24,6 @@
 #include "SyncState.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include <FilesystemUtil.h>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -35,6 +34,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
+import utilities.filesystem_util;
 
 using namespace AFS_Core;
 

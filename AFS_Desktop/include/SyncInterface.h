@@ -29,7 +29,13 @@
 #include <memory>
 #include <vector>
 #include "Global.h"
-#include "Logging.h"
+#include <UtilitiesConfig.h>
+#include <string>
+#include <mutex>
+#include <map>
+#include <utility>
+#include <fstream>
+import utilities.logging;
 
 namespace AFS_Core { class SyncControler; }
 class ProgressDialog;

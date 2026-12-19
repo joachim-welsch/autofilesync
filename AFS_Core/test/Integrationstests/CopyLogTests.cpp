@@ -20,9 +20,7 @@
 #include "CopyLog.h"
 #include "Synchronize.h"
 #include "Config.h"
-#include "Translation.h"
 #include "Languages.h"
-#include "StrUtil.h"
 #include <ScopedEnv.h>
 #include <clocale>
 #include <sstream>
@@ -34,6 +32,8 @@
 #include <fstream>
 #include <stdexcept>
 #include <thread>
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

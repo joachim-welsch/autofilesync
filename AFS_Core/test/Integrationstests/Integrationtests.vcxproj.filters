@@ -120,17 +120,11 @@
     <ClInclude Include="$(LibDir)\include\HelpKnowledge.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\JsonText.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="$(LibDir)\include\FileDelete.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\FileDifference.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\FilesystemUtil.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\Global.h">
       <Filter>AFS_Core\include</Filter>
@@ -143,15 +137,6 @@
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\LogAnalysis.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\LogCut.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\LogEmail.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\Logging.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\ModelLocation.h">
       <Filter>AFS_Core\include</Filter>
@@ -186,9 +171,6 @@
     <ClInclude Include="$(LibDir)\include\CloudStore.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\CpuTopology.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="$(LibDir)\include\SyncProposal.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
@@ -221,9 +203,6 @@
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\BinCleanup.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\MountedDrives.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\PasswordCrypto.h">
       <Filter>AFS_Core\include</Filter>
@@ -264,17 +243,11 @@
     <ClInclude Include="$(LibDir)\include\pch.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\RecycleBin.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="$(LibDir)\include\Settings.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\SftpConnection.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\SmtpMailer.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\SshAccount.h">
       <Filter>AFS_Core\include</Filter>
@@ -296,15 +269,6 @@
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\SshUnreachable.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\StrUtil.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\Base64.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\PercentEncoding.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\SyncArbiter.h">
       <Filter>AFS_Core\include</Filter>
@@ -342,29 +306,11 @@
     <ClInclude Include="$(LibDir)\include\SyncTree.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\ThreadSaveStack.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\Translation.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="$(LibDir)\include\Languages.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\UtilitiesConfig.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\FileTime.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\SymlinkUtil.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\FileName.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\..\Utilities\include\SystemInfo.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -858,6 +804,66 @@
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\Hex.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\CpuTopology.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\StrUtil.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\Base64.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\PercentEncoding.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FileTime.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FileName.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\SystemInfo.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\JsonText.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\SmtpMailer.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\LogEmail.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\Logging.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\LogCut.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\Translation.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\MountedDrives.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FileComparisonUtil.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FileOperation.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FilesystemUtil.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\SymlinkUtil.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\RecycleBin.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\ThreadSaveStack.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\PercentEncoding.cpp">

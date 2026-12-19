@@ -18,12 +18,7 @@
  */
 #include "pch.h"
 #include "S3.h"
-#include "FilesystemUtil.h"
 #include "HttpClient.h"
-#include "PercentEncoding.h"
-#include "Translation.h"
-#include "StrUtil.h"
-#include "FileTime.h"
 #include <filesystem>
 #include <string_view>
 #include <algorithm>
@@ -38,6 +33,11 @@
 #include <boost/property_tree/xml_parser.hpp>
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
+import utilities.filesystem_util;
+import utilities.percent_encoding;
+import utilities.translation;
+import utilities.str_util;
+import utilities.file_time;
 import utilities.hex;
 
 namespace AFS_Core {

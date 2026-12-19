@@ -1,6 +1,6 @@
 # MountedDrives
 
-Module comment for MountedDrives.h / MountedDrives.cpp.
+Module comment for the module `utilities.mounted_drives` (MountedDrives.cppm / MountedDrives.cpp).
 
 ## mutex_
 

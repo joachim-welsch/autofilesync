@@ -22,11 +22,11 @@
 #include <cwctype>
 #include <filesystem>
 #include <fstream>
-#include <Logging.h>
-#include "Translation.h"
-#include "StrUtil.h"
 #include <sstream>
 #include <vector>
+import utilities.logging;
+import utilities.translation;
+import utilities.str_util;
 
 namespace AFS_Core {
 

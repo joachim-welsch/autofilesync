@@ -24,10 +24,11 @@
 #include "id.h"
 #include "ItemStatusView.h"
 #include "PhoneDirDialog.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include "ViewCommands.h"
 #include <wx/menu.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

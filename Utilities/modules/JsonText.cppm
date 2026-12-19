@@ -16,37 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
-#include "Logging.h"
-#include <fstream>
-#include <chrono>
+#include <boost/property_tree/ptree.hpp>
+#include <string>
+export module utilities.json_text;
 
-namespace Utilities {
+export namespace Utilities {
 
-class LogCut {
-	using TimePoint = std::chrono::system_clock::time_point;
-
-	Logging&		log_;
-	TimePoint		now_;
-	std::ifstream	is_;
-	std::ofstream	os_;
-
-	bool open_files();
-	void close_files();
-	void cut();
-	bool get_time_from_line(const std::string& line, TimePoint& tp);
-public:
-	LogCut();
-	void operator()();
-};
-
-class DailyLogCut {  // [LogCut.md#DailyLogCut]
-	using TimePoint = std::chrono::system_clock::time_point;
-
-	TimePoint	next_cut_ = (TimePoint::min)();
-public:
-	void operator()(TimePoint now = std::chrono::system_clock::now());
-};
+namespace json {  // [JsonText.md#json]
+std::wstring to_text(const boost::property_tree::wptree& root);  // [JsonText.md#to_text]
+}
 
 } // namespace Utilities

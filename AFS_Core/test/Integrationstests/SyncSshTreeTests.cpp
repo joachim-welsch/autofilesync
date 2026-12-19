@@ -24,11 +24,11 @@
 #include "Config.h"
 #include "SshFileInspector.h"
 #include "SshAccount.h"
-#include <Logging.h>
 #include <filesystem>
 #include <fstream>
 #include "SshTest.h"
 #include "FileUtil.h"
+import utilities.logging;
 
 
 using namespace AFS_Core;

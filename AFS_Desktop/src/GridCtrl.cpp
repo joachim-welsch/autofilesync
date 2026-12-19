@@ -25,7 +25,6 @@
 #include "ItemStatus.h"
 #include "ItemStatusView.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include "ViewCommands.h"
 #include <wx/config.h>
@@ -33,6 +32,8 @@
 #include <array>
 #include <filesystem>
 #include <iterator>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 using namespace grid_column;

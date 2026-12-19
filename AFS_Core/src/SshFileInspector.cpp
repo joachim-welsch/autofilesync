@@ -24,7 +24,6 @@
 #include "SshLogin.h"
 #include "SshConnectTimeout.h"
 #include "Libssh2Init.h"
-#include "Translation.h"
 #include <string>
 #include <iostream>
 #include <stdexcept>
@@ -42,6 +41,7 @@
 #endif
 
 #include "CloudStore.h"
+import utilities.translation;
 
 namespace AFS_Core {
 

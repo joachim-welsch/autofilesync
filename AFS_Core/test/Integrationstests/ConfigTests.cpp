@@ -19,21 +19,21 @@
 #include "pch.h"
 #include <sstream>
 #include "Config.h"
-#include "Logging.h"
 #include "ScopedLoggingSetup.h"
 #include "ScopedRecycleBin.h"
 #include <filesystem>
 #include <fstream>
 #include <cstdlib>
 #include <optional>
-#include <StrUtil.h>
-#include <RecycleBin.h>
 #include <boost/property_tree/json_parser.hpp>
 #include <thread>
 #include <chrono>
 #include <atomic>
 #include <vector>
 #include "TestPaths.h"
+import utilities.logging;
+import utilities.str_util;
+import utilities.recycle_bin;
 
 using namespace AFS_Core;
 

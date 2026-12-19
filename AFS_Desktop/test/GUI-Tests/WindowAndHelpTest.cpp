@@ -24,13 +24,14 @@
 #include "BackgroundService.h"
 #include "TaskBarIcon.h"
 #include "Version.h"
-#include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
 #include <wx/html/helpctrl.h>
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using utilwx::tul;
 

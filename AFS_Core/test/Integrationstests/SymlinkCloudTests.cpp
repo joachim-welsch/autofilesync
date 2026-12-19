@@ -28,14 +28,14 @@
 #include "SyncState.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "Translation.h"
-#include "Logging.h"
-#include "StrUtil.h"
 #include "WebDavTestServer.h"
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <set>
+import utilities.translation;
+import utilities.logging;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

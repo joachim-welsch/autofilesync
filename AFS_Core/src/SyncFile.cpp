@@ -29,19 +29,20 @@
 #include <vector>
 #include "Global.h"
 #include "Synchronize.h"
-#include "StrUtil.h"
-#include "FileTime.h"
-#include "FileName.h"
-#include "SystemInfo.h"
 #include <chrono>
-#include <FilesystemUtil.h>
-#include <SymlinkUtil.h>
 #include "FileDifference.h"
-#include "Logging.h"
 #include "Config.h"
 #include "SyncFileSsh.h"
 #include "CopyLog.h"
-#include "Translation.h"
+import utilities.str_util;
+import utilities.file_time;
+import utilities.file_name;
+import utilities.system_info;
+import utilities.filesystem_util;
+import utilities.symlink_util;
+import utilities.logging;
+import utilities.translation;
+import utilities.file_operation;
 
 namespace AFS_Core {
 

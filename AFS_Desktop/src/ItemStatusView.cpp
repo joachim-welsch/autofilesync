@@ -21,7 +21,8 @@
 #include <vector>
 #include "Config.h"
 #include "ItemStatus.h"
-#include "StrUtil.h"
+#include <UtilitiesConfig.h>
+import utilities.str_util;
 
 using namespace AFS_Core;
 

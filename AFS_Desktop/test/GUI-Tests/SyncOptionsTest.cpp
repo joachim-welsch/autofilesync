@@ -25,13 +25,14 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "Config.h"
-#include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
-#include "RecycleBin.h"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
+#include <UtilitiesConfig.h>
+import utilities.translation;
+import utilities.recycle_bin;
 
 using namespace AFS_Core;
 

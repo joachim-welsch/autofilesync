@@ -22,13 +22,11 @@
 #include "DeviceIdentity.h"
 #include "DeviceLink.h"
 #include "DevicePairing.h"
-#include "FileTime.h"
 #include "PeerClient.h"
 #include "PeerServer.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedLog.h"
 #include "SshUnreachable.h"
-#include "StrUtil.h"
 #include "SyncItem.h"
 #include "SyncRunner.h"
 #include "SyncState.h"
@@ -43,6 +41,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+import utilities.file_time;
+import utilities.str_util;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

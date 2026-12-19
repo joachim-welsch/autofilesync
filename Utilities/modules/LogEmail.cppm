@@ -16,13 +16,14 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 #include <string>
 #include <mutex>
-#include "SmtpMailer.h"
+export module utilities.log_email;
+export import utilities.smtp_mailer;
 
-namespace Utilities {
+export namespace Utilities {
 
 class LogEmail {
 	mutable std::mutex 		mutex_;

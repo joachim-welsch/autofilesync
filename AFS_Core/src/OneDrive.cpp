@@ -18,13 +18,8 @@
  */
 #include "pch.h"
 #include "OneDrive.h"
-#include "FilesystemUtil.h"
 #include "GoogleAuth.h"
 #include "HttpClient.h"
-#include "PercentEncoding.h"
-#include "Translation.h"
-#include "StrUtil.h"
-#include "FileTime.h"
 #include <filesystem>
 #include <algorithm>
 #include <ctime>
@@ -33,6 +28,11 @@
 #include <sstream>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
+import utilities.filesystem_util;
+import utilities.percent_encoding;
+import utilities.translation;
+import utilities.str_util;
+import utilities.file_time;
 
 namespace AFS_Core {
 

@@ -18,11 +18,7 @@
  */
 #include "pch.h"
 #include "PasswordCrypto.h"
-#include "Base64.h"
-#include "Logging.h"
 #include "SecretBlob.h"
-#include "Translation.h"
-#include "FilesystemUtil.h"
 #include <filesystem>
 #include <string_view>
 #include <openssl/evp.h>
@@ -34,6 +30,10 @@
 #include <vector>
 #include <map>
 #include <mutex>
+import utilities.base64;
+import utilities.logging;
+import utilities.translation;
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

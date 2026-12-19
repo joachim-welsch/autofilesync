@@ -20,12 +20,10 @@
 #include "SyncFile.h"
 #include "Synchronize.h"
 #include "FileUtil.h"
-#include "FilesystemUtil.h"
 #include "SyncFileTests.h"
 #include "ScopedConfig.h"
 #include "SyncRunner.h"
 #include "Config.h"
-#include "StrUtil.h"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -35,7 +33,9 @@
 #ifndef _WIN32
 #include <unistd.h>
 #endif
-#include <Logging.h>
+import utilities.filesystem_util;
+import utilities.str_util;
+import utilities.logging;
 
 using namespace AFS_Core;
 

@@ -16,8 +16,12 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <PercentEncoding.h>
+#include <UtilitiesConfig.h>
+#include <string>
+#include <string_view>
+module utilities.percent_encoding;
 
 namespace Utilities {
 

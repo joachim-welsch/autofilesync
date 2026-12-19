@@ -29,8 +29,6 @@
 #include <string>
 #include <iostream>
 #include <fstream>
-#include "StrUtil.h"
-#include "Logging.h"
 #include <chrono>
 #include "Config.h"
 #include <sstream>
@@ -48,12 +46,14 @@
 #include "SyncTree.h"
 #include "SyncDir.h"
 #include "SyncControler.h"
-#include "MountedDrives.h"
 #include "CopyLog.h"
-#include "Translation.h"
-#include <FilesystemUtil.h>
 #include <utility>
 #include <mutex>
+import utilities.str_util;
+import utilities.logging;
+import utilities.mounted_drives;
+import utilities.translation;
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <RecycleBin.h>
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -29,6 +28,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
+import utilities.recycle_bin;
 
 using namespace AFS_Core;
 

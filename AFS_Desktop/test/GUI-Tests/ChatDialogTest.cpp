@@ -30,9 +30,10 @@
 #include "SyncItemDialog.h"
 #include "TextResources.h"
 #include "ModelLocation.h"
-#include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using utilwx::tul;
 

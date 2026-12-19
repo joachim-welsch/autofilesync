@@ -22,7 +22,7 @@
 #include <libssh2.h>
 #include <mutex>
 #include <string>
-#include "Logging.h"
+import utilities.logging;
 
 namespace AFS_Core {
 

@@ -1,6 +1,6 @@
 # PercentEncoding
 
-Module comment for PercentEncoding.h / PercentEncoding.cpp.
+Module comment for the module `utilities.percent_encoding` (PercentEncoding.cppm / PercentEncoding.cpp).
 
 ## encoded
 

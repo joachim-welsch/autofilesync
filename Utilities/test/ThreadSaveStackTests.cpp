@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <ThreadSaveStack.h>
 #include <atomic>
 #include <string>
 #include <thread>
 #include <vector>
+import utilities.thread_save_stack;
 
 using namespace Utilities;
 

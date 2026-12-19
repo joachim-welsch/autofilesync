@@ -21,8 +21,6 @@
 #include "Age.h"
 #include "EncryptionKey.h"
 #include "RestoreTree.h"
-#include "StrUtil.h"
-#include "FileTime.h"
 #include <sstream>
 #include <atomic>
 #include "SshFileInspector.h"
@@ -37,14 +35,15 @@
 #include <chrono>
 #include <thread>
 #include <filesystem>
-#include <FilesystemUtil.h>
 #include "FileUtil.h"
 #include "DirUtil.h"
 #include "TestPaths.h"
 #include "SyncRunner.h"
-#include "StrUtil.h"
 #include "SshTest.h"
 #include "DirUtil.h"
+import utilities.str_util;
+import utilities.file_time;
+import utilities.filesystem_util;
 
 using namespace AFS_Core;
 

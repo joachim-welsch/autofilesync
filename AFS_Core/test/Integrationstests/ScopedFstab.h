@@ -18,10 +18,15 @@
  */
 #pragma once
 #if defined(_UNIX) && !defined(_MACOS)
-#include <MountedDrives.h>
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <UtilitiesConfig.h>
+#include <vector>
+#include <chrono>
+#include <mutex>
+#include <optional>
+import utilities.mounted_drives;
 
 namespace tu {
 

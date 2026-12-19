@@ -27,10 +27,10 @@
 #include "SyncRunner.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "Translation.h"
-#include "Logging.h"
 #include <filesystem>
 #include <fstream>
+import utilities.translation;
+import utilities.logging;
 
 using namespace AFS_Core;
 

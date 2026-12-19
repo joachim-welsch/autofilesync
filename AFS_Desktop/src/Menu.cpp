@@ -19,7 +19,8 @@
 #include "Menu.h"
 #include "id.h"
 #include "utilwx.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using utilwx::tul;
 using Utilities::translation::translate;

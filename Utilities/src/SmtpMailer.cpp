@@ -16,11 +16,11 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <SmtpMailer.h>
-#include <Base64.h>
-#include <StrUtil.h>
-#include <Translation.h>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <string>
 #include <cctype>
 #include <cstdio>
 #include <ctime>
@@ -39,6 +39,10 @@
 #include <openssl/evp.h>
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
+module utilities.smtp_mailer;
+import utilities.base64;
+import utilities.str_util;
+import utilities.translation;
 
 namespace Utilities {
 

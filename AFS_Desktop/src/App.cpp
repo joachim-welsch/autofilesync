@@ -28,14 +28,15 @@
 #include "wx/cshelp.h"
 #include "Config.h"
 #include "Global.h"
-#include "Logging.h"
-#include "Translation.h"
 #include "Languages.h"
 #include <wx/stdpaths.h>
 #include <filesystem>
 #ifdef _MACOS
     #include "macutil.h"
 #endif
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.translation;
 
 
 #ifdef _GUITEST  // [App.md#guitest-entry-point]

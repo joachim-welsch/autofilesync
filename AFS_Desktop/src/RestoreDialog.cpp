@@ -21,7 +21,8 @@
 #include <wx/filename.h>
 #include "Config.h"
 #include "TextResources.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

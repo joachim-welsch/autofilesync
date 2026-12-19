@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <FileName.h>
-#include <StrUtil.h>
 #include <chrono>
 #include <filesystem>
 #include <regex>
+import utilities.file_name;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

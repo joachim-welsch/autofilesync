@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <Logging.h>
 #include "TestPaths.h"
 #include "FileUtil.h"
 #include "SshTest.h"
@@ -26,7 +25,6 @@
 #include "EncryptionKey.h"
 #include "Config.h"
 #include "Synchronize.h"
-#include <RecycleBin.h>
 #include <cstdlib>
 #include <filesystem>
 #include <set>
@@ -39,6 +37,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
+import utilities.logging;
+import utilities.recycle_bin;
 
 namespace fs = std::filesystem;
 

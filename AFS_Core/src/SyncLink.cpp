@@ -19,7 +19,6 @@
 #include "pch.h"
 #include "SyncLink.h"
 #include "CopyLog.h"
-#include "Logging.h"
 #include "SyncFile.h"
 #include "Generations.h"
 #include "SyncFileSsh.h"
@@ -27,8 +26,9 @@
 #include "Synchronize.h"
 #include <mutex>
 #include <set>
-#include "Translation.h"
-#include <SymlinkUtil.h>
+import utilities.logging;
+import utilities.translation;
+import utilities.symlink_util;
 
 namespace AFS_Core {
 

@@ -30,8 +30,9 @@
 #include <algorithm>
 #include <boost/algorithm/string.hpp>
 #include "Tree.h"
-#include "Translation.h"
 #include "Canvas.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

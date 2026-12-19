@@ -1,6 +1,6 @@
 # CpuTopology
 
-Module comment for CpuTopology.h / CpuTopology.cpp.
+Module comment for the module `utilities.cpu_topology` (CpuTopology.cppm / CpuTopology.cpp).
 
 ## cpu_topology
 

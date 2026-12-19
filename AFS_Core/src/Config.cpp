@@ -21,8 +21,6 @@
 #include <algorithm>
 #include "SyncState.h"
 #include "ItemStatus.h"
-#include "JsonText.h"
-#include "StrUtil.h"
 #include <filesystem>
 #include "PasswordCrypto.h"
 #include <fstream>
@@ -34,10 +32,13 @@
     #include "wx/msgdlg.h"
 #endif
 #include <stdlib.h>
-#include <FilesystemUtil.h>
-#include "Logging.h"
-#include "RecycleBin.h"
-#include "Translation.h"
+import utilities.json_text;
+import utilities.str_util;
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.recycle_bin;
+import utilities.translation;
+import utilities.smtp_mailer;
 
 namespace AFS_Core {
 

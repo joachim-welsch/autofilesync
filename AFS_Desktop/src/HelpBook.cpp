@@ -22,7 +22,8 @@
 #include <wx/log.h>
 #include <wx/wfstream.h>
 #include <wx/zipstrm.h>
-#include "StrUtil.h"
+#include <UtilitiesConfig.h>
+import utilities.str_util;
 
 using namespace AFS_Core;
 

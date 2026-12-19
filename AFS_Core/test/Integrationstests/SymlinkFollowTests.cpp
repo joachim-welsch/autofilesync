@@ -22,16 +22,16 @@
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedLog.h"
-#include "StrUtil.h"
 #include "SyncRunner.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "Translation.h"
-#include "Logging.h"
-#include <SymlinkUtil.h>
 #include <filesystem>
 #include <fstream>
 #include <set>
+import utilities.str_util;
+import utilities.translation;
+import utilities.logging;
+import utilities.symlink_util;
 
 using namespace AFS_Core;
 

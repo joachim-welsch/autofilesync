@@ -27,10 +27,7 @@
 #include "UserActions.h"
 #include "Config.h"
 #include "CopyLog.h"
-#include "Logging.h"
 #include "TextResources.h"
-#include "Translation.h"
-#include "FilesystemUtil.h"
 #include <filesystem>
 #include "id.h"
 #include "utilwx.h"
@@ -40,6 +37,10 @@
 #include <fstream>
 #include <iomanip>
 #include <sstream>
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.translation;
+import utilities.filesystem_util;
 
 using namespace AFS_Core;
 

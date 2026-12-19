@@ -16,10 +16,11 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <string>
+export module utilities.filesystem_util:file_comparison;
 
-namespace Utilities {
+export namespace Utilities {
 
 namespace FilesystemUtil
 {

@@ -18,7 +18,13 @@
  */
 #pragma once
 #include <array>
-#include <Translation.h>
+#include <UtilitiesConfig.h>
+#include <filesystem>
+#include <initializer_list>
+#include <optional>
+#include <span>
+#include <string>
+import utilities.translation;
 
 namespace AFS_Core {
 

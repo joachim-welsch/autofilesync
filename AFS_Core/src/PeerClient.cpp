@@ -22,16 +22,11 @@
 #include "DeviceIdentity.h"
 #include "DeviceLink.h"
 #include "DevicePairing.h"
-#include "FileTime.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
 #include "PeerChannel.h"
 #include "PeerProtocol.h"
 #include "SshUnreachable.h"
-#include "StrUtil.h"
 #include "Synchronize.h"
 #include "TransferLimit.h"
-#include "Translation.h"
 #include <algorithm>
 #include <chrono>
 #include <cstring>
@@ -48,6 +43,12 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+import utilities.file_time;
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.str_util;
+import utilities.translation;
+import utilities.file_operation;
 
 namespace AFS_Core {
 

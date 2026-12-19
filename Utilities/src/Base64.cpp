@@ -16,10 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <Base64.h>
-#include <StrUtil.h>
+#include <UtilitiesConfig.h>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
 #include <algorithm>
+module utilities.base64;
+import utilities.str_util;
 
 namespace Utilities {
 

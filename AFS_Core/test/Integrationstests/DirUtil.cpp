@@ -20,8 +20,8 @@
 #include "DirUtil.h"
 #include "FileUtil.h"
 #include "SyncFileSsh.h"
-#include "StrUtil.h"
 #include <filesystem>
+import utilities.str_util;
 
 using namespace AFS_Core;
 

@@ -1,6 +1,6 @@
 # FileTime
 
-Module comment for FileTime.h / FileTime.cpp.
+Module comment for the module `utilities.file_time` (FileTime.cppm / FileTime.cpp).
 
 ## conversions
 

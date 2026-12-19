@@ -21,12 +21,12 @@
 #include "SyncTree.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "StrUtil.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <vector>
+import utilities.str_util;
 
 using namespace AFS_Core;
 

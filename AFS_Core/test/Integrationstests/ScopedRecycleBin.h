@@ -17,9 +17,22 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include <RecycleBin.h>
 #include "TestPaths.h"
 #include <filesystem>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <string>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <string_view>
+#include <optional>
+import utilities.recycle_bin;
 
 namespace tu {
 

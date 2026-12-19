@@ -18,7 +18,6 @@
  */
 #include "HostKeyPrompt.h"
 #include "Synchronize.h"
-#include "Translation.h"
 #include <wx/app.h>
 #include <wx/msgdlg.h>
 #include <wx/thread.h>
@@ -26,6 +25,8 @@
 #include <future>
 #include <map>
 #include <memory>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using Utilities::translation::translate;
 

@@ -29,10 +29,10 @@
 #include "SyncState.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "Logging.h"
 #include <filesystem>
 #include <optional>
 #include <set>
+import utilities.logging;
 
 using namespace AFS_Core;
 

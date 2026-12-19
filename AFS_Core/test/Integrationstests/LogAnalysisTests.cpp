@@ -18,12 +18,10 @@
  */
 #include "pch.h"
 #include <LogAnalysis.h>
-#include <Logging.h>
 #include <filesystem>
 #include <fstream>
 #include "ScopedLog.h"
 #include <ScopedEnv.h>
-#include <Translation.h>
 #include <Languages.h>
 #include <clocale>
 #include <optional>
@@ -33,6 +31,8 @@
 #else
 #include <unistd.h>
 #endif
+import utilities.logging;
+import utilities.translation;
 
 using namespace AFS_Core;
 

@@ -22,16 +22,16 @@
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedRecycleBin.h"
-#include <RecycleBin.h>
 #include "SyncState.h"
 #include "SyncRunner.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "Translation.h"
 #include <set>
 #include <chrono>
 #include <filesystem>
 #include <unistd.h>
+import utilities.recycle_bin;
+import utilities.translation;
 
 using namespace AFS_Core;
 

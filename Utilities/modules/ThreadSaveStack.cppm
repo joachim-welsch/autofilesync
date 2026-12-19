@@ -16,15 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 
 #include <exception>
 #include <memory>
 #include <mutex>
 #include <stack>
+export module utilities.thread_save_stack;
 
-namespace Utilities {
+export namespace Utilities {
 
 struct EmptyStack : std::exception {
 	const char* what() const noexcept override { return "empty stack"; }

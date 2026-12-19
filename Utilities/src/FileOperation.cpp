@@ -16,9 +16,14 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "FileOperation.h"
-#include <StrUtil.h>
+#include <string>
+#include <cstdio>
+#include <memory>
+#include <system_error>
+module utilities.file_operation;
+import utilities.str_util;
 
 namespace Utilities {
 using std::wstring;

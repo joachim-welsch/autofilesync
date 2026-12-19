@@ -1,6 +1,6 @@
 # FileOperation
 
-Module comment for FileOperation.h / FileOperation.cpp.
+Module comment for the module `utilities.file_operation` (FileOperation.cppm / FileOperation.cpp).
 
 ## last_stream_error
 

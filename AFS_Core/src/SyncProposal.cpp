@@ -22,8 +22,8 @@
 #include <cwctype>
 #include <sstream>
 #include <boost/property_tree/json_parser.hpp>
-#include "StrUtil.h"
-#include "Translation.h"
+import utilities.str_util;
+import utilities.translation;
 
 namespace AFS_Core {
 

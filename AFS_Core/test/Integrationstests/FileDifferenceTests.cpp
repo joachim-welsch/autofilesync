@@ -27,12 +27,12 @@
 #include "SyncFile.h"
 #include "Synchronize.h"
 #include "SyncItem.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
 #include <filesystem>
 #include <fstream>
 #include <cstdlib>
 #include <chrono>
+import utilities.filesystem_util;
+import utilities.logging;
 
 using namespace AFS_Core;
 

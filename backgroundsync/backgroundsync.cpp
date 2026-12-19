@@ -21,10 +21,11 @@
 #include <memory>
 #include <syslog.h>
 #include <thread>
-#include "Logging.h"
 #include "MyDaemon.h"
-#include "Translation.h"
 #include "Languages.h"
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.translation;
 
 namespace {
 std::unique_ptr<MyDaemon> my_daemon;

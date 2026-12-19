@@ -24,16 +24,16 @@
 #include "DirUtil.h"
 #include "ScopedConfig.h"
 #include "TestPaths.h"
-#include <StrUtil.h>
-#include <SystemInfo.h>
-#include <Logging.h>
-#include <Translation.h>
 #include <thread>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <cstdlib>
 #include <optional>
+import utilities.str_util;
+import utilities.system_info;
+import utilities.logging;
+import utilities.translation;
 
 using namespace AFS_Core;  // [SynchronizeTests.md#stop-flag-regression]
 

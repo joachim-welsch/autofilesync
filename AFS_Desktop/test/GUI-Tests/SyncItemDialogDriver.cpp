@@ -21,7 +21,8 @@
 #include "EventPump.h"
 #include "UserActions.h"
 #include "SyncItemDialog.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 namespace guitest {
 namespace {

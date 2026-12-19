@@ -18,7 +18,6 @@
  */
 #include "pch.h"
 #include "BinCleanup.h"
-#include "FileName.h"
 #include "FileUtil.h"
 #include "Restore.h"
 #include "ScopedRecycleBin.h"
@@ -27,6 +26,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+import utilities.file_name;
 
 using namespace AFS_Core;
 

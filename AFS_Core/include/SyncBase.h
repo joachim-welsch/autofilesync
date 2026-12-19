@@ -25,7 +25,12 @@
 #include <map>
 #include <vector>
 #include <set>
-#include "StrUtil.h"
+#include <UtilitiesConfig.h>
+#include <concepts>
+#include <cstdint>
+#include <string>
+#include <string_view>
+import utilities.str_util;
 
 namespace AFS_Core {
 

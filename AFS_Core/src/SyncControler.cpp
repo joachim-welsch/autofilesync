@@ -19,7 +19,7 @@
 #include "pch.h"
 #include "SyncControler.h"
 #include "Synchronize.h"
-#include "Logging.h"
+import utilities.logging;
 
 namespace AFS_Core {
 

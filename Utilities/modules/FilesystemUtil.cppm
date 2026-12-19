@@ -16,17 +16,18 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 #include <system_error>
 #include <filesystem>
 #include <string>
 #include <string_view>
 #include <optional>
-#include <Logging.h>
-#include <FileComparisonUtil.h>
+export module utilities.filesystem_util;
+export import utilities.logging;
+export import :file_comparison;
 
-namespace Utilities {
+export namespace Utilities {
 
 namespace FilesystemUtil
 {
@@ -46,7 +47,6 @@ namespace FilesystemUtil
     FileInfoResult reason_for_failure(const std::error_code& ec);  // [FilesystemUtil.md#reason_for_failure]
     FileInfoResult reason_for_write_failure(const std::error_code& ec);  // [FilesystemUtil.md#reason_for_write_failure]
     FileInfoResult reason_for_create_failure(const std::error_code& ec, const std::filesystem::path& created);  // [FilesystemUtil.md#reason_for_create_failure]
-    std::error_code last_stream_error();  // [FilesystemUtil.md#last_stream_error]
     std::wstring failure_text(const std::error_code& ec);  // [FilesystemUtil.md#failure_text]
     FileInfoResult create_directory_refusal(const std::filesystem::path& directory, std::error_code& ec);  // [FilesystemUtil.md#create_directory_refusal]
     std::optional<uint64_t> free_space(const std::filesystem::path& directory);  // [FilesystemUtil.md#free_space]

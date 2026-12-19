@@ -25,11 +25,12 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "Config.h"
-#include "Translation.h"
 #include "SyncProposal.h"
 #include <filesystem>
 #include "id.h"
 #include "utilwx.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

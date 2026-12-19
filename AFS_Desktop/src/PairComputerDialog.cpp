@@ -20,8 +20,9 @@
 #include "PairDeviceDialog.h"
 #include "Config.h"
 #include "DeviceLink.h"
-#include "Translation.h"
 #include "utilwx.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 using translation::translate;

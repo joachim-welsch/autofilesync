@@ -26,17 +26,18 @@
 #include "UserActions.h"
 #include "Config.h"
 #include "FileDelete.h"
-#include "RecycleBin.h"
 #include "RestoreDialog.h"
 #include "id.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include <wx/listctrl.h>
 #include <wx/srchctrl.h>
 #include <algorithm>
 #include <filesystem>
 #include <functional>
+#include <UtilitiesConfig.h>
+import utilities.recycle_bin;
+import utilities.translation;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

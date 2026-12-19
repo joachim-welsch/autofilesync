@@ -21,7 +21,17 @@
 #include <mutex>
 #include <map>
 #include <chrono>
-#include <FilesystemUtil.h>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <filesystem>
+#include <string_view>
+#include <optional>
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

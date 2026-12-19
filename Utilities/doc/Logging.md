@@ -1,6 +1,6 @@
 # Logging
 
-Module comment for Logging.h / Logging.cpp.
+Module comment for the module `utilities.logging` (Logging.cppm / Logging.cpp).
 
 ## notify_email_active_
 

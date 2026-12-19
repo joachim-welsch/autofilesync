@@ -16,16 +16,23 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
+#include <span>
 #include <string>
+#include <string_view>
+#include <vector>
+export module utilities.base64;
 
-namespace Utilities {
+export namespace Utilities {
 
-namespace system_info {
+namespace base64 {  // [Base64.md#alphabets]
 
-    unsigned long current_pid();
-    std::string host_name();  // [SystemInfo.md#host_name]
+    std::string encoded(std::span<const unsigned char> bytes);
+    std::string encoded(std::string_view bytes);
+    std::string encoded_unpadded(std::span<const unsigned char> bytes);
+    std::string url_encoded(std::span<const unsigned char> bytes);  // [Base64.md#url_encoded]
+    std::vector<unsigned char> decoded(std::string_view text);  // [Base64.md#decoded]
 }
 
 } // namespace Utilities

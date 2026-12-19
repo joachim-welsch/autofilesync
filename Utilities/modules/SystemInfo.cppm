@@ -16,17 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 #include <string>
-#include <string_view>
+export module utilities.system_info;
 
-namespace Utilities {
+export namespace Utilities {
 
-namespace percent {
+namespace system_info {
 
-    std::string encoded(std::string_view text);  // [PercentEncoding.md#encoded]
-    std::string decoded(std::string_view text);  // [PercentEncoding.md#decoded]
+    unsigned long current_pid();
+    std::string host_name();  // [SystemInfo.md#host_name]
 }
 
 } // namespace Utilities

@@ -1,6 +1,6 @@
 # FileName
 
-Module comment for FileName.h / FileName.cpp.
+Module comment for the module `utilities.file_name` (FileName.cppm / FileName.cpp).
 
 ## with_timestamp_prefix
 

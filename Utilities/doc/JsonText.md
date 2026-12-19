@@ -1,6 +1,6 @@
 # JsonText
 
-Module comment for JsonText.h / JsonText.cpp.
+Module comment for the module `utilities.json_text` (JsonText.cppm / JsonText.cpp).
 
 ## json
 

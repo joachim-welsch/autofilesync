@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include "JsonText.h"
-#include "StrUtil.h"
 #include <boost/property_tree/json_parser.hpp>
 #include <sstream>
 #include <stdexcept>
+import utilities.json_text;
+import utilities.str_util;
 
 using namespace AFS_Core;
 namespace pt = boost::property_tree;

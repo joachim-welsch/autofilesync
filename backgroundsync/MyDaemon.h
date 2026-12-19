@@ -21,7 +21,16 @@
 #include <atomic>
 #include <chrono>
 #include <thread>
-#include "LogCut.h"
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <string>
+#include <mutex>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+import utilities.log_cut;
 
 class MyDaemon {
 public:

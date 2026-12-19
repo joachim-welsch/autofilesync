@@ -16,22 +16,20 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-#include <UtilitiesConfig.h>
-#include <span>
+module;
 #include <string>
-#include <string_view>
-#include <vector>
+#include <cstdio>
+#include <memory>
+#include <system_error>
+export module utilities.file_operation;
 
-namespace Utilities {
+export namespace Utilities {
 
-namespace base64 {  // [Base64.md#alphabets]
+namespace FilesystemUtil
+{
+    using FilePtr = std::unique_ptr<FILE, int(*)(FILE*)>;
 
-    std::string encoded(std::span<const unsigned char> bytes);
-    std::string encoded(std::string_view bytes);
-    std::string encoded_unpadded(std::span<const unsigned char> bytes);
-    std::string url_encoded(std::span<const unsigned char> bytes);  // [Base64.md#url_encoded]
-    std::vector<unsigned char> decoded(std::string_view text);  // [Base64.md#decoded]
+    std::error_code last_stream_error();  // [FilesystemUtil.md#last_stream_error]
+    FilePtr open_for_reading(const std::wstring& name, std::error_code& ec);
 }
-
-} // namespace Utilities
+}

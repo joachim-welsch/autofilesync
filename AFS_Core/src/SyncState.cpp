@@ -18,12 +18,6 @@
  */
 #include "SyncState.h"
 #include "Config.h"
-#include "Logging.h"
-#include "Translation.h"
-#include "StrUtil.h"
-#include "FileTime.h"
-#include "FileName.h"
-#include "FilesystemUtil.h"
 #include <filesystem>
 #include <algorithm>
 #include <array>
@@ -32,6 +26,13 @@
 #include <stdexcept>
 #include <string_view>
 #include <vector>
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.translation;
+import utilities.str_util;
+import utilities.file_time;
+import utilities.file_name;
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

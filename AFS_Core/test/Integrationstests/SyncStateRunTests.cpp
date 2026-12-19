@@ -27,14 +27,14 @@
 #include "SyncFile.h"
 #include "SyncState.h"
 #include "Synchronize.h"
-#include "FileTime.h"
-#include "Logging.h"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <thread>
+import utilities.file_time;
+import utilities.logging;
 
 using namespace AFS_Core;
 

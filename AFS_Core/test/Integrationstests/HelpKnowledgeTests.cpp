@@ -18,14 +18,14 @@
  */
 #include "pch.h"
 #include "HelpKnowledge.h"
-#include "StrUtil.h"
-#include "FilesystemUtil.h"
 #include <string_view>
 #include <filesystem>
 #include <regex>
 #include <set>
-#include "Translation.h"
 #include "Languages.h"
+import utilities.str_util;
+import utilities.filesystem_util;
+import utilities.translation;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

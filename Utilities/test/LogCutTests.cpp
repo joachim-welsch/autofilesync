@@ -17,8 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <Logging.h>
-#include <LogCut.h>
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -29,6 +27,8 @@
 #else
 #include <unistd.h>
 #endif
+import utilities.logging;
+import utilities.log_cut;
 
 using namespace AFS_Core;
 

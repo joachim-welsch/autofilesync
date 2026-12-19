@@ -27,11 +27,11 @@
 #include "SyncState.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "Translation.h"
-#include <FilesystemUtil.h>
 #include <chrono>
 #include <filesystem>
 #include <set>
+import utilities.translation;
+import utilities.filesystem_util;
 
 using namespace AFS_Core;
 

@@ -19,7 +19,8 @@
 #include "TargetCanvas.h"
 #include "TreeCtrl.h"
 #include "Config.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

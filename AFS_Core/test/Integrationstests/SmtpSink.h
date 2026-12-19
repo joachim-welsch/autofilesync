@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include "SmtpMailer.h"
 #include <openssl/ssl.h>
 #include <atomic>
 #include <chrono>
@@ -25,6 +24,9 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+import utilities.smtp_mailer;
 
 namespace tu {
 std::string base64_decode(const std::string& encoded);

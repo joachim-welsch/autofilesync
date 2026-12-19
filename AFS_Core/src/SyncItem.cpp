@@ -20,11 +20,11 @@
 #include "SyncItem.h"
 #include <optional>
 #include <utility>
-#include <Logging.h>
-#include "Translation.h"
 #include "SyncFileSsh.h"
-#include "StrUtil.h"
 #include <chrono>
+import utilities.logging;
+import utilities.translation;
+import utilities.str_util;
 
 namespace AFS_Core {
 

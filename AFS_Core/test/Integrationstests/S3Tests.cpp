@@ -27,8 +27,6 @@
 #include "SyncState.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "StrUtil.h"
-#include "FileTime.h"
 #include "WebDavTestServer.h"
 #include <chrono>
 #include <filesystem>
@@ -40,6 +38,8 @@
 #include <string>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
+import utilities.str_util;
+import utilities.file_time;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

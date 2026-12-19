@@ -16,14 +16,20 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <SymlinkUtil.h>
+#include <UtilitiesConfig.h>
+#include <filesystem>
+#include <optional>
+#include <system_error>
+#include <vector>
 #include <algorithm>
 #include <array>
 #include <string_view>
 #ifdef WIN32
 #include <windows.h>
 #endif
+module utilities.symlink_util;
 
 namespace Utilities {
 

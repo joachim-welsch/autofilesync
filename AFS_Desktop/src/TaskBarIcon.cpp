@@ -18,8 +18,9 @@
  */
 #include "TaskBarIcon.h"
 #include "MainWindow.h"
-#include "Translation.h"
 #include "../icons/smile.xpm"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 enum
 {

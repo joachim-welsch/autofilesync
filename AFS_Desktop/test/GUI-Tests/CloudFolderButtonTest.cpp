@@ -24,13 +24,14 @@
 #include "SyncItemDialog.h"
 #include "id.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include <wx/choicdlg.h>
 #include <wx/listbox.h>
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

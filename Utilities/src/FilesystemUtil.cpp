@@ -16,13 +16,13 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
-#include "MountedDrives.h"
-#include "Translation.h"
-#include "FileOperation.h"
-#include <StrUtil.h>
+#include <UtilitiesConfig.h>
+#include <system_error>
+#include <filesystem>
+#include <string>
+#include <optional>
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
@@ -53,6 +53,12 @@
     #include <unistd.h>
     #include  <cctype>
 #endif
+module utilities.filesystem_util;
+import utilities.logging;
+import utilities.mounted_drives;
+import utilities.translation;
+import utilities.file_operation;
+import utilities.str_util;
 
 namespace Utilities {
 

@@ -20,13 +20,26 @@
 #include "SyncBase.h"
 #include "FileDifference.h"
 #include "SyncPlan.h"
-#include <FilesystemUtil.h>
 #include <functional>
 #include <optional>
 #include <set>
 #ifdef _TEST
 #include <atomic>
 #endif
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <string>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <filesystem>
+#include <string_view>
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

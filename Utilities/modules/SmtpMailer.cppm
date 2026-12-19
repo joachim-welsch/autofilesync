@@ -16,12 +16,13 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 #include <cstdint>
 #include <string>
+export module utilities.smtp_mailer;
 
-namespace Utilities {
+export namespace Utilities {
 
 struct SmtpAccount {  // [SmtpMailer.md#SmtpAccount]
 	std::wstring server;

@@ -19,17 +19,17 @@
 #include "pch.h"
 #include "CheckPath.h"
 #include <sstream>
-#include "Logging.h"
-#include "StrUtil.h"
 #include <chrono>
-#include "MountedDrives.h"
 #include "Config.h"
 #include "SshAccount.h"
 #include "SshFileInspector.h"
-#include "Translation.h"
-#include <FilesystemUtil.h>
 #include <filesystem>
 #include <optional>
+import utilities.logging;
+import utilities.str_util;
+import utilities.mounted_drives;
+import utilities.translation;
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

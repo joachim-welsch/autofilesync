@@ -20,10 +20,11 @@
 #include "Config.h"
 #include "Global.h"
 #include "SyncBase.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include <wx/filename.h>
 #include <filesystem>
+#include <UtilitiesConfig.h>
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 using translation::translate;

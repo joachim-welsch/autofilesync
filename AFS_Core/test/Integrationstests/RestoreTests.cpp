@@ -19,7 +19,6 @@
 #include "pch.h"
 #include "Restore.h"
 #include "FileDelete.h"
-#include "RecycleBin.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedRecycleBin.h"
 #include "TestPaths.h"
@@ -29,6 +28,7 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+import utilities.recycle_bin;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

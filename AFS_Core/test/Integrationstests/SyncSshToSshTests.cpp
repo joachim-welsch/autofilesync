@@ -24,11 +24,11 @@
 #include "SyncRunner.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "StrUtil.h"
-#include "FileTime.h"
 #include <chrono>
 #include <filesystem>
 #include <thread>
+import utilities.str_util;
+import utilities.file_time;
 
 using namespace AFS_Core;
 using namespace SSHTest;

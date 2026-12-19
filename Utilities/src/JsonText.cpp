@@ -16,12 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "JsonText.h"
+#include <UtilitiesConfig.h>
+#include <boost/property_tree/ptree.hpp>
+#include <string>
 #include <cstdint>
 #include <iterator>
 #include <sstream>
 #include <stdexcept>
+module utilities.json_text;
 
 namespace Utilities {
 

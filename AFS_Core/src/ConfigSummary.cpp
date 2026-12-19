@@ -23,8 +23,8 @@
 #include <algorithm>
 #include <sstream>
 #include "Config.h"
-#include "Translation.h"
-#include "StrUtil.h"
+import utilities.translation;
+import utilities.str_util;
 
 namespace AFS_Core {
 

@@ -52,10 +52,7 @@
 #include "AutoSave.h"
 #include "BackgroundService.h"
 #include "TaskBarIcon.h"
-#include "Logging.h"
-#include "LogCut.h"
 #include "App.h"
-#include "Translation.h"
 #ifdef WIN32
     #include <Windows.h> // register_automatic_start() writes the autostart registry key
 #endif
@@ -82,6 +79,10 @@
     #include "../icons/sample_xpm.xpm"
     #pragma GCC diagnostic pop
 #endif
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.log_cut;
+import utilities.translation;
 
 using namespace AFS_Core;
 

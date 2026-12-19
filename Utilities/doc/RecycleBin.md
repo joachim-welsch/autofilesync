@@ -1,6 +1,6 @@
 # RecycleBin
 
-Module comment for RecycleBin.h / RecycleBin.cpp.
+Module comment for the module `utilities.recycle_bin` (RecycleBin.cppm / RecycleBin.cpp).
 
 ## RecycleBin
 

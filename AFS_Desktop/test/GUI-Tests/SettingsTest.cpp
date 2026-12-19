@@ -28,7 +28,6 @@
 #include "UserActions.h"
 #include "Config.h"
 #include "FileDelete.h"
-#include "RecycleBin.h"
 #include "id.h"
 #include "TextResources.h"
 #include "utilwx.h"
@@ -39,6 +38,8 @@
 #ifdef _WIN32
     #include <wx/msw/registry.h>
 #endif
+#include <UtilitiesConfig.h>
+import utilities.recycle_bin;
 
 using namespace AFS_Core;
 

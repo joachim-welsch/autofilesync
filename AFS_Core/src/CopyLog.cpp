@@ -18,7 +18,6 @@
  */
 #include "pch.h"
 #include "CopyLog.h"
-#include "JsonText.h"
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <chrono>
@@ -26,12 +25,13 @@
 #include <fstream>
 #include <iomanip>
 #include <sstream>
-#include "Logging.h"
-#include "Translation.h"
-#include "StrUtil.h"
-#include "FileName.h"
-#include "FilesystemUtil.h"
 #include <filesystem>
+import utilities.json_text;
+import utilities.logging;
+import utilities.translation;
+import utilities.str_util;
+import utilities.file_name;
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

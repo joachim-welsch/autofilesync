@@ -16,14 +16,18 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "LogCut.h"
+#include <UtilitiesConfig.h>
+#include <fstream>
+#include <chrono>
 #include <string>
 #include <sstream>
 #include <ctime>
 #include <filesystem>
-#include "StrUtil.h"
-#include "Translation.h"
+module utilities.log_cut;
+import utilities.str_util;
+import utilities.translation;
 
 namespace Utilities {
 

@@ -34,10 +34,11 @@
 #include "SyncItemDialog.h"
 #include "TargetEncryption.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
 #include <filesystem>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

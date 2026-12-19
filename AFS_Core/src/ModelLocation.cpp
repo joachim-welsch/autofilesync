@@ -18,11 +18,11 @@
  */
 #include "pch.h"
 #include "ModelLocation.h"
-#include "FilesystemUtil.h"
 #include <cstdlib>
 #include <optional>
 #include <string>
 #include <system_error>
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

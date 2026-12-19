@@ -29,10 +29,11 @@
 #include "SyncItemDialog.h"
 #include "id.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include <wx/choice.h>
 #include <wx/treectrl.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

@@ -16,15 +16,18 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "MountedDrives.h"
+#include <UtilitiesConfig.h>
+#include <string>
+#include <vector>
+#include <filesystem>
+#include <chrono>
+#include <mutex>
+#include <optional>
 #include <fstream>
 #include <sstream>
 #include <algorithm>
-#include "Logging.h"
-#include "Translation.h"
-#include <FilesystemUtil.h>
-#include "StrUtil.h"
 #ifdef WIN32
     #include <Windows.h>
 #else
@@ -34,6 +37,11 @@
     #include <sys/param.h>
     #include <sys/mount.h>
 #endif
+module utilities.mounted_drives;
+import utilities.logging;
+import utilities.translation;
+import utilities.filesystem_util;
+import utilities.str_util;
 
 namespace Utilities {
 

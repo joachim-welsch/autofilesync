@@ -18,23 +18,23 @@
  */
 #include "pch.h"
 #include "SyncBase.h"
-#include <FilesystemUtil.h>
 #include "CopyLog.h"
 #include "FileDelete.h"
 #include "Global.h"
-#include "Logging.h"
-#include "MountedDrives.h"
 #include "SyncFile.h"
 #include "SyncFileSsh.h"
 #include "SyncLink.h"
-#include <SymlinkUtil.h>
 #include "SyncPlan.h"
 #include "Synchronize.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include <algorithm>
 #include <mutex>
 #include <filesystem>
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.mounted_drives;
+import utilities.symlink_util;
+import utilities.translation;
+import utilities.str_util;
 
 namespace AFS_Core {
 

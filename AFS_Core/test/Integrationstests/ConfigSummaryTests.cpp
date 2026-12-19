@@ -20,7 +20,7 @@
 #include "ConfigSummary.h"
 #include <string>
 #include <vector>
-#include "Translation.h"
+import utilities.translation;
 
 using namespace AFS_Core;
 using std::wstring;

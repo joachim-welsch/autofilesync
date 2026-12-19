@@ -16,9 +16,14 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <FileTime.h>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <ctime>
+#include <filesystem>
 #include <chrono>
+module utilities.file_time;
 
 namespace Utilities {
 

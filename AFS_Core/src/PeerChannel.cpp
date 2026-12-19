@@ -19,8 +19,6 @@
 #include "pch.h"
 #include "PeerChannel.h"
 #include "SshUnreachable.h"
-#include "StrUtil.h"
-#include "Translation.h"
 #include <array>
 #include <csignal>
 #include <openssl/pem.h>
@@ -38,6 +36,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+import utilities.str_util;
+import utilities.translation;
 
 namespace AFS_Core {
 

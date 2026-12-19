@@ -1,6 +1,6 @@
 # Translation
 
-Module comment for Translation.h / Translation.cpp.
+Module comment for the module `utilities.translation` (Translation.cppm / Translation.cpp).
 
 ## translation
 

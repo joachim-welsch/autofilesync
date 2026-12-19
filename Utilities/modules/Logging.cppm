@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 #include <chrono>
 #include <map>
@@ -26,9 +26,10 @@
 #include <utility>
 #include <vector>
 #include <fstream>
-#include "LogEmail.h"
+export module utilities.logging;
+export import utilities.log_email;
 
-namespace Utilities {
+export namespace Utilities {
 
 enum class LogLevel { Debug, Info, Warning, Error, FatalError, None };
 enum class LogOrigin : char { Gui = 'G', Daemon = 'D' };  // [Logging.md#LogOrigin]
@@ -44,8 +45,8 @@ class Logging {
 	using LoggingPtr = std::unique_ptr<Logging>;
 	struct Repetition { std::chrono::steady_clock::time_point written; unsigned suppressed = 0; };
 
-	static  LoggingPtr 		instance_;
-	static std::once_flag 	init_instance_flag_;
+	static LoggingPtr instance_;
+	static std::once_flag init_instance_flag_;
 	mutable std::mutex 		mutex_;
 	LogLevel				level_ = LogLevel::Info;
 	LogOrigin				origin_ = LogOrigin::Gui;
@@ -103,8 +104,8 @@ public:
 	void origin(LogOrigin origin) { std::lock_guard<std::mutex> lock(mutex_); origin_ = origin; }
 	uint16_t retention_days() const { std::lock_guard<std::mutex> lock(mutex_); return retention_days_; }
 	void retention_days(uint16_t days) { std::lock_guard<std::mutex> lock(mutex_); retention_days_ = days; }
-	const LogEmail& email() const;
-	LogEmail& email();
+	const LogEmail& email() const { return email_; }
+	LogEmail& email() { return email_; }
 	void collect_messages(bool on);  // [Logging.md#collected_]
 	std::vector<LogMessage> take_collected_messages();
 	void log(LogLevel level, const std::wstring& msg);
@@ -128,22 +129,5 @@ template<class... Args> void log_info(Args&&... args) { log_at(LogLevel::Info, s
 template<class... Args> void log_warning(Args&&... args) { log_at(LogLevel::Warning, std::forward<Args>(args)...); }
 template<class... Args> void log_error(Args&&... args) { log_at(LogLevel::Error, std::forward<Args>(args)...); }
 template<class... Args> void log_fatal(Args&&... args) { log_at(LogLevel::FatalError, std::forward<Args>(args)...); }
-
-inline
-std::unique_ptr<Logging> Logging::instance_;
-inline
-std::once_flag Logging::init_instance_flag_;
-
-inline
-const LogEmail& Logging::email() const
-{
-	return email_;
-}
-
-inline
-LogEmail& Logging::email()
-{
-	return email_;
-}
 
 } // namespace Utilities

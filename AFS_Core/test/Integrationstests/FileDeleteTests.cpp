@@ -19,13 +19,13 @@
 #include "pch.h"
 #include "FileDelete.h"
 #include "Config.h"
-#include <RecycleBin.h>
 #include <filesystem>
 #include <fstream>
 #include <regex>
 #ifdef _UNIX
 #include <unistd.h>
 #endif
+import utilities.recycle_bin;
 
 using namespace AFS_Core;
 

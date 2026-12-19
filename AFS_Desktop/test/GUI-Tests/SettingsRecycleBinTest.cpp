@@ -27,11 +27,12 @@
 #include "id.h"
 #include "TextResources.h"
 #include "utilwx.h"
-#include <RecycleBin.h>
 #include <filesystem>
 #include <fstream>
 #include <regex>
 #include <sstream>
+#include <UtilitiesConfig.h>
+import utilities.recycle_bin;
 
 using namespace AFS_Core;
 

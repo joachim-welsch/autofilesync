@@ -20,7 +20,8 @@
 #include "utilwx.h"
 #include "id.h"
 #include "ListCtrl.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using utilwx::tul;
 using std::wstring;

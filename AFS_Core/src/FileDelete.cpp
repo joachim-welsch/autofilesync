@@ -19,13 +19,13 @@
 #include "pch.h"
 #include "FileDelete.h"
 #include "Config.h"
-#include <RecycleBin.h>
-#include <FileName.h>
-#include <FilesystemUtil.h>
-#include <Logging.h>
-#include <Translation.h>
 #include <chrono>
 #include <filesystem>
+import utilities.recycle_bin;
+import utilities.file_name;
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.translation;
 
 namespace AFS_Core {
 

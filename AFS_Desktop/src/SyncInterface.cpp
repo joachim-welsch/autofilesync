@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "SyncInterface.h"
-#include "StrUtil.h"
 #include <chrono>
 #include "SyncControler.h"
 #include "SyncItem.h"
@@ -26,13 +25,15 @@
 #include "Synchronize.h"
 #include "Menu.h"
 #include "Config.h"
-#include "Logging.h"
 #include "id.h"
 #include "utilwx.h"
-#include "Translation.h"
 #include <algorithm>
 #include <optional>
 #include <vector>
+#include <UtilitiesConfig.h>
+import utilities.str_util;
+import utilities.logging;
+import utilities.translation;
 
 using namespace AFS_Core;
 

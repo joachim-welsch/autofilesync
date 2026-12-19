@@ -21,9 +21,10 @@
 #include "SshAccount.h"
 #include "Config.h"
 #include "S3.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include "utilwx.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

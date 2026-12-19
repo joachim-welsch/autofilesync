@@ -19,10 +19,11 @@
 #include <Windows.h>
 #include <iostream>
 #include <string>
-#include "Logging.h"
-#include "Translation.h"
 #include "Languages.h"
 #include "MyDaemon.h"
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.translation;
 
 using namespace AFS_Core;
 using translation::translate;

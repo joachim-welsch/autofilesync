@@ -18,10 +18,22 @@
  */
 #pragma once
 #include "SyncBase.h"
-#include <SymlinkUtil.h>
 #include <optional>
 #include <set>
 #include <vector>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <string>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <fstream>
+#include <system_error>
+#include <filesystem>
+#include <string_view>
+import utilities.symlink_util;
 
 namespace AFS_Core {
 

@@ -24,9 +24,10 @@
 #include "Config.h"
 #include "DeviceLink.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include <wx/datetime.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 using translation::translate;

@@ -25,12 +25,12 @@
 #include "ScopedLoggingSetup.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include <chrono>
 #include <filesystem>
 #include <functional>
 #include <thread>
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

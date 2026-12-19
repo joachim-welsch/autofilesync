@@ -26,11 +26,12 @@
 #include "UserActions.h"
 #include "PreviewDialog.h"
 #include "SyncProposal.h"
-#include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
 #include <wx/listctrl.h>
 #include <vector>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

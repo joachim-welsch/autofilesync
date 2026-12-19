@@ -20,8 +20,9 @@
 #include <filesystem>
 #include "id.h"
 #include "LocalPresence.h"
-#include "Translation.h"
 #include "utilwx.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using AFS_Core::SyncItem;
 using std::wstring;

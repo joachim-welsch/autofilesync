@@ -21,7 +21,8 @@
 #include "EventPump.h"
 #include "UserActions.h"
 #include "SettingsDialog.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

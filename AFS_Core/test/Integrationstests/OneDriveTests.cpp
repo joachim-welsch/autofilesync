@@ -21,7 +21,6 @@
 #include "Config.h"
 #include "GoogleAuth.h"
 #include "HttpClient.h"
-#include "PercentEncoding.h"
 #include "ScopedDeleteMode.h"
 #include "SyncFileSsh.h"
 #include "SyncItem.h"
@@ -29,8 +28,6 @@
 #include "SyncState.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "StrUtil.h"
-#include "FileTime.h"
 #include "WebDavTestServer.h"
 #include <chrono>
 #include <filesystem>
@@ -43,6 +40,9 @@
 #include <thread>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
+import utilities.percent_encoding;
+import utilities.str_util;
+import utilities.file_time;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

@@ -22,12 +22,13 @@
 #include "ChatDialog.h"
 #include "id.h"
 #include "utilwx.h"
-#include "Logging.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include <fstream>
 #include <iomanip>
 #include <sstream>
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

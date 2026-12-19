@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include "Logging.h"
 #include <filesystem>
 #include <fstream>
 #include <thread>
@@ -28,12 +27,13 @@
 #include <FileUtil.h>
 #include "ScopedLog.h"
 #include <ThStrUtil.h>
-#include <StrUtil.h>
 #ifndef _WIN32
 #include <unistd.h>
 #else
 #include <ScopedEnv.h>
 #endif
+import utilities.logging;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

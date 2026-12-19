@@ -16,14 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <SystemInfo.h>
+#include <UtilitiesConfig.h>
+#include <string>
 #ifdef _WIN32
 #  include <process.h>   // _getpid
 #  include <windows.h>   // GetComputerNameA
 #else
 #  include <unistd.h>    // getpid, gethostname
 #endif
+module utilities.system_info;
 
 namespace Utilities {
 

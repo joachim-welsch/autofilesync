@@ -19,10 +19,11 @@
 #include "PhoneTemplatesDialog.h"
 #include "PhoneDirDialog.h"
 #include "Config.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include <wx/stdpaths.h>
 #include <wx/filename.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 using translation::translate;

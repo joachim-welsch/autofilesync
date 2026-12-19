@@ -18,12 +18,8 @@
  */
 #include "pch.h"
 #include "GoogleAuth.h"
-#include "Base64.h"
 #include "Config.h"
 #include "HttpClient.h"
-#include "PercentEncoding.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include <chrono>
 #include "WebDav.h"
 #include <map>
@@ -55,6 +51,10 @@
 #ifndef AFS_DROPBOX_APP_KEY
     #define AFS_DROPBOX_APP_KEY ""  // [GoogleAuth.md#dropbox]
 #endif
+import utilities.base64;
+import utilities.percent_encoding;
+import utilities.translation;
+import utilities.str_util;
 
 namespace AFS_Core {
 

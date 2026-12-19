@@ -18,8 +18,6 @@
  */
 #include "pch.h"
 #include "CloudFolders.h"
-#include "FilesystemUtil.h"
-#include "StrUtil.h"
 #include <algorithm>
 #include <fstream>
 #include <string_view>
@@ -30,6 +28,8 @@
 #ifdef _WIN32
     #include <Windows.h>
 #endif
+import utilities.filesystem_util;
+import utilities.str_util;
 
 namespace AFS_Core {
 

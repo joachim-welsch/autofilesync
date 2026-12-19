@@ -20,7 +20,6 @@
 #include "Age.h"
 #include "Config.h"
 #include "EncryptionKey.h"
-#include "FileTime.h"
 #include "FileUtil.h"
 #include "Restore.h"
 #include "ScopedDeleteMode.h"
@@ -29,7 +28,6 @@
 #include "Synchronize.h"
 #include "TargetEncryption.h"
 #include "TestPaths.h"
-#include "Translation.h"
 #include <atomic>
 #include <chrono>
 #include <filesystem>
@@ -39,6 +37,8 @@
 #include <thread>
 #include <tuple>
 #include <vector>
+import utilities.file_time;
+import utilities.translation;
 
 using namespace AFS_Core;
 

@@ -18,10 +18,10 @@
  */
 #include "pch.h"
 #include "ScopedLog.h"
-#include <Logging.h>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+import utilities.logging;
 
 using namespace AFS_Core;
 

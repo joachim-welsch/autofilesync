@@ -30,8 +30,6 @@
 #include "SyncRunner.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "StrUtil.h"
-#include "Translation.h"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -40,6 +38,8 @@
 #include <thread>
 #include <pwd.h>
 #include <sys/stat.h>
+import utilities.str_util;
+import utilities.translation;
 
 using namespace AFS_Core;
 using namespace SSHTest;

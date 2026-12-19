@@ -18,9 +18,7 @@
  */
 #include "pch.h"
 #include "MountedDrivesTests.h"
-#include <MountedDrives.h>
 #include <filesystem>
-#include <Logging.h>
 #include <thread>
 #include <atomic>
 #include <vector>
@@ -30,6 +28,8 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+import utilities.mounted_drives;
+import utilities.logging;
 
 using namespace Utilities;
 

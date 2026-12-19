@@ -18,11 +18,11 @@
  */
 #include "pch.h"
 #include "SshLogin.h"
-#include "StrUtil.h"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <memory>
+import utilities.str_util;
 
 namespace AFS_Core {
 

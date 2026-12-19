@@ -18,11 +18,12 @@
  */
 #include "SettingsDialog.h"
 #include "Config.h"
-#include "RecycleBin.h"
-#include "Translation.h"
 #include "Languages.h"
 #include <wx/dirdlg.h>
 #include <algorithm>
+#include <UtilitiesConfig.h>
+import utilities.recycle_bin;
+import utilities.translation;
 
 using namespace AFS_Core;
 

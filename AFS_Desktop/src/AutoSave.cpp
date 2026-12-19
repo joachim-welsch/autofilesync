@@ -18,8 +18,9 @@
  */
 #include "AutoSave.h"
 #include "Config.h"
-#include "Translation.h"
 #include <wx/msgdlg.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

@@ -18,12 +18,12 @@
  */
 #include "pch.h"
 #include "HelpKnowledge.h"
-#include "StrUtil.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cwctype>
 #include <set>
+import utilities.str_util;
 
 namespace AFS_Core {
 

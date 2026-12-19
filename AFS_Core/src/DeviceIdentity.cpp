@@ -19,9 +19,6 @@
 #include "pch.h"
 #include "DeviceIdentity.h"
 #include "SecretBlob.h"
-#include "Logging.h"
-#include "Translation.h"
-#include "FilesystemUtil.h"
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -36,6 +33,9 @@
 #include <openssl/pem.h>
 #include <openssl/rand.h>
 #include <openssl/x509.h>
+import utilities.logging;
+import utilities.translation;
+import utilities.filesystem_util;
 import utilities.hex;
 
 namespace AFS_Core {

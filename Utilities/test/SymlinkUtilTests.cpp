@@ -18,12 +18,12 @@
  */
 #include "pch.h"
 #ifdef _UNIX
-#include <SymlinkUtil.h>
-#include <FilesystemUtil.h>
 #include "TestPaths.h"
 #include <filesystem>
 #include <fstream>
 #include <string>
+import utilities.symlink_util;
+import utilities.filesystem_util;
 
 using namespace AFS_Core;
 

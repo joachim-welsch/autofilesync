@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 #include <concepts>
 #include <cstdint>
@@ -24,8 +24,9 @@
 #include <string>
 #include <string_view>
 #include <vector>
+export module utilities.str_util;
 
-namespace Utilities {
+export namespace Utilities {
 
 namespace util {
 

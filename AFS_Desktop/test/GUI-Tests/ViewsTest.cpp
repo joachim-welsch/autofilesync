@@ -27,17 +27,18 @@
 #include "ViewActions.h"
 #include "Config.h"
 #include "Device.h"
-#include "StrUtil.h"
 #include "GridCtrl.h"
 #include "ListCtrl.h"
 #include "TreeCtrl.h"
 #include "SyncItemDialog.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
 #include <wx/config.h>
 #include <wx/treectrl.h>
+#include <UtilitiesConfig.h>
+import utilities.str_util;
+import utilities.translation;
 
 using namespace AFS_Core;
 

@@ -16,9 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <StrUtil.h>
-#include <FileTime.h>
+#include <UtilitiesConfig.h>
+#include <concepts>
+#include <cstdint>
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <vector>
 #include <algorithm>
 #include <cctype>
 #include <ctime>
@@ -31,6 +37,8 @@
 #ifdef WIN32
    #include <windows.h>
 #endif
+module utilities.str_util;
+import utilities.file_time;
 
 namespace Utilities {
 

@@ -1,6 +1,6 @@
 # SymlinkUtil
 
-Module comment for SymlinkUtil.h / SymlinkUtil.cpp.
+Module comment for the module `utilities.symlink_util` (SymlinkUtil.cppm / SymlinkUtil.cpp).
 
 What the synchronisation has to know about a symbolic link before it touches it. Nothing here
 knows about synchronisation items; the rules that depend on them live in AFS_Core.

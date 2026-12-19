@@ -23,14 +23,14 @@
 #include <filesystem>
 #include <vector>
 #include <llama.h>
-#include <Logging.h>
 #include "Config.h"
 #include "ConfigSummary.h"
-#include "CpuTopology.h"
 #include "ModelLocation.h"
 #include "SyncProposal.h"
-#include "Translation.h"
-#include "StrUtil.h"
+import utilities.logging;
+import utilities.cpu_topology;
+import utilities.translation;
+import utilities.str_util;
 
 namespace AFS_Core {
 

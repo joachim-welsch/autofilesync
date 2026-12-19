@@ -24,7 +24,18 @@
 #include <atomic>
 #include "SshAccount.h"
 #include "SyncBase.h"
-#include <FilesystemUtil.h>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <fstream>
+#include <system_error>
+#include <filesystem>
+#include <string_view>
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

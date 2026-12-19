@@ -24,7 +24,11 @@
 #include <wx/utils.h>
 #include <wx/msgdlg.h>
 #include "SshAccount.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+#include <initializer_list>
+#include <optional>
+#include <span>
+import utilities.translation;
 
 namespace utilwx {
 

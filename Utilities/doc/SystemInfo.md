@@ -1,6 +1,6 @@
 # SystemInfo
 
-Module comment for SystemInfo.h / SystemInfo.cpp.
+Module comment for the module `utilities.system_info` (SystemInfo.cppm / SystemInfo.cpp).
 
 ## host_name
 

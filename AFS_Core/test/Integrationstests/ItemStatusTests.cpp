@@ -23,12 +23,12 @@
 #include "ScopedConfigHome.h"
 #include "ScopedDeleteMode.h"
 #include "Synchronize.h"
-#include "Translation.h"
 #include <chrono>
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <thread>
+import utilities.translation;
 
 using namespace AFS_Core;
 

@@ -19,7 +19,6 @@
 #include "pch.h"
 #include "Config.h"
 #include "FileUtil.h"
-#include "RecycleBin.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedRecycleBin.h"
 #include "SyncRunner.h"
@@ -27,6 +26,7 @@
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
+import utilities.recycle_bin;
 
 using namespace AFS_Core;
 

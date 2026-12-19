@@ -34,7 +34,6 @@
 #include "SyncItem.h"
 #include "SyncItemDialog.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
 #include <wx/dirdlg.h>
@@ -45,6 +44,8 @@
 #include <filesystem>
 #include <iostream>
 #include <map>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 namespace fs = std::filesystem;
 using namespace AFS_Core;

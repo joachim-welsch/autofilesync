@@ -19,7 +19,6 @@
 #include "Toolbar.h"
 #include "id.h"
 #include "utilwx.h"
-#include "Translation.h"
 #ifdef _UNIX
     #pragma GCC diagnostic push
     #pragma GCC diagnostic ignored "-Wwrite-strings"
@@ -35,6 +34,8 @@
 
     #pragma GCC diagnostic pop
 #endif
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using utilwx::tul;
 

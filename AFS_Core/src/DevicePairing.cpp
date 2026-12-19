@@ -18,9 +18,6 @@
  */
 #include "pch.h"
 #include "DevicePairing.h"
-#include "PercentEncoding.h"
-#include "StrUtil.h"
-#include "FilesystemUtil.h"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -36,6 +33,9 @@
 #include <net/if.h>
 #include <unistd.h>
 #endif
+import utilities.percent_encoding;
+import utilities.str_util;
+import utilities.filesystem_util;
 import utilities.hex;
 
 namespace AFS_Core {

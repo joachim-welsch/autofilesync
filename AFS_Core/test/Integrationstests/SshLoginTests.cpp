@@ -28,12 +28,12 @@
 #include "SyncRunner.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "StrUtil.h"
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
 #include <optional>
 #include <string>
+import utilities.str_util;
 
 using namespace AFS_Core;
 using namespace SSHTest;

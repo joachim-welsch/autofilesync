@@ -22,3 +22,4 @@
 #include <string>
 #include "gtest/gtest.h"
 #include <iostream>
+#include <UtilitiesConfig.h>

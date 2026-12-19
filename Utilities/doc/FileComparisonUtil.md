@@ -1,6 +1,6 @@
 # FileComparisonUtil
 
-Module comment for FileComparisonUtil.h / FileComparisonUtil.cpp.
+Module comment for the partition `utilities.filesystem_util:file_comparison` (FileComparisonUtil.cppm / FileComparisonUtil.cpp).
 
 ## FileInfoResult
 The catalogue of reasons a file operation can fail for, shared by everything that reports a

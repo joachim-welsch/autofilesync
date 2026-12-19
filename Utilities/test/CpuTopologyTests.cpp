@@ -17,9 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include "CpuTopology.h"
 #include <algorithm>
 #include <thread>
+import utilities.cpu_topology;
 
 using namespace AFS_Core;
 

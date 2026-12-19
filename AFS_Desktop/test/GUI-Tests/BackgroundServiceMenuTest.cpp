@@ -22,11 +22,12 @@
 #include "ModalDialogWatcher.h"
 #include "RestoredBackgroundService.h"
 #include "UserActions.h"
-#include "Translation.h"
 #include "id.h"
 #include "utilwx.h"
 #include <wx/log.h>
 #include <wx/menu.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using utilwx::tul;
 

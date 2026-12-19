@@ -23,8 +23,9 @@
 #include <fstream>
 #include <sstream>
 #include "EncryptionKey.h"
-#include "FilesystemUtil.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.filesystem_util;
+import utilities.translation;
 
 using namespace AFS_Core;
 using translation::translate;

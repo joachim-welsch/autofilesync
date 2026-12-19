@@ -19,9 +19,10 @@
 #include "SshDirDialog.h"
 #include "Config.h"
 #include "SshDirInspector.h"
-#include "Translation.h"
 #include <wx/busyinfo.h>
 #include <algorithm>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

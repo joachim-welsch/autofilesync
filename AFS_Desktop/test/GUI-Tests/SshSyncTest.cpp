@@ -31,9 +31,10 @@
 #include "SyncItemDialog.h"
 #include "id.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include <wx/listctrl.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

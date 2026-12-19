@@ -19,13 +19,13 @@
 #include "pch.h"
 #include "ItemStatus.h"
 #include "Config.h"
-#include "Logging.h"
-#include "Translation.h"
-#include "StrUtil.h"
-#include "FileName.h"
-#include "FilesystemUtil.h"
 #include <map>
 #include <string_view>
+import utilities.logging;
+import utilities.translation;
+import utilities.str_util;
+import utilities.file_name;
+import utilities.filesystem_util;
 
 namespace AFS_Core {
 

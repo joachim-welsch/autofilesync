@@ -1,6 +1,6 @@
 # Base64
 
-Module comment for Base64.h / Base64.cpp.
+Module comment for the module `utilities.base64` (Base64.cppm / Base64.cpp).
 
 ## alphabets
 

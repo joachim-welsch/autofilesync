@@ -23,9 +23,9 @@
 #include "SyncDirTests.h"
 #include "Config.h"
 #include "SshAccount.h"
-#include <Logging.h>
 #include "ScopedRecycleBin.h"
-#include <StrUtil.h>
+import utilities.logging;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

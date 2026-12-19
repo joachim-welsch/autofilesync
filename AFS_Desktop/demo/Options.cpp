@@ -17,11 +17,12 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "Options.h"
-#include "StrUtil.h"
 #include <algorithm>
 #include <charconv>
 #include <iostream>
 #include <sstream>
+#include <UtilitiesConfig.h>
+import utilities.str_util;
 
 namespace demo {
 namespace {

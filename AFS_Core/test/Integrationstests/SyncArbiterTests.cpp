@@ -22,12 +22,12 @@
 #include "ScopedEnv.h"
 #include "ScopedLog.h"
 #include "TestPaths.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include <filesystem>
 #include <atomic>
 #include <chrono>
 #include <thread>
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

@@ -19,9 +19,6 @@
 #include "pch.h"
 #include "SyncState.h"
 #include "Config.h"
-#include "FileTime.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
 #include "ScopedConfigHome.h"
 #include "ScopedLoggingSetup.h"
 #include <chrono>
@@ -29,6 +26,9 @@
 #include <fstream>
 #include <memory>
 #include <optional>
+import utilities.file_time;
+import utilities.filesystem_util;
+import utilities.logging;
 
 using namespace AFS_Core;
 

@@ -90,17 +90,11 @@
     <ClInclude Include="..\..\..\AFS_Core\include\HelpKnowledge.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\JsonText.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\FileDelete.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\FileDifference.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\FilesystemUtil.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\Global.h">
       <Filter>AFS_Core\include</Filter>
@@ -113,15 +107,6 @@
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\LogAnalysis.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\LogCut.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\LogEmail.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\Logging.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\ModelLocation.h">
       <Filter>AFS_Core\include</Filter>
@@ -156,9 +141,6 @@
     <ClInclude Include="..\..\..\AFS_Core\include\CloudStore.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\CpuTopology.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\SyncProposal.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
@@ -191,9 +173,6 @@
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\BinCleanup.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\MountedDrives.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\PasswordCrypto.h">
       <Filter>AFS_Core\include</Filter>
@@ -234,17 +213,11 @@
     <ClInclude Include="..\..\..\AFS_Core\include\pch.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\RecycleBin.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\Settings.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\SftpConnection.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\SmtpMailer.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\SshAccount.h">
       <Filter>AFS_Core\include</Filter>
@@ -266,15 +239,6 @@
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\SshUnreachable.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\StrUtil.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\Base64.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\PercentEncoding.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\SyncArbiter.h">
       <Filter>AFS_Core\include</Filter>
@@ -312,29 +276,11 @@
     <ClInclude Include="..\..\..\AFS_Core\include\SyncTree.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\ThreadSaveStack.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\Translation.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\Languages.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\UtilitiesConfig.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\FileTime.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\SymlinkUtil.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\FileName.h">
-      <Filter>Utilities</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\Utilities\include\SystemInfo.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\App.h">
       <Filter>AFS_Desktop\include</Filter>
@@ -813,6 +759,66 @@
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Utilities\modules\Hex.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\CpuTopology.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\StrUtil.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\Base64.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\PercentEncoding.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\FileTime.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\FileName.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\SystemInfo.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\JsonText.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\SmtpMailer.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\LogEmail.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\Logging.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\LogCut.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\Translation.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\MountedDrives.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\FileComparisonUtil.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\FileOperation.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\FilesystemUtil.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\SymlinkUtil.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\RecycleBin.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\ThreadSaveStack.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Utilities\src\PercentEncoding.cpp">

@@ -16,9 +16,15 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
   Die Tests liegen in `Utilities/test` und laufen im Programm `Integrationtests`.
   Darf nichts aus AFS_Core, AFS_Desktop oder backgroundsync einbinden, außer
   `pch.h` und `UtilitiesConfig.h` (Programmname), die das einbindende Projekt stellt.
-  Pilot C++-Module: `Hex` ist das Modul `utilities.hex` (Schnittstelle
-  `Utilities/modules/Hex.cppm`, kein Header mehr); Modulschnittstellen stehen in
-  `UTILITIES_MODULES`. Verwender schreiben `import` hinter alle `#include`-Zeilen.
+  Alle Utilities sind C++-Module ohne Header: z.B. `StrUtil` ist das Modul
+  `utilities.str_util` (Schnittstelle `Utilities/modules/StrUtil.cppm`,
+  Implementierung `Utilities/src/StrUtil.cpp`), `FileComparisonUtil` ist die
+  Partition `utilities.filesystem_util:file_comparison`; Modulschnittstellen stehen
+  in `UTILITIES_MODULES`. Verwender schreiben `import` hinter alle `#include`-Zeilen
+  und brauchen `UtilitiesConfig.h` (steckt in `pch.h`), denn ein `import` bringt
+  kein `using namespace Utilities` mit. Ein Header mit `import` bindet davor die
+  Standard-Header aus dem globalen Modulfragment der importierten Module ein:
+  g++ 15 scheitert an Standard-Headern, die erst nach einem `import` kommen.
   Module brauchen Ninja; unter macOS baut das clang von Homebrew-llvm
   (`AFS_Core/cmake/AppleLlvm.cmake`), da CMake mit AppleClang keine Module kann.
 - Quelllisten stehen in `AFS_Core/cmake/AfsCore.cmake`,

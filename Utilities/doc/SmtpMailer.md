@@ -1,6 +1,6 @@
 # SmtpMailer
 
-Module comment for SmtpMailer.h / SmtpMailer.cpp.
+Module comment for the module `utilities.smtp_mailer` (SmtpMailer.cppm / SmtpMailer.cpp).
 
 ## SmtpAccount
 

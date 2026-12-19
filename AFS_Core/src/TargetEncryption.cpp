@@ -19,7 +19,6 @@
 #include "pch.h"
 #include "TargetEncryption.h"
 #include "EncryptionKey.h"
-#include "Translation.h"
 #include <atomic>
 #include <fstream>
 #include <ostream>
@@ -30,6 +29,7 @@
 #else
 #include <unistd.h>
 #endif
+import utilities.translation;
 
 namespace AFS_Core {
 

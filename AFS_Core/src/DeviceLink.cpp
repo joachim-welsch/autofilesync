@@ -27,9 +27,6 @@
 #include "Synchronize.h"
 #include "SyncItem.h"
 #include <algorithm>
-#include "Logging.h"
-#include "StrUtil.h"
-#include "Translation.h"
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -49,6 +46,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+import utilities.logging;
+import utilities.str_util;
+import utilities.translation;
 
 namespace AFS_Core {
 

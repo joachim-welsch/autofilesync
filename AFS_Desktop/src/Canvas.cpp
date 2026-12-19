@@ -21,16 +21,17 @@
 #include "utilwx.h"
 #include "id.h"
 #include "Config.h"
-#include "Translation.h"
 #include "ItemStatusView.h"
 #include "LocalPresence.h"
 #include "ViewCommands.h"
-#include "StrUtil.h"
 #include <wx/treectrl.h>
 #include <wx/wupdlock.h>
 #include <algorithm>
 #include <filesystem>
 #include <wx/utils.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

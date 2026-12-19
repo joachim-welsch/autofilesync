@@ -21,7 +21,6 @@
 #include "TransferLimit.h"
 #include "SshUnreachable.h"
 #include "Synchronize.h"
-#include <StrUtil.h>
 #include <algorithm>
 #include <mutex>
 #include <sstream>
@@ -31,6 +30,7 @@
     #include <winsock2.h>  // pch.h defines _WINSOCKAPI_, so curl.h would not include it itself
 #endif
 #include <curl/curl.h>
+import utilities.str_util;
 
 namespace AFS_Core {
 

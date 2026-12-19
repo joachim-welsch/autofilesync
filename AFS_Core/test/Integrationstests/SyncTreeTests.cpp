@@ -23,11 +23,11 @@
 #include "SyncTreeTests.h"
 #include "Config.h"
 #include "SshAccount.h"
-#include <Logging.h>
 #include "ScopedRecycleBin.h"
 #include <filesystem>
 #include <fstream>
-#include <StrUtil.h>
+import utilities.logging;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

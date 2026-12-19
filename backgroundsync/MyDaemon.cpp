@@ -19,9 +19,10 @@
 #include "MyDaemon.h"
 #include "Config.h"
 #include "DeviceLink.h"
-#include "Logging.h"
 #include "Synchronize.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.translation;
 
 using namespace AFS_Core;
 

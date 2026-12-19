@@ -24,7 +24,6 @@
 #include "FakePhone.h"
 #include "ScopedLog.h"
 #include "SshTest.h"
-#include "StrUtil.h"
 #include "SyncItem.h"
 #include "Synchronize.h"
 #include "SyncFileSsh.h"
@@ -40,6 +39,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+import utilities.str_util;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

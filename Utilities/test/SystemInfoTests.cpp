@@ -17,7 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <SystemInfo.h>
+import utilities.system_info;
 
 using namespace AFS_Core;
 

@@ -18,11 +18,7 @@
  */
 #include "pch.h"
 #include "SshHostKeyVerification.h"
-#include "Base64.h"
 #include "SshConnectTimeout.h"
-#include "Logging.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include <string_view>
 #include <openssl/evp.h>
 #include <functional>
@@ -35,6 +31,10 @@
     #include <winsock2.h>
     #include <ws2tcpip.h>
 #endif
+import utilities.base64;
+import utilities.logging;
+import utilities.translation;
+import utilities.str_util;
 
 namespace AFS_Core {
 

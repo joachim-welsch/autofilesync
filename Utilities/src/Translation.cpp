@@ -16,9 +16,11 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "Translation.h"
-#include "StrUtil.h"
+#include <initializer_list>
+#include <span>
+#include <string>
 #include "UtilitiesConfig.h"
 #include <filesystem>
 #ifdef TRANSLATION_WITH_GETTEXT
@@ -31,13 +33,15 @@
 #include <optional>
 #include <string_view>
 #include <set>
-#include "Logging.h"
 #ifdef WIN32
     #include <Windows.h>
 #elif defined(_MACOS)
     #include <mach-o/dyld.h>
     #include <climits>
 #endif
+module utilities.translation;
+import utilities.str_util;
+import utilities.logging;
 
 namespace Utilities {
 

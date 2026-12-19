@@ -26,12 +26,12 @@
 #include <filesystem>
 #include <thread>
 #include <fstream>
-#include <StrUtil.h>
-#include <SystemInfo.h>
 #include <chrono>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
+import utilities.str_util;
+import utilities.system_info;
 
 using namespace AFS_Core;
 

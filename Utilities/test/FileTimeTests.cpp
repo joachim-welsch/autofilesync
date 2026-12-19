@@ -17,9 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <FileTime.h>
 #include <chrono>
 #include <filesystem>
+import utilities.file_time;
 
 using namespace AFS_Core;
 

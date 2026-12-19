@@ -21,12 +21,12 @@
 #include "SshHostKeyVerification.h"
 #include "SshTest.h"
 #include "ScopedLog.h"
-#include "Translation.h"
 #include "TestPaths.h"
 #include <libssh/libssh.h>
 #include <filesystem>
 #include <fstream>
 #include <string>
+import utilities.translation;
 
 using namespace AFS_Core;
 using namespace SSHTest;

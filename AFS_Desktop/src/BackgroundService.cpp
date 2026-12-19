@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "BackgroundService.h"
-#include "Translation.h"
 #ifdef WIN32
     #include <Windows.h>
     #include <shellapi.h>
@@ -36,6 +35,8 @@
         #include <unistd.h>
     #endif
 #endif
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using std::wstring;
 using Utilities::translation::translate;

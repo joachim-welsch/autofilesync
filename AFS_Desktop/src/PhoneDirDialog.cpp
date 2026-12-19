@@ -18,8 +18,9 @@
  */
 #include "PhoneDirDialog.h"
 #include "Config.h"
-#include "Translation.h"
 #include "utilwx.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 using translation::translate;

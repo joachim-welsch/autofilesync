@@ -19,16 +19,16 @@
 #include "pch.h"
 #include "Generations.h"
 #include "CheckPath.h"
-#include "Logging.h"
-#include "StrUtil.h"
 #include "SyncBase.h"
 #include "SyncFileSsh.h"
-#include "Translation.h"
 #include <algorithm>
 #include <filesystem>
 #include <functional>
 #include <optional>
 #include <string_view>
+import utilities.logging;
+import utilities.str_util;
+import utilities.translation;
 
 namespace AFS_Core {
 

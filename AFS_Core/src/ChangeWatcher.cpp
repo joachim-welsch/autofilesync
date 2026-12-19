@@ -19,9 +19,6 @@
 #include "pch.h"
 #include "ChangeWatcher.h"
 #include <algorithm>
-#include <SymlinkUtil.h>
-#include "Logging.h"
-#include "Translation.h"
 #include <chrono>
 #include <filesystem>
 #include <atomic>
@@ -39,6 +36,9 @@
 #elif defined(_WIN32)
 #include <windows.h>
 #endif
+import utilities.symlink_util;
+import utilities.logging;
+import utilities.translation;
 
 namespace AFS_Core {
 

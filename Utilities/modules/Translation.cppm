@@ -16,15 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 #include <filesystem>
 #include <initializer_list>
 #include <optional>
 #include <span>
 #include <string>
+export module utilities.translation;
 
-namespace Utilities {
+export namespace Utilities {
 
 namespace translation {  // [Translation.md#translation]
 struct Language { const char* code; const char* name; };  // [Translation.md#Language]

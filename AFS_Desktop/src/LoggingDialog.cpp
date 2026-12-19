@@ -17,13 +17,14 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "LoggingDialog.h"
-#include "Logging.h"
 #include "id.h"
-#include "StrUtil.h"
 #include "Config.h"
-#include "LogCut.h"
-#include "Translation.h"
 #include <wx/dirdlg.h>
+#include <UtilitiesConfig.h>
+import utilities.logging;
+import utilities.str_util;
+import utilities.log_cut;
+import utilities.translation;
 
 using namespace AFS_Core;
 

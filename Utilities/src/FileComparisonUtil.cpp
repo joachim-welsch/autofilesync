@@ -16,12 +16,13 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "FileComparisonUtil.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
-#include "FileOperation.h"
+#include <string>
 #include <cstring>
+module utilities.filesystem_util;
+import utilities.logging;
+import utilities.file_operation;
 
 namespace Utilities {
 

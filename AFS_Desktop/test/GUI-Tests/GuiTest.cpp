@@ -28,12 +28,10 @@
 #include "UserActions.h"
 #include "ViewActions.h"
 #include "Config.h"
-#include "RecycleBin.h"
 #include "SyncActions.h"
 #include "Synchronize.h"
 #include "id.h"
 #include "ListCtrl.h"
-#include "StrUtil.h"
 #include <filesystem>
 #include <functional>
 #include "utilwx.h"
@@ -42,6 +40,9 @@
 #include <chrono>
 #include <fstream>
 #include <sstream>
+#include <UtilitiesConfig.h>
+import utilities.recycle_bin;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

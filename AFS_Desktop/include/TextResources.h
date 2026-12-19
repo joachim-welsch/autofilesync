@@ -17,8 +17,14 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include "Translation.h"
 #include <wx/string.h>
+#include <UtilitiesConfig.h>
+#include <filesystem>
+#include <initializer_list>
+#include <optional>
+#include <span>
+#include <string>
+import utilities.translation;
 
 namespace txt {  // [TextResources.md#txt]
 inline wxString add_synchronisation() { return Utilities::translation::translate("title_add_synchronisation"); }

@@ -19,14 +19,8 @@
 #include "pch.h"
 #include "WebDav.h"
 #include "HttpClient.h"
-#include "PercentEncoding.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
 #include "SshUnreachable.h"
-#include "StrUtil.h"
 #include "Synchronize.h"
-#include "Translation.h"
-#include "FileTime.h"
 #include <filesystem>
 #include <algorithm>
 #include <fstream>
@@ -36,6 +30,12 @@
 #include <sstream>
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
+import utilities.percent_encoding;
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.str_util;
+import utilities.translation;
+import utilities.file_time;
 
 namespace AFS_Core {
 

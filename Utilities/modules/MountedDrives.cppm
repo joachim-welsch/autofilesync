@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 #include <string>
 #include <vector>
@@ -24,8 +24,9 @@
 #include <chrono>
 #include <mutex>
 #include <optional>
+export module utilities.mounted_drives;
 
-namespace Utilities {
+export namespace Utilities {
 
 struct MountInfo {
     std::string device;

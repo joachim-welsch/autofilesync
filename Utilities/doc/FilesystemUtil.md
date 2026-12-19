@@ -1,6 +1,6 @@
 # FilesystemUtil
 
-Module comment for FilesystemUtil.h / FilesystemUtil.cpp.
+Module comment for the module `utilities.filesystem_util` (FilesystemUtil.cppm / FilesystemUtil.cpp).
 
 ## unix-style-paths-on-windows
 

@@ -17,7 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <PercentEncoding.h>
+import utilities.percent_encoding;
 
 using namespace AFS_Core;
 

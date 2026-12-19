@@ -16,22 +16,38 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
-#include <cstdint>
-#include <ctime>
-#include <filesystem>
+#include <fstream>
+#include <chrono>
+export module utilities.log_cut;
+export import utilities.logging;
 
-namespace Utilities {
+export namespace Utilities {
 
-namespace file_time {
+class LogCut {
+	using TimePoint = std::chrono::system_clock::time_point;
 
-    std::time_t to_time_t(const std::filesystem::file_time_type& ft);  // [FileTime.md#conversions]
-    std::filesystem::file_time_type to_file_time(std::time_t tt);
-    int64_t to_unix_nanoseconds(const std::filesystem::file_time_type& ft);  // [FileTime.md#conversions]
-    std::filesystem::file_time_type from_unix_nanoseconds(int64_t ns);
-    bool equal(const std::filesystem::file_time_type& a, const std::filesystem::file_time_type& b);
-    bool greater(const std::filesystem::file_time_type& a, const std::filesystem::file_time_type& b);
-}
+	Logging&		log_;
+	TimePoint		now_;
+	std::ifstream	is_;
+	std::ofstream	os_;
+
+	bool open_files();
+	void close_files();
+	void cut();
+	bool get_time_from_line(const std::string& line, TimePoint& tp);
+public:
+	LogCut();
+	void operator()();
+};
+
+class DailyLogCut {  // [LogCut.md#DailyLogCut]
+	using TimePoint = std::chrono::system_clock::time_point;
+
+	TimePoint	next_cut_ = (TimePoint::min)();
+public:
+	void operator()(TimePoint now = std::chrono::system_clock::now());
+};
 
 } // namespace Utilities

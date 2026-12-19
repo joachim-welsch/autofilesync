@@ -16,16 +16,21 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
+#include <UtilitiesConfig.h>
+#include <chrono>
+#include <filesystem>
 #include <string>
-#include <memory>
+export module utilities.file_name;
 
-namespace Utilities {
+export namespace Utilities {
 
-namespace FilesystemUtil
-{
-    using FilePtr = std::unique_ptr<FILE, int(*)(FILE*)>;
+namespace file_name {
 
-    FilePtr open_for_reading(const std::wstring& name, std::error_code& ec);
+    std::filesystem::path with_timestamp_prefix(const std::filesystem::path& pathname,
+        std::chrono::system_clock::time_point time = std::chrono::system_clock::now());  // [FileName.md#with_timestamp_prefix]
+    std::wstring sanitized(const std::wstring& name);  // [FileName.md#sanitized]
+    std::wstring local_date();  // today as YYYY-MM-DD in local time, for names a person reads
 }
-}
+
+} // namespace Utilities

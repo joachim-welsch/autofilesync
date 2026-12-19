@@ -22,9 +22,9 @@
 #include "SshConnectTimeout.h"
 #include "SshHostKeyVerification.h"
 #include "SshLogin.h"
-#include "Translation.h"
 #include <map>
 #include <stdexcept>
+import utilities.translation;
 
 namespace AFS_Core {
 

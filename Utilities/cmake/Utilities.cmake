@@ -21,7 +21,9 @@
 # the consuming project. Nothing in here may include a header of AFS_Core,
 # AFS_Desktop or backgroundsync - except the two every consuming project has to
 # supply: pch.h and UtilitiesConfig.h, which names the program (log directory,
-# gettext text domain) and decides how the namespace Utilities is seen there. Translation.cpp reads the compile definitions
+# gettext text domain) and decides how the namespace Utilities is seen there;
+# pch.h has to include it, as an import brings no using-directive along.
+# Translation.cpp reads the compile definitions
 # TRANSLATION_WITH_GETTEXT and TRANSLATION_CATALOGUE_STAMP; the message ids the
 # modules translate have to be in the catalogue of the program.
 include_guard(DIRECTORY)
@@ -59,6 +61,25 @@ list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 set(UTILITIES_MODULES
     Hex.cppm
     CpuTopology.cppm
+    StrUtil.cppm
+    Base64.cppm
+    PercentEncoding.cppm
+    FileTime.cppm
+    FileName.cppm
+    SystemInfo.cppm
+    JsonText.cppm
+    SmtpMailer.cppm
+    LogEmail.cppm
+    Logging.cppm
+    LogCut.cppm
+    Translation.cppm
+    MountedDrives.cppm
+    FileComparisonUtil.cppm
+    FileOperation.cppm
+    FilesystemUtil.cppm
+    SymlinkUtil.cppm
+    RecycleBin.cppm
+    ThreadSaveStack.cppm
 )
 list(TRANSFORM UTILITIES_MODULES PREPEND ${UTILITIES_DIR}/modules/)
 

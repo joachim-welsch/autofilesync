@@ -21,9 +21,10 @@
 #include "DeviceLink.h"
 #include "FirewallHint.h"
 #include "QrCode.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include <wx/clipbrd.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 using translation::translate;

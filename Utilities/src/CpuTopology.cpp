@@ -18,7 +18,7 @@
  */
 module;
 #include "pch.h"
-#include "CpuTopology.h"
+#include <UtilitiesConfig.h>
 #include <algorithm>
 #include <thread>
 #ifdef _WIN32

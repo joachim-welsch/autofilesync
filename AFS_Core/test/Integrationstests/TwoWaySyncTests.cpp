@@ -22,18 +22,18 @@
 #include "FileUtil.h"
 #include "SyncRunner.h"
 #include "Synchronize.h"
-#include "Translation.h"
 #include "TwoWaySyncTests.h"
-#include "StrUtil.h"
-#include "FileTime.h"
-#include "FileName.h"
-#include "SystemInfo.h"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
 #ifndef _WIN32
 #include <sys/stat.h>
 #endif
+import utilities.translation;
+import utilities.str_util;
+import utilities.file_time;
+import utilities.file_name;
+import utilities.system_info;
 
 using namespace AFS_Core;
 

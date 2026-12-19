@@ -16,11 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include <Logging.h>
-#include <StrUtil.h>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <utility>
+#include <fstream>
 #include <UtilitiesConfig.h>
-#include <Translation.h>
 #include <array>
 #include <chrono>
 #include <ctime>
@@ -36,8 +40,14 @@
     #include <unistd.h>
     #include <sys/stat.h>
 #endif
+module utilities.logging;
+import utilities.str_util;
+import utilities.translation;
 
 namespace Utilities {
+
+std::unique_ptr<Logging> Logging::instance_;
+std::once_flag Logging::init_instance_flag_;
 
 namespace fs = std::filesystem;
 using util::wstring_to_string;

@@ -20,15 +20,15 @@
 #include "EncryptionKey.h"
 #include "Age.h"
 #include "Config.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
-#include "StrUtil.h"
-#include "Translation.h"
 #include <algorithm>
 #include <cctype>
 #include <fstream>
 #include <sstream>
 #include <vector>
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.str_util;
+import utilities.translation;
 
 namespace AFS_Core {
 

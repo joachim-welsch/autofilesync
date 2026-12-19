@@ -21,12 +21,12 @@
 #include "SyncFileSsh.h"
 #include "SyncFile.h"
 #include "Synchronize.h"
-#include "StrUtil.h"
 #include <filesystem>
-#include "Logging.h"
-#include "Translation.h"
 #include "Global.h"
 #include "CopyLog.h"
+import utilities.str_util;
+import utilities.logging;
+import utilities.translation;
 
 namespace AFS_Core {
 

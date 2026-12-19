@@ -19,18 +19,18 @@
 #include "pch.h"
 #include "FileDifference.h"
 #include "Synchronize.h"
-#include "StrUtil.h"
-#include "FileTime.h"
 #include <chrono>
 #include <sstream>
 #include <filesystem>
-#include <FilesystemUtil.h>
-#include "Logging.h"
 #include "SshFileInspector.h"
-#include "Translation.h"
 #include "Config.h"
 #include "Age.h"
 #include "TargetEncryption.h"
+import utilities.str_util;
+import utilities.file_time;
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.translation;
 
 namespace AFS_Core {
 

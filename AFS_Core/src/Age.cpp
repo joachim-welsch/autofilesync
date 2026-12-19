@@ -18,7 +18,6 @@
  */
 #include "pch.h"
 #include "Age.h"
-#include "Base64.h"
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
 #include <openssl/kdf.h>
@@ -32,6 +31,7 @@
 #include <utility>
 #include <string_view>
 #include <vector>
+import utilities.base64;
 
 namespace AFS_Core {
 

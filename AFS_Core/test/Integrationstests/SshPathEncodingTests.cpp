@@ -24,10 +24,10 @@
 #include "Config.h"
 #include "SshAccount.h"
 #include "TestPaths.h"
-#include <StrUtil.h>
 #include <filesystem>
 #include <fstream>
 #include <vector>
+import utilities.str_util;
 
 using namespace AFS_Core;
 

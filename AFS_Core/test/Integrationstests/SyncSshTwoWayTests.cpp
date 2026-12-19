@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include "Translation.h"
 #include "Config.h"
 #include "CopyLog.h"
 #include "DirUtil.h"
@@ -33,11 +32,12 @@
 #include "SyncTree.h"
 #include "SyncSshTwoWayTests.h"
 #include "Synchronize.h"
-#include "StrUtil.h"
-#include "FileTime.h"
 #include <chrono>
 #include <filesystem>
 #include <thread>
+import utilities.translation;
+import utilities.str_util;
+import utilities.file_time;
 
 using namespace AFS_Core;
 using namespace SSHTest;

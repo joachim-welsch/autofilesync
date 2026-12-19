@@ -24,15 +24,15 @@
 #include "SyncState.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
-#include "Translation.h"
-#include <FilesystemUtil.h>
-#include <RecycleBin.h>
-#include <StrUtil.h>
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
 #include <set>
+import utilities.translation;
+import utilities.filesystem_util;
+import utilities.recycle_bin;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

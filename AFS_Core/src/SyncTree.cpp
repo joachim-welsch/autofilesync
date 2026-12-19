@@ -19,12 +19,13 @@
 #include "SyncTree.h"
 #include "Global.h"
 #include "SyncFileSsh.h"
-#include "StrUtil.h"
 #include "Synchronize.h"
-#include "Logging.h"
-#include "Translation.h"
 #include "CopyLog.h"
 #include <filesystem>
+#include <UtilitiesConfig.h>
+import utilities.str_util;
+import utilities.logging;
+import utilities.translation;
 
 namespace AFS_Core {
 

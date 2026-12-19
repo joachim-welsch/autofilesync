@@ -16,8 +16,12 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "LogEmail.h"
+#include <UtilitiesConfig.h>
+#include <string>
+#include <mutex>
+module utilities.log_email;
 
 namespace Utilities {
 

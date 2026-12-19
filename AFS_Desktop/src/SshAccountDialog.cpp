@@ -21,11 +21,12 @@
 #include "SshHostKeyVerification.h"
 #include "SshLogin.h"
 #include "Config.h"
-#include "Translation.h"
-#include "StrUtil.h"
 #include "utilwx.h"
 #include <wx/filedlg.h>
 #include <wx/filename.h>
+#include <UtilitiesConfig.h>
+import utilities.translation;
+import utilities.str_util;
 
 using namespace AFS_Core;
 

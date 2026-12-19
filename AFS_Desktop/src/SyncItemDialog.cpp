@@ -27,8 +27,6 @@
 #include "SyncItem.h"
 #include "Config.h"
 #include "CloudFolders.h"
-#include "StrUtil.h"
-#include "Logging.h"
 #include "SshAccountSelectDialog.h"
 #include "SshDirDialog.h"
 #include "EncryptionKey.h"
@@ -37,8 +35,11 @@
 #include "PhoneDirDialog.h"
 #include "PeerClient.h"
 #include "TextResources.h"
-#include "Translation.h"
 #include "utilwx.h"
+#include <UtilitiesConfig.h>
+import utilities.str_util;
+import utilities.logging;
+import utilities.translation;
 
 using namespace AFS_Core;
 

@@ -18,7 +18,6 @@
  */
 #include "pch.h"
 #if defined(_UNIX) && !defined(_MACOS)
-#include <MountedDrives.h>
 #include <cstring>
 #include <filesystem>
 #include "CheckPath.h"
@@ -29,6 +28,7 @@
 #include "SyncState.h"
 #include "Synchronize.h"
 #include "TestPaths.h"
+import utilities.mounted_drives;
 
 using namespace AFS_Core;
 

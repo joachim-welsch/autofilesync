@@ -17,11 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pch.h"
-#include <FilesystemUtil.h>
-#include <StrUtil.h>
-#include <Translation.h>
-#include <FileTime.h>
-#include <SystemInfo.h>
 #include <cerrno>
 #ifndef _WIN32
 #include <sys/stat.h>
@@ -29,7 +24,6 @@
 #endif
 #include <chrono>
 #include <stdexcept>
-#include <FileTime.h>
 #include <chrono>
 #include <string_view>
 #include <optional>
@@ -37,6 +31,11 @@
 #include <filesystem>
 #include <fstream>
 #include <set>
+import utilities.filesystem_util;
+import utilities.str_util;
+import utilities.translation;
+import utilities.file_time;
+import utilities.system_info;
 
 using namespace AFS_Core;
 

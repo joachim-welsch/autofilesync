@@ -104,7 +104,7 @@
       <SDLCheck>true</SDLCheck>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>C:\Entwicklung\extlib\boost_1_91_0;$(ProjectDir);$(LibDir);$(LibDir)\include;$(LibDir)\..\Utilities\include;$(VcpkgIncludeDirCli);$(VcpkgIncludeDirIde);$(LlamaPkgDir)\include;$(GgmlPkgDir)\include;$(BoostIncludeDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Entwicklung\extlib\boost_1_91_0;$(ProjectDir);$(LibDir);$(LibDir)\include;$(VcpkgIncludeDirCli);$(VcpkgIncludeDirIde);$(LlamaPkgDir)\include;$(GgmlPkgDir)\include;$(BoostIncludeDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <!-- _CRT_SECURE_NO_WARNINGS / _SCL_SECURE_NO_WARNINGS werden bereits in
            pch.h gesetzt -> hier weglassen, sonst C4005 (Makro-Neudefinition).
            Deprecation-Warnungen sind ueber DisableSpecificWarnings 4996 abgedeckt. -->
@@ -313,6 +313,66 @@
     <ClCompile Include="$(LibDir)\..\Utilities\modules\Hex.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\CpuTopology.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\StrUtil.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\Base64.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\PercentEncoding.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FileTime.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FileName.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\SystemInfo.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\JsonText.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\SmtpMailer.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\LogEmail.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\Logging.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\LogCut.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\Translation.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\MountedDrives.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FileComparisonUtil.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FileOperation.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\FilesystemUtil.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\SymlinkUtil.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\RecycleBin.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\ThreadSaveStack.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\PercentEncoding.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\FileTime.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\SymlinkUtil.cpp" />
@@ -398,17 +458,12 @@
     <ClInclude Include="$(LibDir)\include\CopyLog.h" />
     <ClInclude Include="$(LibDir)\include\SyncState.h" />
     <ClInclude Include="$(LibDir)\include\HelpKnowledge.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\JsonText.h" />
     <ClInclude Include="$(LibDir)\include\FileDelete.h" />
     <ClInclude Include="$(LibDir)\include\FileDifference.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\FilesystemUtil.h" />
     <ClInclude Include="$(LibDir)\include\Global.h" />
     <ClInclude Include="$(LibDir)\include\Libssh2Init.h" />
     <ClInclude Include="$(LibDir)\include\LlamaClient.h" />
     <ClInclude Include="$(LibDir)\include\LogAnalysis.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\LogCut.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\LogEmail.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\Logging.h" />
     <ClInclude Include="$(LibDir)\include\ModelLocation.h" />
     <ClInclude Include="$(LibDir)\include\CloudFolders.h" />
     <ClInclude Include="$(LibDir)\include\Restore.h" />
@@ -420,7 +475,6 @@
     <ClInclude Include="$(LibDir)\include\S3.h" />
     <ClInclude Include="$(LibDir)\include\GoogleAuth.h" />
     <ClInclude Include="$(LibDir)\include\CloudStore.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\CpuTopology.h" />
     <ClInclude Include="$(LibDir)\include\SyncProposal.h" />
     <ClInclude Include="$(LibDir)\include\ConfigSummary.h" />
     <ClInclude Include="$(LibDir)\include\ItemStatus.h" />
@@ -432,7 +486,6 @@
     <ClInclude Include="$(LibDir)\include\TargetEncryption.h" />
     <ClInclude Include="$(LibDir)\include\Generations.h" />
     <ClInclude Include="$(LibDir)\include\BinCleanup.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\MountedDrives.h" />
     <ClInclude Include="$(LibDir)\include\PasswordCrypto.h" />
     <ClInclude Include="$(LibDir)\include\SecretBlob.h" />
     <ClInclude Include="$(LibDir)\include\UserObject.h" />
@@ -447,10 +500,8 @@
     <ClInclude Include="$(LibDir)\include\PeerProtocol.h" />
     <ClInclude Include="$(LibDir)\include\PeerServer.h" />
     <ClInclude Include="$(LibDir)\include\pch.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\RecycleBin.h" />
     <ClInclude Include="$(LibDir)\include\Settings.h" />
     <ClInclude Include="$(LibDir)\include\SftpConnection.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\SmtpMailer.h" />
     <ClInclude Include="$(LibDir)\include\SshAccount.h" />
     <ClInclude Include="$(LibDir)\include\SshConnectTimeout.h" />
     <ClInclude Include="$(LibDir)\include\SshDirInspector.h" />
@@ -458,9 +509,6 @@
     <ClInclude Include="$(LibDir)\include\SshHostKeyVerification.h" />
     <ClInclude Include="$(LibDir)\include\SshLogin.h" />
     <ClInclude Include="$(LibDir)\include\SshUnreachable.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\StrUtil.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\Base64.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\PercentEncoding.h" />
     <ClInclude Include="$(LibDir)\include\SyncArbiter.h" />
     <ClInclude Include="$(LibDir)\include\SyncBase.h" />
     <ClInclude Include="$(LibDir)\include\SyncControler.h" />
@@ -473,14 +521,8 @@
     <ClInclude Include="$(LibDir)\include\SyncMessage.h" />
     <ClInclude Include="$(LibDir)\include\SyncPlan.h" />
     <ClInclude Include="$(LibDir)\include\SyncTree.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\ThreadSaveStack.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\Translation.h" />
     <ClInclude Include="$(LibDir)\include\Languages.h" />
     <ClInclude Include="$(LibDir)\include\UtilitiesConfig.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\FileTime.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\SymlinkUtil.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\FileName.h" />
-    <ClInclude Include="$(LibDir)\..\Utilities\include\SystemInfo.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

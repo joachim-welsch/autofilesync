@@ -16,14 +16,18 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
-#include "RecycleBin.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
-#include "Translation.h"
-#include "StrUtil.h"
+#include <UtilitiesConfig.h>
+#include <mutex>
+#include <vector>
 #include <filesystem>
 #include <system_error>
+module utilities.recycle_bin;
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.translation;
+import utilities.str_util;
 
 namespace Utilities {
 

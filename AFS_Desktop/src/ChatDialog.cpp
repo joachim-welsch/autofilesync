@@ -21,7 +21,8 @@
 #include "HelpBook.h"
 #include "LogAnalysis.h"
 #include "SyncProposal.h"
-#include "Translation.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using namespace AFS_Core;
 

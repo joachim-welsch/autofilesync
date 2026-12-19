@@ -19,9 +19,22 @@
 #pragma once
 
 #include "Config.h"
-#include "RecycleBin.h"
 #include "Settings.h"
 #include <filesystem>
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <string>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <string_view>
+#include <optional>
+import utilities.recycle_bin;
 
 namespace guitest {
 

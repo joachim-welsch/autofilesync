@@ -27,10 +27,6 @@
 #include "SshLogin.h"
 #include "SshConnectTimeout.h"
 #include "Libssh2Init.h"
-#include "Translation.h"
-#include "FilesystemUtil.h"
-#include "Logging.h"
-#include "StrUtil.h"
 #include <string>
 #include <iostream>
 #include <stdexcept>
@@ -45,6 +41,11 @@
 #include "SshFileInspector.h"
 #include "CloudStore.h"
 #include "PeerClient.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
+import utilities.filesystem_util;
+import utilities.logging;
+import utilities.str_util;
 
 namespace AFS_Core {
 

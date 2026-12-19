@@ -21,9 +21,10 @@
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 #include "id.h"
-#include "Translation.h"
 #include "utilwx.h"
 #include "ViewCommands.h"
+#include <UtilitiesConfig.h>
+import utilities.translation;
 
 using Utilities::translation::translate;
 using utilwx::tul;
