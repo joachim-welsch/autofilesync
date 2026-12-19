@@ -142,6 +142,9 @@ if(NOT TARGET afs_core_deps)
     set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
     set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
     set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    if(APPLE)
+        set(GGML_OPENMP OFF CACHE BOOL "" FORCE)  # llvm's clang would find its libomp, which the bundle would then have to carry (AppleLlvm.cmake)
+    endif()
     FetchContent_Declare(
         llama_cpp
         GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git

@@ -32,7 +32,7 @@ afs_check_dependencies() {
         command -v "$cmd" &>/dev/null || missing+=("$cmd")
     done
     local formula
-    for formula in libssh boost openssl@3; do
+    for formula in libssh boost openssl@3 llvm; do
         brew list "$formula" &>/dev/null || missing+=("brew install $formula")
     done
     brew list wxwidgets@3.2 &>/dev/null || brew list wxwidgets &>/dev/null \

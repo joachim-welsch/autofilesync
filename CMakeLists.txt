@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.28)
 # Must be known before the first project() call to take effect.
 if(APPLE)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "13.3" CACHE STRING "Minimum macOS version")
+    include(AFS_Core/cmake/AppleLlvm.cmake)
 endif()
 
 project(autofilesync LANGUAGES CXX)

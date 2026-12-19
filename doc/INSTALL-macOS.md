@@ -39,8 +39,12 @@ Rückfrage nicht (siehe Abschnitt 3).
 ## 2. Voraussetzungen zum Selbstübersetzen
 
 ```bash
-brew install wxwidgets@3.2 libssh boost openssl cmake ninja
+brew install wxwidgets@3.2 libssh boost openssl cmake ninja llvm
 ```
+
+AppleClang kann mit CMake keine C++-Module bauen; CMake nimmt deshalb das clang
+aus `llvm` (`AFS_Core/cmake/AppleLlvm.cmake`). Ein Baubaum, der noch mit
+AppleClang oder mit Makefiles konfiguriert wurde, ist zu löschen.
 
 Der Build klont beim Konfigurieren zusätzlich llama.cpp (siehe
 `AFS_Core/cmake/AfsCore.cmake`), braucht also eine funktionierende Internetverbindung.

@@ -36,7 +36,7 @@ Do not report security vulnerabilities in public issues. Use GitHub's private vu
 
 ### Dependencies
 
-- A C++20 compiler (GCC, Clang, or MSVC from Visual Studio 2022)
+- A C++23 compiler with C++ module support (GCC 15, Clang 21, or MSVC from Visual Studio 2022; on macOS the clang of `brew install llvm`)
 - CMake 3.28 or newer
 - Ninja
 - wxWidgets

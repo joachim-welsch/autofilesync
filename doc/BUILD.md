@@ -4,7 +4,8 @@
 
 - **CMake** >= 3.28
 - **Ninja** >= 1.11
-- **C++20** Compiler (g++ oder clang++)
+- **C++23** Compiler mit Unterstützung für C++-Module (g++ 15, clang 21;
+  unter macOS das clang aus `brew install llvm`, siehe `AFS_Core/cmake/AppleLlvm.cmake`)
 - **wxWidgets** >= 3.0
 - **Boost** (property_tree)
 - **Git** (optional)
@@ -64,7 +65,9 @@ Test-Explorer (CTest) erscheinen.
 ## Build in Xcode
 
 Das Xcode-Projekt wird von CMake erzeugt, in einem eigenen Baubaum neben dem
-Ninja-Build:
+Ninja-Build. CMake kann C++-Module nur mit Ninja oder Visual Studio bauen, nicht
+mit Xcode; seit `Hex` das Modul `utilities.hex` ist, lässt sich dieses Projekt
+deshalb erzeugen, aber nicht bauen:
 ```bash
 cmake -S . -B xcode -G Xcode -DAFS_BUILD_TESTS=ON
 cmake --build xcode --config Debug --target autofilesync
@@ -462,10 +465,10 @@ ein Name ohne Punkt wählt die Gruppe und jeden gleichnamigen Test. Deaktivierte
 Gruppen laufen, wenn man sie mit vollem Namen nennt. `-List` zeigt die Auswahl,
 ohne sie zu starten.
 ```cmd
-scriptsun_GUI_Tests.bat UsbPhoneSyncTest                         :: eine Gruppe
-scriptsun_GUI_Tests.bat GuiTest.AenderungWirdSofortGespeichert -NoBuild
-scriptsun_GUI_Tests.bat DISABLED_SlowGuiTest                     :: deaktivierte Gruppe
-scriptsun_GUI_Tests.bat -List -NoBuild                           :: alle Namen
+scripts\run_GUI_Tests.bat UsbPhoneSyncTest                         :: eine Gruppe
+scripts\run_GUI_Tests.bat GuiTest.AenderungWirdSofortGespeichert -NoBuild
+scripts\run_GUI_Tests.bat DISABLED_SlowGuiTest                     :: deaktivierte Gruppe
+scripts\run_GUI_Tests.bat -List -NoBuild                           :: alle Namen
 ```
 Die GUI-Tests übernehmen auch hier Maus und Tastatur des aktiven Desktops.
 

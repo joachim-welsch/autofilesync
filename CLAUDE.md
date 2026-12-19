@@ -19,6 +19,8 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
   Pilot C++-Module: `Hex` ist das Modul `utilities.hex` (Schnittstelle
   `Utilities/src/Hex.cppm`, kein Header mehr); Modulschnittstellen stehen in
   `UTILITIES_MODULES`. Verwender schreiben `import` hinter alle `#include`-Zeilen.
+  Module brauchen Ninja; unter macOS baut das clang von Homebrew-llvm
+  (`AFS_Core/cmake/AppleLlvm.cmake`), da CMake mit AppleClang keine Module kann.
 - Quelllisten stehen in `AFS_Core/cmake/AfsCore.cmake`,
   `Utilities/cmake/Utilities.cmake` und `AFS_Desktop/cmake/AfsDesktop.cmake`;
   neue Dateien dort eintragen (und in den `.vcxproj`-Dateien für Windows).

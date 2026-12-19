@@ -86,7 +86,7 @@ build_release()
 {
     info "=== Release bauen ==="
     local llama; llama="$(existing_llama_checkout)"
-    cmake -S "${SOURCE_DIR}" -B "${BUILD_DIR}" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 \
+    cmake -S "${SOURCE_DIR}" -B "${BUILD_DIR}" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DwxWidgets_CONFIG_EXECUTABLE="$(distribution_wx_config)" \
         -DGGML_NATIVE=OFF ${llama:+-DFETCHCONTENT_SOURCE_DIR_LLAMA_CPP="${llama}"}  # the package runs on other CPUs than the build machine
     cmake --build "${BUILD_DIR}" --config Release --target autofilesync backgroundsync translations -j "$(nproc)"
