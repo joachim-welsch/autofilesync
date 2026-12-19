@@ -130,7 +130,6 @@
     <ClInclude Include="..\AFS_Core\include\S3.h" />
     <ClInclude Include="..\AFS_Core\include\GoogleAuth.h" />
     <ClInclude Include="..\AFS_Core\include\CloudStore.h" />
-    <ClInclude Include="..\Utilities\include\CpuTopology.h" />
     <ClInclude Include="..\AFS_Core\include\SyncProposal.h" />
     <ClInclude Include="..\AFS_Core\include\ConfigSummary.h" />
     <ClInclude Include="..\AFS_Core\include\ItemStatus.h" />
@@ -250,6 +249,7 @@
     <ResourceCompile Include="autofilesync.rc" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Utilities\modules\CpuTopology.cppm" />
     <ClCompile Include="..\Utilities\src\FileComparisonUtil.cpp" />
     <ClCompile Include="..\Utilities\src\FileOperation.cpp" />
     <ClCompile Include="..\Utilities\src\FilesystemUtil.cpp" />
@@ -392,6 +392,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\.github\copilot-instructions.md" />
+    <None Include="..\Utilities\cmake\Utilities.cmake" />
     <None Include="copy_libssh2.bat" />
   </ItemGroup>
   <ItemGroup>

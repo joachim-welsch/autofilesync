@@ -58,6 +58,7 @@ list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 # Needs the Ninja or a Visual Studio generator.
 set(UTILITIES_MODULES
     Hex.cppm
+    CpuTopology.cppm
 )
 list(TRANSFORM UTILITIES_MODULES PREPEND ${UTILITIES_DIR}/modules/)
 

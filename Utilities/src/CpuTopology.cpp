@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "pch.h"
 #include "CpuTopology.h"
 #include <algorithm>
@@ -35,6 +36,7 @@
     #include <string>
     #include <system_error>
 #endif
+module utilities.cpu_topology;
 
 namespace Utilities {
 

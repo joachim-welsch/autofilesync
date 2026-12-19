@@ -19,6 +19,12 @@
     <Filter Include="Resource Files">
       <UniqueIdentifier>{17a3bc00-bc5c-40db-9d88-44690e7cbffb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Utilities\modules">
+      <UniqueIdentifier>{01fd9a54-4fc5-4297-93cf-9d40d7f8565c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utilities\src">
+      <UniqueIdentifier>{8f67ada6-9a69-45ae-8192-b1ec8cd24970}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\AFS_Core\include\ChatTypes.h">
@@ -107,9 +113,6 @@
     </ClInclude>
     <ClInclude Include="..\AFS_Core\include\CloudStore.h">
       <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Utilities\include\CpuTopology.h">
-      <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="..\AFS_Core\include\SyncProposal.h">
       <Filter>AFS_Core\include</Filter>
@@ -473,17 +476,11 @@
     <ClCompile Include="..\AFS_Core\src\HelpKnowledge.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
-    <ClCompile Include="..\Utilities\src\JsonText.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
     <ClCompile Include="..\AFS_Core\src\FileDelete.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\FileDifference.cpp">
       <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\FilesystemUtil.cpp">
-      <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\Global.cpp">
       <Filter>AFS_Core</Filter>
@@ -496,15 +493,6 @@
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\LogAnalysis.cpp">
       <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\LogCut.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\LogEmail.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\Logging.cpp">
-      <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\ModelLocation.cpp">
       <Filter>AFS_Core</Filter>
@@ -539,9 +527,6 @@
     <ClCompile Include="..\AFS_Core\src\CloudStore.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
-    <ClCompile Include="..\Utilities\src\CpuTopology.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SyncProposal.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
@@ -574,9 +559,6 @@
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\BinCleanup.cpp">
       <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\MountedDrives.cpp">
-      <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\PasswordCrypto.cpp">
       <Filter>AFS_Core</Filter>
@@ -614,17 +596,11 @@
     <ClCompile Include="..\AFS_Core\src\PeerServer.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
-    <ClCompile Include="..\Utilities\src\RecycleBin.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
     <ClCompile Include="..\AFS_Core\src\Settings.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SftpConnection.cpp">
       <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\SmtpMailer.cpp">
-      <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SshAccount.cpp">
       <Filter>AFS_Core</Filter>
@@ -643,21 +619,6 @@
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SshLogin.cpp">
       <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\StrUtil.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\Base64.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\Hex.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\modules\Hex.cppm">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\PercentEncoding.cpp">
-      <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SyncArbiter.cpp">
       <Filter>AFS_Core</Filter>
@@ -694,21 +655,6 @@
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SyncTree.cpp">
       <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\Translation.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\FileTime.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\SymlinkUtil.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\FileName.cpp">
-      <Filter>Utilities</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Utilities\src\SystemInfo.cpp">
-      <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="src\App.cpp">
       <Filter>AFS_Desktop</Filter>
@@ -860,11 +806,71 @@
     <ClCompile Include="src\TreeItemData.cpp">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
+    <ClCompile Include="..\Utilities\modules\Hex.cppm">
+      <Filter>Utilities\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\modules\CpuTopology.cppm">
+      <Filter>Utilities\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\Base64.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\CpuTopology.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
     <ClCompile Include="..\Utilities\src\FileComparisonUtil.cpp">
-      <Filter>Utilities</Filter>
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\FileName.cpp">
+      <Filter>Utilities\src</Filter>
     </ClCompile>
     <ClCompile Include="..\Utilities\src\FileOperation.cpp">
-      <Filter>Utilities</Filter>
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\FilesystemUtil.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\Hex.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\LogEmail.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\JsonText.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\FileTime.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\LogCut.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\Logging.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\MountedDrives.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\PercentEncoding.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\SmtpMailer.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\Translation.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\SystemInfo.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\SymlinkUtil.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\RecycleBin.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\StrUtil.cpp">
+      <Filter>Utilities\src</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -875,6 +881,9 @@
   <ItemGroup>
     <None Include="..\.github\copilot-instructions.md" />
     <None Include="copy_libssh2.bat" />
+    <None Include="..\Utilities\cmake\Utilities.cmake">
+      <Filter>Utilities</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Xml Include="autofilesync_postbuild.xml" />

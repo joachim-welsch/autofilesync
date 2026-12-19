@@ -16,13 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <UtilitiesConfig.h>
 
-namespace Utilities {
+export module utilities.cpu_topology;
 
-namespace cpu_topology {  // [CpuTopology.md#cpu_topology]
-unsigned physical_cores();  // [CpuTopology.md#physical_cores]
+export namespace Utilities {
+
+	namespace cpu_topology {  // [CpuTopology.md#cpu_topology]
+		unsigned physical_cores();  // [CpuTopology.md#physical_cores]
+	}
+
 }
-
-} // namespace Utilities
