@@ -24,9 +24,13 @@
 #include "wx/wx.h"
 #endif
 
-#include "Device.h"
 #include <array>
 #include <optional>
+#include <cstdint>
+#include <ctime>
+#include <string>
+#include <vector>
+import afs_core.device;
 
 inline constexpr std::array<const wchar_t*, 7> PHONE_FOLDERS{  // [PhoneDirDialog.md#folders]
     L"/DCIM/Camera", L"/Pictures", L"/Pictures/Screenshots", L"/Download", L"/Documents", L"/Music", L"/Movies"};

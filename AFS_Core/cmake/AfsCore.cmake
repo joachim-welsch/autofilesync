@@ -97,6 +97,14 @@ set(AFS_CORE_SOURCES
 )
 list(TRANSFORM AFS_CORE_SOURCES PREPEND ${AFS_CORE_DIR}/src/)
 
+# Module interface units of the core, compiled like UTILITIES_MODULES.
+set(AFS_CORE_MODULES
+    Global.cppm
+    Device.cppm
+    SshConnectTimeout.cppm
+)
+list(TRANSFORM AFS_CORE_MODULES PREPEND ${AFS_CORE_DIR}/modules/)
+
 if(NOT TARGET afs_core_deps)
     # Boost is used header-only (property_tree, algorithm).
     find_package(Boost 1.83 REQUIRED)
@@ -207,7 +215,7 @@ endif()
 function(afs_core_add_library target)
     cmake_parse_arguments(ARG "WXWIDGETS" "" "DEFINITIONS" ${ARGN})
     add_library(${target} STATIC ${AFS_CORE_SOURCES} ${UTILITIES_SOURCES})
-    target_sources(${target} PUBLIC FILE_SET CXX_MODULES BASE_DIRS ${UTILITIES_DIR}/modules FILES ${UTILITIES_MODULES})
+    target_sources(${target} PUBLIC FILE_SET CXX_MODULES BASE_DIRS ${UTILITIES_DIR}/modules ${AFS_CORE_DIR}/modules FILES ${UTILITIES_MODULES} ${AFS_CORE_MODULES})
     target_include_directories(${target} PUBLIC ${AFS_CORE_DIR}/include)
     target_compile_features(${target} PUBLIC cxx_std_23)
     target_compile_definitions(${target} PUBLIC ${ARG_DEFINITIONS})

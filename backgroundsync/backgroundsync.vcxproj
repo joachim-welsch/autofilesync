@@ -107,6 +107,9 @@
     <ClCompile Include="..\Utilities\src\FileOperation.cpp" />
     <ClCompile Include="..\Utilities\src\FilesystemUtil.cpp" />
     <ClCompile Include="..\AFS_Core\src\Global.cpp" />
+    <ClCompile Include="..\AFS_Core\modules\Global.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\AFS_Core\src\Libssh2Init.cpp" />
     <ClCompile Include="..\AFS_Core\src\LlamaClient.cpp" />
     <ClCompile Include="..\AFS_Core\src\LogAnalysis.cpp" />
@@ -142,6 +145,9 @@
     <ClCompile Include="..\AFS_Core\src\UserObject.cpp" />
     <ClCompile Include="..\AFS_Core\src\HostConnect.cpp" />
     <ClCompile Include="..\AFS_Core\src\Device.cpp" />
+    <ClCompile Include="..\AFS_Core\modules\Device.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\AFS_Core\src\DeviceIdentity.cpp" />
     <ClCompile Include="..\AFS_Core\src\DeviceLink.cpp" />
     <ClCompile Include="..\AFS_Core\src\DevicePairing.cpp" />
@@ -155,6 +161,9 @@
     <ClCompile Include="..\Utilities\src\SmtpMailer.cpp" />
     <ClCompile Include="..\AFS_Core\src\SshAccount.cpp" />
     <ClCompile Include="..\AFS_Core\src\SshConnectTimeout.cpp" />
+    <ClCompile Include="..\AFS_Core\modules\SshConnectTimeout.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SshDirInspector.cpp" />
     <ClCompile Include="..\AFS_Core\src\SshFileInspector.cpp" />
     <ClCompile Include="..\AFS_Core\src\SshHostKeyVerification.cpp" />

@@ -18,11 +18,11 @@
  */
 #include "PreviewDialog.h"
 #include "Config.h"
-#include "Global.h"
 #include "SyncBase.h"
 #include <wx/filename.h>
 #include <filesystem>
 #include <UtilitiesConfig.h>
+import afs_core.global;
 import utilities.translation;
 import utilities.str_util;
 

@@ -24,10 +24,13 @@
 #include "wx/wx.h"
 #endif
 
-#include "Device.h"
 #include <cstdint>
 #include <filesystem>
 #include <optional>
+#include <ctime>
+#include <string>
+#include <vector>
+import afs_core.device;
 
 std::filesystem::path device_identity_dir();  // [PairDeviceDialog.md#device_identity_dir]
 bool start_device_link();  // [PairDeviceDialog.md#start_device_link]

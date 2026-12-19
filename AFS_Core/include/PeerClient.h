@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include "Device.h"
 #include "SshAccount.h"
 #include "SyncBase.h"
 #include "WebDav.h"
@@ -26,6 +25,8 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <ctime>
+import afs_core.device;
 
 namespace AFS_Core {
 

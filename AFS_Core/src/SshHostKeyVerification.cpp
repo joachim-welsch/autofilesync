@@ -18,7 +18,6 @@
  */
 #include "AfsCommon.h"
 #include "SshHostKeyVerification.h"
-#include "SshConnectTimeout.h"
 #include <string_view>
 #include <openssl/evp.h>
 #include <functional>
@@ -31,6 +30,7 @@
     #include <winsock2.h>
     #include <ws2tcpip.h>
 #endif
+import afs_core.ssh_connect_timeout;
 import utilities.base64;
 import utilities.logging;
 import utilities.translation;

@@ -17,12 +17,12 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "SyncTree.h"
-#include "Global.h"
 #include "SyncFileSsh.h"
 #include "Synchronize.h"
 #include "CopyLog.h"
 #include <filesystem>
 #include <UtilitiesConfig.h>
+import afs_core.global;
 import utilities.str_util;
 import utilities.logging;
 import utilities.translation;

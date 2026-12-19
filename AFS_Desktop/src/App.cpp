@@ -27,7 +27,6 @@
 #include "wx/generic/helpext.h"
 #include "wx/cshelp.h"
 #include "Config.h"
-#include "Global.h"
 #include "Languages.h"
 #include <wx/stdpaths.h>
 #include <filesystem>
@@ -35,6 +34,7 @@
     #include "macutil.h"
 #endif
 #include <UtilitiesConfig.h>
+import afs_core.global;
 import utilities.logging;
 import utilities.translation;
 

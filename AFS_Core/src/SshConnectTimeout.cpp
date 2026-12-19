@@ -16,8 +16,18 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SshConnectTimeout.h"
+#include <chrono>
+
+#ifdef _UNIX
+    #include <libssh/libssh.h>
+#else
+    #ifdef _WIN32
+        #include <libssh2.h>
+    #endif
+#endif
+module afs_core.ssh_connect_timeout;
 
 namespace AFS_Core {
 

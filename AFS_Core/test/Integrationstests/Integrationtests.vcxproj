@@ -393,6 +393,9 @@
     <ClCompile Include="$(LibDir)\src\UserObject.cpp" />
     <ClCompile Include="$(LibDir)\src\HostConnect.cpp" />
     <ClCompile Include="$(LibDir)\src\Device.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Device.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\DeviceIdentity.cpp" />
     <ClCompile Include="$(LibDir)\src\DeviceLink.cpp" />
     <ClCompile Include="$(LibDir)\src\DevicePairing.cpp" />
@@ -402,11 +405,17 @@
     <ClCompile Include="$(LibDir)\src\PeerServer.cpp" />
     <ClCompile Include="$(LibDir)\src\SftpConnection.cpp" />
     <ClCompile Include="$(LibDir)\src\SshConnectTimeout.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SshConnectTimeout.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshHostKeyVerification.cpp" />
     <ClCompile Include="$(LibDir)\src\SshLogin.cpp" />
     <ClCompile Include="$(LibDir)\src\Libssh2Init.cpp" />
     <ClCompile Include="$(LibDir)\src\FileDifference.cpp" />
     <ClCompile Include="$(LibDir)\src\Global.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Global.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Settings.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncBase.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncControler.cpp" />
@@ -457,7 +466,6 @@
     <ClInclude Include="$(LibDir)\include\HelpKnowledge.h" />
     <ClInclude Include="$(LibDir)\include\FileDelete.h" />
     <ClInclude Include="$(LibDir)\include\FileDifference.h" />
-    <ClInclude Include="$(LibDir)\include\Global.h" />
     <ClInclude Include="$(LibDir)\include\Libssh2Init.h" />
     <ClInclude Include="$(LibDir)\include\LlamaClient.h" />
     <ClInclude Include="$(LibDir)\include\LogAnalysis.h" />
@@ -488,7 +496,6 @@
     <ClInclude Include="$(LibDir)\include\UserObject.h" />
     <ClInclude Include="$(LibDir)\include\HostConnect.h" />
     <ClInclude Include="FakePhone.h" />
-    <ClInclude Include="$(LibDir)\include\Device.h" />
     <ClInclude Include="$(LibDir)\include\DeviceIdentity.h" />
     <ClInclude Include="$(LibDir)\include\DeviceLink.h" />
     <ClInclude Include="$(LibDir)\include\DevicePairing.h" />
@@ -500,7 +507,6 @@
     <ClInclude Include="$(LibDir)\include\Settings.h" />
     <ClInclude Include="$(LibDir)\include\SftpConnection.h" />
     <ClInclude Include="$(LibDir)\include\SshAccount.h" />
-    <ClInclude Include="$(LibDir)\include\SshConnectTimeout.h" />
     <ClInclude Include="$(LibDir)\include\SshDirInspector.h" />
     <ClInclude Include="$(LibDir)\include\SshFileInspector.h" />
     <ClInclude Include="$(LibDir)\include\SshHostKeyVerification.h" />

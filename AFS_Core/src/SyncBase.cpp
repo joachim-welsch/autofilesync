@@ -20,7 +20,6 @@
 #include "SyncBase.h"
 #include "CopyLog.h"
 #include "FileDelete.h"
-#include "Global.h"
 #include "SyncFile.h"
 #include "SyncFileSsh.h"
 #include "SyncLink.h"
@@ -29,6 +28,7 @@
 #include <algorithm>
 #include <mutex>
 #include <filesystem>
+import afs_core.global;
 import utilities.filesystem_util;
 import utilities.logging;
 import utilities.mounted_drives;

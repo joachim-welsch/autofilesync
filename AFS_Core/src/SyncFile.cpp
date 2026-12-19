@@ -27,13 +27,13 @@
 #include <set>
 #include <thread>
 #include <vector>
-#include "Global.h"
 #include "Synchronize.h"
 #include <chrono>
 #include "FileDifference.h"
 #include "Config.h"
 #include "SyncFileSsh.h"
 #include "CopyLog.h"
+import afs_core.global;
 import utilities.str_util;
 import utilities.file_time;
 import utilities.file_name;

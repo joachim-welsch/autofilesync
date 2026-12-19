@@ -21,7 +21,6 @@
 #include <cstdint>
 #include <memory>
 #include <utility>
-#include "Global.h"
 #include "SyncMessage.h"
 #include "SyncPlan.h"
 #include <UtilitiesConfig.h>
@@ -31,6 +30,10 @@
 #include <map>
 #include <vector>
 #include <fstream>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+import afs_core.global;
 import utilities.logging;
 
 namespace AFS_Core {

@@ -1,6 +1,6 @@
 # Device
 
-Module comment for Device.h / Device.cpp.
+Module comment for the module `afs_core.device` (Device.cppm / Device.cpp).
 
 ## Device
 

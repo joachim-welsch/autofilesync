@@ -96,9 +96,6 @@
     <ClInclude Include="..\..\..\AFS_Core\include\FileDifference.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\AFS_Core\include\Global.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\Libssh2Init.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
@@ -186,9 +183,6 @@
     <ClInclude Include="..\..\..\AFS_Core\include\HostConnect.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\AFS_Core\include\Device.h">
-      <Filter>AFS_Core</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\DeviceIdentity.h">
       <Filter>AFS_Core</Filter>
     </ClInclude>
@@ -220,9 +214,6 @@
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\SshAccount.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\AFS_Core\include\SshConnectTimeout.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\AFS_Core\include\SshDirInspector.h">
@@ -593,6 +584,9 @@
     <ClCompile Include="..\..\..\AFS_Core\src\Global.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\modules\Global.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Libssh2Init.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
@@ -698,6 +692,9 @@
     <ClCompile Include="..\..\..\AFS_Core\src\Device.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\modules\Device.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\DeviceIdentity.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
@@ -735,6 +732,9 @@
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SshConnectTimeout.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\modules\SshConnectTimeout.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SshDirInspector.cpp">

@@ -16,8 +16,14 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Global.h"
+#include <string>
+#include <vector>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+module afs_core.global;
 
 namespace AFS_Core {
 

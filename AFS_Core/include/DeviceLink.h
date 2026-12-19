@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include "Device.h"
 #include "DeviceIdentity.h"
 #include "DevicePairing.h"
 #include <atomic>
@@ -35,6 +34,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <ctime>
+import afs_core.device;
 
 struct ssl_ctx_st;
 struct ssl_st;

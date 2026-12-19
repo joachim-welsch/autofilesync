@@ -29,8 +29,10 @@
 #include "SyncItem.h"
 #include "Settings.h"
 #include "SshAccount.h"
-#include "Device.h"
 #include <boost/property_tree/json_parser.hpp>
+#include <cstdint>
+#include <ctime>
+import afs_core.device;
 
 namespace AFS_Core {
 

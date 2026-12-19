@@ -39,7 +39,7 @@ function(afs_xcode_ninja_target target)
 endfunction()
 
 afs_xcode_ninja_target(afs_core
-    DIRECTORIES AFS_Core/src AFS_Core/include AFS_Core/doc AFS_Core/cmake
+    DIRECTORIES AFS_Core/src AFS_Core/include AFS_Core/modules AFS_Core/doc AFS_Core/cmake
         Utilities/src Utilities/modules Utilities/doc Utilities/cmake)
 afs_xcode_ninja_target(autofilesync PROGRAM autofilesync.app
     DIRECTORIES AFS_Desktop/src AFS_Desktop/include AFS_Desktop/doc AFS_Desktop/cmake)

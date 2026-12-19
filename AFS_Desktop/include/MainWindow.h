@@ -32,9 +32,13 @@
 #include "Menu.h"
 #include "OAuthAccountDialog.h"
 #include "Toolbar.h"
-#include "Global.h"
 #include "SyncInterface.h"
 #include "SyncProposal.h"
+#include <vector>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+import afs_core.global;
 
 class EmptyHint;
 class SplitterWindow;

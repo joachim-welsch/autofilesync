@@ -16,15 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 
 #include <string>
 #include <vector>
 #ifdef _WXWIDGETS
     #include <wx/app.h>
 #endif
+export module afs_core.global;
 
-namespace AFS_Core {
+export namespace AFS_Core {
 
 using StringVector = std::vector<std::wstring>;
 using WStringVector = std::vector<std::wstring>;
@@ -40,9 +41,9 @@ enum class SyncType {
 using StrVect = std::vector<std::wstring>;
 
 #ifdef WIN32
-    constexpr wchar_t DIR_SEPARATOR = '\\';
+    inline constexpr wchar_t DIR_SEPARATOR = '\\';
 #else
-    constexpr wchar_t DIR_SEPARATOR = L'/';
+    inline constexpr wchar_t DIR_SEPARATOR = L'/';
 #endif
 
 #ifdef _WXWIDGETS

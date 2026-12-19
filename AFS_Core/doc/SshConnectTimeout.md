@@ -1,6 +1,6 @@
 # SshConnectTimeout
 
-Module comment for SshConnectTimeout.h / SshConnectTimeout.cpp.
+Module comment for the module `afs_core.ssh_connect_timeout` (SshConnectTimeout.cppm / SshConnectTimeout.cpp).
 
 ## apply_ssh_connect_timeout
 

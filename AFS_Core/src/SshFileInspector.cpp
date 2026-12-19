@@ -22,7 +22,6 @@
 #include "SyncFileSsh.h"
 #include "SshHostKeyVerification.h"
 #include "SshLogin.h"
-#include "SshConnectTimeout.h"
 #include "Libssh2Init.h"
 #include <string>
 #include <iostream>
@@ -41,6 +40,7 @@
 #endif
 
 #include "CloudStore.h"
+import afs_core.ssh_connect_timeout;
 import utilities.translation;
 
 namespace AFS_Core {

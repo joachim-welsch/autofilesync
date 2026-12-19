@@ -33,7 +33,6 @@
 #include "Config.h"
 #include <sstream>
 #include <filesystem>
-#include "Global.h"
 #include "SyncItem.h"
 #include "SftpConnection.h"
 #include "SyncFileSsh.h"
@@ -49,6 +48,7 @@
 #include "CopyLog.h"
 #include <utility>
 #include <mutex>
+import afs_core.global;
 import utilities.str_util;
 import utilities.logging;
 import utilities.mounted_drives;

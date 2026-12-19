@@ -19,11 +19,11 @@
 #include "AfsCommon.h"
 #ifdef _UNIX
 #include "SftpConnection.h"
-#include "SshConnectTimeout.h"
 #include "SshHostKeyVerification.h"
 #include "SshLogin.h"
 #include <map>
 #include <stdexcept>
+import afs_core.ssh_connect_timeout;
 import utilities.translation;
 
 namespace AFS_Core {

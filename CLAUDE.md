@@ -8,6 +8,11 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
 ### Projektstruktur
 - `AFS_Core/`: Synchronisationskern als statische Bibliothek `afs_core` (GPLv3).
   Darf nichts aus AFS_Desktop einbinden.
+  Pilot C++-Module: `Global`, `Device` und `SshConnectTimeout` sind die Module
+  `afs_core.global`, `afs_core.device` und `afs_core.ssh_connect_timeout`
+  (Schnittstellen in `AFS_Core/modules`, Liste `AFS_CORE_MODULES`); es gelten die
+  Regeln der Utilities-Module, bedingte Include-Blöcke (`#ifdef _WXWIDGETS`)
+  werden vor dem `import` als Ganzes übernommen.
 - `AFS_Desktop/`: Benutzeroberfläche und weiterführende Funktionalität,
   erzeugt das Programm `autofilesync`.
 - `Utilities/`: allgemein verwendbare Module ohne Bezug zur Synchronisation

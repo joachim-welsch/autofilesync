@@ -25,7 +25,6 @@
 #include "SshFileInspector.h"
 #include "SshHostKeyVerification.h"
 #include "SshLogin.h"
-#include "SshConnectTimeout.h"
 #include "Libssh2Init.h"
 #include <string>
 #include <iostream>
@@ -42,6 +41,7 @@
 #include "CloudStore.h"
 #include "PeerClient.h"
 #include <UtilitiesConfig.h>
+import afs_core.ssh_connect_timeout;
 import utilities.translation;
 import utilities.filesystem_util;
 import utilities.logging;

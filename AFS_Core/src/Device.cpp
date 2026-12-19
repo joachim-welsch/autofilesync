@@ -16,10 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Device.h"
+#include <cstdint>
+#include <ctime>
+#include <string>
+#include <vector>
 #include <algorithm>
 #include <cctype>
+module afs_core.device;
 
 namespace AFS_Core {
 

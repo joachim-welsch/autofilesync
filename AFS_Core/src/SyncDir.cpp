@@ -22,8 +22,8 @@
 #include "SyncFile.h"
 #include "Synchronize.h"
 #include <filesystem>
-#include "Global.h"
 #include "CopyLog.h"
+import afs_core.global;
 import utilities.str_util;
 import utilities.logging;
 import utilities.translation;

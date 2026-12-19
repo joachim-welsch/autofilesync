@@ -16,13 +16,14 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 #include <cstdint>
 #include <ctime>
 #include <string>
 #include <vector>
+export module afs_core.device;
 
-namespace AFS_Core {
+export namespace AFS_Core {
 
 enum class DeviceKind { Phone, Computer };  // [Device.md#DeviceKind]
 

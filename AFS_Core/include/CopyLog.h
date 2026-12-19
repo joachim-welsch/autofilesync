@@ -25,7 +25,6 @@
 #include <string>
 #include <vector>
 #include "SyncItem.h"
-#include "Global.h"
 #include <UtilitiesConfig.h>
 #include <mutex>
 #include <chrono>
@@ -34,6 +33,10 @@
 #include <fstream>
 #include <system_error>
 #include <string_view>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+import afs_core.global;
 import utilities.filesystem_util;
 
 namespace AFS_Core {

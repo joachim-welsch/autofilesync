@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
 
 #include <chrono>
 
@@ -27,8 +27,9 @@
         #include <libssh2.h>
     #endif
 #endif
+export module afs_core.ssh_connect_timeout;
 
-namespace AFS_Core {
+export namespace AFS_Core {
 
 std::chrono::seconds ssh_connect_timeout();  // [SshConnectTimeout.md#apply_ssh_connect_timeout]
 #ifdef _UNIX

@@ -24,9 +24,13 @@
 #include "wx/wx.h"
 #endif
 
-#include "Device.h"
 #include "PeerClient.h"
 #include <optional>
+#include <cstdint>
+#include <ctime>
+#include <string>
+#include <vector>
+import afs_core.device;
 
 wxString pair_result_text(AFS_Core::peer::PairResult result);  // [PairComputerDialog.md#results]
 

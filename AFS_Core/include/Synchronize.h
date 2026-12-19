@@ -27,7 +27,6 @@
 #include <chrono>
 #include <mutex>
 #include <condition_variable>
-#include "Global.h"
 #include "Config.h"
 #include "SyncMessage.h"
 #include "ChangeWatcher.h"
@@ -41,6 +40,10 @@
 #include <utility>
 #include <vector>
 #include <fstream>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+import afs_core.global;
 import utilities.thread_save_stack;
 import utilities.logging;
 

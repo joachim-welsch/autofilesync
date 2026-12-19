@@ -31,8 +31,11 @@
 #include <set>
 #include <optional>
 #include "Tree.h"
-#include "Global.h"
 #include "SyncItem.h"
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+import afs_core.global;
 
 class TreeCtrl;
 class LocalPresence;

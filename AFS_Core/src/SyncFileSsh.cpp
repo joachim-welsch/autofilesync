@@ -22,7 +22,6 @@
 #include "HostConnect.h"
 #include "SshHostKeyVerification.h"
 #include "SshLogin.h"
-#include "SshConnectTimeout.h"
 #include "Libssh2Init.h"
 #include "SftpConnection.h"
 #include "SshUnreachable.h"
@@ -54,6 +53,7 @@
 #endif
 #include "Config.h"
 #include "Synchronize.h"
+import afs_core.ssh_connect_timeout;
 import utilities.translation;
 import utilities.filesystem_util;
 import utilities.str_util;

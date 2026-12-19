@@ -19,7 +19,6 @@
 #include "AfsCommon.h"
 #ifdef _UNIX
 #include "SftpConnection.h"
-#include "SshConnectTimeout.h"
 #include "SshAccount.h"
 #include "SshUnreachable.h"
 #include <libssh/libssh.h>
@@ -27,6 +26,7 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
+import afs_core.ssh_connect_timeout;
 
 using namespace AFS_Core;
 using namespace std::chrono;

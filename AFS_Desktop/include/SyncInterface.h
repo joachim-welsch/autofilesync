@@ -28,13 +28,16 @@
 #include <chrono>
 #include <memory>
 #include <vector>
-#include "Global.h"
 #include <UtilitiesConfig.h>
 #include <string>
 #include <mutex>
 #include <map>
 #include <utility>
 #include <fstream>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+import afs_core.global;
 import utilities.logging;
 
 namespace AFS_Core { class SyncControler; }
