@@ -19,6 +19,7 @@
 module;
 #include <UtilitiesConfig.h>
 #include <mutex>
+#include <optional>
 #include <vector>
 #include <filesystem>
 #include <system_error>
