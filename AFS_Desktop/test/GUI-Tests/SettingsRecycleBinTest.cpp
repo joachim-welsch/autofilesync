@@ -22,8 +22,6 @@
 #include "ModalDialogWatcher.h"
 #include "SettingsDialogDriver.h"
 #include "UserActions.h"
-#include "FileDelete.h"
-#include "Config.h"
 #include "id.h"
 #include "TextResources.h"
 #include "utilwx.h"
@@ -32,6 +30,8 @@
 #include <regex>
 #include <sstream>
 #include <UtilitiesConfig.h>
+import afs_core.file_delete;
+import afs_core.config;
 import utilities.recycle_bin;
 
 using namespace AFS_Core;

@@ -1,6 +1,6 @@
 # TransferLimit
 
-Module comment for TransferLimit.h / TransferLimit.cpp.
+Module comment for the module `afs_core.transfer_limit` (TransferLimit.cppm / TransferLimit.cpp).
 
 ## transfer_limit
 

@@ -16,9 +16,23 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SyncControler.h"
-#include "Synchronize.h"
+#include <thread>
+#include <atomic>
+#include <cstdint>
+#include <memory>
+#include <utility>
+#include <string>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <vector>
+#include <fstream>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+module afs_core.synchronize;
 import utilities.logging;
 
 namespace AFS_Core {

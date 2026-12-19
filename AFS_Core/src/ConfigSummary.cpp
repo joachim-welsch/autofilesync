@@ -16,13 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "ConfigSummary.h"
 #include <chrono>
 #include <optional>
 #include <algorithm>
 #include <sstream>
-#include "Config.h"
+#include <string>
+#include <vector>
+module afs_core.config_summary;
+import afs_core.config;
 import utilities.translation;
 import utilities.str_util;
 

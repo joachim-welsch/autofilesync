@@ -17,24 +17,24 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Config.h"
-#include "CopyLog.h"
 #include "DirUtil.h"
 #include "ScopedDeleteMode.h"
 #include "FileUtil.h"
-#include "SshAccount.h"
-#include "SshFileInspector.h"
-#include "SftpConnection.h"
 #include "SshTest.h"
-#include "SyncFile.h"
-#include "SyncFileSsh.h"
 #include "SyncRunner.h"
-#include "SyncTree.h"
 #include "SyncSshTwoWayTests.h"
-#include "Synchronize.h"
 #include <chrono>
 #include <filesystem>
 #include <thread>
+import afs_core.config;
+import afs_core.copy_log;
+import afs_core.ssh_account;
+import afs_core.ssh_file_inspector;
+import afs_core.sftp_connection;
+import afs_core.sync_file;
+import afs_core.sync_file_ssh;
+import afs_core.sync_tree;
+import afs_core.synchronize;
 import utilities.translation;
 import utilities.str_util;
 import utilities.file_time;

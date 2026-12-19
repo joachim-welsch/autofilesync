@@ -16,8 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SshHostKeyVerification.h"
 #include <string_view>
 #include <openssl/evp.h>
 #include <functional>
@@ -26,9 +26,21 @@
 #include <utility>
 #include <vector>
 #ifdef _WIN32
-    #include "Libssh2Init.h"
     #include <winsock2.h>
     #include <ws2tcpip.h>
+#endif
+#include <optional>
+#include <string>
+#ifdef _UNIX
+    #include <libssh/libssh.h>
+#else
+    #ifdef _WIN32
+        #include <libssh2.h>
+    #endif
+#endif
+module afs_core.ssh_host_key_verification;
+#ifdef _WIN32
+import afs_core.libssh2_init;
 #endif
 import afs_core.ssh_connect_timeout;
 import utilities.base64;

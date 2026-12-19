@@ -29,8 +29,34 @@
 #include <string>
 #include <optional>
 #include <vector>
-#include "SshAccount.h"
-#include "SshDirInspector.h"
+#include <cstdint>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <fstream>
+#include <system_error>
+#include <filesystem>
+#include <string_view>
+#include <stdexcept>
+#ifdef _UNIX
+#include <libssh/libssh.h>
+#include <libssh/sftp.h>
+#include <atomic>
+#include <memory>
+#endif
+#ifdef _UNIX
+#else
+    #ifdef _WIN32
+    #define _WINSOCK_DEPRECATED_NO_WARNINGS
+    #include <winsock2.h>
+    #include <libssh2.h>
+    #include <libssh2_sftp.h>
+    #endif
+#endif
+import afs_core.ssh_account;
+import afs_core.ssh_dir_inspector;
 
 using namespace AFS_Core;
 

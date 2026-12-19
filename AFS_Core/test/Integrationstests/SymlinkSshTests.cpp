@@ -18,20 +18,20 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "Config.h"
-#include "CopyLog.h"
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedLog.h"
 #include "SshTest.h"
-#include "SyncFileSsh.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <filesystem>
 #include <optional>
 #include <set>
+import afs_core.config;
+import afs_core.copy_log;
+import afs_core.sync_file_ssh;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.logging;
 
 using namespace AFS_Core;

@@ -1,6 +1,6 @@
 # SyncFileSsh
 
-Module comment for SyncFileSsh.h / SyncFileSsh.cpp.
+Module comment for the module `afs_core.sync_file_ssh` (SyncFileSsh.cppm / SyncFileSsh.cpp).
 
 ## ssh_is_directory_call_count
 

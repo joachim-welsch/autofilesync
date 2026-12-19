@@ -17,17 +17,12 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Config.h"
 #include "DirUtil.h"
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedConfigHome.h"
 #include "ScopedLoggingSetup.h"
-#include "SshAccount.h"
 #include "SshTest.h"
-#include "SyncFileSsh.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include <chrono>
 #include <filesystem>
 #include <memory>
@@ -36,6 +31,11 @@
 #ifndef _WIN32
 #include <unistd.h>
 #endif
+import afs_core.config;
+import afs_core.ssh_account;
+import afs_core.sync_file_ssh;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.str_util;
 import utilities.logging;
 

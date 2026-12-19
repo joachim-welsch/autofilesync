@@ -24,8 +24,6 @@
 #include "SandboxTree.h"
 #include "SyncActions.h"
 #include "UserActions.h"
-#include "Config.h"
-#include "FileDelete.h"
 #include "RestoreDialog.h"
 #include "id.h"
 #include "TextResources.h"
@@ -36,6 +34,8 @@
 #include <filesystem>
 #include <functional>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.file_delete;
 import utilities.recycle_bin;
 import utilities.translation;
 

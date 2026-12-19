@@ -18,17 +18,9 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "Config.h"
-#include "CopyLog.h"
 #include "FileUtil.h"
-#include "SshHostKeyVerification.h"
 #include "SshTest.h"
-#include "SyncFile.h"
-#include "SyncFileSsh.h"
-#include "SyncItem.h"
-#include "SyncLink.h"
 #include "SyncRunner.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
@@ -38,6 +30,14 @@
 #include <thread>
 #include <pwd.h>
 #include <sys/stat.h>
+import afs_core.config;
+import afs_core.copy_log;
+import afs_core.ssh_host_key_verification;
+import afs_core.sync_file;
+import afs_core.sync_file_ssh;
+import afs_core.sync_item;
+import afs_core.sync_link;
+import afs_core.synchronize;
 import utilities.str_util;
 import utilities.translation;
 

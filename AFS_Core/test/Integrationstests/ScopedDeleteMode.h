@@ -17,7 +17,21 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include "Config.h"
+#include <cstdint>
+#include <string>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+#include <optional>
+#include <stdint.h>
+#include <ctime>
+#include <fstream>
+#include <map>
+#include <mutex>
+#include <filesystem>
+#include <boost/property_tree/ptree_fwd.hpp>
+import afs_core.config;
 
 namespace tu {
 class ScopedDeleteMode {  // [ScopedDeleteMode.md#ScopedDeleteMode]

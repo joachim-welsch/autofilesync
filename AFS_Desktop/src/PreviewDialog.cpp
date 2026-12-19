@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "PreviewDialog.h"
-#include "Config.h"
-#include "SyncBase.h"
 #include <wx/filename.h>
 #include <filesystem>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.sync_base;
 import afs_core.global;
 import utilities.translation;
 import utilities.str_util;

@@ -22,8 +22,6 @@
 #include "ModalDialogWatcher.h"
 #include "SandboxTree.h"
 #include "UserActions.h"
-#include "Config.h"
-#include "DeviceLink.h"
 #include "DevicesDialog.h"
 #include "FirewallHint.h"
 #include "PairDeviceDialog.h"
@@ -42,6 +40,8 @@
 #include <wx/listctrl.h>
 #include <wx/statbmp.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.device_link;
 import utilities.translation;
 
 using namespace AFS_Core;

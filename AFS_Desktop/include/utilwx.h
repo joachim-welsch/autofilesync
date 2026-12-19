@@ -23,11 +23,12 @@
 #include <type_traits>
 #include <wx/utils.h>
 #include <wx/msgdlg.h>
-#include "SshAccount.h"
 #include <UtilitiesConfig.h>
 #include <initializer_list>
 #include <optional>
 #include <span>
+#include <cstdint>
+import afs_core.ssh_account;
 import utilities.translation;
 
 namespace utilwx {

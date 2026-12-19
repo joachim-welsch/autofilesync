@@ -19,11 +19,39 @@
 #pragma once
 
 #include <cstddef>
-#include "SftpConnection.h"
-#include "SyncDir.h"
-#include "SyncFile.h"
-#include "SyncItem.h"
-#include "SyncTree.h"
+#include <cstdint>
+#include <string>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <filesystem>
+#include <string_view>
+#include <optional>
+#include <stdexcept>
+#ifdef _UNIX
+#include <libssh/libssh.h>
+#include <libssh/sftp.h>
+#include <atomic>
+#include <memory>
+#endif
+#include <set>
+#include <concepts>
+#include <functional>
+#include <atomic>
+#include <array>
+#ifdef _TEST
+#include <atomic>
+#endif
+import afs_core.sftp_connection;
+import afs_core.sync_dir;
+import afs_core.sync_file;
+import afs_core.sync_item;
+import afs_core.sync_tree;
 
 namespace tu {
 

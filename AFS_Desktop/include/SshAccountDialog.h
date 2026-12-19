@@ -26,8 +26,8 @@
 #include <optional>
 #include <string>
 #include <wx/spinctrl.h>
-
-namespace AFS_Core { class SshAccount; }
+#include <cstdint>
+import afs_core.ssh_account;
 
 using namespace AFS_Core;
 

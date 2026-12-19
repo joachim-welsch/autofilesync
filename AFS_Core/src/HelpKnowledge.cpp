@@ -16,13 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "HelpKnowledge.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cwctype>
 #include <set>
+#include <cstddef>
+#include <string>
+#include <vector>
+module afs_core.help_knowledge;
 import utilities.str_util;
 
 namespace AFS_Core {

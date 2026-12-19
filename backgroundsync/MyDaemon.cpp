@@ -17,10 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "MyDaemon.h"
-#include "Config.h"
-#include "DeviceLink.h"
-#include "Synchronize.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.device_link;
+import afs_core.synchronize;
 import utilities.logging;
 import utilities.translation;
 

@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "SshDirDialog.h"
-#include "Config.h"
-#include "SshDirInspector.h"
 #include <wx/busyinfo.h>
 #include <algorithm>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.ssh_dir_inspector;
 import utilities.translation;
 
 using namespace AFS_Core;

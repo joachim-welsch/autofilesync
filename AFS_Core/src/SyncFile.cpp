@@ -16,23 +16,36 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SyncFile.h"
-#include "Generations.h"
-#include "Age.h"
-#include "TargetEncryption.h"
 #include <filesystem>
 #include <fstream>
 #include <mutex>
 #include <set>
 #include <thread>
 #include <vector>
-#include "Synchronize.h"
 #include <chrono>
-#include "FileDifference.h"
-#include "Config.h"
-#include "SyncFileSsh.h"
-#include "CopyLog.h"
+#include <functional>
+#include <optional>
+#ifdef _TEST
+#include <atomic>
+#endif
+#include <cstdint>
+#include <string>
+#include <map>
+#include <memory>
+#include <utility>
+#include <system_error>
+#include <string_view>
+module afs_core.sync_file;
+import afs_core.generations;
+import afs_core.age;
+import afs_core.target_encryption;
+import afs_core.synchronize;
+import afs_core.file_difference;
+import afs_core.config;
+import afs_core.sync_file_ssh;
+import afs_core.copy_log;
 import afs_core.global;
 import utilities.str_util;
 import utilities.file_time;
@@ -185,7 +198,7 @@ void SyncFile::set_ssh()
 
 void wait_for_updated_filetime(const fs::path& fn, const fs::file_time_type& modify_time);
 
-fsu::FileInfoResult set_last_write_time(const fs::path& fn, const fs::file_time_type& modify_time, bool call_wait = true)  // [SyncFile.md#file-time-failure]
+extern "C++" fsu::FileInfoResult set_last_write_time(const fs::path& fn, const fs::file_time_type& modify_time, bool call_wait = true)  // [SyncFile.md#file-time-failure] global module: SyncFileTests declares it
 {
     log_debug(L"set_last_write_time " + fn.wstring() + L" filetime: " + string_to_wstring(util::to_string(modify_time)));
     fsu::FileInfoResult refusal = fsu::FileInfoResult::OK;

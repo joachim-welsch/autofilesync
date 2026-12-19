@@ -20,7 +20,6 @@
 #include "TreeCtrl.h"
 #include "utilwx.h"
 #include "id.h"
-#include "Config.h"
 #include "ItemStatusView.h"
 #include "LocalPresence.h"
 #include "ViewCommands.h"
@@ -30,6 +29,7 @@
 #include <filesystem>
 #include <wx/utils.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 import utilities.str_util;
 

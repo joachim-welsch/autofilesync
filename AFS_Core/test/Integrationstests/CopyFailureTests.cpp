@@ -18,13 +18,10 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "CopyLog.h"
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedLog.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <atomic>
 #include <chrono>
@@ -35,6 +32,9 @@
 #include <sys/resource.h>
 #include <thread>
 #include <unistd.h>
+import afs_core.copy_log;
+import afs_core.sync_state;
+import afs_core.synchronize;
 
 using namespace AFS_Core;
 

@@ -1,6 +1,6 @@
 # FileDelete
 
-Module comment for FileDelete.h / FileDelete.cpp.
+Module comment for the module `afs_core.file_delete` (FileDelete.cppm / FileDelete.cpp).
 
 ## delete_file
 

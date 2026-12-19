@@ -16,8 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Age.h"
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
 #include <openssl/kdf.h>
@@ -31,6 +31,12 @@
 #include <utility>
 #include <string_view>
 #include <vector>
+#include <cstdint>
+#include <functional>
+#include <iosfwd>
+#include <optional>
+#include <string>
+module afs_core.age;
 import utilities.base64;
 
 namespace AFS_Core {

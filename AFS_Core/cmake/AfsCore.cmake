@@ -99,9 +99,75 @@ list(TRANSFORM AFS_CORE_SOURCES PREPEND ${AFS_CORE_DIR}/src/)
 
 # Module interface units of the core, compiled like UTILITIES_MODULES.
 set(AFS_CORE_MODULES
-    Global.cppm
+    Age.cppm
+    BinCleanup.cppm
+    ChangeWatcher.cppm
+    ChatTypes.cppm
+    CheckPath.cppm
+    CloudFolders.cppm
+    CloudStore.cppm
+    Config.cppm
+    ConfigSummary.cppm
+    CopyLog.cppm
     Device.cppm
+    DeviceIdentity.cppm
+    DeviceLink.cppm
+    DevicePairing.cppm
+    Dropbox.cppm
+    EncryptionKey.cppm
+    FileDelete.cppm
+    FileDifference.cppm
+    Generations.cppm
+    Global.cppm
+    GoogleAuth.cppm
+    GoogleDrive.cppm
+    HelpKnowledge.cppm
+    HostConnect.cppm
+    HttpClient.cppm
+    ItemStatus.cppm
+    Languages.cppm
+    Libssh2Init.cppm
+    LlamaClient.cppm
+    LogAnalysis.cppm
+    ModelLocation.cppm
+    OneDrive.cppm
+    PasswordCrypto.cppm
+    PeerChannel.cppm
+    PeerClient.cppm
+    PeerProtocol.cppm
+    PeerServer.cppm
+    Restore.cppm
+    RestoreTree.cppm
+    S3.cppm
+    Schedule.cppm
+    SecretBlob.cppm
+    Settings.cppm
+    SftpConnection.cppm
+    SshAccount.cppm
     SshConnectTimeout.cppm
+    SshDirInspector.cppm
+    SshFileInspector.cppm
+    SshHostKeyVerification.cppm
+    SshLogin.cppm
+    SshUnreachable.cppm
+    SyncArbiter.cppm
+    SyncBase.cppm
+    SyncControler.cppm
+    SyncDir.cppm
+    SyncFile.cppm
+    SyncFileSsh.cppm
+    SyncItem.cppm
+    SyncLink.cppm
+    SyncMessage.cppm
+    SyncPlan.cppm
+    SyncProposal.cppm
+    SyncState.cppm
+    SyncTree.cppm
+    Synchronize.cppm
+    TargetEncryption.cppm
+    TransferLimit.cppm
+    UserObject.cppm
+    WebDav.cppm
 )
 list(TRANSFORM AFS_CORE_MODULES PREPEND ${AFS_CORE_DIR}/modules/)
 
@@ -218,6 +284,11 @@ function(afs_core_add_library target)
     target_sources(${target} PUBLIC FILE_SET CXX_MODULES BASE_DIRS ${UTILITIES_DIR}/modules ${AFS_CORE_DIR}/modules FILES ${UTILITIES_MODULES} ${AFS_CORE_MODULES})
     target_include_directories(${target} PUBLIC ${AFS_CORE_DIR}/include)
     target_compile_features(${target} PUBLIC cxx_std_23)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        # g++ 15 fails to load a module lazily when the importer list-initialises a
+        # std::chrono time point that the module holds as a member, too.
+        target_compile_options(${target} PUBLIC -fno-module-lazy)
+    endif()
     target_compile_definitions(${target} PUBLIC ${ARG_DEFINITIONS})
     include(${AFS_CORE_DIR}/cmake/CatalogueStamp.cmake)
     target_compile_definitions(${target} PRIVATE TRANSLATION_CATALOGUE_STAMP="${AFS_CATALOGUE_STAMP}")

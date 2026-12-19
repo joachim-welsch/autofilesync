@@ -23,7 +23,6 @@
 #include "SandboxTree.h"
 #include "UserActions.h"
 #include "WebDavTestServer.h"
-#include "Config.h"
 #include "SshDirDialog.h"
 #include "WebDavAccountDialog.h"
 #include "id.h"
@@ -32,6 +31,7 @@
 #include <wx/listctrl.h>
 #include <string>
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

@@ -16,17 +16,24 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Restore.h"
-#include "CheckPath.h"
-#include "SyncBase.h"
-#include "TargetEncryption.h"
 #include <algorithm>
 #include <ctime>
 #include <iomanip>
 #include <regex>
 #include <sstream>
 #include <system_error>
+#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
+#include <optional>
+#include <vector>
+module afs_core.restore;
+import afs_core.check_path;
+import afs_core.sync_base;
+import afs_core.target_encryption;
 import utilities.file_time;
 import utilities.logging;
 import utilities.recycle_bin;

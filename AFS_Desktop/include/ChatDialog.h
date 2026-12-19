@@ -27,9 +27,16 @@
 #include <optional>
 #include <thread>
 #include <vector>
-#include "LlamaClient.h"
-#include "HelpKnowledge.h"
-#include "SyncProposal.h"
+#include <string>
+#include <cstdint>
+#include <atomic>
+#include <cstddef>
+#include <chrono>
+#include <set>
+#include <variant>
+import afs_core.llama_client;
+import afs_core.help_knowledge;
+import afs_core.sync_proposal;
 
 using namespace AFS_Core;  // [ChatDialog.md#ChatDialog]
 

@@ -20,9 +20,7 @@
 #include "PhoneDirDialog.h"
 
 #include "AutoSave.h"
-#include "Config.h"
 #include "id.h"
-#include "ItemStatus.h"
 #include "ItemStatusView.h"
 #include "TextResources.h"
 #include "utilwx.h"
@@ -33,6 +31,8 @@
 #include <filesystem>
 #include <iterator>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.item_status;
 import utilities.translation;
 
 using namespace AFS_Core;

@@ -23,8 +23,9 @@
 #ifndef WX_PRECOMP
 #include "wx/wx.h"
 #endif
-
-namespace AFS_Core { class SshAccount; }
+#include <cstdint>
+#include <string>
+import afs_core.ssh_account;
 
 class S3AccountDialog : public wxDialog {  // [S3AccountDialog.md#S3AccountDialog]
 public:

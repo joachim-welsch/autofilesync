@@ -1,6 +1,6 @@
 # ChatTypes
 
-Module comment for ChatTypes.h.
+Module comment for the module `afs_core.chat_types` (ChatTypes.cppm).
 
 ## chat-turn
 

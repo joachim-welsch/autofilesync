@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "HostKeyPrompt.h"
-#include "Synchronize.h"
 #include <wx/app.h>
 #include <wx/msgdlg.h>
 #include <wx/thread.h>
@@ -26,6 +25,7 @@
 #include <map>
 #include <memory>
 #include <UtilitiesConfig.h>
+import afs_core.synchronize;
 import utilities.translation;
 
 using Utilities::translation::translate;

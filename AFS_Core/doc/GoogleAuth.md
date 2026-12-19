@@ -1,6 +1,6 @@
 # GoogleAuth
 
-Module comment for GoogleAuth.h / GoogleAuth.cpp.
+Module comment for the module `afs_core.google_auth` (GoogleAuth.cppm / GoogleAuth.cpp).
 
 ## oauth
 

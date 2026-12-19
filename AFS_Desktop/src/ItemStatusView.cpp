@@ -19,9 +19,9 @@
 #include "ItemStatusView.h"
 #include <wx/settings.h>
 #include <vector>
-#include "Config.h"
-#include "ItemStatus.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.item_status;
 import utilities.str_util;
 
 using namespace AFS_Core;

@@ -17,13 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncFile.h"
-#include "Synchronize.h"
 #include "FileUtil.h"
 #include "SyncFileTests.h"
 #include "ScopedConfig.h"
 #include "SyncRunner.h"
-#include "Config.h"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -33,6 +30,9 @@
 #ifndef _WIN32
 #include <unistd.h>
 #endif
+import afs_core.sync_file;
+import afs_core.synchronize;
+import afs_core.config;
 import utilities.filesystem_util;
 import utilities.str_util;
 import utilities.logging;

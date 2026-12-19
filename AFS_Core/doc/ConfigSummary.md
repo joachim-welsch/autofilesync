@@ -1,6 +1,6 @@
 # ConfigSummary
 
-Module comment for ConfigSummary.h / ConfigSummary.cpp.
+Module comment for the module `afs_core.config_summary` (ConfigSummary.cppm / ConfigSummary.cpp).
 
 ## config_summary
 

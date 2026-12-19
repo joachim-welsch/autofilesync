@@ -28,9 +28,11 @@
 #include <functional>
 #include <memory>
 #include <string>
-#include "GoogleAuth.h"
-
-namespace AFS_Core { class SshAccount; }
+#include <cstdint>
+#include <chrono>
+#include <vector>
+import afs_core.google_auth;
+import afs_core.ssh_account;
 
 enum class CloudProvider { GoogleDrive, OneDrive, Dropbox };  // [OAuthAccountDialog.md#CloudProvider]
 

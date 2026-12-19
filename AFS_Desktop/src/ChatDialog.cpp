@@ -19,9 +19,9 @@
 #include "ChatDialog.h"
 #include <thread>
 #include "HelpBook.h"
-#include "LogAnalysis.h"
-#include "SyncProposal.h"
 #include <UtilitiesConfig.h>
+import afs_core.log_analysis;
+import afs_core.sync_proposal;
 import utilities.translation;
 
 using namespace AFS_Core;

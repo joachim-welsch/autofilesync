@@ -1,6 +1,6 @@
 # CloudFolders
 
-Module comment for CloudFolders.h / CloudFolders.cpp.
+Module comment for the module `afs_core.cloud_folders` (CloudFolders.cppm / CloudFolders.cpp).
 
 ## cloud_folders
 

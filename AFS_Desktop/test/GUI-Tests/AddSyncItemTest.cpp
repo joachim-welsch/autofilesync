@@ -22,10 +22,10 @@
 #include "ModalDialogWatcher.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
-#include "Config.h"
 #include "id.h"
 #include "TextResources.h"
 #include "utilwx.h"
+import afs_core.config;
 
 using namespace AFS_Core;
 

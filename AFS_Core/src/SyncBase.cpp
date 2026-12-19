@@ -17,17 +17,26 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncBase.h"
-#include "CopyLog.h"
-#include "FileDelete.h"
-#include "SyncFile.h"
-#include "SyncFileSsh.h"
-#include "SyncLink.h"
-#include "SyncPlan.h"
-#include "Synchronize.h"
 #include <algorithm>
 #include <mutex>
 #include <filesystem>
+#include <stdexcept>
+#include <functional>
+#include <map>
+#include <vector>
+#include <set>
+#include <concepts>
+#include <cstdint>
+#include <string>
+#include <string_view>
+import afs_core.sync_base;
+import afs_core.copy_log;
+import afs_core.file_delete;
+import afs_core.sync_file;
+import afs_core.sync_file_ssh;
+import afs_core.sync_link;
+import afs_core.sync_plan;
+import afs_core.synchronize;
 import afs_core.global;
 import utilities.filesystem_util;
 import utilities.logging;

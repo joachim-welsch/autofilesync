@@ -16,9 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "TargetEncryption.h"
-#include "EncryptionKey.h"
 #include <atomic>
 #include <fstream>
 #include <ostream>
@@ -29,6 +28,11 @@
 #else
 #include <unistd.h>
 #endif
+#include <filesystem>
+#include <optional>
+#include <string>
+module afs_core.target_encryption;
+import afs_core.encryption_key;
 import utilities.translation;
 
 namespace AFS_Core {

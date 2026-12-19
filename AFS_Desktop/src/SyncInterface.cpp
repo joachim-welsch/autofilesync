@@ -18,19 +18,18 @@
  */
 #include "SyncInterface.h"
 #include <chrono>
-#include "SyncControler.h"
-#include "SyncItem.h"
 #include "ProgressDialog.h"
 #include "PreviewDialog.h"
-#include "Synchronize.h"
 #include "Menu.h"
-#include "Config.h"
 #include "id.h"
 #include "utilwx.h"
 #include <algorithm>
 #include <optional>
 #include <vector>
 #include <UtilitiesConfig.h>
+import afs_core.synchronize;
+import afs_core.sync_item;
+import afs_core.config;
 import utilities.str_util;
 import utilities.logging;
 import utilities.translation;

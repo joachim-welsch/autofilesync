@@ -19,9 +19,9 @@
 #include "RestoreDialog.h"
 #include <wx/dirdlg.h>
 #include <wx/filename.h>
-#include "Config.h"
 #include "TextResources.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

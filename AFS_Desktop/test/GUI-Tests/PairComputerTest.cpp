@@ -23,20 +23,20 @@
 #include "SandboxTree.h"
 #include "SyncActions.h"
 #include "UserActions.h"
-#include "Config.h"
-#include "DeviceIdentity.h"
-#include "DeviceLink.h"
-#include "DevicePairing.h"
 #include "DevicesDialog.h"
 #include "PairComputerDialog.h"
-#include "PeerClient.h"
-#include "PeerServer.h"
 #include "SshDirDialog.h"
 #include "id.h"
 #include "TextResources.h"
 #include "utilwx.h"
 #include <wx/listctrl.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.device_identity;
+import afs_core.device_link;
+import afs_core.device_pairing;
+import afs_core.peer_client;
+import afs_core.peer_server;
 import utilities.translation;
 
 using namespace AFS_Core;

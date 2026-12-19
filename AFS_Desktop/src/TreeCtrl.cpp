@@ -25,13 +25,13 @@
 #include "../icons/icon5.xpm"
 
 #include "TreeItemData.h"
-#include "Config.h"
 #include <vector>
 #include <algorithm>
 #include <boost/algorithm/string.hpp>
 #include "Tree.h"
 #include "Canvas.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

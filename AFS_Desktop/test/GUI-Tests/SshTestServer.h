@@ -19,10 +19,11 @@
 #pragma once
 
 #include "GuiTest.h"
-#include "SshAccount.h"
 #include <memory>
 #include <string>
 #include <vector>
+#include <cstdint>
+import afs_core.ssh_account;
 
 namespace guitest {  // [SshTestServer.md#SshTestServer]
 

@@ -16,14 +16,19 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Libssh2Init.h"
 #ifdef _WIN32
 #include <libssh2.h>
 #include <mutex>
 #include <string>
+#endif
+module afs_core.libssh2_init;
+#ifdef _WIN32
 import utilities.logging;
+#endif
 
+#ifdef _WIN32
 namespace AFS_Core {
 
 void ensure_libssh2_initialized()

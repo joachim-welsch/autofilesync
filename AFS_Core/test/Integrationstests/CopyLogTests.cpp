@@ -17,10 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "CopyLog.h"
-#include "Synchronize.h"
-#include "Config.h"
-#include "Languages.h"
 #include <ScopedEnv.h>
 #include <clocale>
 #include <sstream>
@@ -32,6 +28,10 @@
 #include <fstream>
 #include <stdexcept>
 #include <thread>
+import afs_core.copy_log;
+import afs_core.synchronize;
+import afs_core.config;
+import afs_core.languages;
 import utilities.translation;
 import utilities.str_util;
 

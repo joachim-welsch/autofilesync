@@ -17,13 +17,14 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "EncryptionKeyDialog.h"
+#include <filesystem>
 #include <wx/clipbrd.h>
 #include <wx/filedlg.h>
 #include <wx/textdlg.h>
 #include <fstream>
 #include <sstream>
-#include "EncryptionKey.h"
 #include <UtilitiesConfig.h>
+import afs_core.encryption_key;
 import utilities.filesystem_util;
 import utilities.translation;
 

@@ -1,6 +1,6 @@
 # FileDifference
 
-Module comment for FileDifference.h / FileDifference.cpp.
+Module comment for the module `afs_core.file_difference` (FileDifference.cppm / FileDifference.cpp).
 
 ## ssh-error-is-not-absence
 

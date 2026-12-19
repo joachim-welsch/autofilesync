@@ -18,14 +18,14 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "SftpConnection.h"
-#include "SshAccount.h"
-#include "SshUnreachable.h"
 #include <libssh/libssh.h>
 #include <chrono>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
+import afs_core.sftp_connection;
+import afs_core.ssh_account;
+import afs_core.ssh_unreachable;
 import afs_core.ssh_connect_timeout;
 
 using namespace AFS_Core;

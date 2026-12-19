@@ -18,14 +18,17 @@
  */
 #include "AfsCommon.h"
 #include "SshTest.h"
-#include "SshAccount.h"
-#include "SshFileInspector.h"
-#include "SftpConnection.h"
 #include <string>
 #include <vector>
 #include <algorithm>
 #include <cwctype>
 #include <exception>
+#ifdef _UNIX
+    #include <libssh/sftp.h>
+#endif
+import afs_core.ssh_account;
+import afs_core.ssh_file_inspector;
+import afs_core.sftp_connection;
 
 using namespace AFS_Core;
 

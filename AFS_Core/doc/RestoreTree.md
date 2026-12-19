@@ -1,6 +1,6 @@
 # RestoreTree
 
-Module comment for RestoreTree.h / RestoreTree.cpp.
+Module comment for the module `afs_core.restore_tree` (RestoreTree.cppm / RestoreTree.cpp).
 
 ## restore_tree
 

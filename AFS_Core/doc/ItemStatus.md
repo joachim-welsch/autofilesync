@@ -1,6 +1,6 @@
 # ItemStatus
 
-Module comment for ItemStatus.h / ItemStatus.cpp.
+Module comment for the module `afs_core.item_status` (ItemStatus.cppm / ItemStatus.cpp).
 
 ## ItemStatus
 

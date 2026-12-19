@@ -25,7 +25,6 @@
 #include "ScopedLoggingSetup.h"
 #include "SmtpSink.h"
 #include "TestPaths.h"
-#include "Languages.h"
 #include <filesystem>
 #include <algorithm>
 #include <clocale>
@@ -34,6 +33,7 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
+import afs_core.languages;
 import utilities.logging;
 import utilities.smtp_mailer;
 import utilities.translation;

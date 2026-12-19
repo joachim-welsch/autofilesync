@@ -1,6 +1,6 @@
 # PeerClient
 
-Module comment for PeerClient.h / PeerClient.cpp.
+Module comment for the module `afs_core.peer_client` (PeerClient.cppm / PeerClient.cpp).
 
 ## peer
 

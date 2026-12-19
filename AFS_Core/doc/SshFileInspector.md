@@ -1,6 +1,6 @@
 # SshFileInspector
 
-Module comment for SshFileInspector.h / SshFileInspector.cpp.
+Module comment for the module `afs_core.ssh_file_inspector` (SshFileInspector.cppm / SshFileInspector.cpp).
 
 ## SshFileInspector
 

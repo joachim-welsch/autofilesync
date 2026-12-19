@@ -26,8 +26,6 @@
 #include "SettingsDialog.h"
 #include <wx/spinctrl.h>
 #include "UserActions.h"
-#include "Config.h"
-#include "FileDelete.h"
 #include "id.h"
 #include "TextResources.h"
 #include "utilwx.h"
@@ -39,6 +37,8 @@
     #include <wx/msw/registry.h>
 #endif
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.file_delete;
 import utilities.recycle_bin;
 
 using namespace AFS_Core;

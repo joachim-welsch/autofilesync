@@ -17,15 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "WebDav.h"
-#include "Config.h"
+#include <algorithm>
 #include "ScopedDeleteMode.h"
-#include "SshUnreachable.h"
-#include "SyncFileSsh.h"
-#include "SyncItem.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include "WebDavTestServer.h"
 #include <chrono>
@@ -34,6 +28,13 @@
 #include <iterator>
 #include <memory>
 #include <string>
+import afs_core.web_dav;
+import afs_core.config;
+import afs_core.ssh_unreachable;
+import afs_core.sync_file_ssh;
+import afs_core.sync_item;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.str_util;
 import utilities.file_time;
 

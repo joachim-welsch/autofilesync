@@ -16,8 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "DevicePairing.h"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -33,6 +33,14 @@
 #include <net/if.h>
 #include <unistd.h>
 #endif
+#include <functional>
+#include <utility>
+#include <cstdint>
+#include <ctime>
+#include <mutex>
+#include <string>
+#include <vector>
+module afs_core.device_pairing;
 import utilities.percent_encoding;
 import utilities.str_util;
 import utilities.filesystem_util;

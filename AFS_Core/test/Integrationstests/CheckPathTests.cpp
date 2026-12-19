@@ -17,9 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "CheckPath.h"
-#include "Config.h"
-#include "SshAccount.h"
 #include "SshTest.h"
 #include "FileUtil.h"
 #include "DirUtil.h"
@@ -30,6 +27,9 @@
 #ifndef _WIN32
 #include <unistd.h>
 #endif
+import afs_core.check_path;
+import afs_core.config;
+import afs_core.ssh_account;
 import utilities.str_util;
 import utilities.system_info;
 

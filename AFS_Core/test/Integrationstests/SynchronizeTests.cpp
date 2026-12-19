@@ -17,8 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Synchronize.h"
-#include "Config.h"
 #include "SshTest.h"
 #include "FileUtil.h"
 #include "DirUtil.h"
@@ -30,6 +28,9 @@
 #include <fstream>
 #include <cstdlib>
 #include <optional>
+import afs_core.synchronize;
+import afs_core.sync_file_ssh;
+import afs_core.config;
 import utilities.str_util;
 import utilities.system_info;
 import utilities.logging;
@@ -112,8 +113,6 @@ TEST_F(SynchronizeTests,CheckPathExists)
     EXPECT_FALSE(Synchronize::create(SyncType::Single)->path_exists(TestPaths::scratch_dir() + L"/notexisting"));
     Synchronize::destroy();
 }
-
-#include "SyncFileSsh.h"
 
 TEST_F(SynchronizeTests,SshTargetDirCheckIsCachedAcrossPasses)  // [SynchronizeTests.md#SshTargetDirCheckIsCachedAcrossPasses]
 {
@@ -267,8 +266,7 @@ TEST_F(SynchronizeTests,ContentConflictIsLoggedExactlyOnceAcrossPasses)  // [Syn
     fs::remove_all(test_dir, ec);
 }
 
-#include "SyncControler.h"  // [SynchronizeTests.md#request-stop-must-not-block]
-namespace {
+namespace {  // [SynchronizeTests.md#request-stop-must-not-block]
 std::optional<LastRun> last_run_after_one_pass(const std::wstring& source, const std::wstring& target)
 {
     Config::instance().reset();

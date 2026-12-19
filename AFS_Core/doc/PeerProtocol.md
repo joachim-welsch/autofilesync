@@ -1,6 +1,6 @@
 # PeerProtocol
 
-Module comment for PeerProtocol.h / PeerProtocol.cpp.
+Module comment for the module `afs_core.peer_protocol` (PeerProtocol.cppm / PeerProtocol.cpp).
 
 ## peer_protocol
 

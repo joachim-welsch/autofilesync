@@ -8,11 +8,24 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
 ### Projektstruktur
 - `AFS_Core/`: Synchronisationskern als statische Bibliothek `afs_core` (GPLv3).
   Darf nichts aus AFS_Desktop einbinden.
-  Pilot C++-Module: `Global`, `Device` und `SshConnectTimeout` sind die Module
-  `afs_core.global`, `afs_core.device` und `afs_core.ssh_connect_timeout`
-  (Schnittstellen in `AFS_Core/modules`, Liste `AFS_CORE_MODULES`); es gelten die
-  Regeln der Utilities-Module, bedingte Include-Blöcke (`#ifdef _WXWIDGETS`)
-  werden vor dem `import` als Ganzes übernommen.
+  Alle Schnittstellen sind C++-Module ohne Header: `Config` ist das Modul
+  `afs_core.config` (Schnittstelle `AFS_Core/modules/Config.cppm`, Implementierung
+  `AFS_Core/src/Config.cpp`, Liste `AFS_CORE_MODULES`); in `AFS_Core/include`
+  bleiben nur `AfsCommon.h` und `UtilitiesConfig.h`. Es gelten die Regeln der
+  Utilities-Module, dazu:
+  - Bedingte Include-Blöcke (`#ifdef _WXWIDGETS`) werden vor dem `import` als
+    Ganzes übernommen.
+  - Klassen anderer Module werden nicht vorwärtsdeklariert, sondern importiert.
+    `SyncControler` ist deshalb die Partition `afs_core.synchronize:controler`.
+  - `SyncItem` und `SyncBase` sind `export extern "C++"` und ihre `.cpp` gewöhnliche
+    Übersetzungseinheiten: g++ 15 lässt eine Implementierungseinheit kein Modul
+    importieren, das von ihrer eigenen Schnittstelle abhängt.
+  - Was ein Test selbst deklariert (`set_last_write_time`), wird `extern "C++"`
+    definiert.
+  - OpenSSL- und Boost-Typen in Schnittstellen kommen aus leichten Headern (`openssl/types.h`,
+    `boost/property_tree/ptree_fwd.hpp`), nicht aus eigenen Vorwärtsdeklarationen.
+  - g++ baut mit `-fno-module-lazy` (`AfsCore.cmake`); Standard-Header gehören in
+    `.cpp`-Dateien vor den ersten Header, der importiert.
 - `AFS_Desktop/`: Benutzeroberfläche und weiterführende Funktionalität,
   erzeugt das Programm `autofilesync`.
 - `Utilities/`: allgemein verwendbare Module ohne Bezug zur Synchronisation

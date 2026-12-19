@@ -17,9 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "SshTestServer.h"
-#include "SshHostKeyVerification.h"
 #ifdef _WIN32
-    #include "Libssh2Init.h"
     #include <ws2tcpip.h>
     #include <libssh2.h>
     #include <libssh2_sftp.h>
@@ -33,6 +31,10 @@
     #include <process.h>
 #else
     #include <unistd.h>
+#endif
+import afs_core.ssh_host_key_verification;
+#ifdef _WIN32
+import afs_core.libssh2_init;
 #endif
 
 using namespace AFS_Core;

@@ -16,13 +16,18 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "CloudStore.h"
-#include "Dropbox.h"
-#include "GoogleDrive.h"
-#include "OneDrive.h"
-#include "PeerClient.h"
-#include "S3.h"
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <vector>
+module afs_core.cloud_store;
+import afs_core.dropbox;
+import afs_core.google_drive;
+import afs_core.one_drive;
+import afs_core.peer_client;
+import afs_core.s3;
 
 namespace AFS_Core {
 

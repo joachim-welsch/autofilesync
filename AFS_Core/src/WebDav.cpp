@@ -16,11 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "WebDav.h"
-#include "HttpClient.h"
-#include "SshUnreachable.h"
-#include "Synchronize.h"
 #include <filesystem>
 #include <algorithm>
 #include <fstream>
@@ -30,6 +27,16 @@
 #include <sstream>
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
+#include <cstdint>
+#include <ctime>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <vector>
+module afs_core.web_dav;
+import afs_core.http_client;
+import afs_core.ssh_unreachable;
+import afs_core.synchronize;
 import utilities.percent_encoding;
 import utilities.filesystem_util;
 import utilities.logging;

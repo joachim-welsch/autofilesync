@@ -16,13 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SecretBlob.h"
 #ifdef _WIN32
     #include <windows.h>
     #include <wincrypt.h>
     #include <dpapi.h>
 #endif
+#include <optional>
+#include <string>
+module afs_core.secret_blob;
 
 namespace AFS_Core {
 

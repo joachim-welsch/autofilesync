@@ -19,11 +19,11 @@
 #include "AfsCommon.h"
 #ifdef _UNIX
 #include "FileUtil.h"
-#include "SshDirInspector.h"
 #include "SshTest.h"
 #include "TestPaths.h"
 #include <algorithm>
 #include <filesystem>
+import afs_core.ssh_dir_inspector;
 
 using namespace AFS_Core;
 

@@ -17,17 +17,17 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Config.h"
 #include "FileUtil.h"
-#include "Schedule.h"
 #include "ScopedConfig.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
-#include "TransferLimit.h"
 #include <chrono>
 #include <ctime>
 #include <filesystem>
 #include <thread>
+import afs_core.config;
+import afs_core.schedule;
+import afs_core.synchronize;
+import afs_core.transfer_limit;
 
 using namespace AFS_Core;
 

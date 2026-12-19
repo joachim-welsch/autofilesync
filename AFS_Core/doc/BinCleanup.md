@@ -1,6 +1,6 @@
 # BinCleanup
 
-Module comment for BinCleanup.h / BinCleanup.cpp.
+Module comment for the module `afs_core.bin_cleanup` (BinCleanup.cppm / BinCleanup.cpp).
 
 ## bin_cleanup
 

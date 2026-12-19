@@ -19,6 +19,8 @@
 #pragma once
 #include <wx/string.h>
 #include <vector>
-#include "HelpKnowledge.h"
+#include <cstddef>
+#include <string>
+import afs_core.help_knowledge;
 
 std::vector<AFS_Core::help_knowledge::Section> read_help_book(const wxString& path);  // [HelpBook.md#read_help_book]

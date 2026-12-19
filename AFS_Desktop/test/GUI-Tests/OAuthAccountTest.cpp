@@ -21,10 +21,7 @@
 #include "ModalDialogWatcher.h"
 #include "UserActions.h"
 #include "WebDavTestServer.h"
-#include "Config.h"
-#include "GoogleAuth.h"
 #include "OAuthAccountDialog.h"
-#include "HttpClient.h"
 #include "SshDirDialog.h"
 #include "id.h"
 #include "TextResources.h"
@@ -34,6 +31,9 @@
 #include <string>
 #include <thread>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.google_auth;
+import afs_core.http_client;
 import utilities.translation;
 
 using namespace AFS_Core;

@@ -25,7 +25,12 @@
 #endif
 
 #include <wx/listctrl.h>
-#include "SyncPlan.h"
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+import afs_core.sync_plan;
 
 using namespace AFS_Core;
 

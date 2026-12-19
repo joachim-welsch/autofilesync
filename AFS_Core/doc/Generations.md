@@ -1,6 +1,6 @@
 # Generations
 
-Module comment for Generations.h / Generations.cpp.
+Module comment for the module `afs_core.generations` (Generations.cppm / Generations.cpp).
 
 ## generations
 

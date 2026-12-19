@@ -19,14 +19,14 @@
 #include "DevicesDialog.h"
 #include "PairComputerDialog.h"
 #include "PairDeviceDialog.h"
-#include "PeerClient.h"
 #include "PhoneTemplatesDialog.h"
-#include "Config.h"
-#include "DeviceLink.h"
 #include "TextResources.h"
 #include "utilwx.h"
 #include <wx/datetime.h>
 #include <UtilitiesConfig.h>
+import afs_core.peer_client;
+import afs_core.config;
+import afs_core.device_link;
 import utilities.translation;
 
 using namespace AFS_Core;

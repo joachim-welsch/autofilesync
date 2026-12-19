@@ -1,6 +1,6 @@
 # OneDrive
 
-Module comment for OneDrive.h / OneDrive.cpp.
+Module comment for the module `afs_core.one_drive` (OneDrive.cppm / OneDrive.cpp).
 
 ## one_drive
 

@@ -16,14 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "LogAnalysis.h"
 #include <algorithm>
 #include <cwctype>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <vector>
+#include <cstddef>
+#include <string>
+module afs_core.log_analysis;
 import utilities.logging;
 import utilities.translation;
 import utilities.str_util;

@@ -16,9 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "DeviceIdentity.h"
-#include "SecretBlob.h"
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -33,6 +32,10 @@
 #include <openssl/pem.h>
 #include <openssl/rand.h>
 #include <openssl/x509.h>
+#include <optional>
+#include <string>
+module afs_core.device_identity;
+import afs_core.secret_blob;
 import utilities.logging;
 import utilities.translation;
 import utilities.filesystem_util;

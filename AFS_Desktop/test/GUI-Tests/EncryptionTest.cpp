@@ -24,20 +24,20 @@
 #include "SandboxTree.h"
 #include "SyncActions.h"
 #include "UserActions.h"
-#include "Age.h"
-#include "Config.h"
-#include "EncryptionKey.h"
 #include "EncryptionKeyDialog.h"
 #include "RestoreTreeDialog.h"
 #include <wx/filepicker.h>
 #include "ListCtrl.h"
 #include "SyncItemDialog.h"
-#include "TargetEncryption.h"
 #include "TextResources.h"
 #include "id.h"
 #include "utilwx.h"
 #include <filesystem>
 #include <UtilitiesConfig.h>
+import afs_core.age;
+import afs_core.config;
+import afs_core.encryption_key;
+import afs_core.target_encryption;
 import utilities.translation;
 
 using namespace AFS_Core;

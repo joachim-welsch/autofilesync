@@ -31,10 +31,13 @@
 #include <set>
 #include <optional>
 #include "Tree.h"
-#include "SyncItem.h"
 #ifdef _WXWIDGETS
     #include <wx/app.h>
 #endif
+#include <cstdint>
+#include <chrono>
+#include <memory>
+import afs_core.sync_item;
 import afs_core.global;
 
 class TreeCtrl;

@@ -1,6 +1,6 @@
 # DevicePairing
 
-Module comment for DevicePairing.h / DevicePairing.cpp.
+Module comment for the module `afs_core.device_pairing` (DevicePairing.cppm / DevicePairing.cpp).
 
 ## DevicePairing
 

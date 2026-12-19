@@ -16,9 +16,9 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "HelpBook.h"
 #include <memory>
 #include <string>
+#include "HelpBook.h"
 #include <wx/log.h>
 #include <wx/wfstream.h>
 #include <wx/zipstrm.h>

@@ -17,9 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "PhoneDirDialog.h"
-#include "Config.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

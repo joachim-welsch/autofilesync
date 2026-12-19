@@ -1,6 +1,6 @@
 # LogAnalysis
 
-Module comment for LogAnalysis.h / LogAnalysis.cpp.
+Module comment for the module `afs_core.log_analysis` (LogAnalysis.cppm / LogAnalysis.cpp).
 
 ## read_recent_log_entries
 

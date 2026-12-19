@@ -25,7 +25,6 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "ViewActions.h"
-#include "Config.h"
 #include "GridCtrl.h"
 #include "ListCtrl.h"
 #include "TreeCtrl.h"
@@ -36,6 +35,7 @@
 #include <wx/config.h>
 #include <wx/treectrl.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import afs_core.device;
 import utilities.str_util;
 import utilities.translation;

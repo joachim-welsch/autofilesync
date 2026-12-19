@@ -16,17 +16,24 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "LlamaClient.h"
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <vector>
 #include <llama.h>
-#include "Config.h"
-#include "ConfigSummary.h"
-#include "ModelLocation.h"
-#include "SyncProposal.h"
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <atomic>
+#include <mutex>
+#include <string>
+module afs_core.llama_client;
+import afs_core.config;
+import afs_core.config_summary;
+import afs_core.model_location;
+import afs_core.sync_proposal;
 import utilities.logging;
 import utilities.cpu_topology;
 import utilities.translation;

@@ -1,6 +1,6 @@
 # Synchronize
 
-Module comment for Synchronize.h / Synchronize.cpp.
+Module comment for the module `afs_core.synchronize` (Synchronize.cppm / Synchronize.cpp).
 
 ## role_
 

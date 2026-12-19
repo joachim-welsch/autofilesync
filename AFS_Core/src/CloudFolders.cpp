@@ -16,8 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "CloudFolders.h"
 #include <algorithm>
 #include <fstream>
 #include <string_view>
@@ -28,6 +28,10 @@
 #ifdef _WIN32
     #include <Windows.h>
 #endif
+#include <filesystem>
+#include <string>
+#include <vector>
+module afs_core.cloud_folders;
 import utilities.filesystem_util;
 import utilities.str_util;
 

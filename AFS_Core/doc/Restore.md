@@ -1,6 +1,6 @@
 # Restore
 
-Module comment for Restore.h / Restore.cpp.
+Module comment for the module `afs_core.restore` (Restore.cppm / Restore.cpp).
 
 ## restore
 

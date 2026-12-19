@@ -17,12 +17,14 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include "DeviceIdentity.h"
 #include <cstdint>
 #include <filesystem>
 #include <map>
 #include <string>
 #include <vector>
+#include <optional>
+#include <openssl/types.h>
+import afs_core.device_identity;
 
 namespace tu {
 

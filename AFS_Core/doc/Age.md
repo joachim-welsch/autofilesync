@@ -1,6 +1,6 @@
 # Age
 
-Module comment for Age.h / Age.cpp.
+Module comment for the module `afs_core.age` (Age.cppm / Age.cpp).
 
 ## age
 

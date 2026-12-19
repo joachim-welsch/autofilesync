@@ -16,12 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "TransferLimit.h"
-#include "Config.h"
-#include "Synchronize.h"
 #include <algorithm>
 #include <thread>
+#include <chrono>
+#include <cstdint>
+module afs_core.transfer_limit;
+import afs_core.config;
+import afs_core.synchronize;
 
 namespace AFS_Core {
 

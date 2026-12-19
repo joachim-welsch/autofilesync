@@ -1,6 +1,6 @@
 # SecretBlob
 
-Module comment for SecretBlob.h / SecretBlob.cpp.
+Module comment for the module `afs_core.secret_blob` (SecretBlob.cppm / SecretBlob.cpp).
 
 ## secretblob
 

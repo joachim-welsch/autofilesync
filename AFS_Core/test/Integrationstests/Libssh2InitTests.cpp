@@ -24,8 +24,9 @@
 #include <vector>
 
 #ifdef _WIN32
-#include "Libssh2Init.h"
 #include <libssh2.h>
+import afs_core.libssh2_init;
+
 using namespace AFS_Core;
 #endif
 

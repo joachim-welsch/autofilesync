@@ -1,6 +1,6 @@
 # SyncItem
 
-Module comment for SyncItem.h / SyncItem.cpp.
+Module comment for the module `afs_core.sync_item` (SyncItem.cppm / SyncItem.cpp).
 
 ## sync_empty_files_
 

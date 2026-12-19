@@ -19,8 +19,8 @@
 #include "AfsCommon.h"
 #include "DirUtil.h"
 #include "FileUtil.h"
-#include "SyncFileSsh.h"
 #include <filesystem>
+import afs_core.sync_file_ssh;
 import utilities.str_util;
 
 using namespace AFS_Core;

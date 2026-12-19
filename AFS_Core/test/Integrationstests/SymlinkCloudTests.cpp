@@ -18,21 +18,21 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "Config.h"
-#include "CopyLog.h"
 #include "FileUtil.h"
 #include "ScopedLog.h"
-#include "SyncFileSsh.h"
-#include "SyncPlan.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include "WebDavTestServer.h"
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <set>
+import afs_core.config;
+import afs_core.copy_log;
+import afs_core.sync_file_ssh;
+import afs_core.sync_plan;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.translation;
 import utilities.logging;
 import utilities.str_util;

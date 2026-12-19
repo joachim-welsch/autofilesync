@@ -16,16 +16,29 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
+#include <chrono>
 #ifdef _UNIX
-#include "SftpConnection.h"
-#include "SshHostKeyVerification.h"
-#include "SshLogin.h"
 #include <map>
 #include <stdexcept>
+#endif
+#include <string>
+#ifdef _UNIX
+#include <libssh/libssh.h>
+#include <libssh/sftp.h>
+#include <atomic>
+#include <memory>
+#endif
+module afs_core.sftp_connection;
+#ifdef _UNIX
+import afs_core.ssh_host_key_verification;
+import afs_core.ssh_login;
 import afs_core.ssh_connect_timeout;
 import utilities.translation;
+#endif
 
+#ifdef _UNIX
 namespace AFS_Core {
 
 #ifdef _TEST

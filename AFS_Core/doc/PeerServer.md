@@ -1,6 +1,6 @@
 # PeerServer
 
-Module comment for PeerServer.h / PeerServer.cpp.
+Module comment for the module `afs_core.peer_server` (PeerServer.cppm / PeerServer.cpp).
 
 ## peer_server
 

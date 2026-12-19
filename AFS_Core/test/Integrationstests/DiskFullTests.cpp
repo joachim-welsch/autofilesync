@@ -17,18 +17,18 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "CopyLog.h"
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
 #include <set>
+import afs_core.copy_log;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.translation;
 import utilities.filesystem_util;
 import utilities.recycle_bin;

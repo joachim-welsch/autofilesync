@@ -17,11 +17,15 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncItem.h"
 #include <optional>
 #include <utility>
-#include "SyncFileSsh.h"
 #include <chrono>
+#include <string>
+#include <set>
+#include <vector>
+#include <memory>
+import afs_core.sync_item;
+import afs_core.sync_file_ssh;
 import utilities.logging;
 import utilities.translation;
 import utilities.str_util;

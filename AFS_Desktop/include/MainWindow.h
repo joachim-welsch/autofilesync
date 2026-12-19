@@ -33,12 +33,35 @@
 #include "OAuthAccountDialog.h"
 #include "Toolbar.h"
 #include "SyncInterface.h"
-#include "SyncProposal.h"
 #include <vector>
 #ifdef _WXWIDGETS
     #include <wx/app.h>
 #endif
+#include <cstdint>
+#include <set>
+#include <memory>
+#include <variant>
+#include <stdint.h>
+#include <ctime>
+#include <fstream>
+#include <map>
+#include <mutex>
+#include <filesystem>
+#include <utility>
+#include <system_error>
+#include <string_view>
+#include <atomic>
+#include <array>
+#include <cstddef>
+#include <exception>
+#include <stack>
+#include <thread>
+#include <condition_variable>
+#include <boost/property_tree/ptree_fwd.hpp>
+import afs_core.sync_proposal;
 import afs_core.global;
+import afs_core.synchronize;
+import afs_core.sync_item;
 
 class EmptyHint;
 class SplitterWindow;
@@ -47,7 +70,6 @@ class GridWindow;
 class Canvas;
 class ProgressDialog;
 class wxToolBar;
-namespace AFS_Core { class Synchronize; class SyncControler; class SyncItem; }
 class TaskBarIcon;
 class ChatDialog;
 class wxHelpControllerBase;

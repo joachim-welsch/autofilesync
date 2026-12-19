@@ -16,9 +16,12 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Schedule.h"
 #include <ctime>
+#include <chrono>
+#include <cstdint>
+module afs_core.schedule;
 
 namespace AFS_Core {
 

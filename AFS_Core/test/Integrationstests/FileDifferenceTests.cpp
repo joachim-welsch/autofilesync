@@ -20,17 +20,17 @@
 #ifndef _WIN32
 #include <unistd.h>
 #endif
-#include "FileDifference.h"
 #include "FileUtil.h"
-#include "Config.h"
-#include "SshAccount.h"
-#include "SyncFile.h"
-#include "Synchronize.h"
-#include "SyncItem.h"
 #include <filesystem>
 #include <fstream>
 #include <cstdlib>
 #include <chrono>
+import afs_core.file_difference;
+import afs_core.config;
+import afs_core.ssh_account;
+import afs_core.sync_file;
+import afs_core.synchronize;
+import afs_core.sync_item;
 import utilities.filesystem_util;
 import utilities.logging;
 

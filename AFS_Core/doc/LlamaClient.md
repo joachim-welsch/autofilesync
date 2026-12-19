@@ -1,6 +1,6 @@
 # LlamaClient
 
-Module comment for LlamaClient.h / LlamaClient.cpp.
+Module comment for the module `afs_core.llama_client` (LlamaClient.cppm / LlamaClient.cpp).
 
 ## LlamaClient
 

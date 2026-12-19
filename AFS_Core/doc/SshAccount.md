@@ -1,6 +1,6 @@
 # SshAccount
 
-Module comment for SshAccount.h / SshAccount.cpp.
+Module comment for the module `afs_core.ssh_account` (SshAccount.cppm / SshAccount.cpp).
 
 ## host_key_
 

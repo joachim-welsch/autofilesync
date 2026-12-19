@@ -1,6 +1,6 @@
 # CopyLog
 
-Module comment for CopyLog.h / CopyLog.cpp.
+Module comment for the module `afs_core.copy_log` (CopyLog.cppm / CopyLog.cpp).
 
 ## SyncReportGuard
 

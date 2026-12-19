@@ -17,16 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Config.h"
-#include "DeviceIdentity.h"
-#include "DeviceLink.h"
-#include "DevicePairing.h"
+#include <algorithm>
 #include "FakePhone.h"
 #include "ScopedLog.h"
 #include "SshTest.h"
-#include "SyncItem.h"
-#include "Synchronize.h"
-#include "SyncFileSsh.h"
 #include "TestPaths.h"
 #include <filesystem>
 #include <fstream>
@@ -39,6 +33,13 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+import afs_core.config;
+import afs_core.device_identity;
+import afs_core.device_link;
+import afs_core.device_pairing;
+import afs_core.sync_item;
+import afs_core.synchronize;
+import afs_core.sync_file_ssh;
 import utilities.str_util;
 
 using namespace AFS_Core;

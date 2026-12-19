@@ -1,6 +1,6 @@
 # CloudStore
 
-Module comment for CloudStore.h / CloudStore.cpp.
+Module comment for the module `afs_core.cloud_store` (CloudStore.cppm / CloudStore.cpp).
 
 ## cloud_store
 

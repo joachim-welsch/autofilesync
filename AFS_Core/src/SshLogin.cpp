@@ -16,12 +16,22 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SshLogin.h"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <optional>
+#include <string>
+#ifdef _UNIX
+    #include <libssh/libssh.h>
+#else
+    #ifdef _WIN32
+        #include <libssh2.h>
+    #endif
+#endif
+module afs_core.ssh_login;
 import utilities.str_util;
 
 namespace AFS_Core {

@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncArbiter.h"
 #include "FileUtil.h"
 #include "ScopedEnv.h"
 #include "ScopedLog.h"
@@ -26,6 +25,7 @@
 #include <atomic>
 #include <chrono>
 #include <thread>
+import afs_core.sync_arbiter;
 import utilities.translation;
 import utilities.str_util;
 

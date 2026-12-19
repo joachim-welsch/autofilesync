@@ -16,11 +16,19 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "HostConnect.h"
 #ifdef _WIN32
 #include <ws2tcpip.h>
+#endif
+#ifdef _WIN32
+#include <winsock2.h>
+#include <cstdint>
+#include <string>
+#endif
+module afs_core.host_connect;
 
+#ifdef _WIN32
 namespace AFS_Core {
 
 namespace {

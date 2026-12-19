@@ -1,6 +1,6 @@
 # CheckPath
 
-Module comment for CheckPath.h / CheckPath.cpp.
+Module comment for the module `afs_core.check_path` (CheckPath.cppm / CheckPath.cpp).
 
 ## path_exists
 

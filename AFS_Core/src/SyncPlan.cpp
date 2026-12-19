@@ -16,9 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SyncPlan.h"
 #include <numeric>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+module afs_core.sync_plan;
 
 namespace AFS_Core {
 

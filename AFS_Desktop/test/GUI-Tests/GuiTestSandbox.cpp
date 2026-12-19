@@ -17,8 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "GuiTestSandbox.h"
-#include "SyncArbiter.h"
-#include "DeviceLink.h"
 #include <wx/config.h>
 #include <wx/fileconf.h>
 #include <cstdlib>
@@ -31,6 +29,8 @@
     #include <sys/wait.h>
     #include <unistd.h>
 #endif
+import afs_core.sync_arbiter;
+import afs_core.device_link;
 
 namespace fs = std::filesystem;
 

@@ -21,7 +21,13 @@
 #include <wx/menu.h>
 #include <functional>
 #include <string>
-#include "SyncItem.h"
+#include <cstdint>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+#include <optional>
+import afs_core.sync_item;
 
 namespace view_commands {  // [ViewCommands.md#view_commands]
 void request(wxWindow& from, int command);  // [ViewCommands.md#request]

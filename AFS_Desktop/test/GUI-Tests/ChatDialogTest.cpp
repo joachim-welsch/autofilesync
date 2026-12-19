@@ -23,16 +23,16 @@
 #include "HelpBook.h"
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
-#include "Config.h"
 #include "GuiTestSandbox.h"
 #include "SandboxTree.h"
 #include "SyncActions.h"
 #include "SyncItemDialog.h"
 #include "TextResources.h"
-#include "ModelLocation.h"
 #include "id.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.model_location;
 import utilities.translation;
 
 using utilwx::tul;

@@ -94,73 +94,7 @@
     <ClInclude Include="SyncItemDialogDriver.h" />
     <ClInclude Include="UserActions.h" />
     <ClInclude Include="ViewActions.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\ChatTypes.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\CheckPath.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\ChangeWatcher.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncState.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Config.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\CopyLog.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\HelpKnowledge.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\FileDelete.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\FileDifference.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Libssh2Init.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\LlamaClient.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\LogAnalysis.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\ModelLocation.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\CloudFolders.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Restore.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\WebDav.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\HttpClient.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\GoogleDrive.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\OneDrive.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Dropbox.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\S3.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\GoogleAuth.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\CloudStore.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncProposal.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\ConfigSummary.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\ItemStatus.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\RestoreTree.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Schedule.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\TransferLimit.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Age.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\EncryptionKey.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\TargetEncryption.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Generations.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\BinCleanup.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\PasswordCrypto.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SecretBlob.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\UserObject.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\HostConnect.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\DeviceIdentity.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\DeviceLink.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\DevicePairing.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\PeerChannel.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\PeerClient.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\PeerProtocol.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\PeerServer.h" />
     <ClInclude Include="..\..\..\AFS_Core\include\AfsCommon.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Settings.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SftpConnection.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SshAccount.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SshDirInspector.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SshFileInspector.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SshHostKeyVerification.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SshLogin.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SshUnreachable.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncArbiter.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncBase.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncControler.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncDir.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncLink.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncFile.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncFileSsh.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Synchronize.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncItem.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncMessage.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncPlan.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\SyncTree.h" />
-    <ClInclude Include="..\..\..\AFS_Core\include\Languages.h" />
     <ClInclude Include="..\..\..\AFS_Core\include\UtilitiesConfig.h" />
     <ClInclude Include="..\..\include\App.h" />
     <ClInclude Include="..\..\include\AutoSave.h" />
@@ -273,59 +207,194 @@
     <ClCompile Include="..\..\src\ChatDialog.cpp" />
     <ClCompile Include="..\..\src\HelpBook.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\LlamaClient.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\LlamaClient.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\ModelLocation.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\ModelLocation.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\CloudFolders.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\CloudFolders.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Restore.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Restore.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\WebDav.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\WebDav.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\HttpClient.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\HttpClient.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\GoogleDrive.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\GoogleDrive.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\OneDrive.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\OneDrive.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Dropbox.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Dropbox.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\S3.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\S3.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\GoogleAuth.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\GoogleAuth.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\CloudStore.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\CloudStore.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\src\CpuTopology.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\SyncProposal.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncProposal.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\ConfigSummary.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\ConfigSummary.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\ItemStatus.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\ItemStatus.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\RestoreTree.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\RestoreTree.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Schedule.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Schedule.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\TransferLimit.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\TransferLimit.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Age.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Age.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\EncryptionKey.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\EncryptionKey.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\TargetEncryption.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\TargetEncryption.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Generations.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Generations.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\BinCleanup.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\BinCleanup.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\LogAnalysis.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\LogAnalysis.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\src\AutoSave.cpp" />
     <ClCompile Include="..\..\src\BackgroundService.cpp" />
     <ClCompile Include="..\..\src\HostKeyPrompt.cpp" />
     <ClCompile Include="..\..\src\Canvas.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\CheckPath.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\CheckPath.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\ChangeWatcher.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\ChangeWatcher.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncState.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncState.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Config.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Config.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\CopyLog.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\CopyLog.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\HelpKnowledge.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\HelpKnowledge.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\src\JsonText.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\PasswordCrypto.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\PasswordCrypto.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SecretBlob.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SecretBlob.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\UserObject.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\UserObject.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\HostConnect.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\HostConnect.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Device.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\modules\Device.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\DeviceIdentity.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\DeviceIdentity.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\DeviceLink.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\DeviceLink.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\DevicePairing.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\DevicePairing.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\PeerChannel.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\PeerChannel.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\PeerClient.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\PeerClient.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\PeerProtocol.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\PeerProtocol.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\PeerServer.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\PeerServer.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\FileDifference.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\FileDifference.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Global.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\modules\Global.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\modules\ChatTypes.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\modules\Languages.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\modules\SshUnreachable.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="..\..\src\GridCtrl.cpp" />
@@ -345,11 +414,20 @@
     <ClCompile Include="..\..\src\ProgressDialog.cpp" />
     <ClCompile Include="..\..\src\PreviewDialog.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\Settings.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Settings.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\src\SettingsDialog.cpp" />
     <ClCompile Include="..\..\src\SourceCanvas.cpp" />
     <ClCompile Include="..\..\src\SplitterWindow.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\SftpConnection.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SftpConnection.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SshAccount.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SshAccount.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SshConnectTimeout.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\modules\SshConnectTimeout.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
@@ -373,26 +451,80 @@
     <ClCompile Include="..\..\..\AFS_Core\test\Integrationstests\WebDavTestServer.cpp" />
     <ClCompile Include="..\..\src\SshDirDialog.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\SshDirInspector.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SshDirInspector.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SshFileInspector.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SshFileInspector.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SshHostKeyVerification.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SshHostKeyVerification.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SshLogin.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SshLogin.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Libssh2Init.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Libssh2Init.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncArbiter.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncArbiter.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncBase.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncBase.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncControler.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncControler.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncDir.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncDir.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncLink.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncLink.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\FileDelete.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\FileDelete.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncFile.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncFile.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncFileSsh.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncFileSsh.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\Synchronize.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\Synchronize.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\src\SyncInterface.cpp" />
     <ClCompile Include="..\..\..\Utilities\src\Translation.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\SyncItem.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncItem.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\src\SyncItemDialog.cpp" />
     <ClCompile Include="..\..\..\AFS_Core\src\SyncMessage.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncMessage.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncPlan.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncPlan.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncTree.cpp" />
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncTree.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\src\TargetCanvas.cpp" />
     <ClCompile Include="..\..\src\TaskBarIcon.cpp" />
     <ClCompile Include="..\..\src\Tree.cpp" />

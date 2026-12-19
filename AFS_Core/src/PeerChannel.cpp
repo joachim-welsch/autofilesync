@@ -16,9 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "PeerChannel.h"
-#include "SshUnreachable.h"
 #include <array>
 #include <csignal>
 #include <openssl/pem.h>
@@ -36,6 +35,13 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <string_view>
+module afs_core.peer_channel;
+import afs_core.ssh_unreachable;
 import utilities.str_util;
 import utilities.translation;
 

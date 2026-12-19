@@ -1,6 +1,6 @@
 # SshLogin
 
-Module comment for SshLogin.h / SshLogin.cpp.
+Module comment for the module `afs_core.ssh_login` (SshLogin.cppm / SshLogin.cpp).
 
 ## ssh_login
 

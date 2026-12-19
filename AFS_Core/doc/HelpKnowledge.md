@@ -1,6 +1,6 @@
 # HelpKnowledge
 
-Module comment for HelpKnowledge.h / HelpKnowledge.cpp.
+Module comment for the module `afs_core.help_knowledge` (HelpKnowledge.cppm / HelpKnowledge.cpp).
 
 ## help_knowledge
 

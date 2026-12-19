@@ -16,13 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "BinCleanup.h"
-#include "Config.h"
-#include "Restore.h"
 #include <atomic>
 #include <filesystem>
 #include <optional>
+#include <chrono>
+#include <cstddef>
+module afs_core.bin_cleanup;
+import afs_core.config;
+import afs_core.restore;
 import utilities.logging;
 import utilities.recycle_bin;
 import utilities.translation;

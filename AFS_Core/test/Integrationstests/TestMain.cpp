@@ -20,11 +20,6 @@
 #include "TestPaths.h"
 #include "FileUtil.h"
 #include "SshTest.h"
-#include "SshHostKeyVerification.h"
-#include "ItemStatus.h"
-#include "EncryptionKey.h"
-#include "Config.h"
-#include "Synchronize.h"
 #include <cstdlib>
 #include <filesystem>
 #include <set>
@@ -37,6 +32,11 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
+import afs_core.ssh_host_key_verification;
+import afs_core.item_status;
+import afs_core.encryption_key;
+import afs_core.config;
+import afs_core.synchronize;
 import utilities.logging;
 import utilities.recycle_bin;
 

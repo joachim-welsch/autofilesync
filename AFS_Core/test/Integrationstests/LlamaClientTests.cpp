@@ -17,7 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "LlamaClient.h"
+import afs_core.llama_client;
 
 using namespace AFS_Core;
 

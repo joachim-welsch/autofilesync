@@ -21,11 +21,11 @@
 #include "WebDavAccountDialog.h"
 #include "S3AccountDialog.h"
 #include "OAuthAccountDialog.h"
-#include "SshAccount.h"
-#include "Config.h"
 #include "TextResources.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.ssh_account;
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

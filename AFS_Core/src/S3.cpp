@@ -16,9 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "S3.h"
-#include "HttpClient.h"
 #include <filesystem>
 #include <string_view>
 #include <algorithm>
@@ -33,6 +32,11 @@
 #include <boost/property_tree/xml_parser.hpp>
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
+#include <optional>
+#include <string>
+#include <vector>
+module afs_core.s3;
+import afs_core.http_client;
 import utilities.filesystem_util;
 import utilities.percent_encoding;
 import utilities.translation;

@@ -17,14 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Age.h"
-#include "Config.h"
-#include "EncryptionKey.h"
 #include "FileUtil.h"
-#include "RestoreTree.h"
 #include "SyncRunner.h"
-#include "Synchronize.h"
-#include "TargetEncryption.h"
 #include "TestPaths.h"
 #include <atomic>
 #include <chrono>
@@ -33,6 +27,12 @@
 #include <sstream>
 #include <string>
 #include <vector>
+import afs_core.age;
+import afs_core.config;
+import afs_core.encryption_key;
+import afs_core.restore_tree;
+import afs_core.synchronize;
+import afs_core.target_encryption;
 import utilities.file_time;
 import utilities.translation;
 

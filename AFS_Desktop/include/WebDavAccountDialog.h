@@ -23,8 +23,9 @@
 #ifndef WX_PRECOMP
 #include "wx/wx.h"
 #endif
-
-namespace AFS_Core { class SshAccount; }
+#include <cstdint>
+#include <string>
+import afs_core.ssh_account;
 
 class WebDavAccountDialog : public wxDialog {  // [WebDavAccountDialog.md#WebDavAccountDialog]
 public:

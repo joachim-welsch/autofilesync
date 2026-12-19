@@ -18,11 +18,11 @@
  */
 #include "WebDavAccountDialog.h"
 #include "SshAccountDialog.h"
-#include "SshAccount.h"
-#include "Config.h"
-#include "WebDav.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.ssh_account;
+import afs_core.config;
+import afs_core.web_dav;
 import utilities.translation;
 import utilities.str_util;
 

@@ -27,8 +27,12 @@
 #include <array>
 #include <string>
 #include <vector>
-
-namespace AFS_Core { class SyncItem; }
+#include <cstdint>
+#include <chrono>
+#include <set>
+#include <memory>
+#include <optional>
+import afs_core.sync_item;
 
 namespace grid_column {  // [GridCtrl.md#columns]
 constexpr int NAME = 0;

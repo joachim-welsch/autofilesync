@@ -16,15 +16,19 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "EncryptionKey.h"
-#include "Age.h"
-#include "Config.h"
 #include <algorithm>
 #include <cctype>
 #include <fstream>
 #include <sstream>
 #include <vector>
+#include <filesystem>
+#include <optional>
+#include <string>
+module afs_core.encryption_key;
+import afs_core.age;
+import afs_core.config;
 import utilities.filesystem_util;
 import utilities.logging;
 import utilities.str_util;

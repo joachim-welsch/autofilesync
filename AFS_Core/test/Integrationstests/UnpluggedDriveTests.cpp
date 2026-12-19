@@ -20,14 +20,14 @@
 #if defined(_UNIX) && !defined(_MACOS)
 #include <cstring>
 #include <filesystem>
-#include "CheckPath.h"
-#include "FileDifference.h"
 #include "FileUtil.h"
 #include "ScopedFstab.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
+import afs_core.check_path;
+import afs_core.file_difference;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.mounted_drives;
 
 using namespace AFS_Core;

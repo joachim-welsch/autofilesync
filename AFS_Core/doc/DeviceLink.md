@@ -1,6 +1,6 @@
 # DeviceLink
 
-Module comment for DeviceLink.h / DeviceLink.cpp.
+Module comment for the module `afs_core.device_link` (DeviceLink.cppm / DeviceLink.cpp).
 
 ## DeviceLink
 

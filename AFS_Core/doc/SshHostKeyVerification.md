@@ -1,6 +1,6 @@
 # SshHostKeyVerification
 
-Module comment for SshHostKeyVerification.h / SshHostKeyVerification.cpp.
+Module comment for the module `afs_core.ssh_host_key_verification` (SshHostKeyVerification.cppm / SshHostKeyVerification.cpp).
 
 ## verify_ssh_host_key
 

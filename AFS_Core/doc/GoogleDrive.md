@@ -1,6 +1,6 @@
 # GoogleDrive
 
-Module comment for GoogleDrive.h / GoogleDrive.cpp.
+Module comment for the module `afs_core.google_drive` (GoogleDrive.cppm / GoogleDrive.cpp).
 
 ## google_drive
 

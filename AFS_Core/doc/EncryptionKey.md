@@ -1,6 +1,6 @@
 # EncryptionKey
 
-Module comment for EncryptionKey.h / EncryptionKey.cpp.
+Module comment for the module `afs_core.encryption_key` (EncryptionKey.cppm / EncryptionKey.cpp).
 
 ## encryption_key
 

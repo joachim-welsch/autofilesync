@@ -18,12 +18,12 @@
  */
 #include "RestoreTreeDialog.h"
 #include <wx/dirdlg.h>
-#include "Config.h"
 #include "SshAccountSelectDialog.h"
 #include "SshDirDialog.h"
 #include "TextResources.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

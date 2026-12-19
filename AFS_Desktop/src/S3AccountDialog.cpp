@@ -18,11 +18,11 @@
  */
 #include "S3AccountDialog.h"
 #include "SshAccountDialog.h"
-#include "SshAccount.h"
-#include "Config.h"
-#include "S3.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.ssh_account;
+import afs_core.config;
+import afs_core.s3;
 import utilities.translation;
 import utilities.str_util;
 

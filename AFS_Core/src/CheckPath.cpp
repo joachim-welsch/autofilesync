@@ -16,15 +16,26 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "CheckPath.h"
 #include <sstream>
 #include <chrono>
-#include "Config.h"
-#include "SshAccount.h"
-#include "SshFileInspector.h"
 #include <filesystem>
 #include <optional>
+#include <string>
+#include <mutex>
+#include <map>
+#include <cstdint>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <string_view>
+module afs_core.check_path;
+import afs_core.config;
+import afs_core.ssh_account;
+import afs_core.ssh_file_inspector;
 import utilities.logging;
 import utilities.str_util;
 import utilities.mounted_drives;

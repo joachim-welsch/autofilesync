@@ -17,14 +17,14 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "SshAccountDialog.h"
-#include "SshAccount.h"
-#include "SshHostKeyVerification.h"
-#include "SshLogin.h"
-#include "Config.h"
 #include "utilwx.h"
 #include <wx/filedlg.h>
 #include <wx/filename.h>
 #include <UtilitiesConfig.h>
+import afs_core.ssh_account;
+import afs_core.ssh_host_key_verification;
+import afs_core.ssh_login;
+import afs_core.config;
 import utilities.translation;
 import utilities.str_util;
 

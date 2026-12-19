@@ -24,13 +24,13 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "ViewActions.h"
-#include "Config.h"
 #include "GridCtrl.h"
 #include "ListCtrl.h"
 #include "id.h"
 #include "TextResources.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

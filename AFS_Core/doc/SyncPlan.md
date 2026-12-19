@@ -1,6 +1,6 @@
 # SyncPlan
 
-Module comment for SyncPlan.h / SyncPlan.cpp.
+Module comment for the module `afs_core.sync_plan` (SyncPlan.cppm / SyncPlan.cpp).
 
 ## SyncPlan
 

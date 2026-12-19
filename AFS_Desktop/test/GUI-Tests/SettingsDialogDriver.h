@@ -19,9 +19,11 @@
 #pragma once
 
 #include "ModalDialogWatcher.h"
-#include "Settings.h"
 #include <wx/string.h>
 #include <optional>
+#include <stdint.h>
+#include <string>
+import afs_core.settings;
 
 using namespace AFS_Core;
 

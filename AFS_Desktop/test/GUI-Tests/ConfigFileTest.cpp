@@ -27,12 +27,12 @@
 #include "TextResources.h"
 #include "UserActions.h"
 #include "BackgroundService.h"
-#include "Config.h"
 #include "id.h"
 #include "utilwx.h"
 #include <fstream>
 #include <sstream>
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

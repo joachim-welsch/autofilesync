@@ -17,8 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncState.h"
-#include "Config.h"
 #include "ScopedConfigHome.h"
 #include "ScopedLoggingSetup.h"
 #include <chrono>
@@ -26,6 +24,8 @@
 #include <fstream>
 #include <memory>
 #include <optional>
+import afs_core.sync_state;
+import afs_core.config;
 import utilities.file_time;
 import utilities.filesystem_util;
 import utilities.logging;

@@ -16,8 +16,11 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Settings.h"
+#include <stdint.h>
+#include <string>
+module afs_core.settings;
 
 namespace AFS_Core {
 

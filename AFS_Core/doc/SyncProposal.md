@@ -1,6 +1,6 @@
 # SyncProposal
 
-Module comment for SyncProposal.h / SyncProposal.cpp.
+Module comment for the module `afs_core.sync_proposal` (SyncProposal.cppm / SyncProposal.cpp).
 
 ## sync_proposal
 

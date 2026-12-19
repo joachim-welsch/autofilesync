@@ -1,6 +1,6 @@
 # Schedule
 
-Module comment for Schedule.h / Schedule.cpp.
+Module comment for the module `afs_core.schedule` (Schedule.cppm / Schedule.cpp).
 
 ## Schedule
 

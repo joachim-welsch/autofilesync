@@ -16,13 +16,10 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Config.h"
 #include <algorithm>
-#include "SyncState.h"
-#include "ItemStatus.h"
 #include <filesystem>
-#include "PasswordCrypto.h"
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -32,6 +29,17 @@
     #include "wx/msgdlg.h"
 #endif
 #include <stdlib.h>
+#include <vector>
+#include <set>
+#include <optional>
+#include <map>
+#include <boost/property_tree/json_parser.hpp>
+#include <cstdint>
+#include <ctime>
+module afs_core.config;
+import afs_core.sync_state;
+import afs_core.item_status;
+import afs_core.password_crypto;
 import utilities.json_text;
 import utilities.str_util;
 import utilities.filesystem_util;

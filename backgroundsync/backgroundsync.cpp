@@ -22,8 +22,8 @@
 #include <syslog.h>
 #include <thread>
 #include "MyDaemon.h"
-#include "Languages.h"
 #include <UtilitiesConfig.h>
+import afs_core.languages;
 import utilities.logging;
 import utilities.translation;
 

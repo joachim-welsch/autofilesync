@@ -26,8 +26,32 @@
 
 #include <cstdint>
 #include <mutex>
-
-namespace AFS_Core { class SyncControler; }
+#include <string>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+#include <optional>
+#include <stdint.h>
+#include <ctime>
+#include <fstream>
+#include <map>
+#include <filesystem>
+#include <utility>
+#include <system_error>
+#include <string_view>
+#include <atomic>
+#include <array>
+#include <cstddef>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+#include <exception>
+#include <stack>
+#include <thread>
+#include <condition_variable>
+#include <boost/property_tree/ptree_fwd.hpp>
+import afs_core.synchronize;
 
 using namespace AFS_Core;
 

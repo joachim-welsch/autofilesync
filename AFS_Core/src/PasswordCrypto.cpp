@@ -16,9 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "PasswordCrypto.h"
-#include "SecretBlob.h"
 #include <filesystem>
 #include <string_view>
 #include <openssl/evp.h>
@@ -30,6 +29,10 @@
 #include <vector>
 #include <map>
 #include <mutex>
+#include <string>
+#include <optional>
+module afs_core.password_crypto;
+import afs_core.secret_blob;
 import utilities.base64;
 import utilities.logging;
 import utilities.translation;

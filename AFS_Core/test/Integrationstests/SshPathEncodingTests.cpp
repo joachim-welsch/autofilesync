@@ -17,16 +17,16 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncItem.h"
-#include "SyncTree.h"
-#include "Synchronize.h"
-#include "CopyLog.h"
-#include "Config.h"
-#include "SshAccount.h"
 #include "TestPaths.h"
 #include <filesystem>
 #include <fstream>
 #include <vector>
+import afs_core.sync_item;
+import afs_core.sync_tree;
+import afs_core.synchronize;
+import afs_core.copy_log;
+import afs_core.config;
+import afs_core.ssh_account;
 import utilities.str_util;
 
 using namespace AFS_Core;

@@ -1,6 +1,6 @@
 # Libssh2Init
 
-Module comment for Libssh2Init.h / Libssh2Init.cpp.
+Module comment for the module `afs_core.libssh2_init` (Libssh2Init.cppm / Libssh2Init.cpp).
 
 ## ensure_libssh2_initialized
 

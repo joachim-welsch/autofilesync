@@ -17,17 +17,17 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Config.h"
 #include "FileUtil.h"
-#include "ItemStatus.h"
 #include "ScopedConfigHome.h"
 #include "ScopedDeleteMode.h"
-#include "Synchronize.h"
 #include <chrono>
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <thread>
+import afs_core.config;
+import afs_core.item_status;
+import afs_core.synchronize;
 import utilities.translation;
 
 using namespace AFS_Core;

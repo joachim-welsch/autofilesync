@@ -16,11 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "ItemStatus.h"
-#include "Config.h"
 #include <map>
 #include <string_view>
+#include <chrono>
+#include <cstddef>
+#include <filesystem>
+#include <optional>
+#include <string>
+module afs_core.item_status;
+import afs_core.config;
 import utilities.logging;
 import utilities.translation;
 import utilities.str_util;

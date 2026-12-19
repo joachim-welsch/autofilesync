@@ -17,13 +17,13 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "CloudFolders.h"
 #include <filesystem>
 #include <fstream>
 #include <list>
 #include <string>
 #include "ScopedEnv.h"
 #include "TestPaths.h"
+import afs_core.cloud_folders;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

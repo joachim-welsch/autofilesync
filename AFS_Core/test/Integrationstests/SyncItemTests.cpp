@@ -17,7 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncItem.h"
+import afs_core.sync_item;
 
 using namespace AFS_Core;  // [SyncItemTests.md#exclusions-wildcard-syntax]
 

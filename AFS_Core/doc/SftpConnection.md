@@ -1,6 +1,6 @@
 # SftpConnection
 
-Module comment for SftpConnection.h / SftpConnection.cpp.
+Module comment for the module `afs_core.sftp_connection` (SftpConnection.cppm / SftpConnection.cpp).
 
 ## SftpConnection
 

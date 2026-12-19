@@ -1,6 +1,6 @@
 # SyncArbiter
 
-Module comment for SyncArbiter.h / SyncArbiter.cpp.
+Module comment for the module `afs_core.sync_arbiter` (SyncArbiter.cppm / SyncArbiter.cpp).
 
 ## SyncArbiter
 

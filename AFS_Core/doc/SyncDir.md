@@ -1,6 +1,6 @@
 # SyncDir
 
-Module comment for SyncDir.h / SyncDir.cpp.
+Module comment for the module `afs_core.sync_dir` (SyncDir.cppm / SyncDir.cpp).
 
 ## ssh-source-local-target
 

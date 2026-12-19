@@ -18,7 +18,6 @@
  */
 #include "AfsCommon.h"
 #include <sstream>
-#include "Config.h"
 #include "ScopedLoggingSetup.h"
 #include "ScopedRecycleBin.h"
 #include <filesystem>
@@ -31,6 +30,7 @@
 #include <atomic>
 #include <vector>
 #include "TestPaths.h"
+import afs_core.config;
 import utilities.logging;
 import utilities.str_util;
 import utilities.recycle_bin;

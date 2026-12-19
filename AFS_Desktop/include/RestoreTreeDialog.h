@@ -27,7 +27,12 @@
 #include <wx/filepicker.h>
 #include <atomic>
 #include <thread>
-#include "RestoreTree.h"
+#include <cstddef>
+#include <filesystem>
+#include <functional>
+#include <string>
+#include <vector>
+import afs_core.restore_tree;
 
 class RestoreTreeDialog : public wxDialog {  // [RestoreTreeDialog.md#RestoreTreeDialog]
 public:

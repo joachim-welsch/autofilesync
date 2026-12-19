@@ -23,7 +23,6 @@
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
 #include "UserActions.h"
-#include "Config.h"
 #include "ListCtrl.h"
 #include "SyncItemDialog.h"
 #include "id.h"
@@ -31,6 +30,7 @@
 #include "utilwx.h"
 #include <wx/spinctrl.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

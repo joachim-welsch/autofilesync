@@ -20,12 +20,12 @@
 #include "ForegroundApp.h"
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
-#include "SshHostKeyVerification.h"
 #include <gtest/gtest.h>
 #include <wx/app.h>
 #include <wx/evtloop.h>
 #include <wx/init.h>
 #include <wx/stopwatch.h>
+import afs_core.ssh_host_key_verification;
 
 namespace {
 

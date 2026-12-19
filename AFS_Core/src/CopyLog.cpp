@@ -16,8 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "CopyLog.h"
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <chrono>
@@ -26,6 +26,20 @@
 #include <iomanip>
 #include <sstream>
 #include <filesystem>
+#include <optional>
+#include <cstdint>
+#include <string>
+#include <map>
+#include <vector>
+#include <mutex>
+#include <memory>
+#include <utility>
+#include <system_error>
+#include <string_view>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+module afs_core.copy_log;
 import utilities.json_text;
 import utilities.logging;
 import utilities.translation;

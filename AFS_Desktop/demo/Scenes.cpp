@@ -27,11 +27,8 @@
 #include "ViewActions.h"
 #include "ChatDialog.h"
 #include "GridCtrl.h"
-#include "Config.h"
 #include "ListCtrl.h"
 #include "MainWindow.h"
-#include "ModelLocation.h"
-#include "SyncItem.h"
 #include "SyncItemDialog.h"
 #include "TextResources.h"
 #include "id.h"
@@ -45,6 +42,9 @@
 #include <iostream>
 #include <map>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.model_location;
+import afs_core.sync_item;
 import utilities.translation;
 
 namespace fs = std::filesystem;

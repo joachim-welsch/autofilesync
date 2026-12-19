@@ -1,6 +1,6 @@
 # HostConnect
 
-Module comment for HostConnect.h / HostConnect.cpp. Windows only; the other platforms leave
+Module comment for the module `afs_core.host_connect` (HostConnect.cppm / HostConnect.cpp). Windows only; the other platforms leave
 resolving and connecting to libssh.
 
 ## connect_host

@@ -1,6 +1,6 @@
 # Languages
 
-Module comment for Languages.h.
+Module comment for the module `afs_core.languages` (Languages.cppm).
 
 ## languages
 

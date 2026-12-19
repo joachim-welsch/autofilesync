@@ -18,8 +18,8 @@
  */
 #include "SourceCanvas.h"
 #include "TreeCtrl.h"
-#include "Config.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

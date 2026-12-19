@@ -24,12 +24,12 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "Canvas.h"
-#include "Config.h"
 #include "id.h"
 #include "TextResources.h"
 #include "utilwx.h"
 #include <wx/treectrl.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

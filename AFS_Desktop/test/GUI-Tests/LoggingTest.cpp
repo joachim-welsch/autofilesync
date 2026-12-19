@@ -25,8 +25,6 @@
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
-#include "Config.h"
-#include "CopyLog.h"
 #include "TextResources.h"
 #include <filesystem>
 #include "id.h"
@@ -38,6 +36,8 @@
 #include <iomanip>
 #include <sstream>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.copy_log;
 import utilities.logging;
 import utilities.translation;
 import utilities.filesystem_util;

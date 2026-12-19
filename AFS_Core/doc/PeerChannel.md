@@ -1,6 +1,6 @@
 # PeerChannel
 
-Module comment for PeerChannel.h / PeerChannel.cpp.
+Module comment for the module `afs_core.peer_channel` (PeerChannel.cppm / PeerChannel.cpp).
 
 ## PeerChannel
 

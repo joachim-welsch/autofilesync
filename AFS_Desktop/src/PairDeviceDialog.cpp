@@ -17,13 +17,13 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "PairDeviceDialog.h"
-#include "Config.h"
-#include "DeviceLink.h"
 #include "FirewallHint.h"
 #include "QrCode.h"
 #include "utilwx.h"
 #include <wx/clipbrd.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.device_link;
 import utilities.translation;
 
 using namespace AFS_Core;

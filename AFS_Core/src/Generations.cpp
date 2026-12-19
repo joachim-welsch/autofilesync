@@ -16,16 +16,23 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Generations.h"
-#include "CheckPath.h"
-#include "SyncBase.h"
-#include "SyncFileSsh.h"
 #include <algorithm>
 #include <filesystem>
 #include <functional>
 #include <optional>
 #include <string_view>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <set>
+#include <string>
+#include <vector>
+module afs_core.generations;
+import afs_core.check_path;
+import afs_core.sync_base;
+import afs_core.sync_file_ssh;
 import utilities.logging;
 import utilities.str_util;
 import utilities.translation;

@@ -16,13 +16,19 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "UserObject.h"
 #ifdef _WIN32
 #include <windows.h>
 #include <sddl.h>
 #include <vector>
+#endif
+#ifdef _WIN32
+#include <string>
+#endif
+module afs_core.user_object;
 
+#ifdef _WIN32
 namespace AFS_Core {
 
 namespace userobject {

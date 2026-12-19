@@ -18,7 +18,6 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "SshHostKeyVerification.h"
 #include "SshTest.h"
 #include "ScopedLog.h"
 #include "TestPaths.h"
@@ -26,6 +25,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+import afs_core.ssh_host_key_verification;
 import utilities.translation;
 
 using namespace AFS_Core;

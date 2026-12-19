@@ -16,11 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "HttpClient.h"
-#include "TransferLimit.h"
-#include "SshUnreachable.h"
-#include "Synchronize.h"
 #include <algorithm>
 #include <mutex>
 #include <sstream>
@@ -30,6 +27,17 @@
     #include <winsock2.h>  // AfsCommon.h defines _WINSOCKAPI_, so curl.h would not include it itself
 #endif
 #include <curl/curl.h>
+#include <cstddef>
+#include <cstdint>
+#include <ctime>
+#include <fstream>
+#include <optional>
+#include <stdexcept>
+#include <string>
+module afs_core.http_client;
+import afs_core.transfer_limit;
+import afs_core.ssh_unreachable;
+import afs_core.synchronize;
 import utilities.str_util;
 
 namespace AFS_Core {

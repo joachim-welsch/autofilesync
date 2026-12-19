@@ -18,16 +18,16 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "CopyLog.h"
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedLog.h"
 #include "SyncRunner.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <filesystem>
 #include <fstream>
 #include <set>
+import afs_core.copy_log;
+import afs_core.synchronize;
 import utilities.str_util;
 import utilities.translation;
 import utilities.logging;

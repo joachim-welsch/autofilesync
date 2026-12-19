@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "DemoSandbox.h"
-#include "SyncArbiter.h"
 #include <wx/config.h>
 #include <wx/display.h>
 #include <wx/fileconf.h>
@@ -25,6 +24,7 @@
 #include <fstream>
 #include <random>
 #include <string>
+import afs_core.sync_arbiter;
 
 namespace fs = std::filesystem;
 

@@ -17,14 +17,14 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "FileDelete.h"
-#include "Config.h"
 #include <filesystem>
 #include <fstream>
 #include <regex>
 #ifdef _UNIX
 #include <unistd.h>
 #endif
+import afs_core.file_delete;
+import afs_core.config;
 import utilities.recycle_bin;
 
 using namespace AFS_Core;

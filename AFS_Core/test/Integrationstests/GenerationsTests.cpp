@@ -17,11 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Config.h"
+#include <algorithm>
 #include "FileUtil.h"
-#include "Generations.h"
 #include "SyncRunner.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <atomic>
 #include <chrono>
@@ -29,6 +27,9 @@
 #include <thread>
 #include <string>
 #include <vector>
+import afs_core.config;
+import afs_core.generations;
+import afs_core.synchronize;
 
 using namespace AFS_Core;
 

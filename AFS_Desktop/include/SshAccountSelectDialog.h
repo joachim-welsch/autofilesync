@@ -26,8 +26,10 @@
 
 #include <wx/listctrl.h>
 #include <optional>
-#include "SshAccount.h"
 #include "TextResources.h"
+#include <cstdint>
+#include <string>
+import afs_core.ssh_account;
 
 using namespace AFS_Core;
 

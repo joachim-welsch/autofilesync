@@ -275,35 +275,110 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\FileOperation.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\FilesystemUtil.cpp" />
     <ClCompile Include="$(LibDir)\src\ModelLocation.cpp" />
+    <ClCompile Include="$(LibDir)\modules\ModelLocation.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\CloudFolders.cpp" />
+    <ClCompile Include="$(LibDir)\modules\CloudFolders.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Restore.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Restore.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\WebDav.cpp" />
+    <ClCompile Include="$(LibDir)\modules\WebDav.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\HttpClient.cpp" />
+    <ClCompile Include="$(LibDir)\modules\HttpClient.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\GoogleDrive.cpp" />
+    <ClCompile Include="$(LibDir)\modules\GoogleDrive.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\OneDrive.cpp" />
+    <ClCompile Include="$(LibDir)\modules\OneDrive.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Dropbox.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Dropbox.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\S3.cpp" />
+    <ClCompile Include="$(LibDir)\modules\S3.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\GoogleAuth.cpp" />
+    <ClCompile Include="$(LibDir)\modules\GoogleAuth.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\CloudStore.cpp" />
+    <ClCompile Include="$(LibDir)\modules\CloudStore.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\CpuTopology.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncProposal.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncProposal.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\ConfigSummary.cpp" />
+    <ClCompile Include="$(LibDir)\modules\ConfigSummary.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\ItemStatus.cpp" />
+    <ClCompile Include="$(LibDir)\modules\ItemStatus.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\RestoreTree.cpp" />
+    <ClCompile Include="$(LibDir)\modules\RestoreTree.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Schedule.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Schedule.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\TransferLimit.cpp" />
+    <ClCompile Include="$(LibDir)\modules\TransferLimit.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Age.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Age.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\EncryptionKey.cpp" />
+    <ClCompile Include="$(LibDir)\modules\EncryptionKey.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\TargetEncryption.cpp" />
+    <ClCompile Include="$(LibDir)\modules\TargetEncryption.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Generations.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Generations.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\BinCleanup.cpp" />
+    <ClCompile Include="$(LibDir)\modules\BinCleanup.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\LlamaClient.cpp" />
+    <ClCompile Include="$(LibDir)\modules\LlamaClient.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\LogAnalysis.cpp" />
+    <ClCompile Include="$(LibDir)\modules\LogAnalysis.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\LogCut.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\LogEmail.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\Logging.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\SmtpMailer.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncArbiter.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncArbiter.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\StrUtil.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\Base64.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\Hex.cpp" />
@@ -378,57 +453,180 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\MountedDrives.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\RecycleBin.cpp" />
     <ClCompile Include="$(LibDir)\src\SshDirInspector.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SshDirInspector.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshFileInspector.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SshFileInspector.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshAccount.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SshAccount.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncFileSsh.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncFileSsh.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\CheckPath.cpp" />
+    <ClCompile Include="$(LibDir)\modules\CheckPath.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Config.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Config.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\ChangeWatcher.cpp" />
+    <ClCompile Include="$(LibDir)\modules\ChangeWatcher.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\CopyLog.cpp" />
+    <ClCompile Include="$(LibDir)\modules\CopyLog.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncState.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncState.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\HelpKnowledge.cpp" />
+    <ClCompile Include="$(LibDir)\modules\HelpKnowledge.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\JsonText.cpp" />
     <ClCompile Include="$(LibDir)\src\PasswordCrypto.cpp" />
+    <ClCompile Include="$(LibDir)\modules\PasswordCrypto.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SecretBlob.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SecretBlob.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\UserObject.cpp" />
+    <ClCompile Include="$(LibDir)\modules\UserObject.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\HostConnect.cpp" />
+    <ClCompile Include="$(LibDir)\modules\HostConnect.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Device.cpp" />
     <ClCompile Include="$(LibDir)\modules\Device.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\DeviceIdentity.cpp" />
+    <ClCompile Include="$(LibDir)\modules\DeviceIdentity.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\DeviceLink.cpp" />
+    <ClCompile Include="$(LibDir)\modules\DeviceLink.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\DevicePairing.cpp" />
+    <ClCompile Include="$(LibDir)\modules\DevicePairing.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\PeerChannel.cpp" />
+    <ClCompile Include="$(LibDir)\modules\PeerChannel.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\PeerClient.cpp" />
+    <ClCompile Include="$(LibDir)\modules\PeerClient.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\PeerProtocol.cpp" />
+    <ClCompile Include="$(LibDir)\modules\PeerProtocol.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\PeerServer.cpp" />
+    <ClCompile Include="$(LibDir)\modules\PeerServer.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SftpConnection.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SftpConnection.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshConnectTimeout.cpp" />
     <ClCompile Include="$(LibDir)\modules\SshConnectTimeout.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshHostKeyVerification.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SshHostKeyVerification.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshLogin.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SshLogin.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Libssh2Init.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Libssh2Init.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\FileDifference.cpp" />
+    <ClCompile Include="$(LibDir)\modules\FileDifference.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Global.cpp" />
     <ClCompile Include="$(LibDir)\modules\Global.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\ChatTypes.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Languages.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SshUnreachable.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Settings.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Settings.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncBase.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncBase.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncControler.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncControler.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncDir.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncDir.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncLink.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncLink.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\FileDelete.cpp" />
+    <ClCompile Include="$(LibDir)\modules\FileDelete.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncFile.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncFile.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Synchronize.cpp" />
+    <ClCompile Include="$(LibDir)\modules\Synchronize.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\Translation.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncItem.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncItem.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncMessage.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncMessage.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncPlan.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncPlan.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncTree.cpp" />
+    <ClCompile Include="$(LibDir)\modules\SyncTree.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DirUtil.h" />
@@ -457,74 +655,8 @@
     <ClInclude Include="TestPaths.h" />
     <ClInclude Include="ThStrUtil.h" />
     <ClInclude Include="TwoWaySyncTests.h" />
-    <ClInclude Include="$(LibDir)\include\ChatTypes.h" />
-    <ClInclude Include="$(LibDir)\include\CheckPath.h" />
-    <ClInclude Include="$(LibDir)\include\Config.h" />
-    <ClInclude Include="$(LibDir)\include\ChangeWatcher.h" />
-    <ClInclude Include="$(LibDir)\include\CopyLog.h" />
-    <ClInclude Include="$(LibDir)\include\SyncState.h" />
-    <ClInclude Include="$(LibDir)\include\HelpKnowledge.h" />
-    <ClInclude Include="$(LibDir)\include\FileDelete.h" />
-    <ClInclude Include="$(LibDir)\include\FileDifference.h" />
-    <ClInclude Include="$(LibDir)\include\Libssh2Init.h" />
-    <ClInclude Include="$(LibDir)\include\LlamaClient.h" />
-    <ClInclude Include="$(LibDir)\include\LogAnalysis.h" />
-    <ClInclude Include="$(LibDir)\include\ModelLocation.h" />
-    <ClInclude Include="$(LibDir)\include\CloudFolders.h" />
-    <ClInclude Include="$(LibDir)\include\Restore.h" />
-    <ClInclude Include="$(LibDir)\include\WebDav.h" />
-    <ClInclude Include="$(LibDir)\include\HttpClient.h" />
-    <ClInclude Include="$(LibDir)\include\GoogleDrive.h" />
-    <ClInclude Include="$(LibDir)\include\OneDrive.h" />
-    <ClInclude Include="$(LibDir)\include\Dropbox.h" />
-    <ClInclude Include="$(LibDir)\include\S3.h" />
-    <ClInclude Include="$(LibDir)\include\GoogleAuth.h" />
-    <ClInclude Include="$(LibDir)\include\CloudStore.h" />
-    <ClInclude Include="$(LibDir)\include\SyncProposal.h" />
-    <ClInclude Include="$(LibDir)\include\ConfigSummary.h" />
-    <ClInclude Include="$(LibDir)\include\ItemStatus.h" />
-    <ClInclude Include="$(LibDir)\include\RestoreTree.h" />
-    <ClInclude Include="$(LibDir)\include\Schedule.h" />
-    <ClInclude Include="$(LibDir)\include\TransferLimit.h" />
-    <ClInclude Include="$(LibDir)\include\Age.h" />
-    <ClInclude Include="$(LibDir)\include\EncryptionKey.h" />
-    <ClInclude Include="$(LibDir)\include\TargetEncryption.h" />
-    <ClInclude Include="$(LibDir)\include\Generations.h" />
-    <ClInclude Include="$(LibDir)\include\BinCleanup.h" />
-    <ClInclude Include="$(LibDir)\include\PasswordCrypto.h" />
-    <ClInclude Include="$(LibDir)\include\SecretBlob.h" />
-    <ClInclude Include="$(LibDir)\include\UserObject.h" />
-    <ClInclude Include="$(LibDir)\include\HostConnect.h" />
     <ClInclude Include="FakePhone.h" />
-    <ClInclude Include="$(LibDir)\include\DeviceIdentity.h" />
-    <ClInclude Include="$(LibDir)\include\DeviceLink.h" />
-    <ClInclude Include="$(LibDir)\include\DevicePairing.h" />
-    <ClInclude Include="$(LibDir)\include\PeerChannel.h" />
-    <ClInclude Include="$(LibDir)\include\PeerClient.h" />
-    <ClInclude Include="$(LibDir)\include\PeerProtocol.h" />
-    <ClInclude Include="$(LibDir)\include\PeerServer.h" />
     <ClInclude Include="$(LibDir)\include\AfsCommon.h" />
-    <ClInclude Include="$(LibDir)\include\Settings.h" />
-    <ClInclude Include="$(LibDir)\include\SftpConnection.h" />
-    <ClInclude Include="$(LibDir)\include\SshAccount.h" />
-    <ClInclude Include="$(LibDir)\include\SshDirInspector.h" />
-    <ClInclude Include="$(LibDir)\include\SshFileInspector.h" />
-    <ClInclude Include="$(LibDir)\include\SshHostKeyVerification.h" />
-    <ClInclude Include="$(LibDir)\include\SshLogin.h" />
-    <ClInclude Include="$(LibDir)\include\SshUnreachable.h" />
-    <ClInclude Include="$(LibDir)\include\SyncArbiter.h" />
-    <ClInclude Include="$(LibDir)\include\SyncBase.h" />
-    <ClInclude Include="$(LibDir)\include\SyncControler.h" />
-    <ClInclude Include="$(LibDir)\include\SyncDir.h" />
-    <ClInclude Include="$(LibDir)\include\SyncLink.h" />
-    <ClInclude Include="$(LibDir)\include\SyncFile.h" />
-    <ClInclude Include="$(LibDir)\include\SyncFileSsh.h" />
-    <ClInclude Include="$(LibDir)\include\Synchronize.h" />
-    <ClInclude Include="$(LibDir)\include\SyncItem.h" />
-    <ClInclude Include="$(LibDir)\include\SyncMessage.h" />
-    <ClInclude Include="$(LibDir)\include\SyncPlan.h" />
-    <ClInclude Include="$(LibDir)\include\SyncTree.h" />
-    <ClInclude Include="$(LibDir)\include\Languages.h" />
     <ClInclude Include="$(LibDir)\include\UtilitiesConfig.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

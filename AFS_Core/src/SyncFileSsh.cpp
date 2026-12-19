@@ -16,19 +16,9 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SyncFileSsh.h"
 #include <functional>
-#include "HostConnect.h"
-#include "SshHostKeyVerification.h"
-#include "SshLogin.h"
-#include "Libssh2Init.h"
-#include "SftpConnection.h"
-#include "SshUnreachable.h"
-#include "CloudStore.h"
-#include "GoogleAuth.h"
-#include "CopyLog.h"
-#include "TransferLimit.h"
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -51,8 +41,28 @@
     #pragma comment(lib, "ws2_32.lib")
 #endif
 #endif
-#include "Config.h"
-#include "Synchronize.h"
+#include <string>
+#include <atomic>
+#include <cstdint>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <utility>
+#include <system_error>
+#include <string_view>
+module afs_core.sync_file_ssh;
+import afs_core.host_connect;
+import afs_core.ssh_host_key_verification;
+import afs_core.ssh_login;
+import afs_core.libssh2_init;
+import afs_core.sftp_connection;
+import afs_core.ssh_unreachable;
+import afs_core.cloud_store;
+import afs_core.google_auth;
+import afs_core.copy_log;
+import afs_core.transfer_limit;
+import afs_core.config;
+import afs_core.synchronize;
 import afs_core.ssh_connect_timeout;
 import utilities.translation;
 import utilities.filesystem_util;

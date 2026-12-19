@@ -17,14 +17,14 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "LocalPresence.h"
-#include "SyncItem.h"
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
 #include <set>
 #include <thread>
 #include <utility>
-#include "CheckPath.h"
+import afs_core.sync_item;
+import afs_core.check_path;
 
 using std::wstring;
 

@@ -1,6 +1,6 @@
 # ModelLocation
 
-Module comment for ModelLocation.h / ModelLocation.cpp.
+Module comment for the module `afs_core.model_location` (ModelLocation.cppm / ModelLocation.cpp).
 
 ## model_location
 

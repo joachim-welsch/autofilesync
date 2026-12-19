@@ -16,13 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SyncDir.h"
-#include "SyncFileSsh.h"
-#include "SyncFile.h"
-#include "Synchronize.h"
+#include <set>
 #include <filesystem>
-#include "CopyLog.h"
+module afs_core.sync_dir;
+import afs_core.sync_file_ssh;
+import afs_core.sync_file;
+import afs_core.synchronize;
+import afs_core.copy_log;
 import afs_core.global;
 import utilities.str_util;
 import utilities.logging;

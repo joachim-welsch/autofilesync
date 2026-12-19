@@ -16,12 +16,14 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "ModelLocation.h"
 #include <cstdlib>
 #include <optional>
 #include <string>
 #include <system_error>
+#include <filesystem>
+module afs_core.model_location;
 import utilities.filesystem_util;
 
 namespace AFS_Core {

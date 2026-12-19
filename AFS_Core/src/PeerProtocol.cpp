@@ -16,13 +16,28 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "PeerProtocol.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
 #include <sstream>
 #include <boost/property_tree/json_parser.hpp>
+#include <boost/property_tree/ptree.hpp>
+#include <optional>
+#include <string>
+#include <cstdint>
+#include <mutex>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <filesystem>
+#include <string_view>
+module afs_core.peer_protocol;
 
 namespace AFS_Core {
 

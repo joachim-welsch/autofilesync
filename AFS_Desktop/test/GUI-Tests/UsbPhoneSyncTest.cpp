@@ -22,9 +22,6 @@
 #include "ModalDialogWatcher.h"
 #include "UserActions.h"
 #include "UsbPhone.h"
-#include "Config.h"
-#include "DeviceLink.h"
-#include "DevicePairing.h"
 #include "DevicesDialog.h"
 #include "PairDeviceDialog.h"
 #include "PhoneDirDialog.h"
@@ -40,6 +37,9 @@
 #include <random>
 #include <set>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.device_link;
+import afs_core.device_pairing;
 import utilities.translation;
 
 using namespace AFS_Core;

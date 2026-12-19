@@ -19,9 +19,9 @@
 #include <Windows.h>
 #include <iostream>
 #include <string>
-#include "Languages.h"
 #include "MyDaemon.h"
 #include <UtilitiesConfig.h>
+import afs_core.languages;
 import utilities.logging;
 import utilities.translation;
 

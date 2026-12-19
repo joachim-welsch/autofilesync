@@ -18,21 +18,21 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "Config.h"
-#include "CopyLog.h"
 #include "FileUtil.h"
-#include "SftpConnection.h"
-#include "SshLogin.h"
 #include "SshTest.h"
-#include "SyncFileSsh.h"
 #include "SyncRunner.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
 #include <optional>
 #include <string>
+import afs_core.config;
+import afs_core.copy_log;
+import afs_core.sftp_connection;
+import afs_core.ssh_login;
+import afs_core.sync_file_ssh;
+import afs_core.synchronize;
 import utilities.str_util;
 
 using namespace AFS_Core;

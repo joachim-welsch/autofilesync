@@ -1,6 +1,6 @@
 # WebDav
 
-Module comment for WebDav.h / WebDav.cpp.
+Module comment for the module `afs_core.web_dav` (WebDav.cppm / WebDav.cpp).
 
 ## webdav
 

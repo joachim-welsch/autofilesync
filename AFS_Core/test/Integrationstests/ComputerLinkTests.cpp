@@ -17,20 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "CloudStore.h"
-#include "Config.h"
-#include "DeviceIdentity.h"
-#include "DeviceLink.h"
-#include "DevicePairing.h"
-#include "PeerClient.h"
-#include "PeerServer.h"
+#include <algorithm>
 #include "ScopedDeleteMode.h"
 #include "ScopedLog.h"
-#include "SshUnreachable.h"
-#include "SyncItem.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <filesystem>
 #include <fstream>
@@ -41,6 +31,17 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+import afs_core.cloud_store;
+import afs_core.config;
+import afs_core.device_identity;
+import afs_core.device_link;
+import afs_core.device_pairing;
+import afs_core.peer_client;
+import afs_core.peer_server;
+import afs_core.ssh_unreachable;
+import afs_core.sync_item;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.file_time;
 import utilities.str_util;
 

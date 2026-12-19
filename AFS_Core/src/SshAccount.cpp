@@ -16,8 +16,11 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SshAccount.h"
+#include <cstdint>
+#include <string>
+module afs_core.ssh_account;
 
 namespace AFS_Core {
 

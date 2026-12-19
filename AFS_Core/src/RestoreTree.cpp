@@ -16,17 +16,24 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "RestoreTree.h"
-#include "CheckPath.h"
-#include "EncryptionKey.h"
-#include "SftpConnection.h"
-#include "SyncBase.h"
-#include "SyncFileSsh.h"
-#include "SyncItem.h"
-#include "Synchronize.h"
-#include "TargetEncryption.h"
 #include <optional>
+#include <atomic>
+#include <cstddef>
+#include <filesystem>
+#include <functional>
+#include <string>
+#include <vector>
+module afs_core.restore_tree;
+import afs_core.check_path;
+import afs_core.encryption_key;
+import afs_core.sftp_connection;
+import afs_core.sync_base;
+import afs_core.sync_file_ssh;
+import afs_core.sync_item;
+import afs_core.synchronize;
+import afs_core.target_encryption;
 import utilities.str_util;
 import utilities.translation;
 

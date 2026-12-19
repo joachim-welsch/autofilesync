@@ -1,6 +1,6 @@
 # SshDirInspector
 
-Module comment for SshDirInspector.h / SshDirInspector.cpp.
+Module comment for the module `afs_core.ssh_dir_inspector` (SshDirInspector.cppm / SshDirInspector.cpp).
 
 ## get_home_dir
 

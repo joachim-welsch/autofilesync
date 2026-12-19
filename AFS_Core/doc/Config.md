@@ -1,6 +1,6 @@
 # Config
 
-Module comment for Config.h / Config.cpp.
+Module comment for the module `afs_core.config` (Config.cppm / Config.cpp).
 
 ## syncitems_mutex_
 

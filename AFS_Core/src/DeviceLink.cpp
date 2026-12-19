@@ -16,16 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "DeviceLink.h"
-#include "UserObject.h"
-#include "Config.h"
-#include "PeerChannel.h"
-#include "PeerClient.h"
-#include "PeerProtocol.h"
-#include "PeerServer.h"
-#include "Synchronize.h"
-#include "SyncItem.h"
 #include <algorithm>
 #include <cstring>
 #include <fstream>
@@ -46,6 +38,31 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <list>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <set>
+#include <string>
+#include <thread>
+#include <vector>
+#include <ctime>
+module afs_core.device_link;
+import afs_core.user_object;
+import afs_core.config;
+import afs_core.peer_channel;
+import afs_core.peer_client;
+import afs_core.peer_protocol;
+import afs_core.peer_server;
+import afs_core.synchronize;
+import afs_core.sync_item;
 import utilities.logging;
 import utilities.str_util;
 import utilities.translation;

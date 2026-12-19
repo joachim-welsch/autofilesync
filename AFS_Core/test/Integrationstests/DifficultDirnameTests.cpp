@@ -17,15 +17,15 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncDir.h"
-#include "SyncTree.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <vector>
+import afs_core.sync_dir;
+import afs_core.sync_tree;
+import afs_core.synchronize;
 import utilities.str_util;
 
 using namespace AFS_Core;

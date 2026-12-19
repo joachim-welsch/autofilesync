@@ -18,17 +18,17 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "Config.h"
 #include "FileUtil.h"
 #include "MyDaemon.h"
 #include "ScopedConfigHome.h"
 #include "ScopedLoggingSetup.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
 #include <functional>
 #include <thread>
+import afs_core.config;
+import afs_core.synchronize;
 import utilities.translation;
 import utilities.str_util;
 

@@ -25,7 +25,6 @@
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
-#include "Config.h"
 #include "SshAccountSelectDialog.h"
 #include "SshDirDialog.h"
 #include "SyncItemDialog.h"
@@ -34,6 +33,7 @@
 #include "utilwx.h"
 #include <wx/listctrl.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

@@ -16,16 +16,29 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SyncLink.h"
-#include "CopyLog.h"
-#include "SyncFile.h"
-#include "Generations.h"
-#include "SyncFileSsh.h"
-#include "SyncPlan.h"
-#include "Synchronize.h"
 #include <mutex>
 #include <set>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <vector>
+#include <cstdint>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <utility>
+#include <fstream>
+#include <system_error>
+#include <string_view>
+module afs_core.sync_link;
+import afs_core.copy_log;
+import afs_core.sync_file;
+import afs_core.generations;
+import afs_core.sync_file_ssh;
+import afs_core.sync_plan;
+import afs_core.synchronize;
 import utilities.logging;
 import utilities.translation;
 import utilities.symlink_util;
@@ -120,7 +133,7 @@ bool first_conflict(const wstring& link)
 }
 }
 
-void LinkTally::Count::add(const wstring& link)
+extern "C++" void LinkTally::Count::add(const wstring& link)  // LinkTally belongs to SyncBase, which is in the global module
 {
     if (links++ == 0)
         first = link;

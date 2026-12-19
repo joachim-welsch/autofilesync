@@ -1,6 +1,6 @@
 # SyncFile
 
-Module comment for SyncFile.h / SyncFile.cpp.
+Module comment for the module `afs_core.sync_file` (SyncFile.cppm / SyncFile.cpp).
 
 ## wait_for_updated_filetime_call_count
 

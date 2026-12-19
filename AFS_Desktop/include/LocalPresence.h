@@ -21,8 +21,11 @@
 #include <memory>
 #include <string>
 #include <vector>
-
-namespace AFS_Core { class SyncItem; }
+#include <cstdint>
+#include <chrono>
+#include <set>
+#include <optional>
+import afs_core.sync_item;
 
 class LocalPresence {  // [LocalPresence.md#LocalPresence]
 public:

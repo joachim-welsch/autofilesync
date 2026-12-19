@@ -17,9 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "ConfigSummary.h"
 #include <string>
 #include <vector>
+import afs_core.config_summary;
 import utilities.translation;
 
 using namespace AFS_Core;

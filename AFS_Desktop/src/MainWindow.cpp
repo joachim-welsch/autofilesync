@@ -43,11 +43,7 @@
 #include "WebDavAccountDialog.h"
 #include "S3AccountDialog.h"
 #include "OAuthAccountDialog.h"
-#include "DeviceLink.h"
 #include "ChatDialog.h"
-#include "Config.h"
-#include "Synchronize.h"
-#include "SyncControler.h"
 #include "SyncInterface.h"
 #include "AutoSave.h"
 #include "BackgroundService.h"
@@ -80,6 +76,9 @@
     #pragma GCC diagnostic pop
 #endif
 #include <UtilitiesConfig.h>
+import afs_core.device_link;
+import afs_core.config;
+import afs_core.synchronize;
 import utilities.logging;
 import utilities.log_cut;
 import utilities.translation;

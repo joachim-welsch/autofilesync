@@ -1,6 +1,6 @@
 # DeviceIdentity
 
-Module comment for DeviceIdentity.h / DeviceIdentity.cpp.
+Module comment for the module `afs_core.device_identity` (DeviceIdentity.cppm / DeviceIdentity.cpp).
 
 ## DeviceIdentity
 

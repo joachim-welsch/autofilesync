@@ -1,6 +1,6 @@
 # Dropbox
 
-Module comment for Dropbox.h / Dropbox.cpp.
+Module comment for the module `afs_core.dropbox` (Dropbox.cppm / Dropbox.cpp).
 
 ## dropbox
 

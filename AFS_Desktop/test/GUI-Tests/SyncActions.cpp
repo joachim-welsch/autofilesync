@@ -20,15 +20,15 @@
 #include "EventPump.h"
 #include "ModalDialogWatcher.h"
 #include "UserActions.h"
-#include "Config.h"
 #include "MainWindow.h"
 #include "ProgressDialog.h"
-#include "Synchronize.h"
 #include "TextResources.h"
 #include "id.h"
 #include "utilwx.h"
 #include <wx/gauge.h>
 #include <wx/stattext.h>
+import afs_core.config;
+import afs_core.synchronize;
 
 using namespace AFS_Core;
 

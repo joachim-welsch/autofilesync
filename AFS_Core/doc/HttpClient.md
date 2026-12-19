@@ -1,6 +1,6 @@
 # HttpClient
 
-Module comment for HttpClient.h / HttpClient.cpp.
+Module comment for the module `afs_core.http_client` (HttpClient.cppm / HttpClient.cpp).
 
 ## http
 

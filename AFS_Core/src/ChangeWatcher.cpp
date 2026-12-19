@@ -16,8 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "ChangeWatcher.h"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -36,6 +36,13 @@
 #elif defined(_WIN32)
 #include <windows.h>
 #endif
+#include <map>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <vector>
+module afs_core.change_watcher;
 import utilities.symlink_util;
 import utilities.logging;
 import utilities.translation;

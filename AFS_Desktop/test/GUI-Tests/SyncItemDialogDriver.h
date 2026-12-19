@@ -19,9 +19,15 @@
 #pragma once
 
 #include "ModalDialogWatcher.h"
-#include "SyncItem.h"
 #include <wx/string.h>
 #include <optional>
+#include <cstdint>
+#include <string>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+import afs_core.sync_item;
 
 using namespace AFS_Core;
 

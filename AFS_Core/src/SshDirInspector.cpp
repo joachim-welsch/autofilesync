@@ -16,16 +16,11 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #ifdef _WIN32
     #define _WINSOCK_DEPRECATED_NO_WARNINGS
 #endif
 
-#include "SshDirInspector.h"
-#include "HostConnect.h"
-#include "SshFileInspector.h"
-#include "SshHostKeyVerification.h"
-#include "SshLogin.h"
-#include "Libssh2Init.h"
 #include <string>
 #include <iostream>
 #include <stdexcept>
@@ -37,10 +32,24 @@
     #include <sys/stat.h>
 #endif
 
-#include "SshFileInspector.h"
-#include "CloudStore.h"
-#include "PeerClient.h"
 #include <UtilitiesConfig.h>
+#include <vector>
+#ifdef _UNIX
+#else
+    #ifdef _WIN32
+    #include <winsock2.h>
+    #include <libssh2.h>
+    #include <libssh2_sftp.h>
+    #endif
+#endif
+module afs_core.ssh_dir_inspector;
+import afs_core.host_connect;
+import afs_core.ssh_file_inspector;
+import afs_core.ssh_host_key_verification;
+import afs_core.ssh_login;
+import afs_core.libssh2_init;
+import afs_core.cloud_store;
+import afs_core.peer_client;
 import afs_core.ssh_connect_timeout;
 import utilities.translation;
 import utilities.filesystem_util;

@@ -25,12 +25,15 @@
 #endif
 
 #include <wx/filepicker.h>
-#include "SyncItem.h"
 #include <optional>
 #include <cstdint>
 #include <ctime>
 #include <string>
 #include <vector>
+#include <chrono>
+#include <set>
+#include <memory>
+import afs_core.sync_item;
 import afs_core.device;
 
 enum class PhoneTemplate { Photos, Folder, Music, None };  // [PhoneTemplatesDialog.md#templates]

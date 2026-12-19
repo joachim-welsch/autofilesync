@@ -16,13 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SshFileInspector.h"
-#include "HostConnect.h"
-#include "SyncFileSsh.h"
-#include "SshHostKeyVerification.h"
-#include "SshLogin.h"
-#include "Libssh2Init.h"
 #include <string>
 #include <iostream>
 #include <stdexcept>
@@ -38,8 +33,20 @@
         #include <ws2tcpip.h>  // MinGW: link with -lws2_32 -lssh2 in Makefile/CMakeLists.txt
     #endif
 #endif
-
-#include "CloudStore.h"
+#ifdef _UNIX
+#else
+    #ifdef _WIN32
+        #include <libssh2.h>
+        #include <libssh2_sftp.h>
+    #endif
+#endif
+module afs_core.ssh_file_inspector;
+import afs_core.host_connect;
+import afs_core.sync_file_ssh;
+import afs_core.ssh_host_key_verification;
+import afs_core.ssh_login;
+import afs_core.libssh2_init;
+import afs_core.cloud_store;
 import afs_core.ssh_connect_timeout;
 import utilities.translation;
 

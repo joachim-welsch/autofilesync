@@ -16,16 +16,19 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "FileDifference.h"
-#include "Synchronize.h"
 #include <chrono>
 #include <sstream>
 #include <filesystem>
-#include "SshFileInspector.h"
-#include "Config.h"
-#include "Age.h"
-#include "TargetEncryption.h"
+#include <string>
+#include <optional>
+module afs_core.file_difference;
+import afs_core.synchronize;
+import afs_core.ssh_file_inspector;
+import afs_core.config;
+import afs_core.age;
+import afs_core.target_encryption;
 import utilities.str_util;
 import utilities.file_time;
 import utilities.filesystem_util;

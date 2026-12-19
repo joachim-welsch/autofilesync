@@ -17,12 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include <LogAnalysis.h>
 #include <filesystem>
 #include <fstream>
 #include "ScopedLog.h"
 #include <ScopedEnv.h>
-#include <Languages.h>
 #include <clocale>
 #include <optional>
 #include <utility>
@@ -31,6 +29,8 @@
 #else
 #include <unistd.h>
 #endif
+import afs_core.log_analysis;
+import afs_core.languages;
 import utilities.logging;
 import utilities.translation;
 

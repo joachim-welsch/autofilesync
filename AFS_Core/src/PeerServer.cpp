@@ -16,10 +16,9 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "PeerServer.h"
-#include "PeerProtocol.h"
-#include "SyncItem.h"
+#include <boost/property_tree/ptree.hpp>
 #include <algorithm>
 #include <chrono>
 #include <fstream>
@@ -27,6 +26,13 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <string>
+module afs_core.peer_server;
+import afs_core.peer_protocol;
+import afs_core.sync_item;
 import utilities.file_time;
 import utilities.filesystem_util;
 import utilities.str_util;

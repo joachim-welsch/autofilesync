@@ -99,205 +99,7 @@
     <ClInclude Include="TwoWaySyncTests.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>
-    <ClInclude Include="$(LibDir)\include\ChatTypes.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\CheckPath.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Config.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\ChangeWatcher.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\CopyLog.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncState.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\HelpKnowledge.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\FileDelete.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\FileDifference.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Libssh2Init.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\LlamaClient.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\LogAnalysis.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\ModelLocation.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\CloudFolders.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Restore.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\WebDav.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\HttpClient.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\GoogleDrive.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\OneDrive.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Dropbox.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\S3.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\GoogleAuth.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\CloudStore.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncProposal.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\ConfigSummary.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\ItemStatus.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\RestoreTree.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Schedule.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\TransferLimit.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Age.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\EncryptionKey.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\TargetEncryption.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Generations.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\BinCleanup.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\PasswordCrypto.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SecretBlob.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\UserObject.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\HostConnect.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\DeviceIdentity.h">
-      <Filter>AFS_Core</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\DeviceLink.h">
-      <Filter>AFS_Core</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\DevicePairing.h">
-      <Filter>AFS_Core</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\PeerChannel.h">
-      <Filter>AFS_Core</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\PeerClient.h">
-      <Filter>AFS_Core</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\PeerProtocol.h">
-      <Filter>AFS_Core</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\PeerServer.h">
-      <Filter>AFS_Core</Filter>
-    </ClInclude>
     <ClInclude Include="$(LibDir)\include\AfsCommon.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Settings.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SftpConnection.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SshAccount.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SshDirInspector.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SshFileInspector.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SshHostKeyVerification.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SshLogin.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SshUnreachable.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncArbiter.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncBase.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncControler.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncDir.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncLink.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncFile.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncFileSsh.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Synchronize.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncItem.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncMessage.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncPlan.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\SyncTree.h">
-      <Filter>AFS_Core\include</Filter>
-    </ClInclude>
-    <ClInclude Include="$(LibDir)\include\Languages.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\UtilitiesConfig.h">
@@ -596,19 +398,37 @@
     <ClCompile Include="$(LibDir)\src\CheckPath.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\CheckPath.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Config.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Config.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\ChangeWatcher.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\ChangeWatcher.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\CopyLog.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\CopyLog.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncState.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncState.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\HelpKnowledge.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\HelpKnowledge.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\JsonText.cpp">
@@ -617,7 +437,13 @@
     <ClCompile Include="$(LibDir)\src\FileDelete.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\FileDelete.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\FileDifference.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\FileDifference.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\FilesystemUtil.cpp">
@@ -629,13 +455,31 @@
     <ClCompile Include="$(LibDir)\modules\Global.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\ChatTypes.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Languages.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SshUnreachable.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Libssh2Init.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Libssh2Init.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\LlamaClient.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\LlamaClient.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\LogAnalysis.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\LogAnalysis.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\LogCut.cpp">
@@ -650,34 +494,67 @@
     <ClCompile Include="$(LibDir)\src\ModelLocation.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\ModelLocation.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\CloudFolders.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\CloudFolders.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\Restore.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Restore.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\WebDav.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\WebDav.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\HttpClient.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\HttpClient.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\GoogleDrive.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\GoogleDrive.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\OneDrive.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\OneDrive.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Dropbox.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Dropbox.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\S3.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\S3.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\GoogleAuth.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\GoogleAuth.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\CloudStore.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\CloudStore.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\CpuTopology.cpp">
@@ -686,34 +563,67 @@
     <ClCompile Include="$(LibDir)\src\SyncProposal.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncProposal.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\ConfigSummary.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\ConfigSummary.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\ItemStatus.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\ItemStatus.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\RestoreTree.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\RestoreTree.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\Schedule.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Schedule.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\TransferLimit.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\TransferLimit.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\Age.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Age.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\EncryptionKey.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\EncryptionKey.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\TargetEncryption.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\TargetEncryption.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Generations.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Generations.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\BinCleanup.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\BinCleanup.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\MountedDrives.cpp">
@@ -722,13 +632,25 @@
     <ClCompile Include="$(LibDir)\src\PasswordCrypto.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\PasswordCrypto.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SecretBlob.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SecretBlob.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\UserObject.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\UserObject.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\HostConnect.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\HostConnect.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\Device.cpp">
@@ -740,22 +662,43 @@
     <ClCompile Include="$(LibDir)\src\DeviceIdentity.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\DeviceIdentity.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\DeviceLink.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\DeviceLink.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\DevicePairing.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\DevicePairing.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\PeerChannel.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\PeerChannel.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\PeerClient.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\PeerClient.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\PeerProtocol.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\PeerProtocol.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\PeerServer.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\PeerServer.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\RecycleBin.cpp">
@@ -764,13 +707,22 @@
     <ClCompile Include="$(LibDir)\src\Settings.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Settings.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SftpConnection.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SftpConnection.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\SmtpMailer.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshAccount.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SshAccount.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshConnectTimeout.cpp">
@@ -782,13 +734,25 @@
     <ClCompile Include="$(LibDir)\src\SshDirInspector.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SshDirInspector.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshFileInspector.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SshFileInspector.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshHostKeyVerification.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SshHostKeyVerification.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SshLogin.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SshLogin.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\StrUtil.cpp">
@@ -869,37 +833,73 @@
     <ClCompile Include="$(LibDir)\src\SyncArbiter.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncArbiter.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncBase.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncBase.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncControler.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncControler.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncDir.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncDir.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncLink.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncLink.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncFile.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncFile.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncFileSsh.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncFileSsh.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\Synchronize.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\Synchronize.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncItem.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncItem.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncMessage.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncMessage.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncPlan.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncPlan.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncTree.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncTree.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\Translation.cpp">

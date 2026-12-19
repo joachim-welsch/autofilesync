@@ -27,7 +27,14 @@
 #include <wx/notebook.h>
 
 #include <array>
-#include "SyncItem.h"
+#include <cstdint>
+#include <string>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+#include <optional>
+import afs_core.sync_item;
 
 using namespace AFS_Core;
 

@@ -1,6 +1,6 @@
 # SyncControler
 
-Module comment for SyncControler.h / SyncControler.cpp.
+Module comment for the partition `afs_core.synchronize:controler` (SyncControler.cppm / SyncControler.cpp).
 
 ## set_sync_finished
 

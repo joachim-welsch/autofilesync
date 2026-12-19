@@ -18,11 +18,11 @@
  */
 #include "OAuthAccountDialog.h"
 #include "SshAccountDialog.h"
-#include "SshAccount.h"
-#include "Config.h"
 #include <chrono>
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.ssh_account;
+import afs_core.config;
 import utilities.translation;
 import utilities.str_util;
 

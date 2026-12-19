@@ -17,12 +17,12 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "HelpKnowledge.h"
 #include <string_view>
 #include <filesystem>
 #include <regex>
 #include <set>
-#include "Languages.h"
+import afs_core.help_knowledge;
+import afs_core.languages;
 import utilities.str_util;
 import utilities.filesystem_util;
 import utilities.translation;

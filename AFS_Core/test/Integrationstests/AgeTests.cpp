@@ -17,13 +17,13 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Age.h"
 #include "FileUtil.h"
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
+import afs_core.age;
 
 using namespace AFS_Core;
 

@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "ModelLocation.h"
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -25,6 +24,7 @@
 #include <utility>
 #include <vector>
 #include "TestPaths.h"
+import afs_core.model_location;
 
 using namespace AFS_Core;
 namespace fs = std::filesystem;

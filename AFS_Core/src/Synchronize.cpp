@@ -16,9 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "Synchronize.h"
-#include "DeviceLink.h"
 #ifdef _WXWIDGETS
     #ifdef WIN32
         #include <Windows.h>
@@ -30,24 +29,38 @@
 #include <iostream>
 #include <fstream>
 #include <chrono>
-#include "Config.h"
 #include <sstream>
 #include <filesystem>
-#include "SyncItem.h"
-#include "SftpConnection.h"
-#include "SyncFileSsh.h"
-#include "SyncFile.h"
-#include "SyncState.h"
-#include "ItemStatus.h"
-#include "BinCleanup.h"
-#include "Generations.h"
-#include "TargetEncryption.h"
-#include "SyncTree.h"
-#include "SyncDir.h"
-#include "SyncControler.h"
-#include "CopyLog.h"
 #include <utility>
 #include <mutex>
+#include <memory>
+#include <thread>
+#include <atomic>
+#include <set>
+#include <map>
+#include <condition_variable>
+#include <exception>
+#include <stack>
+#include <cstdint>
+#include <vector>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+module afs_core.synchronize;
+import afs_core.device_link;
+import afs_core.config;
+import afs_core.sync_item;
+import afs_core.sftp_connection;
+import afs_core.sync_file_ssh;
+import afs_core.sync_file;
+import afs_core.sync_state;
+import afs_core.item_status;
+import afs_core.bin_cleanup;
+import afs_core.generations;
+import afs_core.target_encryption;
+import afs_core.sync_tree;
+import afs_core.sync_dir;
+import afs_core.copy_log;
 import afs_core.global;
 import utilities.str_util;
 import utilities.logging;

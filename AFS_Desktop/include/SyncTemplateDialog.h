@@ -26,7 +26,13 @@
 
 #include <wx/filepicker.h>
 #include <optional>
-#include "SyncItem.h"
+#include <cstdint>
+#include <string>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+import afs_core.sync_item;
 
 enum class SyncTemplate { Backup, Mirror, BothWays };  // [SyncTemplateDialog.md#templates]
 

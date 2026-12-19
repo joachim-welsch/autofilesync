@@ -17,11 +17,12 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "SettingsDialog.h"
-#include "Config.h"
-#include "Languages.h"
+#include <filesystem>
 #include <wx/dirdlg.h>
 #include <algorithm>
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.languages;
 import utilities.recycle_bin;
 import utilities.translation;
 

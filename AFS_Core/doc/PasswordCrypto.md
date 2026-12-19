@@ -1,6 +1,6 @@
 # PasswordCrypto
 
-Module comment for PasswordCrypto.h / PasswordCrypto.cpp.
+Module comment for the module `afs_core.password_crypto` (PasswordCrypto.cppm / PasswordCrypto.cpp).
 
 ## passwordcrypto
 

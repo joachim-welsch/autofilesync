@@ -31,7 +31,12 @@
 #include <optional>
 #include <thread>
 #include <vector>
-#include "Restore.h"
+#include <cstdint>
+#include <string>
+#include <chrono>
+#include <set>
+#include <memory>
+import afs_core.restore;
 
 class RestoreList;
 

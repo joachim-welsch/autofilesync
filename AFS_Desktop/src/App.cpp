@@ -18,7 +18,6 @@
  */
 #include "App.h"
 #include "HostKeyPrompt.h"
-#include "SshHostKeyVerification.h"
 #include "id.h"
 #include "MainWindow.h"
 #include "utilwx.h"
@@ -26,14 +25,15 @@
 #include "wx/fs_zip.h"
 #include "wx/generic/helpext.h"
 #include "wx/cshelp.h"
-#include "Config.h"
-#include "Languages.h"
 #include <wx/stdpaths.h>
 #include <filesystem>
 #ifdef _MACOS
     #include "macutil.h"
 #endif
 #include <UtilitiesConfig.h>
+import afs_core.ssh_host_key_verification;
+import afs_core.config;
+import afs_core.languages;
 import afs_core.global;
 import utilities.logging;
 import utilities.translation;

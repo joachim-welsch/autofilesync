@@ -1,6 +1,6 @@
 # SyncBase
 
-Module comment for SyncBase.h / SyncBase.cpp.
+Module comment for the module `afs_core.sync_base` (SyncBase.cppm / SyncBase.cpp).
 
 ## sync_item_
 

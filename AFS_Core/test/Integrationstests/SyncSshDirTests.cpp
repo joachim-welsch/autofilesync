@@ -17,18 +17,18 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncDir.h"
-#include "Synchronize.h"
 #include "DirUtil.h"
 #include "SyncSshDirTests.h"
-#include "Config.h"
-#include "SshFileInspector.h"
-#include "SshAccount.h"
 #include <filesystem>
 #include <fstream>
 #include "SshTest.h"
 #include "FileUtil.h"
 #include "gtest/gtest.h"
+import afs_core.sync_dir;
+import afs_core.synchronize;
+import afs_core.config;
+import afs_core.ssh_file_inspector;
+import afs_core.ssh_account;
 import utilities.logging;
 
 using namespace AFS_Core;

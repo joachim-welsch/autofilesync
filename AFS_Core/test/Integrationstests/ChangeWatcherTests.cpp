@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "ChangeWatcher.h"
 #include "FileUtil.h"
 #include "ScopedLoggingSetup.h"
 #include <chrono>
@@ -25,6 +24,7 @@
 #include <optional>
 #include <thread>
 #include <vector>
+import afs_core.change_watcher;
 
 using namespace AFS_Core;
 

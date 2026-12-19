@@ -17,8 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Restore.h"
-#include "FileDelete.h"
+#include <algorithm>
 #include "ScopedDeleteMode.h"
 #include "ScopedRecycleBin.h"
 #include "TestPaths.h"
@@ -28,6 +27,8 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+import afs_core.restore;
+import afs_core.file_delete;
 import utilities.recycle_bin;
 
 using namespace AFS_Core;

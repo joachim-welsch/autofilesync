@@ -29,7 +29,10 @@
 #include <vector>
 #include <set>
 #include <optional>
-#include "SyncItem.h"
+#include <cstdint>
+#include <chrono>
+#include <memory>
+import afs_core.sync_item;
 
 class Tree;
 class Canvas;

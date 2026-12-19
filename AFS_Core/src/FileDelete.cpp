@@ -16,11 +16,23 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "FileDelete.h"
-#include "Config.h"
 #include <chrono>
 #include <filesystem>
+#include <string>
+#include <cstdint>
+#include <mutex>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
+#include <fstream>
+#include <system_error>
+#include <string_view>
+#include <optional>
+module afs_core.file_delete;
+import afs_core.config;
 import utilities.recycle_bin;
 import utilities.file_name;
 import utilities.filesystem_util;

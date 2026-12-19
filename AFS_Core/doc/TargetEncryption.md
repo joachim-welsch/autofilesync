@@ -1,6 +1,6 @@
 # TargetEncryption
 
-Module comment for TargetEncryption.h / TargetEncryption.cpp.
+Module comment for the module `afs_core.target_encryption` (TargetEncryption.cppm / TargetEncryption.cpp).
 
 ## target_encryption
 

@@ -1,6 +1,6 @@
 # SyncLink
 
-Module comment for SyncLink.h / SyncLink.cpp.
+Module comment for the module `afs_core.sync_link` (SyncLink.cppm / SyncLink.cpp).
 
 ## SyncLink
 

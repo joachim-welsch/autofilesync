@@ -1,6 +1,6 @@
 # UserObject
 
-Module comment for UserObject.h / UserObject.cpp. Windows only.
+Module comment for the module `afs_core.user_object` (UserObject.cppm / UserObject.cpp). Windows only.
 
 ## userobject
 

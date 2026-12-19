@@ -16,12 +16,9 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "GoogleAuth.h"
-#include "Config.h"
-#include "HttpClient.h"
 #include <chrono>
-#include "WebDav.h"
 #include <map>
 #include <mutex>
 #include <sstream>
@@ -51,6 +48,11 @@
 #ifndef AFS_DROPBOX_APP_KEY
     #define AFS_DROPBOX_APP_KEY ""  // [GoogleAuth.md#dropbox]
 #endif
+#include <string>
+module afs_core.google_auth;
+import afs_core.config;
+import afs_core.http_client;
+import afs_core.web_dav;
 import utilities.base64;
 import utilities.percent_encoding;
 import utilities.translation;

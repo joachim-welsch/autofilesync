@@ -1,6 +1,6 @@
 # SyncState
 
-Module comment for SyncState.h / SyncState.cpp.
+Module comment for the module `afs_core.sync_state` (SyncState.cppm / SyncState.cpp).
 
 ## SyncState
 

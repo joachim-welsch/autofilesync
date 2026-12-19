@@ -18,8 +18,6 @@
  */
 #pragma once
 
-#include "Config.h"
-#include "Settings.h"
 #include <filesystem>
 #include <UtilitiesConfig.h>
 #include <cstdint>
@@ -34,6 +32,12 @@
 #include <system_error>
 #include <string_view>
 #include <optional>
+#include <set>
+#include <stdint.h>
+#include <ctime>
+#include <boost/property_tree/ptree_fwd.hpp>
+import afs_core.config;
+import afs_core.settings;
 import utilities.recycle_bin;
 
 namespace guitest {

@@ -1,6 +1,6 @@
 # ChangeWatcher
 
-Module comment for ChangeWatcher.h / ChangeWatcher.cpp.
+Module comment for the module `afs_core.change_watcher` (ChangeWatcher.cppm / ChangeWatcher.cpp).
 
 ## ChangeWatcher
 

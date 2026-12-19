@@ -16,10 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "OneDrive.h"
-#include "GoogleAuth.h"
-#include "HttpClient.h"
 #include <filesystem>
 #include <algorithm>
 #include <ctime>
@@ -28,6 +26,12 @@
 #include <sstream>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
+#include <optional>
+#include <string>
+#include <vector>
+module afs_core.one_drive;
+import afs_core.google_auth;
+import afs_core.http_client;
 import utilities.filesystem_util;
 import utilities.percent_encoding;
 import utilities.translation;

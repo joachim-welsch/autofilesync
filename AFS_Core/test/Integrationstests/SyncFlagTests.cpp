@@ -17,15 +17,15 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Config.h"
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "ScopedRecycleBin.h"
 #include "SyncRunner.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
+import afs_core.config;
+import afs_core.synchronize;
 import utilities.recycle_bin;
 
 using namespace AFS_Core;

@@ -17,19 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Generations.h"
-#include "Age.h"
-#include "EncryptionKey.h"
-#include "RestoreTree.h"
 #include <sstream>
 #include <atomic>
-#include "SshFileInspector.h"
-#include "SftpConnection.h"
-#include "SshAccount.h"
-#include "SyncFileSsh.h"
-#include "Config.h"
-#include "Synchronize.h"
-#include "SyncFile.h"
 #include "SyncSshFileTests.h"
 #include <fstream>
 #include <chrono>
@@ -41,6 +30,17 @@
 #include "SyncRunner.h"
 #include "SshTest.h"
 #include "DirUtil.h"
+import afs_core.generations;
+import afs_core.age;
+import afs_core.encryption_key;
+import afs_core.restore_tree;
+import afs_core.ssh_file_inspector;
+import afs_core.sftp_connection;
+import afs_core.ssh_account;
+import afs_core.sync_file_ssh;
+import afs_core.config;
+import afs_core.synchronize;
+import afs_core.sync_file;
 import utilities.str_util;
 import utilities.file_time;
 import utilities.filesystem_util;

@@ -16,12 +16,16 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SyncProposal.h"
 #include <algorithm>
 #include <cwctype>
 #include <sstream>
 #include <boost/property_tree/json_parser.hpp>
+#include <optional>
+#include <string>
+#include <variant>
+module afs_core.sync_proposal;
 import utilities.str_util;
 import utilities.translation;
 

@@ -18,17 +18,17 @@
  */
 #include "AfsCommon.h"
 #ifdef _UNIX
-#include "Config.h"
-#include "CopyLog.h"
 #include "FileUtil.h"
 #include "ScopedConfig.h"
 #include "ScopedLog.h"
 #include "SshTest.h"
 #include "SyncRunner.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <filesystem>
 #include <fstream>
+import afs_core.config;
+import afs_core.copy_log;
+import afs_core.synchronize;
 import utilities.translation;
 import utilities.logging;
 

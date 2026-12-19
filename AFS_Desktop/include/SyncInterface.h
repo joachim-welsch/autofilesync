@@ -37,10 +37,25 @@
 #ifdef _WXWIDGETS
     #include <wx/app.h>
 #endif
+#include <set>
+#include <optional>
+#include <stdint.h>
+#include <ctime>
+#include <filesystem>
+#include <system_error>
+#include <string_view>
+#include <atomic>
+#include <array>
+#include <cstddef>
+#include <exception>
+#include <stack>
+#include <thread>
+#include <condition_variable>
+#include <boost/property_tree/ptree_fwd.hpp>
 import afs_core.global;
 import utilities.logging;
+import afs_core.synchronize;
 
-namespace AFS_Core { class SyncControler; }
 class ProgressDialog;
 class Menu;
 

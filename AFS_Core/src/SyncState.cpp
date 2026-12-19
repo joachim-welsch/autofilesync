@@ -16,8 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "SyncState.h"
-#include "Config.h"
+module;
 #include <filesystem>
 #include <algorithm>
 #include <array>
@@ -27,6 +26,13 @@
 #include <string_view>
 #include <vector>
 #include <UtilitiesConfig.h>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+module afs_core.sync_state;
+import afs_core.config;
 import utilities.logging;
 import utilities.translation;
 import utilities.str_util;

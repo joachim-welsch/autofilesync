@@ -18,10 +18,10 @@
  */
 #include "PairComputerDialog.h"
 #include "PairDeviceDialog.h"
-#include "Config.h"
-#include "DeviceLink.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
+import afs_core.device_link;
 import utilities.translation;
 
 using namespace AFS_Core;

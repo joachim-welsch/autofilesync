@@ -22,8 +22,8 @@
 #include "ScopedLog.h"
 #include <chrono>
 #include <filesystem>
-#include <Languages.h>
 #include <clocale>
+import afs_core.languages;
 import utilities.translation;
 
 using namespace AFS_Core;

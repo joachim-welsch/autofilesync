@@ -17,17 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "GoogleDrive.h"
-#include "Config.h"
-#include "CopyLog.h"
-#include "GoogleAuth.h"
-#include "HttpClient.h"
 #include "ScopedDeleteMode.h"
-#include "SyncFileSsh.h"
-#include "SyncItem.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include "WebDavTestServer.h"
 #include <chrono>
@@ -41,6 +32,15 @@
 #include <thread>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
+import afs_core.google_drive;
+import afs_core.config;
+import afs_core.copy_log;
+import afs_core.google_auth;
+import afs_core.http_client;
+import afs_core.sync_file_ssh;
+import afs_core.sync_item;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.percent_encoding;
 import utilities.str_util;
 import utilities.file_time;

@@ -18,9 +18,9 @@
  */
 #include "SyncTemplateDialog.h"
 #include <wx/filename.h>
-#include "Config.h"
 #include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

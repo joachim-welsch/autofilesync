@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <UtilitiesConfig.h>
 
 #include <chrono>
 

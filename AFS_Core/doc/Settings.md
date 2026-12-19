@@ -1,6 +1,6 @@
 # Settings
 
-Module comment for Settings.h / Settings.cpp.
+Module comment for the module `afs_core.settings` (Settings.cppm / Settings.cpp).
 
 ## delete_mode_
 

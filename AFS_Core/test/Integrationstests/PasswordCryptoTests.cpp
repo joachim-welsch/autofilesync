@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "PasswordCrypto.h"
-#include "SecretBlob.h"
 #include <filesystem>
 #include <fstream>
 #include <cstdlib>
+import afs_core.password_crypto;
+import afs_core.secret_blob;
 
 using namespace AFS_Core;
 

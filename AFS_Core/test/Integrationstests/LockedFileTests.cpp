@@ -19,17 +19,17 @@
 #include "AfsCommon.h"
 #ifdef _WIN32
 #include <Windows.h>
-#include "CopyLog.h"
-#include "FileDifference.h"
 #include "FileUtil.h"
 #include "ScopedDeleteMode.h"
 #include "SyncRunner.h"
-#include "SyncState.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
 #include <set>
+import afs_core.copy_log;
+import afs_core.file_difference;
+import afs_core.sync_state;
+import afs_core.synchronize;
 import utilities.translation;
 import utilities.filesystem_util;
 

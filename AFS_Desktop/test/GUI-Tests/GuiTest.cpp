@@ -18,8 +18,6 @@
  */
 #include "GuiTest.h"
 #include <wx/config.h>
-#include "SyncState.h"
-#include "ItemStatus.h"
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
 #ifdef _MACOS
@@ -27,9 +25,7 @@
 #endif
 #include "UserActions.h"
 #include "ViewActions.h"
-#include "Config.h"
 #include "SyncActions.h"
-#include "Synchronize.h"
 #include "id.h"
 #include "ListCtrl.h"
 #include <filesystem>
@@ -41,6 +37,10 @@
 #include <fstream>
 #include <sstream>
 #include <UtilitiesConfig.h>
+import afs_core.sync_state;
+import afs_core.item_status;
+import afs_core.config;
+import afs_core.synchronize;
 import utilities.recycle_bin;
 import utilities.str_util;
 

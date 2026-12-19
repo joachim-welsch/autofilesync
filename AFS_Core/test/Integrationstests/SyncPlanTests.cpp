@@ -17,15 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "Config.h"
 #include "FileUtil.h"
 #include "ScopedConfig.h"
-#include "SyncDir.h"
-#include "SyncFile.h"
-#include "SyncPlan.h"
 #include "SyncRunner.h"
-#include "SyncTree.h"
-#include "Synchronize.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
@@ -33,6 +27,12 @@
 #include <set>
 #include <string>
 #include <thread>
+import afs_core.config;
+import afs_core.sync_dir;
+import afs_core.sync_file;
+import afs_core.sync_plan;
+import afs_core.sync_tree;
+import afs_core.synchronize;
 
 using namespace AFS_Core;
 

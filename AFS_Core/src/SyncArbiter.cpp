@@ -16,10 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
 #include "AfsCommon.h"
-#include "SyncArbiter.h"
-#include "Config.h"
-#include "UserObject.h"
 #include <chrono>
 #include <thread>
 #include <string>
@@ -32,6 +30,10 @@
     #include <unistd.h>
     #include <cerrno>
 #endif
+#include <atomic>
+module afs_core.sync_arbiter;
+import afs_core.config;
+import afs_core.user_object;
 import utilities.logging;
 import utilities.translation;
 

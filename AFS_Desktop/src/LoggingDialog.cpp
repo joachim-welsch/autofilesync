@@ -18,9 +18,9 @@
  */
 #include "LoggingDialog.h"
 #include "id.h"
-#include "Config.h"
 #include <wx/dirdlg.h>
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.logging;
 import utilities.str_util;
 import utilities.log_cut;

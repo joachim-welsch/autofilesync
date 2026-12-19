@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
-#include "SyncProposal.h"
 #include <clocale>
 #include <string>
 #include "ScopedEnv.h"
-#include "Languages.h"
+import afs_core.sync_proposal;
+import afs_core.languages;
 import utilities.str_util;
 import utilities.translation;
 

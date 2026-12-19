@@ -24,7 +24,6 @@
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
-#include "Config.h"
 #include "SshAccountDialog.h"
 #include "id.h"
 #include "TextResources.h"
@@ -34,6 +33,7 @@
     #include <libssh/libssh.h>
 #endif
 #include <UtilitiesConfig.h>
+import afs_core.config;
 import utilities.translation;
 
 using namespace AFS_Core;

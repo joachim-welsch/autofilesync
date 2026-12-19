@@ -25,7 +25,12 @@
 
 #include <optional>
 #include <vector>
-#include "SyncItem.h"
+#include <cstdint>
+#include <string>
+#include <chrono>
+#include <set>
+#include <memory>
+import afs_core.sync_item;
 
 namespace item_status_view {  // [ItemStatusView.md#item_status_view]
 struct Cell {
