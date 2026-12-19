@@ -310,7 +310,7 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\StrUtil.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\Base64.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\Hex.cpp" />
-    <ClCompile Include="$(LibDir)\..\Utilities\src\Hex.cppm">
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\Hex.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\PercentEncoding.cpp" />

@@ -59,7 +59,7 @@ list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 set(UTILITIES_MODULES
     Hex.cppm
 )
-list(TRANSFORM UTILITIES_MODULES PREPEND ${UTILITIES_DIR}/src/)
+list(TRANSFORM UTILITIES_MODULES PREPEND ${UTILITIES_DIR}/modules/)
 
 # Compiled into the test program of the consuming project
 # (AFS_Core/test/Integrationstests), which supplies main(), pch.h with Google

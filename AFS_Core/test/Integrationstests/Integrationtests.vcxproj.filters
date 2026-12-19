@@ -857,7 +857,7 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\Hex.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
-    <ClCompile Include="$(LibDir)\..\Utilities\src\Hex.cppm">
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\Hex.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\PercentEncoding.cpp">
