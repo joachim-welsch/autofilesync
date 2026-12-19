@@ -464,6 +464,9 @@ bool click_on(wxTreeCtrl& tree, wxTreeItemId item, bool double_click)
     wxRect rect;
     if (!tree.GetBoundingRect(item, rect, true))  // [UserActions.md#caller-ensures-visibility]
         return false;
+    rect.Intersect(tree.GetClientRect());  // [UserActions.md#label-wider-than-tree]
+    if (rect.IsEmpty())
+        return false;
     wait_until_settled(tree);
     return click_at(tree, tree.ClientToScreen(rect.GetPosition() + wxPoint(rect.width / 2, rect.height / 2)), double_click);
 }

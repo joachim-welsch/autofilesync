@@ -165,6 +165,13 @@ visited would end up elsewhere.
 Only the item's row needs to be visible, not the tree itself scrolled to it: EnsureVisible()
 before this call is the caller's responsibility.
 
+## label-wider-than-tree
+
+The click goes to the middle of the visible part of the label. A label can be wider than the
+tree - the sandbox path below the temporary directory is one long node - and the middle of the
+whole label then lies beside the tree: in the neighbouring panel, or beyond the main window in
+whatever program is behind it, where click-must-reach-us refuses the click.
+
 ## select-after-the-click
 
 Selected after the click, not before: the click sets the caret and drops an earlier selection,

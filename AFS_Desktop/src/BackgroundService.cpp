@@ -243,10 +243,11 @@ wxString agent_plist()  // [BackgroundService.md#agent_plist]
         "<dict>\n"
         "    <key>Label</key><string>%s</string>\n"
         "    <key>ProgramArguments</key><array><string>%s</string></array>\n"
+        "    <key>EnvironmentVariables</key><dict><key>HOME</key><string>%s</string></dict>\n"
         "    <key>RunAtLoad</key><true/>\n"
         "    <key>KeepAlive</key><true/>\n"
         "</dict>\n"
-        "</plist>\n", wxString(LAUNCH_AGENT_LABEL), xml_escaped(daemon_path()));
+        "</plist>\n", wxString(LAUNCH_AGENT_LABEL), xml_escaped(daemon_path()), xml_escaped(wxGetHomeDir()));
 }
 
 bool agent_plist_current()

@@ -114,6 +114,12 @@ bundle updates the daemon with it. "Not installed" therefore means a bundle with
 The LaunchAgent is generated, not shipped: it names the daemon by its absolute path, which is only
 known once the bundle sits wherever the user dropped it. RunAtLoad starts the daemon at login,
 KeepAlive restarts it when it ends on its own - the counterpart of the unit's Restart=on-failure.
+The agent gets the HOME of the program that wrote it: the daemon finds the configuration through
+HOME, and launchd would otherwise hand it the login home whatever the GUI runs with. For a user
+both are the same. The GUI tests run with a sandbox as HOME; without the entry the daemon they
+start synchronised the developer's real configuration, and after every rebuild - a new code
+signature - macOS asked on screen whether it may access the folders named there, in front of
+the tests that followed.
 
 ## agent-follows-the-bundle
 

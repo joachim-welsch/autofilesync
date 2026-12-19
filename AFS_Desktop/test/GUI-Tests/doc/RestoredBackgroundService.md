@@ -25,5 +25,7 @@ it began.
 
 ## RestoredBackgroundService
 
-The service is the real one of this machine, synchronising the user's real configuration, not
-the sandbox. A test that starts or stops it puts it back into the state it found it in.
+On Windows and Linux the service is the real one of this machine, synchronising the user's real
+configuration, not the sandbox. On macOS it is the daemon built next to the test program, and it
+gets the sandbox as HOME (BackgroundService.md#agent_plist), so it reads the sandbox
+configuration. A test that starts or stops it puts it back into the state it found it in.
