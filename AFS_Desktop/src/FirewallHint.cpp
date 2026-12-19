@@ -16,7 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "FirewallHint.h"
+module;
+#include <UtilitiesConfig.h>
 #include <algorithm>
 #include <bit>
 #include <fstream>
@@ -26,6 +27,11 @@
 #include <net/if.h>
 #include <netinet/in.h>
 #endif
+#include <cstdint>
+#include <filesystem>
+#include <string>
+#include <vector>
+module afs_desktop.firewall_hint;
 
 namespace {
 

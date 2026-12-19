@@ -28,6 +28,12 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
     `.cpp`-Dateien vor den ersten Header, der importiert.
 - `AFS_Desktop/`: Benutzeroberfläche und weiterführende Funktionalität,
   erzeugt das Programm `autofilesync`.
+  Pilot C++-Module: `AutoSave`, `BackgroundService`, `FirewallHint`, `HostKeyPrompt`,
+  `LocalPresence`, `TextResources`, `id` und `utilwx` sind Module `afs_desktop.*`
+  (Schnittstelle `AFS_Desktop/modules/AutoSave.cppm`, Liste `AFS_DESKTOP_MODULES`);
+  alle anderen bleiben Header. Eine Schnittstelle darf keine vollständige
+  wxWidgets-Fensterklasse erreichen (`wxWindow` nur als `extern "C++"`-Vorwärtsdeklaration,
+  Rümpfe in die `.cpp`): g++ 15 lehnt `wxColour` in einer Schnittstelle ab.
 - `Utilities/`: allgemein verwendbare Module ohne Bezug zur Synchronisation
   (z.B. `StrUtil`, `Base64`) im Namensraum `Utilities`; werden in `afs_core`
   mitkompiliert. `AFS_Core` sieht die Namen ohne Präfix (`UtilitiesConfig.h`).

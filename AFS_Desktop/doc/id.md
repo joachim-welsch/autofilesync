@@ -1,6 +1,6 @@
 # id
 
-Module comment for id.h.
+Module comment for the module `afs_desktop.id` (id.cppm).
 
 ## id
 

@@ -1,6 +1,6 @@
 # TextResources
 
-Module comment for TextResources.h.
+Module comment for the module `afs_desktop.text_resources` (TextResources.cppm).
 
 ## txt
 

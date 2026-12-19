@@ -28,9 +28,9 @@
 #include "SshDirDialog.h"
 #include "EncryptionKeyDialog.h"
 #include "PhoneDirDialog.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.sync_item;
 import afs_core.config;
 import afs_core.cloud_folders;

@@ -25,12 +25,12 @@
 #include "WebDavTestServer.h"
 #include "SshDirDialog.h"
 #include "WebDavAccountDialog.h"
-#include "id.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include <wx/listctrl.h>
 #include <string>
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.config;
 import utilities.translation;
 

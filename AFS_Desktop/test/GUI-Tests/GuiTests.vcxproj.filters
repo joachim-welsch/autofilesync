@@ -84,15 +84,6 @@
     <ClInclude Include="..\..\include\App.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\AutoSave.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\BackgroundService.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\HostKeyPrompt.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Canvas.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
@@ -108,13 +99,7 @@
     <ClInclude Include="..\..\include\GridWindow.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\id.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\ItemStatusView.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\LocalPresence.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ViewCommands.h">
@@ -192,9 +177,6 @@
     <ClInclude Include="..\..\include\TaskBarIcon.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\TextResources.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Toolbar.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
@@ -205,9 +187,6 @@
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\TreeItemData.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\utilwx.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Version.h">
@@ -1035,6 +1014,33 @@
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\TreeItemData.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\utilwx.cpp">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\AutoSave.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\BackgroundService.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\FirewallHint.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\HostKeyPrompt.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\LocalPresence.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\TextResources.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\id.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\utilwx.cppm">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
   </ItemGroup>

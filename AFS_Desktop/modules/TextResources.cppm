@@ -16,17 +16,18 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-#include <wx/string.h>
+module;
 #include <UtilitiesConfig.h>
+#include <wx/string.h>
 #include <filesystem>
 #include <initializer_list>
 #include <optional>
 #include <span>
 #include <string>
-import utilities.translation;
+export module afs_desktop.text_resources;
+export import utilities.translation;
 
-namespace txt {  // [TextResources.md#txt]
+export namespace txt {  // [TextResources.md#txt]
 inline wxString add_synchronisation() { return Utilities::translation::translate("title_add_synchronisation"); }
 inline wxString edit_synchronisation() { return Utilities::translation::translate("title_edit_synchronisation"); }
 inline wxString add_ssh_connection() { return Utilities::translation::translate("title_add_ssh_connection"); }

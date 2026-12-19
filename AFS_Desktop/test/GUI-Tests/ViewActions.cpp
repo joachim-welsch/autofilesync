@@ -22,8 +22,8 @@
 #include "Canvas.h"
 #include "GridCtrl.h"
 #include "MainWindow.h"
-#include "utilwx.h"
 #include <wx/treectrl.h>
+import afs_desktop.utilwx;
 
 using utilwx::tul;
 

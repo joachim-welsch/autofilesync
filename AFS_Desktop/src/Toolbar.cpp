@@ -17,8 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "Toolbar.h"
-#include "id.h"
-#include "utilwx.h"
 #ifdef _UNIX
     #pragma GCC diagnostic push
     #pragma GCC diagnostic ignored "-Wwrite-strings"
@@ -35,6 +33,8 @@
     #pragma GCC diagnostic pop
 #endif
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import utilities.translation;
 
 using utilwx::tul;

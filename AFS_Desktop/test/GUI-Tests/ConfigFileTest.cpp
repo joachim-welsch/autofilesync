@@ -24,14 +24,14 @@
 #include "SandboxTree.h"
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
-#include "TextResources.h"
 #include "UserActions.h"
-#include "BackgroundService.h"
-#include "id.h"
-#include "utilwx.h"
 #include <fstream>
 #include <sstream>
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
+import afs_desktop.background_service;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.config;
 import utilities.translation;
 

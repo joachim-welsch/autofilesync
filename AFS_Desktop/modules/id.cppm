@@ -16,9 +16,12 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
+#include <UtilitiesConfig.h>
+#include <wx/defs.h>
+export module afs_desktop.id;
 
-enum class id {  // [id.md#id]
+export enum class id {  // [id.md#id]
 	ToolBar = 500,
 	ListCtrl,
 	GridCtrl,

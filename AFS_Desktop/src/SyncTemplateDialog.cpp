@@ -18,8 +18,8 @@
  */
 #include "SyncTemplateDialog.h"
 #include <wx/filename.h>
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.utilwx;
 import afs_core.config;
 import utilities.translation;
 

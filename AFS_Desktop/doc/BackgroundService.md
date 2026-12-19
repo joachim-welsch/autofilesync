@@ -1,6 +1,6 @@
 # BackgroundService
 
-Module comment for BackgroundService.h / BackgroundService.cpp.
+Module comment for the module `afs_desktop.background_service` (BackgroundService.cppm / BackgroundService.cpp).
 
 ## BackgroundService
 

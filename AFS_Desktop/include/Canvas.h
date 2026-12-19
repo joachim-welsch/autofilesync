@@ -38,10 +38,10 @@
 #include <chrono>
 #include <memory>
 import afs_core.sync_item;
+import afs_desktop.local_presence;
 import afs_core.global;
 
 class TreeCtrl;
-class LocalPresence;
 class wxTreeEvent;
 
 class Canvas: public wxScrolledWindow {

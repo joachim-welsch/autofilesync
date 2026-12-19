@@ -26,9 +26,13 @@
 
 #include <wx/listctrl.h>
 #include <optional>
-#include "TextResources.h"
 #include <cstdint>
 #include <string>
+#include <filesystem>
+#include <initializer_list>
+#include <span>
+#include <wx/string.h>
+import afs_desktop.text_resources;
 import afs_core.ssh_account;
 
 using namespace AFS_Core;

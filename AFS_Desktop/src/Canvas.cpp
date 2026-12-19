@@ -18,10 +18,7 @@
  */
 #include "Canvas.h"
 #include "TreeCtrl.h"
-#include "utilwx.h"
-#include "id.h"
 #include "ItemStatusView.h"
-#include "LocalPresence.h"
 #include "ViewCommands.h"
 #include <wx/treectrl.h>
 #include <wx/wupdlock.h>
@@ -29,6 +26,9 @@
 #include <filesystem>
 #include <wx/utils.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.utilwx;
+import afs_desktop.id;
+import afs_desktop.local_presence;
 import afs_core.config;
 import utilities.translation;
 import utilities.str_util;

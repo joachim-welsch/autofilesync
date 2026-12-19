@@ -24,12 +24,12 @@
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
-#include "id.h"
-#include "utilwx.h"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.config;
 import utilities.translation;
 import utilities.recycle_bin;

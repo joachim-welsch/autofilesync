@@ -26,9 +26,6 @@
 #include "RestoreTreeDialog.h"
 #include "EmptyHint.h"
 #include "GridWindow.h"
-#include "id.h"
-#include "utilwx.h"
-#include "TextResources.h"
 #include "SyncItemDialog.h"
 #include "ProgressDialog.h"
 #include "SettingsDialog.h"
@@ -45,8 +42,6 @@
 #include "OAuthAccountDialog.h"
 #include "ChatDialog.h"
 #include "SyncInterface.h"
-#include "AutoSave.h"
-#include "BackgroundService.h"
 #include "TaskBarIcon.h"
 #include "App.h"
 #ifdef WIN32
@@ -76,6 +71,11 @@
     #pragma GCC diagnostic pop
 #endif
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
+import afs_desktop.text_resources;
+import afs_desktop.auto_save;
+import afs_desktop.background_service;
 import afs_core.device_link;
 import afs_core.config;
 import afs_core.synchronize;

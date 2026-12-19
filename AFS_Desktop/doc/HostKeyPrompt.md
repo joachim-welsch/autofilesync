@@ -1,6 +1,6 @@
 # HostKeyPrompt
 
-Module comment for HostKeyPrompt.h / HostKeyPrompt.cpp.
+Module comment for the module `afs_desktop.host_key_prompt` (HostKeyPrompt.cppm / HostKeyPrompt.cpp).
 
 ## hostkeyprompt
 

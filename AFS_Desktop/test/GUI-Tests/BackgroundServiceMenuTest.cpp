@@ -17,16 +17,16 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "GuiTest.h"
-#include "BackgroundService.h"
 #include "EventPump.h"
 #include "ModalDialogWatcher.h"
 #include "RestoredBackgroundService.h"
 #include "UserActions.h"
-#include "id.h"
-#include "utilwx.h"
 #include <wx/log.h>
 #include <wx/menu.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.background_service;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import utilities.translation;
 
 using utilwx::tul;

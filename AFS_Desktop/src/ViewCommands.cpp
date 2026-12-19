@@ -18,10 +18,10 @@
  */
 #include "ViewCommands.h"
 #include <filesystem>
-#include "id.h"
-#include "LocalPresence.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.local_presence;
+import afs_desktop.utilwx;
 import utilities.translation;
 
 using AFS_Core::SyncItem;

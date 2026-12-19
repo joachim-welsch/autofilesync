@@ -18,8 +18,8 @@
  */
 #include "WebDavAccountDialog.h"
 #include "SshAccountDialog.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.utilwx;
 import afs_core.ssh_account;
 import afs_core.config;
 import afs_core.web_dav;

@@ -16,7 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "HostKeyPrompt.h"
+module;
+#include <UtilitiesConfig.h>
 #include <wx/app.h>
 #include <wx/msgdlg.h>
 #include <wx/thread.h>
@@ -24,7 +25,8 @@
 #include <future>
 #include <map>
 #include <memory>
-#include <UtilitiesConfig.h>
+#include <string>
+module afs_desktop.host_key_prompt;
 import afs_core.synchronize;
 import utilities.translation;
 

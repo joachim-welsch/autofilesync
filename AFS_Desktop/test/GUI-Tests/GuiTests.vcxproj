@@ -97,17 +97,12 @@
     <ClInclude Include="..\..\..\AFS_Core\include\AfsCommon.h" />
     <ClInclude Include="..\..\..\AFS_Core\include\UtilitiesConfig.h" />
     <ClInclude Include="..\..\include\App.h" />
-    <ClInclude Include="..\..\include\AutoSave.h" />
-    <ClInclude Include="..\..\include\BackgroundService.h" />
-    <ClInclude Include="..\..\include\HostKeyPrompt.h" />
     <ClInclude Include="..\..\include\Canvas.h" />
     <ClInclude Include="..\..\include\ChatDialog.h" />
     <ClInclude Include="..\..\include\HelpBook.h" />
     <ClInclude Include="..\..\include\GridCtrl.h" />
     <ClInclude Include="..\..\include\GridWindow.h" />
-    <ClInclude Include="..\..\include\id.h" />
     <ClInclude Include="..\..\include\ItemStatusView.h" />
-    <ClInclude Include="..\..\include\LocalPresence.h" />
     <ClInclude Include="..\..\include\ViewCommands.h" />
     <ClInclude Include="..\..\include\EmptyHint.h" />
     <ClInclude Include="..\..\include\RestoreTreeDialog.h" />
@@ -132,7 +127,6 @@
     <ClInclude Include="..\..\include\WebDavAccountDialog.h" />
     <ClInclude Include="..\..\include\S3AccountDialog.h" />
     <ClInclude Include="..\..\include\OAuthAccountDialog.h" />
-    <ClInclude Include="..\..\include\FirewallHint.h" />
     <ClInclude Include="..\..\include\PairDeviceDialog.h" />
     <ClInclude Include="..\..\include\PairComputerDialog.h" />
     <ClInclude Include="..\..\include\PhoneDirDialog.h" />
@@ -144,12 +138,10 @@
     <ClInclude Include="..\..\include\SyncItemDialog.h" />
     <ClInclude Include="..\..\include\TargetCanvas.h" />
     <ClInclude Include="..\..\include\TaskBarIcon.h" />
-    <ClInclude Include="..\..\include\TextResources.h" />
     <ClInclude Include="..\..\include\Toolbar.h" />
     <ClInclude Include="..\..\include\Tree.h" />
     <ClInclude Include="..\..\include\TreeCtrl.h" />
     <ClInclude Include="..\..\include\TreeItemData.h" />
-    <ClInclude Include="..\..\include\utilwx.h" />
     <ClInclude Include="..\..\include\Version.h" />
   </ItemGroup>
   <ItemGroup>
@@ -531,6 +523,31 @@
     <ClCompile Include="..\..\src\Toolbar.cpp" />
     <ClCompile Include="..\..\src\TreeCtrl.cpp" />
     <ClCompile Include="..\..\src\TreeItemData.cpp" />
+    <ClCompile Include="..\..\src\utilwx.cpp" />
+    <ClCompile Include="..\..\modules\AutoSave.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\BackgroundService.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\FirewallHint.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\HostKeyPrompt.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\LocalPresence.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\TextResources.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\id.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\..\modules\utilwx.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\src\FileTime.cpp" />
     <ClCompile Include="..\..\..\Utilities\src\SymlinkUtil.cpp" />
     <ClCompile Include="..\..\..\Utilities\src\FileName.cpp" />

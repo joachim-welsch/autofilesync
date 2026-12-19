@@ -16,20 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
+#include <UtilitiesConfig.h>
+export module afs_desktop.auto_save;
 
-#include <string>
+extern "C++" { class wxWindow; }  // not <wx/window.h>: g++ 15 rejects an interface that reaches wxColour (TU-local wxALPHA_OPAQUE)
 
-namespace BackgroundService {  // [BackgroundService.md#BackgroundService]
+export namespace autosave {  // [AutoSave.md#autosave]
 
-enum class State { NotInstalled, Stopped, Running, Unknown };  // [BackgroundService.md#State]
-
-State state();  // [BackgroundService.md#state]
-
-std::wstring start();  // [BackgroundService.md#command-result]
-std::wstring stop();
-bool logon_failed();  // [BackgroundService.md#logon_failed]
-std::wstring account();
-std::wstring set_password(const std::wstring& password);  // [BackgroundService.md#set_password]
+bool save(wxWindow* parent);  // [AutoSave.md#save]
+bool after_change(wxWindow* parent);  // [AutoSave.md#after_change]
 
 }

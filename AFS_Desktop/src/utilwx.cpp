@@ -16,38 +16,37 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-
+module;
+#include <UtilitiesConfig.h>
 #include <filesystem>
 #include <string>
+#include <system_error>
 #include <type_traits>
+#include <wx/string.h>
 #include <wx/utils.h>
 #include <wx/msgdlg.h>
-#include <UtilitiesConfig.h>
-#include <initializer_list>
-#include <optional>
-#include <span>
-#include <cstdint>
-import afs_core.ssh_account;
+module afs_desktop.utilwx;
 import utilities.translation;
+
+using Utilities::translation::translate;
 
 namespace utilwx {
 
-inline bool confirm(wxWindow* parent, const wxString& question, const wxString& caption, const wxString& action)  // [utilwx.md#confirm]
+bool confirm(wxWindow* parent, const wxString& question, const wxString& caption, const wxString& action)
 {
     wxMessageDialog dialog(parent, question, caption, wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION);
-    dialog.SetYesNoLabels(action, wxString(Utilities::translation::translate("button_cancel")));
+    dialog.SetYesNoLabels(action, wxString(translate("button_cancel")));
     return dialog.ShowModal() == wxID_YES;
 }
 
-inline void open_folder(wxWindow* parent, const std::wstring& folder)  // [utilwx.md#open_folder]
+void open_folder(wxWindow* parent, const std::wstring& folder)
 {
     std::error_code ignored;
     if (!std::filesystem::is_directory(folder, ignored) || !wxLaunchDefaultApplication(folder))
-        wxMessageBox(Utilities::translation::translate("folder_not_found", {folder}), Utilities::translation::translate("error"), wxOK | wxICON_ERROR, parent);
+        wxMessageBox(translate("folder_not_found", {folder}), translate("error"), wxOK | wxICON_ERROR, parent);
 }
 
-inline wxString place_of(const AFS_Core::SshAccount& account)  // [utilwx.md#place_of]
+wxString place_of(const AFS_Core::SshAccount& account)
 {
     if (account.google_drive())
         return "Google Drive";
@@ -60,15 +59,9 @@ inline wxString place_of(const AFS_Core::SshAccount& account)  // [utilwx.md#pla
     return wxString::FromUTF8(account.webdav() ? account.url() : account.host());
 }
 
-inline wxString field_label(const char* msgid)  // [utilwx.md#field_label]
+wxString field_label(const char* msgid)
 {
-    return Utilities::translation::translate(msgid) + Utilities::translation::translate("label_colon");
-}
-
-template <typename E>
-constexpr auto tul(E e) noexcept
-{
-    return static_cast<std::underlying_type_t<E>>(e);
+    return translate(msgid) + translate("label_colon");
 }
 
 }

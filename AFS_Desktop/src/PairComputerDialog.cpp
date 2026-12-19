@@ -18,8 +18,8 @@
  */
 #include "PairComputerDialog.h"
 #include "PairDeviceDialog.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.device_link;
 import utilities.translation;

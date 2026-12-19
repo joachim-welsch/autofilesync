@@ -21,16 +21,16 @@
 #include "GuiTestSandbox.h"
 #include "ModalDialogWatcher.h"
 #include "UserActions.h"
-#include "BackgroundService.h"
 #include "TaskBarIcon.h"
 #include "Version.h"
-#include "id.h"
-#include "utilwx.h"
 #include <wx/html/helpctrl.h>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <UtilitiesConfig.h>
+import afs_desktop.background_service;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import utilities.translation;
 
 using utilwx::tul;

@@ -19,8 +19,8 @@
 #include "OAuthAccountDialog.h"
 #include "SshAccountDialog.h"
 #include <chrono>
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.utilwx;
 import afs_core.ssh_account;
 import afs_core.config;
 import utilities.translation;

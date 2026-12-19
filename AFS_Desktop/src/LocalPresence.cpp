@@ -16,13 +16,21 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "LocalPresence.h"
+module;
+#include <UtilitiesConfig.h>
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
 #include <set>
 #include <thread>
 #include <utility>
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+#include <cstdint>
+#include <optional>
+module afs_desktop.local_presence;
 import afs_core.sync_item;
 import afs_core.check_path;
 

@@ -22,7 +22,15 @@
 #ifndef WX_PRECOMP
 #endif
 #include "wx/listctrl.h"
-#include "LocalPresence.h"
+#include <cstdint>
+#include <string>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+#include <optional>
+#include <functional>
+import afs_desktop.local_presence;
 
 class ListCtrl: public wxListCtrl {
 public:

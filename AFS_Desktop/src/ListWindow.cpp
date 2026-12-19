@@ -17,10 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "ListWindow.h"
-#include "utilwx.h"
-#include "id.h"
 #include "ListCtrl.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.utilwx;
+import afs_desktop.id;
 import utilities.translation;
 
 using utilwx::tul;

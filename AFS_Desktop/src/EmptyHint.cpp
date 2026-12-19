@@ -20,10 +20,10 @@
 #include <wx/button.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
-#include "id.h"
-#include "utilwx.h"
 #include "ViewCommands.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import utilities.translation;
 
 using Utilities::translation::translate;

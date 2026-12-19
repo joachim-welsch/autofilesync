@@ -16,7 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
+#include <UtilitiesConfig.h>
 #include <functional>
 #include <memory>
 #include <string>
@@ -25,9 +26,10 @@
 #include <chrono>
 #include <set>
 #include <optional>
-import afs_core.sync_item;
+export module afs_desktop.local_presence;
+export import afs_core.sync_item;
 
-class LocalPresence {  // [LocalPresence.md#LocalPresence]
+export class LocalPresence {  // [LocalPresence.md#LocalPresence]
 public:
     using Check = std::function<bool(const std::wstring& path, bool must_exist)>;
     explicit LocalPresence(Check check = {});  // [LocalPresence.md#check]

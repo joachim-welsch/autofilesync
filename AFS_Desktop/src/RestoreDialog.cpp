@@ -19,8 +19,8 @@
 #include "RestoreDialog.h"
 #include <wx/dirdlg.h>
 #include <wx/filename.h>
-#include "TextResources.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
 import afs_core.config;
 import utilities.translation;
 

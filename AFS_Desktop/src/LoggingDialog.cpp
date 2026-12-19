@@ -17,9 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "LoggingDialog.h"
-#include "id.h"
 #include <wx/dirdlg.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
 import afs_core.config;
 import utilities.logging;
 import utilities.str_util;

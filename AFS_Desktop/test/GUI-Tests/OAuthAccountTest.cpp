@@ -23,14 +23,14 @@
 #include "WebDavTestServer.h"
 #include "OAuthAccountDialog.h"
 #include "SshDirDialog.h"
-#include "id.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include <wx/listctrl.h>
 #include <memory>
 #include <string>
 #include <thread>
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.google_auth;
 import afs_core.http_client;

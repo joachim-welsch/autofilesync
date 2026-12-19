@@ -23,7 +23,6 @@
 #endif
 #include "wx/grid.h"
 
-#include "LocalPresence.h"
 #include <array>
 #include <string>
 #include <vector>
@@ -32,6 +31,8 @@
 #include <set>
 #include <memory>
 #include <optional>
+#include <functional>
+import afs_desktop.local_presence;
 import afs_core.sync_item;
 
 namespace grid_column {  // [GridCtrl.md#columns]

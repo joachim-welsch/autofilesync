@@ -20,12 +20,12 @@
 #include "EventPump.h"
 #include "UserActions.h"
 #include "ChatDialog.h"
-#include "id.h"
-#include "utilwx.h"
 #include <fstream>
 #include <iomanip>
 #include <sstream>
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import utilities.logging;
 import utilities.translation;
 import utilities.str_util;

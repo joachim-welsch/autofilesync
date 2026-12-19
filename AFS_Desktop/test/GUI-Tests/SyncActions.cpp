@@ -22,11 +22,11 @@
 #include "UserActions.h"
 #include "MainWindow.h"
 #include "ProgressDialog.h"
-#include "TextResources.h"
-#include "id.h"
-#include "utilwx.h"
 #include <wx/gauge.h>
 #include <wx/stattext.h>
+import afs_desktop.text_resources;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.synchronize;
 

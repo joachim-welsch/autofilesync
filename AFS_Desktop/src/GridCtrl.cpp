@@ -19,11 +19,7 @@
 #include "GridCtrl.h"
 #include "PhoneDirDialog.h"
 
-#include "AutoSave.h"
-#include "id.h"
 #include "ItemStatusView.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include "ViewCommands.h"
 #include <wx/config.h>
 #include <algorithm>
@@ -31,6 +27,10 @@
 #include <filesystem>
 #include <iterator>
 #include <UtilitiesConfig.h>
+import afs_desktop.auto_save;
+import afs_desktop.id;
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.item_status;
 import utilities.translation;

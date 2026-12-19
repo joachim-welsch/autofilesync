@@ -16,12 +16,27 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-#include <cstdint>
-#include <filesystem>
+module;
+#include <UtilitiesConfig.h>
 #include <string>
-#include <vector>
+#include <type_traits>
+#include <wx/string.h>
+export module afs_desktop.utilwx;
+export import afs_core.ssh_account;
 
-bool ufw_blocks_incoming(const std::filesystem::path& etc = "/etc");  // [FirewallHint.md#ufw_blocks_incoming]
-std::vector<std::string> local_ipv4_networks();  // [FirewallHint.md#local_ipv4_networks]
-std::string ufw_allow_command(const std::vector<std::string>& networks, uint16_t port);  // [FirewallHint.md#ufw_allow_command]
+extern "C++" { class wxWindow; }  // not <wx/window.h>: g++ 15 rejects an interface that reaches wxColour (TU-local wxALPHA_OPAQUE)
+
+export namespace utilwx {
+
+bool confirm(wxWindow* parent, const wxString& question, const wxString& caption, const wxString& action);  // [utilwx.md#confirm]
+void open_folder(wxWindow* parent, const std::wstring& folder);  // [utilwx.md#open_folder]
+wxString place_of(const AFS_Core::SshAccount& account);  // [utilwx.md#place_of]
+wxString field_label(const char* msgid);  // [utilwx.md#field_label]
+
+template <typename E>
+constexpr auto tul(E e) noexcept
+{
+    return static_cast<std::underlying_type_t<E>>(e);
+}
+
+}

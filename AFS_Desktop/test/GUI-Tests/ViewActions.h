@@ -19,7 +19,7 @@
 #pragma once
 
 #include <wx/defs.h>
-#include "id.h"
+import afs_desktop.id;
 
 class MainWindow;
 class GridCtrl;

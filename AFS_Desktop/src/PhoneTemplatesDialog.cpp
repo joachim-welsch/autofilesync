@@ -18,10 +18,10 @@
  */
 #include "PhoneTemplatesDialog.h"
 #include "PhoneDirDialog.h"
-#include "utilwx.h"
 #include <wx/stdpaths.h>
 #include <wx/filename.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.utilwx;
 import afs_core.config;
 import utilities.translation;
 

@@ -25,11 +25,11 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "PreviewDialog.h"
-#include "id.h"
-#include "utilwx.h"
 #include <wx/listctrl.h>
 #include <vector>
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.sync_proposal;
 import utilities.translation;
 

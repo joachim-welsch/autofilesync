@@ -21,12 +21,12 @@
 #include "ProgressDialog.h"
 #include "PreviewDialog.h"
 #include "Menu.h"
-#include "id.h"
-#include "utilwx.h"
 #include <algorithm>
 #include <optional>
 #include <vector>
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.synchronize;
 import afs_core.sync_item;
 import afs_core.config;

@@ -1,6 +1,6 @@
 # utilwx
 
-Module comment for utilwx.h.
+Module comment for the module `afs_desktop.utilwx` (utilwx.cppm / utilwx.cpp).
 
 ## confirm
 

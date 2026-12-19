@@ -29,12 +29,12 @@
 #include "ListCtrl.h"
 #include "TreeCtrl.h"
 #include "SyncItemDialog.h"
-#include "TextResources.h"
-#include "id.h"
-#include "utilwx.h"
 #include <wx/config.h>
 #include <wx/treectrl.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.device;
 import utilities.str_util;

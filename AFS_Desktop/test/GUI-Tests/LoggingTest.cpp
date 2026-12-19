@@ -25,10 +25,7 @@
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
-#include "TextResources.h"
 #include <filesystem>
-#include "id.h"
-#include "utilwx.h"
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <chrono>
@@ -36,6 +33,9 @@
 #include <iomanip>
 #include <sstream>
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.copy_log;
 import utilities.logging;

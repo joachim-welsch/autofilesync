@@ -20,9 +20,9 @@
 #include "EventPump.h"
 #include "UserActions.h"
 #include "MainWindow.h"
-#include "id.h"
-#include "utilwx.h"
 #include <wx/taskbar.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 
 using utilwx::tul;
 

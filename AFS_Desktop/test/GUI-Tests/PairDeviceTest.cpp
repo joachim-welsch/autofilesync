@@ -23,7 +23,6 @@
 #include "SandboxTree.h"
 #include "UserActions.h"
 #include "DevicesDialog.h"
-#include "FirewallHint.h"
 #include "PairDeviceDialog.h"
 #include "PhoneTemplatesDialog.h"
 #include "FakePhone.h"
@@ -34,12 +33,13 @@
 #include <sys/file.h>
 #include <unistd.h>
 #endif
-#include "id.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include <wx/listctrl.h>
 #include <wx/statbmp.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.firewall_hint;
+import afs_desktop.id;
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.device_link;
 import utilities.translation;

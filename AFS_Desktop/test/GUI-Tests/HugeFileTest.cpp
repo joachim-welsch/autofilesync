@@ -24,13 +24,13 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "ProgressDialog.h"
-#include "id.h"
-#include "utilwx.h"
 #include <wx/gauge.h>
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import utilities.translation;
 
 using namespace AFS_Core;

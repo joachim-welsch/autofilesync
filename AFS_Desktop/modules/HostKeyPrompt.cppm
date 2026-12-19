@@ -16,13 +16,13 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
+#include <UtilitiesConfig.h>
+#include <string>
+export module afs_desktop.host_key_prompt;
 
-class wxWindow;
+export namespace hostkeyprompt {  // [HostKeyPrompt.md#hostkeyprompt]
 
-namespace autosave {  // [AutoSave.md#autosave]
-
-bool save(wxWindow* parent);  // [AutoSave.md#save]
-bool after_change(wxWindow* parent);  // [AutoSave.md#after_change]
+bool confirm(const std::string& host, const std::string& fingerprint);  // [HostKeyPrompt.md#confirm]
 
 }

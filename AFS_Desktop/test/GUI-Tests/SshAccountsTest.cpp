@@ -25,14 +25,14 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include "SshAccountDialog.h"
-#include "id.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include <fstream>
 #ifndef _WIN32
     #include <libssh/libssh.h>
 #endif
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.config;
 import utilities.translation;
 

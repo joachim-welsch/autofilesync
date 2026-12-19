@@ -17,10 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "App.h"
-#include "HostKeyPrompt.h"
-#include "id.h"
 #include "MainWindow.h"
-#include "utilwx.h"
 #include <wx/cmdline.h>
 #include "wx/fs_zip.h"
 #include "wx/generic/helpext.h"
@@ -31,6 +28,9 @@
     #include "macutil.h"
 #endif
 #include <UtilitiesConfig.h>
+import afs_desktop.host_key_prompt;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.ssh_host_key_verification;
 import afs_core.config;
 import afs_core.languages;

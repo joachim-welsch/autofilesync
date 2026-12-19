@@ -21,11 +21,11 @@
 #include "ModalDialogWatcher.h"
 #include "UserActions.h"
 #include "SshDirDialog.h"
-#include "TextResources.h"
 #include <wx/listctrl.h>
 #include <array>
 #include <string>
 #include <vector>
+import afs_desktop.text_resources;
 import afs_core.ssh_dir_inspector;
 
 using namespace AFS_Core;

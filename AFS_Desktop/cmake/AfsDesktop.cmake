@@ -56,6 +56,7 @@ set(AFS_DESKTOP_SOURCES
     Tree.cpp
     TreeCtrl.cpp
     TreeItemData.cpp
+    utilwx.cpp
 )
 list(TRANSFORM AFS_DESKTOP_SOURCES PREPEND ${AFS_DESKTOP_DIR}/src/)
 list(APPEND AFS_DESKTOP_SOURCES ${AFS_DESKTOP_DIR}/../third-party/qrcodegen/qrcodegen.cpp)  # QrCode.cpp draws the pairing code with it (MIT, see doc/THIRD-PARTY-NOTICES.md)
@@ -65,7 +66,20 @@ if(APPLE)
     set_source_files_properties(${AFS_DESKTOP_DIR}/src/macutil.mm PROPERTIES COMPILE_FLAGS "-x objective-c++")
 endif()
 
+set(AFS_DESKTOP_MODULES
+    AutoSave.cppm
+    BackgroundService.cppm
+    FirewallHint.cppm
+    HostKeyPrompt.cppm
+    LocalPresence.cppm
+    TextResources.cppm
+    id.cppm
+    utilwx.cppm
+)
+list(TRANSFORM AFS_DESKTOP_MODULES PREPEND ${AFS_DESKTOP_DIR}/modules/)
+
 function(afs_desktop_configure_target target)
+    target_sources(${target} PRIVATE FILE_SET CXX_MODULES BASE_DIRS ${AFS_DESKTOP_DIR}/modules FILES ${AFS_DESKTOP_MODULES})
     target_include_directories(${target} PRIVATE ${AFS_DESKTOP_DIR}/include ${AFS_DESKTOP_DIR}/../third-party)
     target_link_libraries(${target} PRIVATE afs_core)
     if(APPLE)

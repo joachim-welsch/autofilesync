@@ -21,9 +21,9 @@
 #include "ModalDialogWatcher.h"
 #include "SshAccountDialogDriver.h"
 #include "UserActions.h"
-#include "id.h"
-#include "TextResources.h"
-#include "utilwx.h"
+import afs_desktop.id;
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.config;
 
 using namespace AFS_Core;

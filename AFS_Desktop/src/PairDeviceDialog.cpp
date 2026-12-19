@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "PairDeviceDialog.h"
-#include "FirewallHint.h"
 #include "QrCode.h"
-#include "utilwx.h"
 #include <wx/clipbrd.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.firewall_hint;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.device_link;
 import utilities.translation;

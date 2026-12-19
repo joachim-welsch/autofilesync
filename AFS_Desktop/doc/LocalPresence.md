@@ -1,6 +1,6 @@
 # LocalPresence
 
-Module comment for LocalPresence.h / LocalPresence.cpp.
+Module comment for the module `afs_desktop.local_presence` (LocalPresence.cppm / LocalPresence.cpp).
 
 ## LocalPresence
 

@@ -16,12 +16,21 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-
+module;
+#include <UtilitiesConfig.h>
 #include <string>
+export module afs_desktop.background_service;
 
-namespace hostkeyprompt {  // [HostKeyPrompt.md#hostkeyprompt]
+export namespace BackgroundService {  // [BackgroundService.md#BackgroundService]
 
-bool confirm(const std::string& host, const std::string& fingerprint);  // [HostKeyPrompt.md#confirm]
+enum class State { NotInstalled, Stopped, Running, Unknown };  // [BackgroundService.md#State]
+
+State state();  // [BackgroundService.md#state]
+
+std::wstring start();  // [BackgroundService.md#command-result]
+std::wstring stop();
+bool logon_failed();  // [BackgroundService.md#logon_failed]
+std::wstring account();
+std::wstring set_password(const std::wstring& password);  // [BackgroundService.md#set_password]
 
 }

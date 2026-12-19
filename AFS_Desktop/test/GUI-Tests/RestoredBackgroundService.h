@@ -18,7 +18,6 @@
  */
 #pragma once
 
-#include "BackgroundService.h"
 #include <string>
 #ifdef _WIN32
     #include <windows.h>
@@ -26,6 +25,7 @@
     #include <wx/arrstr.h>
     #include <wx/utils.h>
 #endif
+import afs_desktop.background_service;
 
 namespace guitest {
 

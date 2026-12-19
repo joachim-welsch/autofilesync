@@ -1,6 +1,6 @@
 # FirewallHint
 
-Module comment for FirewallHint.h / FirewallHint.cpp.
+Module comment for the module `afs_desktop.firewall_hint` (FirewallHint.cppm / FirewallHint.cpp).
 
 Finds out whether the Linux firewall ufw probably blocks the port the phones connect to, and
 builds the command that opens it, for the pairing dialog (PairDeviceDialog.md#firewall-hint).

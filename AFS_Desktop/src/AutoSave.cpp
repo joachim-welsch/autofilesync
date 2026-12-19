@@ -16,9 +16,11 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "AutoSave.h"
-#include <wx/msgdlg.h>
+module;
 #include <UtilitiesConfig.h>
+#include <wx/msgdlg.h>
+#include <wx/window.h>
+module afs_desktop.auto_save;
 import afs_core.config;
 import utilities.translation;
 

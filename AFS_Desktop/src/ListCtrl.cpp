@@ -19,14 +19,14 @@
 #include "ListCtrl.h"
 #include <algorithm>
 #include <filesystem>
-#include "AutoSave.h"
-#include "id.h"
 #include "ItemStatusView.h"
 #include "PhoneDirDialog.h"
-#include "utilwx.h"
 #include "ViewCommands.h"
 #include <wx/menu.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.auto_save;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.config;
 import utilities.translation;
 

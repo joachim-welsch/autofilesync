@@ -25,9 +25,9 @@
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
 #include <filesystem>
-#include "id.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.sync_proposal;
 import utilities.translation;

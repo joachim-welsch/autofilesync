@@ -27,7 +27,15 @@
 #include "wx/panel.h"
 
 #include "Canvas.h"
-#include "LocalPresence.h"
+#include <cstdint>
+#include <string>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+#include <optional>
+#include <functional>
+import afs_desktop.local_presence;
 
 class SplitterWindow: public wxSplitterWindow {
 public:

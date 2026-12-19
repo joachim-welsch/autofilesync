@@ -21,9 +21,9 @@
 #include "WebDavAccountDialog.h"
 #include "S3AccountDialog.h"
 #include "OAuthAccountDialog.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.ssh_account;
 import afs_core.config;
 import utilities.translation;

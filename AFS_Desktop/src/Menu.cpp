@@ -17,9 +17,9 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "Menu.h"
-#include "id.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import utilities.translation;
 
 using utilwx::tul;

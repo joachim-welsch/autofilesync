@@ -20,10 +20,10 @@
 #include "PairComputerDialog.h"
 #include "PairDeviceDialog.h"
 #include "PhoneTemplatesDialog.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include <wx/datetime.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.peer_client;
 import afs_core.config;
 import afs_core.device_link;

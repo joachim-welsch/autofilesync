@@ -20,9 +20,9 @@
 #include <wx/dirdlg.h>
 #include "SshAccountSelectDialog.h"
 #include "SshDirDialog.h"
-#include "TextResources.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
+import afs_desktop.utilwx;
 import afs_core.config;
 import utilities.translation;
 

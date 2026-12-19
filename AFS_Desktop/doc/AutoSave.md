@@ -1,6 +1,6 @@
 # AutoSave
 
-Module comment for AutoSave.h / AutoSave.cpp.
+Module comment for the module `afs_desktop.auto_save` (AutoSave.cppm / AutoSave.cpp).
 
 ## autosave
 

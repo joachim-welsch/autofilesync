@@ -27,10 +27,10 @@
 #include "SandboxTree.h"
 #include "SyncActions.h"
 #include "SyncItemDialog.h"
-#include "TextResources.h"
-#include "id.h"
-#include "utilwx.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.text_resources;
+import afs_desktop.id;
+import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.model_location;
 import utilities.translation;

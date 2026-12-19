@@ -16,7 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "BackgroundService.h"
+module;
+#include <UtilitiesConfig.h>
 #ifdef WIN32
     #include <Windows.h>
     #include <shellapi.h>
@@ -35,7 +36,8 @@
         #include <unistd.h>
     #endif
 #endif
-#include <UtilitiesConfig.h>
+#include <string>
+module afs_desktop.background_service;
 import utilities.translation;
 
 using std::wstring;

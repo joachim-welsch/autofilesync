@@ -18,11 +18,11 @@
  */
 #include "GridWindow.h"
 
-#include "utilwx.h"
-#include "id.h"
 #include "GridCtrl.h"
 #include <wx/srchctrl.h>
 #include <UtilitiesConfig.h>
+import afs_desktop.utilwx;
+import afs_desktop.id;
 import utilities.translation;
 
 using utilwx::tul;
