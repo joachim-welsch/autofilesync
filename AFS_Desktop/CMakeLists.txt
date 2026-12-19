@@ -32,16 +32,6 @@ if(APPLE)
         MACOSX_BUNDLE_BUNDLE_NAME "AutoFileSync"
         MACOSX_BUNDLE_GUI_IDENTIFIER "de.autofilesync.app"
     )
-    # Xcode runs the debug target with the environment Xcode itself was started
-    # in, so a model path published later via launchctl stays invisible until
-    # Xcode is restarted. Baking it into the generated scheme keeps debug runs
-    # working; AUTOFILESYNC_LLAMA_MODEL is read at configure time because the
-    # path is specific to the developer's machine.
-    if(CMAKE_GENERATOR STREQUAL "Xcode" AND DEFINED ENV{AUTOFILESYNC_LLAMA_MODEL})
-        set_target_properties(autofilesync PROPERTIES
-            XCODE_GENERATE_SCHEME TRUE
-            XCODE_SCHEME_ENVIRONMENT "AUTOFILESYNC_LLAMA_MODEL=$ENV{AUTOFILESYNC_LLAMA_MODEL}")
-    endif()
 endif()
 
 # The program loads only the packed book help.htb, not the pages, so the build

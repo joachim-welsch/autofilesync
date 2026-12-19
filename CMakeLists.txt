@@ -1,5 +1,14 @@
 cmake_minimum_required(VERSION 3.28)
 
+# CMake cannot build C++ modules with the Xcode generator: the Xcode project only
+# wraps the Ninja build and defines none of the targets below (XcodeNinja.cmake).
+if(CMAKE_GENERATOR STREQUAL "Xcode")
+    set(CMAKE_CONFIGURATION_TYPES Debug CACHE STRING "The Ninja tree behind the Xcode targets is a Debug build" FORCE)
+    project(autofilesync LANGUAGES NONE)
+    include(cmake/XcodeNinja.cmake)
+    return()
+endif()
+
 # Must be known before the first project() call to take effect.
 if(APPLE)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "13.3" CACHE STRING "Minimum macOS version")
@@ -60,14 +69,3 @@ add_subdirectory(AFS_Desktop)
 # otherwise collide with this directory under CMAKE_RUNTIME_OUTPUT_DIRECTORY.
 # Added after AFS_Desktop: on macOS it copies itself into the autofilesync bundle.
 add_subdirectory(backgroundsync backgroundsync_build)
-
-# Xcode offers only targets that have a scheme, and stops autocreating schemes
-# as soon as the project carries one - AFS_Desktop's scheme for the model path
-# would otherwise hide every other target. Name the runnable ones explicitly.
-if(CMAKE_GENERATOR STREQUAL "Xcode")
-    foreach(afs_scheme_target autofilesync backgroundsync Integrationtests GuiTests)
-        if(TARGET ${afs_scheme_target})
-            set_target_properties(${afs_scheme_target} PROPERTIES XCODE_GENERATE_SCHEME TRUE)
-        endif()
-    endforeach()
-endif()

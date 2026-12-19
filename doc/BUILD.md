@@ -64,25 +64,33 @@ Test-Explorer (CTest) erscheinen.
 
 ## Build in Xcode
 
-Das Xcode-Projekt wird von CMake erzeugt, in einem eigenen Baubaum neben dem
-Ninja-Build. CMake kann C++-Module nur mit Ninja oder Visual Studio bauen, nicht
-mit Xcode; seit `Hex` das Modul `utilities.hex` ist, lässt sich dieses Projekt
-deshalb erzeugen, aber nicht bauen:
+Das Xcode-Projekt wird von CMake erzeugt. CMake kann C++-Module nur mit Ninja
+oder Visual Studio bauen, nicht mit Xcode; die Xcode-Targets kompilieren deshalb
+nichts selbst, sondern rufen den Ninja-Build im Debug-Baum `build/` auf
+(`cmake/XcodeNinja.cmake`, `cmake/NinjaBuild.cmake`):
 ```bash
-cmake -S . -B xcode -G Xcode -DAFS_BUILD_TESTS=ON
-cmake --build xcode --config Debug --target autofilesync
+cmake -S . -B xcode -G Xcode
+open xcode/autofilesync.xcodeproj
 ```
-Jedes CMake-Ziel wird ein Xcode-Target (`afs_core`, `autofilesync`,
-`backgroundsync`, `Integrationtests`, `GuiTests`); Debug oder Release wählt
-Xcode beim Bauen, nicht `CMAKE_BUILD_TYPE`.
+Zu `afs_core`, `autofilesync`, `backgroundsync`, `Integrationtests` und
+`GuiTests` gibt es je ein Target mit Schema. Bauen (Cmd+B) baut das gewählte
+Target mit Ninja, Fehler des Compilers erscheinen in Xcode. Starten (Cmd+R)
+startet das von Ninja gebaute Programm aus `build/` im Debugger.
 
-Ist `AUTOFILESYNC_LLAMA_MODEL` beim Konfigurieren gesetzt, erzeugt CMake dazu
-ein Schema, das den Modellpfad an Debug-Läufe weitergibt.
+- Fehlt der Baubaum `build/` oder ist er ohne Tests konfiguriert, konfiguriert
+  ihn der erste Build aus Xcode mit `AFS_BUILD_TESTS=ON`. Ein anderer Baum lässt
+  sich mit `-DAFS_NINJA_TREE=<Pfad>` wählen.
+- Es gibt nur die Konfiguration Debug; Release baut `scripts/build.sh`.
+- Die Quelldateien der Targets werden beim Erzeugen aus den Verzeichnissen
+  gelesen. Nach neuen oder gelöschten Dateien ist das Projekt mit dem Befehl
+  oben neu zu erzeugen.
+- Der Build läuft mit der Umgebung (`PATH`), in der das Projekt erzeugt wurde,
+  nicht mit der von Xcode.
+- "Clean" in Xcode räumt den Ninja-Baum nicht auf; das erledigt
+  `cmake --build build --target clean`.
 
-Nach Änderungen an der Verzeichnisstruktur beschreibt ein vorhandener Baubaum
-noch die alte Aufteilung; er ist zu löschen und neu zu erzeugen. Der llama.cpp-
-Checkout lässt sich dabei mit `-DFETCHCONTENT_SOURCE_DIR_LLAMA_CPP=<Pfad>`
-weiterverwenden.
+Ist `AUTOFILESYNC_LLAMA_MODEL` beim Erzeugen gesetzt, gibt das Schema von
+`autofilesync` den Modellpfad an Debug-Läufe weiter.
 
 ## Build unter Windows
 
@@ -221,6 +229,7 @@ autofilesync/
 ├── build/                      # Debug-Build (build/autofilesync)
 ├── build/Release/              # Release-Build (build/Release/autofilesync)
 ├── xcode/                      # Xcode-Projekt (cmake -G Xcode)
+├── cmake/                      # Xcode-Projekt als Hülle um den Ninja-Build
 ├── .vscode/                    # VS Code Konfiguration
 ├── AFS_Core/                   # Kern - statische Bibliothek afs_core
 │   ├── CMakeLists.txt
