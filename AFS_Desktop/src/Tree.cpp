@@ -16,7 +16,15 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "Tree.h"
+module;
+#include <UtilitiesConfig.h>
+#include <map>
+#include <vector>
+#include <memory>
+#include <string>
+#include <optional>
+#include <wx/treebase.h>
+module afs_desktop.tree;
 
 using std::make_pair;
 using std::nullopt;

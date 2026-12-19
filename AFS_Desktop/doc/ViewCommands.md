@@ -1,6 +1,6 @@
 # ViewCommands
 
-Module comment for ViewCommands.h / ViewCommands.cpp.
+Module comment for the module `afs_desktop.view_commands` (ViewCommands.cppm / ViewCommands.cpp).
 
 ## view_commands
 

@@ -42,9 +42,6 @@
     <ClInclude Include="include\ChatDialog.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
-    <ClInclude Include="include\HelpBook.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
     <ClInclude Include="include\GridCtrl.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
@@ -52,9 +49,6 @@
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\ItemStatusView.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
-    <ClInclude Include="include\ViewCommands.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\EmptyHint.h">
@@ -82,9 +76,6 @@
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\MainWindow.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Menu.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\ProgressDialog.h">
@@ -147,9 +138,6 @@
     <ClInclude Include="include\SshDirDialog.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
-    <ClInclude Include="include\SyncInterface.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
     <ClInclude Include="include\SyncItemDialog.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
@@ -159,16 +147,7 @@
     <ClInclude Include="include\TaskBarIcon.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
-    <ClInclude Include="include\Toolbar.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Tree.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
     <ClInclude Include="include\TreeCtrl.h">
-      <Filter>AFS_Desktop\include</Filter>
-    </ClInclude>
-    <ClInclude Include="include\TreeItemData.h">
       <Filter>AFS_Desktop\include</Filter>
     </ClInclude>
     <ClInclude Include="include\Version.h">
@@ -756,6 +735,27 @@
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="modules\utilwx.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\HelpBook.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\Menu.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\Toolbar.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\Tree.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\TreeItemData.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\ViewCommands.cppm">
+      <Filter>AFS_Desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="modules\SyncInterface.cppm">
       <Filter>AFS_Desktop</Filter>
     </ClCompile>
     <ClCompile Include="..\Utilities\modules\Hex.cppm">

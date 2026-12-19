@@ -17,7 +17,12 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "UserActions.h"
-#include "TreeItemData.h"
+#include <wx/wxprec.h>
+#ifndef WX_PRECOMP
+	#include <wx/wx.h>
+	#include <wx/treebase.h>
+    #include <wx/treectrl.h>
+#endif
 #include <wx/tokenzr.h>
 #include <wx/combobox.h>
 #include "EventPump.h"
@@ -52,6 +57,7 @@
     #include <X11/keysym.h>
     #include <X11/extensions/XTest.h>
 #endif
+import afs_desktop.tree_item_data;
 
 namespace guitest {
 namespace {

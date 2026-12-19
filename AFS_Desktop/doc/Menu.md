@@ -1,6 +1,6 @@
 # Menu
 
-Module comment for Menu.h / Menu.cpp.
+Module comment for the module `afs_desktop.menu` (Menu.cppm / Menu.cpp).
 
 ## structure
 

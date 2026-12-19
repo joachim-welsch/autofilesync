@@ -16,21 +16,19 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
+#include <UtilitiesConfig.h>
+export module afs_desktop.toolbar;
 
-#include <wx/wxprec.h>
+extern "C++" { class wxToolBar; class wxFrame; }  // not the wx headers: g++ 15 rejects an interface that reaches wxColour
 
-#ifndef WX_PRECOMP
-	#include <wx/wx.h>
-	#include <wx/treebase.h>
-    #include <wx/treectrl.h>
-#endif
-
-class TreeItemData: public wxTreeItemData {
-	wxString description_;
+export class Toolbar {
+	wxToolBar* toolbar_ = nullptr;
+	bool started_ = false;
 public:
-	TreeItemData(const wxString& desc) : description_(desc) { }
-	void show_info(wxTreeCtrl* tree);
-	wxString const& get_desc() const { return description_; }
+	void create(wxFrame* parent);
+	wxToolBar* toolbar();
+	void set_started(bool started);  // [Toolbar.md#single-toggle-tool]
+	bool is_started() const { return started_; }
+	void retranslate();  // [Toolbar.md#retranslate-in-place]
 };
-

@@ -28,12 +28,12 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
     `.cpp`-Dateien vor den ersten Header, der importiert.
 - `AFS_Desktop/`: Benutzeroberfläche und weiterführende Funktionalität,
   erzeugt das Programm `autofilesync`.
-  Pilot C++-Module: `AutoSave`, `BackgroundService`, `FirewallHint`, `HostKeyPrompt`,
-  `LocalPresence`, `TextResources`, `id` und `utilwx` sind Module `afs_desktop.*`
-  (Schnittstelle `AFS_Desktop/modules/AutoSave.cppm`, Liste `AFS_DESKTOP_MODULES`);
-  alle anderen bleiben Header. Eine Schnittstelle darf keine vollständige
-  wxWidgets-Fensterklasse erreichen (`wxWindow` nur als `extern "C++"`-Vorwärtsdeklaration,
-  Rümpfe in die `.cpp`): g++ 15 lehnt `wxColour` in einer Schnittstelle ab.
+  Was ohne vollständige wxWidgets-Fensterklasse auskommt, ist ein Modul `afs_desktop.*`
+  (`Menu` ist `afs_desktop.menu`, Schnittstelle `AFS_Desktop/modules/Menu.cppm`, Liste
+  `AFS_DESKTOP_MODULES`); Dialoge, Fenster, `ItemStatusView` und `QrCode` bleiben Header:
+  g++ 15 lehnt eine Schnittstelle ab, die `wxColour` erreicht. Solche Klassen werden
+  in Schnittstellen deshalb nur als `extern "C++" { class wxWindow; }` vorwärtsdeklariert
+  und Rümpfe, die sie brauchen, stehen in der `.cpp`.
 - `Utilities/`: allgemein verwendbare Module ohne Bezug zur Synchronisation
   (z.B. `StrUtil`, `Base64`) im Namensraum `Utilities`; werden in `afs_core`
   mitkompiliert. `AFS_Core` sieht die Namen ohne Präfix (`UtilitiesConfig.h`).

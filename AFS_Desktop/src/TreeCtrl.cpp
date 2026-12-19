@@ -24,13 +24,24 @@
 #include "../icons/icon4.xpm"
 #include "../icons/icon5.xpm"
 
-#include "TreeItemData.h"
+#include <wx/wxprec.h>
+#ifndef WX_PRECOMP
+	#include <wx/wx.h>
+	#include <wx/treebase.h>
+    #include <wx/treectrl.h>
+#endif
 #include <vector>
 #include <algorithm>
 #include <boost/algorithm/string.hpp>
-#include "Tree.h"
+#include <map>
+#include <memory>
+#include <string>
+#include <optional>
+#include <wx/treebase.h>
 #include "Canvas.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.tree_item_data;
+import afs_desktop.tree;
 import afs_core.config;
 import utilities.translation;
 

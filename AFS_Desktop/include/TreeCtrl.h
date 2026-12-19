@@ -32,9 +32,11 @@
 #include <cstdint>
 #include <chrono>
 #include <memory>
+#include <map>
+#include <wx/treebase.h>
 import afs_core.sync_item;
+import afs_desktop.tree;
 
-class Tree;
 class Canvas;
 
 using namespace AFS_Core;

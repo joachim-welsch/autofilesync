@@ -16,27 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-
-#include <wx/wxprec.h>
-
-#ifndef WX_PRECOMP
-#include <wx/wx.h>
-#endif
-
+module;
+#include <UtilitiesConfig.h>
 #include <cstdint>
 #include <chrono>
 #include <memory>
 #include <vector>
-#include <UtilitiesConfig.h>
 #include <string>
 #include <mutex>
 #include <map>
 #include <utility>
 #include <fstream>
-#ifdef _WXWIDGETS
-    #include <wx/app.h>
-#endif
 #include <set>
 #include <optional>
 #include <stdint.h>
@@ -52,16 +42,18 @@
 #include <thread>
 #include <condition_variable>
 #include <boost/property_tree/ptree_fwd.hpp>
-import afs_core.global;
-import utilities.logging;
-import afs_core.synchronize;
+#include <wx/string.h>
+export module afs_desktop.sync_interface;
+export import afs_core.global;
+export import utilities.logging;
+export import afs_core.synchronize;
+export import afs_desktop.menu;
 
-class ProgressDialog;
-class Menu;
+extern "C++" { class wxWindow; class wxFrame; class wxBusyCursor; class ProgressDialog; }  // not the wx headers: g++ 15 rejects an interface that reaches wxColour
 
 using namespace AFS_Core;
 
-class SyncInterface {
+export class SyncInterface {
     wxWindow&       parent_window_;
     Menu&           menu_;
     SyncControler&  sync_controler_;
@@ -78,7 +70,7 @@ class SyncInterface {
     void preview_finished();  // [SyncInterface.md#preview]
     bool start_pass(SyncType pass);
     void hide_progress_dialog();  // [SyncInterface.md#reuse-progress-dialog]
-    wxFrame* parent_frame() { return dynamic_cast<wxFrame*>(&parent_window_); }
+    wxFrame* parent_frame();
 public:
     explicit SyncInterface(wxWindow& parent_window, Menu& menu);
     ~SyncInterface();

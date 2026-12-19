@@ -16,7 +16,12 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "Toolbar.h"
+module;
+#include <UtilitiesConfig.h>
+#include <wx/wxprec.h>
+	#ifndef WX_PRECOMP
+	#include <wx/wx.h>
+#endif
 #ifdef _UNIX
     #pragma GCC diagnostic push
     #pragma GCC diagnostic ignored "-Wwrite-strings"
@@ -32,7 +37,7 @@
 
     #pragma GCC diagnostic pop
 #endif
-#include <UtilitiesConfig.h>
+module afs_desktop.toolbar;
 import afs_desktop.id;
 import afs_desktop.utilwx;
 import utilities.translation;

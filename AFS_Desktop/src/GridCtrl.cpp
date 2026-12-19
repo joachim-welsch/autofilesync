@@ -20,13 +20,23 @@
 #include "PhoneDirDialog.h"
 
 #include "ItemStatusView.h"
-#include "ViewCommands.h"
+#include <wx/dnd.h>
+#include <wx/menu.h>
+#include <functional>
+#include <string>
+#include <cstdint>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+#include <optional>
 #include <wx/config.h>
 #include <algorithm>
 #include <array>
 #include <filesystem>
 #include <iterator>
 #include <UtilitiesConfig.h>
+import afs_desktop.view_commands;
 import afs_desktop.auto_save;
 import afs_desktop.id;
 import afs_desktop.text_resources;

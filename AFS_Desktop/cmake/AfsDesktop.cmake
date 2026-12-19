@@ -70,9 +70,16 @@ set(AFS_DESKTOP_MODULES
     AutoSave.cppm
     BackgroundService.cppm
     FirewallHint.cppm
+    HelpBook.cppm
     HostKeyPrompt.cppm
     LocalPresence.cppm
+    Menu.cppm
+    SyncInterface.cppm
     TextResources.cppm
+    Toolbar.cppm
+    Tree.cppm
+    TreeItemData.cppm
+    ViewCommands.cppm
     id.cppm
     utilwx.cppm
 )

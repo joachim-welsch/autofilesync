@@ -21,6 +21,7 @@
 #include "ModalDialogWatcher.h"
 #include "SshAccountDialogDriver.h"
 #include "UserActions.h"
+#include <UtilitiesConfig.h>
 import afs_desktop.id;
 import afs_desktop.text_resources;
 import afs_desktop.utilwx;

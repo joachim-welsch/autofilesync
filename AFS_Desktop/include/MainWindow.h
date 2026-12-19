@@ -29,10 +29,7 @@
 #include <chrono>
 #include <optional>
 #include <string>
-#include "Menu.h"
 #include "OAuthAccountDialog.h"
-#include "Toolbar.h"
-#include "SyncInterface.h"
 #include <vector>
 #ifdef _WXWIDGETS
     #include <wx/app.h>
@@ -58,6 +55,10 @@
 #include <thread>
 #include <condition_variable>
 #include <boost/property_tree/ptree_fwd.hpp>
+#include <wx/string.h>
+import afs_desktop.menu;
+import afs_desktop.toolbar;
+import afs_desktop.sync_interface;
 import afs_core.sync_proposal;
 import afs_core.global;
 import afs_core.synchronize;

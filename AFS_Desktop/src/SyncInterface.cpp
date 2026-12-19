@@ -16,15 +16,45 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "SyncInterface.h"
+module;
+#include <UtilitiesConfig.h>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <mutex>
+#include <map>
+#include <utility>
+#include <fstream>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+#include <set>
+#include <stdint.h>
+#include <ctime>
+#include <filesystem>
+#include <system_error>
+#include <string_view>
+#include <atomic>
+#include <array>
+#include <cstddef>
+#include <exception>
+#include <stack>
+#include <thread>
+#include <condition_variable>
+#include <boost/property_tree/ptree_fwd.hpp>
 #include <chrono>
-#include "ProgressDialog.h"
-#include "PreviewDialog.h"
-#include "Menu.h"
+#include <wx/wxprec.h>
+#ifndef WX_PRECOMP
+#include <wx/wx.h>
+#endif
 #include <algorithm>
 #include <optional>
 #include <vector>
-#include <UtilitiesConfig.h>
+#include <wx/string.h>
+#include "ProgressDialog.h"
+#include "PreviewDialog.h"
+module afs_desktop.sync_interface;
+import afs_desktop.menu;
 import afs_desktop.id;
 import afs_desktop.utilwx;
 import afs_core.synchronize;
@@ -37,6 +67,11 @@ import utilities.translation;
 using namespace AFS_Core;
 
 using utilwx::tul;
+
+wxFrame* SyncInterface::parent_frame()
+{
+    return dynamic_cast<wxFrame*>(&parent_window_);
+}
 
 SyncInterface::SyncInterface(wxWindow& parent_window, Menu& menu)
     : parent_window_(parent_window)

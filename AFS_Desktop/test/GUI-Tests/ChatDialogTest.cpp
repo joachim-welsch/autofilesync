@@ -20,7 +20,10 @@
 #include "EventPump.h"
 #include "UserActions.h"
 #include "ChatDialog.h"
-#include "HelpBook.h"
+#include <wx/string.h>
+#include <vector>
+#include <cstddef>
+#include <string>
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
 #include "GuiTestSandbox.h"
@@ -28,6 +31,7 @@
 #include "SyncActions.h"
 #include "SyncItemDialog.h"
 #include <UtilitiesConfig.h>
+import afs_desktop.help_book;
 import afs_desktop.text_resources;
 import afs_desktop.id;
 import afs_desktop.utilwx;

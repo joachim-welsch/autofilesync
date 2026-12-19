@@ -16,9 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-#include <wx/dnd.h>
-#include <wx/menu.h>
+module;
+#include <UtilitiesConfig.h>
 #include <functional>
 #include <string>
 #include <cstdint>
@@ -27,9 +26,13 @@
 #include <vector>
 #include <memory>
 #include <optional>
-import afs_core.sync_item;
+#include <wx/dnd.h>
+export module afs_desktop.view_commands;
+export import afs_core.sync_item;
 
-namespace view_commands {  // [ViewCommands.md#view_commands]
+extern "C++" { class wxWindow; class wxMenu; }  // not the wx headers: g++ 15 rejects an interface that reaches wxColour
+
+export namespace view_commands {  // [ViewCommands.md#view_commands]
 void request(wxWindow& from, int command);  // [ViewCommands.md#request]
 void request_new_sync(wxWindow& from, const std::wstring& path, bool as_source);  // [ViewCommands.md#request_new_sync]
 void fill_item_menu(wxMenu& menu, const AFS_Core::SyncItem& item, bool single);  // [ViewCommands.md#fill_item_menu]

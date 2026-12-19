@@ -16,11 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-#include <wx/string.h>
-#include <vector>
-#include <cstddef>
-#include <string>
-import afs_core.help_knowledge;
+module;
+#include <UtilitiesConfig.h>
+#include <wx/treebase.h>
+export module afs_desktop.tree_item_data;
 
-std::vector<AFS_Core::help_knowledge::Section> read_help_book(const wxString& path);  // [HelpBook.md#read_help_book]
+extern "C++" { class wxTreeCtrl; }  // not the wx headers: g++ 15 rejects an interface that reaches wxColour
+
+export class TreeItemData: public wxTreeItemData {
+	wxString description_;
+public:
+	TreeItemData(const wxString& desc) : description_(desc) { }
+	void show_info(wxTreeCtrl* tree);
+	wxString const& get_desc() const { return description_; }
+};

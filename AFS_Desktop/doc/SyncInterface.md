@@ -1,6 +1,6 @@
 # SyncInterface
 
-Module comment for SyncInterface.h / SyncInterface.cpp.
+Module comment for the module `afs_desktop.sync_interface` (SyncInterface.cppm / SyncInterface.cpp).
 
 ## terminal-outcome-reenables-menu
 

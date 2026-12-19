@@ -1,6 +1,6 @@
 # Toolbar
 
-Module comment for Toolbar.h / Toolbar.cpp.
+Module comment for the module `afs_desktop.toolbar` (Toolbar.cppm / Toolbar.cpp).
 
 ## new-first
 

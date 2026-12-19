@@ -1,6 +1,6 @@
 # HelpBook
 
-Module comment for HelpBook.h / HelpBook.cpp.
+Module comment for the module `afs_desktop.help_book` (HelpBook.cppm / HelpBook.cpp).
 
 ## read_help_book
 

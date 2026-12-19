@@ -16,9 +16,20 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "ViewCommands.h"
-#include <filesystem>
+module;
 #include <UtilitiesConfig.h>
+#include <wx/dnd.h>
+#include <wx/menu.h>
+#include <functional>
+#include <string>
+#include <cstdint>
+#include <chrono>
+#include <set>
+#include <vector>
+#include <memory>
+#include <optional>
+#include <filesystem>
+module afs_desktop.view_commands;
 import afs_desktop.id;
 import afs_desktop.local_presence;
 import afs_desktop.utilwx;

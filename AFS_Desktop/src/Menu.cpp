@@ -16,8 +16,13 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "Menu.h"
+module;
 #include <UtilitiesConfig.h>
+#include <wx/wxprec.h>
+#ifndef WX_PRECOMP
+#include <wx/wx.h>
+#endif
+module afs_desktop.menu;
 import afs_desktop.id;
 import afs_desktop.utilwx;
 import utilities.translation;

@@ -16,33 +16,13 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
-#include <wx/wxprec.h>
-#ifndef WX_PRECOMP
-#include <wx/wx.h>
-#endif
+module;
+#include <UtilitiesConfig.h>
+#include <vector>
+#include <cstddef>
+#include <string>
+#include <wx/string.h>
+export module afs_desktop.help_book;
+export import afs_core.help_knowledge;
 
-class Menu {
-	wxMenu*		edit_menu_ = nullptr;
-	wxMenu*		view_menu_ = nullptr;
-	wxMenu*		sync_menu_ = nullptr;
-	wxMenu*		background_service_menu_ = nullptr;
-	wxMenuBar*	menu_bar_ = nullptr;
-
-	wxMenu* create_file_menu();
-	wxMenu* create_edit_menu();
-	wxMenu* create_view_menu();
-	wxMenu* create_sync_menu();
-	wxMenu* create_background_service_menu();
-	wxMenu* create_assistant_menu();
-	wxMenu* create_help_menu();
-public:
-	void create();
-	wxMenuBar* menu_bar();
-	wxMenu* edit_menu();
-	wxMenu* view_menu();
-	wxMenu* sync_menu();
-	wxMenu* background_service_menu();
-	~Menu();
-};
-
+export std::vector<AFS_Core::help_knowledge::Section> read_help_book(const wxString& path);  // [HelpBook.md#read_help_book]

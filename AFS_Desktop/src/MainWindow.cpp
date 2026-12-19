@@ -41,7 +41,36 @@
 #include "S3AccountDialog.h"
 #include "OAuthAccountDialog.h"
 #include "ChatDialog.h"
-#include "SyncInterface.h"
+#include <wx/wxprec.h>
+#ifndef WX_PRECOMP
+#include <wx/wx.h>
+#endif
+#include <cstdint>
+#include <chrono>
+#include <memory>
+#include <vector>
+#include <string>
+#include <mutex>
+#include <map>
+#include <utility>
+#include <fstream>
+#ifdef _WXWIDGETS
+    #include <wx/app.h>
+#endif
+#include <set>
+#include <optional>
+#include <stdint.h>
+#include <ctime>
+#include <system_error>
+#include <string_view>
+#include <atomic>
+#include <array>
+#include <cstddef>
+#include <exception>
+#include <stack>
+#include <thread>
+#include <condition_variable>
+#include <boost/property_tree/ptree_fwd.hpp>
 #include "TaskBarIcon.h"
 #include "App.h"
 #ifdef WIN32
@@ -71,6 +100,7 @@
     #pragma GCC diagnostic pop
 #endif
 #include <UtilitiesConfig.h>
+import afs_desktop.sync_interface;
 import afs_desktop.id;
 import afs_desktop.utilwx;
 import afs_desktop.text_resources;

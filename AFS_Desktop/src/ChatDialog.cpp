@@ -18,8 +18,12 @@
  */
 #include "ChatDialog.h"
 #include <thread>
-#include "HelpBook.h"
+#include <wx/string.h>
+#include <vector>
+#include <cstddef>
+#include <string>
 #include <UtilitiesConfig.h>
+import afs_desktop.help_book;
 import afs_core.log_analysis;
 import afs_core.sync_proposal;
 import utilities.translation;

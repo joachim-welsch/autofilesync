@@ -30,13 +30,14 @@
 #include <map>
 #include <set>
 #include <optional>
-#include "Tree.h"
 #ifdef _WXWIDGETS
     #include <wx/app.h>
 #endif
 #include <cstdint>
 #include <chrono>
 #include <memory>
+#include <functional>
+import afs_desktop.tree;
 import afs_core.sync_item;
 import afs_desktop.local_presence;
 import afs_core.global;

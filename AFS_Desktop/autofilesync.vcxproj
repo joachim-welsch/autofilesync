@@ -106,11 +106,9 @@
     <ClInclude Include="include\App.h" />
     <ClInclude Include="include\Canvas.h" />
     <ClInclude Include="include\ChatDialog.h" />
-    <ClInclude Include="include\HelpBook.h" />
     <ClInclude Include="include\GridCtrl.h" />
     <ClInclude Include="include\GridWindow.h" />
     <ClInclude Include="include\ItemStatusView.h" />
-    <ClInclude Include="include\ViewCommands.h" />
     <ClInclude Include="include\EmptyHint.h" />
     <ClInclude Include="include\RestoreTreeDialog.h" />
     <ClInclude Include="include\SyncTemplateDialog.h" />
@@ -120,7 +118,6 @@
     <ClInclude Include="include\LoggingDialog.h" />
     <ClInclude Include="include\macutil.h" />
     <ClInclude Include="include\MainWindow.h" />
-    <ClInclude Include="include\Menu.h" />
     <ClInclude Include="include\ProgressDialog.h" />
     <ClInclude Include="include\PreviewDialog.h" />
     <ClInclude Include="include\resource.h" />
@@ -141,14 +138,10 @@
     <ClInclude Include="include\QrCode.h" />
     <ClInclude Include="include\SshAccountSelectDialog.h" />
     <ClInclude Include="include\SshDirDialog.h" />
-    <ClInclude Include="include\SyncInterface.h" />
     <ClInclude Include="include\SyncItemDialog.h" />
     <ClInclude Include="include\TargetCanvas.h" />
     <ClInclude Include="include\TaskBarIcon.h" />
-    <ClInclude Include="include\Toolbar.h" />
-    <ClInclude Include="include\Tree.h" />
     <ClInclude Include="include\TreeCtrl.h" />
-    <ClInclude Include="include\TreeItemData.h" />
     <ClInclude Include="include\Version.h" />
   </ItemGroup>
   <ItemGroup>
@@ -584,6 +577,27 @@
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="modules\utilwx.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="modules\HelpBook.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="modules\Menu.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="modules\Toolbar.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="modules\Tree.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="modules\TreeItemData.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="modules\ViewCommands.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="modules\SyncInterface.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
   </ItemGroup>

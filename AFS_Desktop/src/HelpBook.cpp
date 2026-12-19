@@ -16,13 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+module;
+#include <UtilitiesConfig.h>
 #include <memory>
 #include <string>
-#include "HelpBook.h"
+#include <wx/string.h>
+#include <vector>
+#include <cstddef>
 #include <wx/log.h>
 #include <wx/wfstream.h>
 #include <wx/zipstrm.h>
-#include <UtilitiesConfig.h>
+module afs_desktop.help_book;
 import utilities.str_util;
 
 using namespace AFS_Core;

@@ -16,16 +16,17 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#pragma once
+module;
+#include <UtilitiesConfig.h>
 #include <map>
 #include <vector>
 #include <memory>
 #include <string>
 #include <optional>
 #include <wx/treebase.h>
+export module afs_desktop.tree;
 
-
-class TreeItem {
+export class TreeItem {
 	wxTreeItemId id_;
 public:
 	TreeItem(wxTreeItemId id): id_(id) {}
@@ -35,9 +36,9 @@ public:
 	virtual bool is_leaf() const = 0;
 };
 
-using PTreeItem = std::shared_ptr<TreeItem>;
+export using PTreeItem = std::shared_ptr<TreeItem>;
 
-class TreeNode: public TreeItem {
+export class TreeNode: public TreeItem {
 	using SubNodes = std::vector<std::shared_ptr<TreeItem>>;
 	SubNodes     sub_nodes_;
 public:
@@ -47,14 +48,14 @@ public:
 	friend class Tree;
 };
 
-class Leaf: public TreeItem {
+export class Leaf: public TreeItem {
 	wxTreeItemId reference_; // Source or target
 public:
 	Leaf(wxTreeItemId id, wxTreeItemId reference);
 	bool is_leaf() const override { return true; }
 };
 
-class Tree: public TreeNode {
+export class Tree: public TreeNode {
 	using IdMap = std::map<wxTreeItemId, std::shared_ptr<TreeItem>>;
 	using PathMap = std::multimap<std::wstring, std::shared_ptr<TreeItem>>;
 	using IdPathMap = std::map<wxTreeItemId, std::wstring>;
