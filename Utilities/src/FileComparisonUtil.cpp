@@ -17,9 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
-#include "AfsCommon.h"
 #include <string>
+#include <cstdio>
 #include <cstring>
+#include <system_error>
 module utilities.filesystem_util;
 import utilities.logging;
 import utilities.file_operation;

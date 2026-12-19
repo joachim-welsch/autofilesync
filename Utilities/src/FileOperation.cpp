@@ -17,7 +17,6 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
-#include "AfsCommon.h"
 #include <string>
 #include <cstdio>
 #include <memory>

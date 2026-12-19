@@ -17,12 +17,12 @@
 # The general-purpose modules that know nothing about synchronisation. They are
 # no library of their own: afs_core_add_library() (AFS_Core/cmake/AfsCore.cmake)
 # compiles UTILITIES_SOURCES into every build of the core, so they see the same
-# preprocessor definitions (_UNIX, _MACOS) and the common header AfsCommon.h of
-# the consuming project. Nothing in here may include a header of AFS_Core,
-# AFS_Desktop or backgroundsync - except the two every consuming project has to
-# supply: AfsCommon.h and UtilitiesConfig.h, which names the program (log directory,
-# gettext text domain) and decides how the namespace Utilities is seen there;
-# AfsCommon.h has to include it, as an import brings no using-directive along.
+# preprocessor definitions (_UNIX, _MACOS) as the consuming project. Nothing in
+# here may include a header of AFS_Core, AFS_Desktop or backgroundsync - except
+# UtilitiesConfig.h, which every consuming project has to supply: it names the
+# program (log directory, gettext text domain) and decides how the namespace
+# Utilities is seen there. An import brings no using-directive along, so the
+# importing files of the consuming project have to include it as well.
 # Translation.cpp reads the compile definitions
 # TRANSLATION_WITH_GETTEXT and TRANSLATION_CATALOGUE_STAMP; the message ids the
 # modules translate have to be in the catalogue of the program.
@@ -84,8 +84,8 @@ set(UTILITIES_MODULES
 list(TRANSFORM UTILITIES_MODULES PREPEND ${UTILITIES_DIR}/modules/)
 
 # Compiled into the test program of the consuming project
-# (AFS_Core/test/Integrationstests), which supplies main(), AfsCommon.h with Google
-# Test and the helpers the tests include (ScopedLog.h, ScopedEnv.h, ScopedFstab.h,
+# (AFS_Core/test/Integrationstests), which supplies main(), Google Test and the
+# helpers the tests include (ScopedLog.h, ScopedEnv.h, ScopedFstab.h,
 # SmtpSink.h).
 set(UTILITIES_TEST_SOURCES
     StrUtilTests.cpp

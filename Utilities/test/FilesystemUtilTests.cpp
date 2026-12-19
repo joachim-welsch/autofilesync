@@ -16,7 +16,8 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "AfsCommon.h"
+#include <gtest/gtest.h>
+#include <UtilitiesConfig.h>
 #include <cerrno>
 #ifndef _WIN32
 #include <sys/stat.h>

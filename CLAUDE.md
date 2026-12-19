@@ -15,7 +15,7 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
   mitkompiliert. `AFS_Core` sieht die Namen ohne Präfix (`UtilitiesConfig.h`).
   Die Tests liegen in `Utilities/test` und laufen im Programm `Integrationtests`.
   Darf nichts aus AFS_Core, AFS_Desktop oder backgroundsync einbinden, außer
-  `AfsCommon.h` und `UtilitiesConfig.h` (Programmname), die das einbindende Projekt stellt.
+  `UtilitiesConfig.h` (Programmname), das das einbindende Projekt stellt.
   Alle Utilities sind C++-Module ohne Header: z.B. `StrUtil` ist das Modul
   `utilities.str_util` (Schnittstelle `Utilities/modules/StrUtil.cppm`,
   Implementierung `Utilities/src/StrUtil.cpp`), `FileComparisonUtil` ist die
