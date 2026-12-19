@@ -69,7 +69,6 @@ enable_testing()
 
 # --- Quellen ----------------------------------------------------------------
 set(TEST_SOURCES
-    pch.cpp
     FileUtil.cpp
     DirUtil.cpp
     SyncFileTests.cpp

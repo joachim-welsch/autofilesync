@@ -50,18 +50,14 @@ Umgebungsvariablen setzen, oder `msbuild /p:LibDir=D:\src\autofilesync\AFS_Core`
    also existiert vermutlich schon ein Windows-Pfad. Falls der an einem anderen Makro hängt
    (`_WIN32`, `_MSC_VER`, `_WINDOWS`), das entsprechende Define in den `PreprocessorDefinitions`
    ergänzen.
-2. **`pch.cpp`.** Die CMakeLists kompiliert die Datei nur mit, ohne echtes PCH-Setup – im
-   `.vcxproj` ist `PrecompiledHeader` deshalb auf `NotUsing`. Wenn du echtes PCH willst:
-   `pch.cpp` auf *Create* (`/Yc"pch.h"`), alle übrigen auf *Use* (`/Yu"pch.h"`), und die
-   Fremdquellen aus `$(LibDir)` auf *NotUsing* lassen.
-3. **`/W4` ist schärfer als `-Wall -Wextra`.** Für den ersten Durchlauf sind `4100` und `4996`
+2. **`/W4` ist schärfer als `-Wall -Wextra`.** Für den ersten Durchlauf sind `4100` und `4996`
    bereits unterdrückt; ggf. weitere ergänzen statt den Warnlevel zu senken.
-4. **libssh2-Crypto-Backend.** Der vcpkg-Port hat die Default-Features `openssl` und `zlib`,
+3. **libssh2-Crypto-Backend.** Der vcpkg-Port hat die Default-Features `openssl` und `zlib`,
    also genügt ein schlichtes `"libssh2"` im Manifest. Ein Feature namens `crypto-openssl`
    existiert dort nicht (das ist die Schreibweise des `libssh`-Ports) und lässt die
    Manifest-Auflösung mit Exit-Code 1 abbrechen. Falls du es explizit machen willst:
    `{ "name": "libssh2", "features": [ "openssl" ] }`.
-5. **x86 ist nicht konfiguriert.** Nur `x64` – bei Bedarf die beiden `ProjectConfiguration`-
+4. **x86 ist nicht konfiguriert.** Nur `x64` – bei Bedarf die beiden `ProjectConfiguration`-
    Blöcke duplizieren.
 
 ## Variante B – CMake direkt in VS 2022

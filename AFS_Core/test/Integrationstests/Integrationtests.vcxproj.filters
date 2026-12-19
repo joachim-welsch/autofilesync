@@ -30,7 +30,7 @@
     <ClInclude Include="ScopedFstab.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>
-    <ClInclude Include="pch.h">
+    <ClInclude Include="AfsCommon.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>
     <ClInclude Include="ScopedEnv.h">
@@ -240,7 +240,7 @@
     <ClInclude Include="$(LibDir)\include\PeerServer.h">
       <Filter>AFS_Core</Filter>
     </ClInclude>
-    <ClInclude Include="$(LibDir)\include\pch.h">
+    <ClInclude Include="$(LibDir)\include\AfsCommon.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="$(LibDir)\include\Settings.h">
@@ -465,9 +465,6 @@
       <Filter>Integrationtests</Filter>
     </ClCompile>
     <ClCompile Include="ComputerLinkTests.cpp">
-      <Filter>Integrationtests</Filter>
-    </ClCompile>
-    <ClCompile Include="pch.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Utilities\test\RecycleBinTests.cpp">

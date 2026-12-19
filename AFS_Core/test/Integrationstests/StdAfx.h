@@ -17,4 +17,4 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
-#include "pch.h"
+#include "AfsCommon.h"

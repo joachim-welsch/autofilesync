@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "pch.h"
+#include "AfsCommon.h"
 #include "DeviceLink.h"
 #include "UserObject.h"
 #include "Config.h"

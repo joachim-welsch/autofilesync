@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "pch.h"
+#include "AfsCommon.h"
 #include "Age.h"
 #include <openssl/evp.h>
 #include <openssl/hmac.h>

@@ -148,7 +148,7 @@
     <ClInclude Include="..\AFS_Core\include\PeerClient.h" />
     <ClInclude Include="..\AFS_Core\include\PeerProtocol.h" />
     <ClInclude Include="..\AFS_Core\include\PeerServer.h" />
-    <ClInclude Include="..\AFS_Core\include\pch.h" />
+    <ClInclude Include="..\AFS_Core\include\AfsCommon.h" />
     <ClInclude Include="..\AFS_Core\include\Settings.h" />
     <ClInclude Include="..\AFS_Core\include\SftpConnection.h" />
     <ClInclude Include="..\AFS_Core\include\SshAccount.h" />

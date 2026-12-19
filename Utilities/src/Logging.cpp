@@ -17,7 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
-#include "pch.h"
+#include "AfsCommon.h"
 #include <map>
 #include <memory>
 #include <mutex>

@@ -105,9 +105,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalIncludeDirectories>C:\Entwicklung\extlib\boost_1_91_0;$(ProjectDir);$(LibDir);$(LibDir)\include;$(VcpkgIncludeDirCli);$(VcpkgIncludeDirIde);$(LlamaPkgDir)\include;$(GgmlPkgDir)\include;$(BoostIncludeDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <!-- _CRT_SECURE_NO_WARNINGS / _SCL_SECURE_NO_WARNINGS werden bereits in
-           pch.h gesetzt -> hier weglassen, sonst C4005 (Makro-Neudefinition).
-           Deprecation-Warnungen sind ueber DisableSpecificWarnings 4996 abgedeckt. -->
+      <!-- Deprecation-Warnungen (CRT/SCL) sind ueber DisableSpecificWarnings 4996 abgedeckt. -->
       <PreprocessorDefinitions>WIN32;_WINDOWS;_TEST;NOMINMAX;WIN32_LEAN_AND_MEAN;LIB_SOURCE_DIR="$(LibDirPosix)";TRANSLATION_WITH_GETTEXT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <!-- 4505: static-Funktion in einem Header, in dieser TU ungenutzt (FilesystemUtil).
            5205 (Loeschen abstrakter Klasse ohne virtuellen Dtor) ist bewusst NICHT
@@ -160,7 +158,6 @@
   </ItemDefinitionGroup>
   <!-- ===================== Quellen ===================== -->
   <ItemGroup>
-    <ClCompile Include="pch.cpp" />
     <ClCompile Include="FileUtil.cpp" />
     <ClCompile Include="DirUtil.cpp" />
     <ClCompile Include="ScopedEnv.cpp" />
@@ -429,7 +426,7 @@
     <ClInclude Include="FileUtil.h" />
     <ClInclude Include="..\..\..\Utilities\test\MountedDrivesTests.h" />
     <ClInclude Include="ScopedFstab.h" />
-    <ClInclude Include="pch.h" />
+    <ClInclude Include="AfsCommon.h" />
     <ClInclude Include="ScopedConfigHome.h" />
     <ClInclude Include="ScopedEnv.h" />
     <ClInclude Include="ScopedLog.h" />
@@ -499,7 +496,7 @@
     <ClInclude Include="$(LibDir)\include\PeerClient.h" />
     <ClInclude Include="$(LibDir)\include\PeerProtocol.h" />
     <ClInclude Include="$(LibDir)\include\PeerServer.h" />
-    <ClInclude Include="$(LibDir)\include\pch.h" />
+    <ClInclude Include="$(LibDir)\include\AfsCommon.h" />
     <ClInclude Include="$(LibDir)\include\Settings.h" />
     <ClInclude Include="$(LibDir)\include\SftpConnection.h" />
     <ClInclude Include="$(LibDir)\include\SshAccount.h" />

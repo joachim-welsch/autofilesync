@@ -36,7 +36,6 @@ enable_testing()
 afs_core_add_library(afs_core_test DEFINITIONS _TEST)
 
 set(SOURCES
-    pch.cpp
     FileUtil.cpp
     DirUtil.cpp
     SmtpSink.cpp

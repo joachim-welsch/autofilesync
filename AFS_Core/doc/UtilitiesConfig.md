@@ -6,7 +6,7 @@ Module comment for UtilitiesConfig.h.
 
 What the general-purpose modules in Utilities have to know about the program they are compiled
 into. Every header of Utilities includes this file by name and every program that compiles
-Utilities supplies its own, the same way it supplies pch.h; nothing else of AFS_Core is visible
+Utilities supplies its own, the same way it supplies AfsCommon.h; nothing else of AFS_Core is visible
 there. The values live in the namespace Utilities::config, because that is where the modules
 look for them.
 

@@ -17,7 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
-#include "pch.h"
+#include "AfsCommon.h"
 #include <string>
 #include <cstring>
 module utilities.filesystem_util;

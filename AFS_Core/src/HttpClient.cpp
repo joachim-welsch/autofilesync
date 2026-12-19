@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
-#include "pch.h"
+#include "AfsCommon.h"
 #include "HttpClient.h"
 #include "TransferLimit.h"
 #include "SshUnreachable.h"
@@ -27,7 +27,7 @@
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 #ifdef _WIN32
-    #include <winsock2.h>  // pch.h defines _WINSOCKAPI_, so curl.h would not include it itself
+    #include <winsock2.h>  // AfsCommon.h defines _WINSOCKAPI_, so curl.h would not include it itself
 #endif
 #include <curl/curl.h>
 import utilities.str_util;

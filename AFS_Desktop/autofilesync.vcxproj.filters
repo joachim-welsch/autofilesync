@@ -168,7 +168,7 @@
     <ClInclude Include="..\AFS_Core\include\PeerServer.h">
       <Filter>AFS_Core</Filter>
     </ClInclude>
-    <ClInclude Include="..\AFS_Core\include\pch.h">
+    <ClInclude Include="..\AFS_Core\include\AfsCommon.h">
       <Filter>AFS_Core\include</Filter>
     </ClInclude>
     <ClInclude Include="..\AFS_Core\include\Settings.h">

@@ -16,13 +16,9 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+
 #pragma once
-#define _CRT_SECURE_NO_WARNINGS
-
-#ifndef _WINSOCKAPI_  // winsock.h (version 1) must stay out because winsock2.h is required
-#define _WINSOCKAPI_
-#endif
-
 #include <string>
+#include "gtest/gtest.h"
 #include <iostream>
 #include <UtilitiesConfig.h>

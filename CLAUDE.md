@@ -15,13 +15,13 @@ Benutzerfreundliche automatische Synchronisation von Dateien hin bis Verzeichnis
   mitkompiliert. `AFS_Core` sieht die Namen ohne Präfix (`UtilitiesConfig.h`).
   Die Tests liegen in `Utilities/test` und laufen im Programm `Integrationtests`.
   Darf nichts aus AFS_Core, AFS_Desktop oder backgroundsync einbinden, außer
-  `pch.h` und `UtilitiesConfig.h` (Programmname), die das einbindende Projekt stellt.
+  `AfsCommon.h` und `UtilitiesConfig.h` (Programmname), die das einbindende Projekt stellt.
   Alle Utilities sind C++-Module ohne Header: z.B. `StrUtil` ist das Modul
   `utilities.str_util` (Schnittstelle `Utilities/modules/StrUtil.cppm`,
   Implementierung `Utilities/src/StrUtil.cpp`), `FileComparisonUtil` ist die
   Partition `utilities.filesystem_util:file_comparison`; Modulschnittstellen stehen
   in `UTILITIES_MODULES`. Verwender schreiben `import` hinter alle `#include`-Zeilen
-  und brauchen `UtilitiesConfig.h` (steckt in `pch.h`), denn ein `import` bringt
+  und brauchen `UtilitiesConfig.h` (steckt in `AfsCommon.h`), denn ein `import` bringt
   kein `using namespace Utilities` mit. Ein Header mit `import` bindet davor die
   Standard-Header aus dem globalen Modulfragment der importierten Module ein:
   g++ 15 scheitert an Standard-Headern, die erst nach einem `import` kommen.
