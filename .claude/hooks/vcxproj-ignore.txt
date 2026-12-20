@@ -1,0 +1,6 @@
+AFS_Desktop/demo/DemoMain.cpp
+AFS_Desktop/demo/DemoSandbox.cpp
+AFS_Desktop/demo/Options.cpp
+AFS_Desktop/demo/Pacing.cpp
+AFS_Desktop/demo/Recording.cpp
+AFS_Desktop/demo/Scenes.cpp
