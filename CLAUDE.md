@@ -115,7 +115,7 @@ Konstanten werden Makros wenn immer möglich bevorzugt.
 - Zu jedem Modul wird eine Kommentardatei gepflegt und zwar im doc-Verzeichnis (neben include und src). Hier wird der mehrzeilige Kommentar abgelegt.
 - Inline-Kommentar ist im Quelltext nur hinter dem Code erlaubt. Inline-Kommentare stehen auf derselben Zeile wie der Code. Zeilen, die nur Kommentar enthalten sind strikt verboten.
 - Im Inline-Kommentar sollten Sprungmarken zum Modulkommentar stehen, wenn es um die Erklärung eines Abschnitts des Codes geht.
-- Lizenz-HeaderGPLv3 ist Pflicht.
+- Lizenz-Header (GPLv3) ist Pflicht.
 - Kommentar-, Include- und Abhängigkeitsregeln prüfen Hooks
 
 ## Tests
