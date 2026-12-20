@@ -37,51 +37,63 @@ import utilities.translation;
 
 using AFS_Core::SyncItem;
 using std::wstring;
-using utilwx::tul;
 using Utilities::translation::translate;
+using utilwx::tul;
 
 namespace view_commands {
 
-void request(wxWindow& from, int command)  // [ViewCommands.md#request]
+void request(wxWindow &from, int command) // [ViewCommands.md#request]
 {
-    wxQueueEvent(wxGetTopLevelParent(&from), new wxCommandEvent(wxEVT_MENU, command));
+  wxQueueEvent(wxGetTopLevelParent(&from),
+               new wxCommandEvent(wxEVT_MENU, command));
 }
 
-void request_new_sync(wxWindow& from, const wstring& path, bool as_source)  // [ViewCommands.md#request_new_sync]
+void request_new_sync(wxWindow &from, const wstring &path,
+                      bool as_source) // [ViewCommands.md#request_new_sync]
 {
-    auto* const event = new wxCommandEvent(wxEVT_MENU, tul(id::NewSyncHere));
-    event->SetString(path);
-    event->SetInt(as_source);
-    wxQueueEvent(wxGetTopLevelParent(&from), event);
+  auto *const event = new wxCommandEvent(wxEVT_MENU, tul(id::NewSyncHere));
+  event->SetString(path);
+  event->SetInt(as_source);
+  wxQueueEvent(wxGetTopLevelParent(&from), event);
 }
 
-void fill_item_menu(wxMenu& menu, const SyncItem& item, bool single)  // [ViewCommands.md#fill_item_menu]
+void fill_item_menu(wxMenu &menu, const SyncItem &item,
+                    bool single) // [ViewCommands.md#fill_item_menu]
 {
-    menu.Append(tul(id::EditSync), translate("context_edit"))->Enable(single);
-    menu.AppendCheckItem(tul(id::ToggleSyncEnabled), translate("context_active"))->Check(item.enabled());
-    menu.Append(tul(id::OpenSourceFolder), translate("context_open_source"))->Enable(single && !LocalPresence::remote(item.source()));
-    menu.Append(tul(id::OpenTargetFolder), translate("context_open_target"))->Enable(single && !LocalPresence::remote(item.target()));
-    menu.AppendSeparator();
-    menu.Append(tul(id::DeleteSync), translate("context_delete"));
+  menu.Append(tul(id::EditSync), translate("context_edit"))->Enable(single);
+  menu.AppendCheckItem(tul(id::ToggleSyncEnabled), translate("context_active"))
+      ->Check(item.enabled());
+  menu.Append(tul(id::OpenSourceFolder), translate("context_open_source"))
+      ->Enable(single && !LocalPresence::remote(item.source()));
+  menu.Append(tul(id::OpenTargetFolder), translate("context_open_target"))
+      ->Enable(single && !LocalPresence::remote(item.target()));
+  menu.AppendSeparator();
+  menu.Append(tul(id::DeleteSync), translate("context_delete"));
 }
 
-wstring folder_of(const SyncItem& item, bool source)  // [ViewCommands.md#folder_of]
+wstring folder_of(const SyncItem &item,
+                  bool source) // [ViewCommands.md#folder_of]
 {
-    const std::filesystem::path path = source ? item.source() : item.target();
-    return item.sync_item_type() == AFS_Core::SyncItemType::File ? path.parent_path().wstring() : path.wstring();
+  const std::filesystem::path path = source ? item.source() : item.target();
+  return item.sync_item_type() == AFS_Core::SyncItemType::File
+             ? path.parent_path().wstring()
+             : path.wstring();
 }
 
-void open_folder(wxWindow& from, const SyncItem& item, int command)
+void open_folder(wxWindow &from, const SyncItem &item, int command)
 {
-    utilwx::open_folder(&from, folder_of(item, command == tul(id::OpenSourceFolder)));
+  utilwx::open_folder(&from,
+                      folder_of(item, command == tul(id::OpenSourceFolder)));
 }
 
-bool PathDropTarget::OnDropFiles(wxCoord, wxCoord, const wxArrayString& paths)  // [ViewCommands.md#PathDropTarget]
+bool PathDropTarget::OnDropFiles(
+    wxCoord, wxCoord,
+    const wxArrayString &paths) // [ViewCommands.md#PathDropTarget]
 {
-    if (paths.empty())
-        return false;
-    dropped_(paths.front().ToStdWstring());
-    return true;
+  if (paths.empty())
+    return false;
+  dropped_(paths.front().ToStdWstring());
+  return true;
 }
 
-}
+} // namespace view_commands

@@ -25,43 +25,45 @@
 #include <unistd.h>
 #endif
 
-namespace TestPaths  // [TestPaths.md#TestPaths]
+namespace TestPaths // [TestPaths.md#TestPaths]
 {
-    constexpr char USER_CONFIG_DIR_VARIABLE[] = "AFS_TEST_USER_CONFIG_DIR";  // [TestPaths.md#user-config-dir]
+constexpr char USER_CONFIG_DIR_VARIABLE[] =
+    "AFS_TEST_USER_CONFIG_DIR"; // [TestPaths.md#user-config-dir]
 
-    inline std::wstring repo_dir()
-    {
-        static const std::string dir = LIB_SOURCE_DIR;
-        return std::wstring(dir.begin(), dir.end());
-    }
-
-    inline std::wstring scratch_dir()
-    {
-        static const std::wstring dir = (std::filesystem::temp_directory_path() / "autofilesync_test").wstring();
-        return dir;
-    }
-
-    inline std::wstring native(const std::wstring& path)  // [TestPaths.md#native]
-    {
-        return std::filesystem::path(path).make_preferred().wstring();
-    }
-
-    inline std::wstring in_repo(const std::wstring& path)
-    {
-        return native(repo_dir() + L"/" + path);
-    }
-
-    inline std::wstring in_scratch(const std::wstring& path)
-    {
-        return native(scratch_dir() + L"/" + path);
-    }
-
-    inline int process_id()  // [TestPaths.md#process_id]
-    {
-#ifdef _WIN32
-        return _getpid();
-#else
-        return getpid();
-#endif
-    }
+inline std::wstring repo_dir()
+{
+  static const std::string dir = LIB_SOURCE_DIR;
+  return std::wstring(dir.begin(), dir.end());
 }
+
+inline std::wstring scratch_dir()
+{
+  static const std::wstring dir =
+      (std::filesystem::temp_directory_path() / "autofilesync_test").wstring();
+  return dir;
+}
+
+inline std::wstring native(const std::wstring &path) // [TestPaths.md#native]
+{
+  return std::filesystem::path(path).make_preferred().wstring();
+}
+
+inline std::wstring in_repo(const std::wstring &path)
+{
+  return native(repo_dir() + L"/" + path);
+}
+
+inline std::wstring in_scratch(const std::wstring &path)
+{
+  return native(scratch_dir() + L"/" + path);
+}
+
+inline int process_id() // [TestPaths.md#process_id]
+{
+#ifdef _WIN32
+  return _getpid();
+#else
+  return getpid();
+#endif
+}
+} // namespace TestPaths

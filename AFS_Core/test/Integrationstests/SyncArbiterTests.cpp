@@ -34,118 +34,145 @@ using namespace AFS_Core;
 using namespace std::chrono_literals;
 
 namespace {
-std::chrono::milliseconds time_acquire(SyncArbiter& arbiter, const std::atomic_bool& abort, bool& acquired)  // [SyncArbiterTests.md#time_acquire]
+std::chrono::milliseconds
+time_acquire(SyncArbiter &arbiter, const std::atomic_bool &abort,
+             bool &acquired) // [SyncArbiterTests.md#time_acquire]
 {
-    const auto start = std::chrono::steady_clock::now();
-    acquired = arbiter.acquire(abort);
-    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
+  const auto start = std::chrono::steady_clock::now();
+  acquired = arbiter.acquire(abort);
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now() - start);
 }
-}
+} // namespace
 
-TEST(SyncArbiterTests, BackgroundWaitsWhileForegroundHolds)  // [SyncArbiterTests.md#BackgroundWaitsWhileForegroundHolds]
+TEST(
+    SyncArbiterTests,
+    BackgroundWaitsWhileForegroundHolds) // [SyncArbiterTests.md#BackgroundWaitsWhileForegroundHolds]
 {
-    std::atomic_bool abort{false};
-    SyncArbiter foreground(SyncRole::Foreground);
-    bool acquired = false;
-    ASSERT_LT(time_acquire(foreground, abort, acquired).count(), 500);
-    ASSERT_TRUE(acquired);
+  std::atomic_bool abort{false};
+  SyncArbiter foreground(SyncRole::Foreground);
+  bool acquired = false;
+  ASSERT_LT(time_acquire(foreground, abort, acquired).count(), 500);
+  ASSERT_TRUE(acquired);
 
-    std::atomic_bool background_entered{false};
-    std::thread daemon([&]() {
-        SyncArbiter background(SyncRole::Background);
-        std::atomic_bool no_abort{false};
-        background.acquire(no_abort);
-        background_entered = true;
-        background.release();
-    });
-    std::this_thread::sleep_for(600ms);
-    EXPECT_FALSE(background_entered.load()) << "Der Hintergrunddienst haette pausieren muessen.";
-
-    foreground.release();
-    daemon.join();
-    EXPECT_TRUE(background_entered.load()) << "Nach dem Ende der GUI-Synchronisation muss der Dienst weiterlaufen.";
-}
-
-TEST(SyncArbiterTests, ForegroundWaitsForRunningBackgroundPass)  // [SyncArbiterTests.md#ForegroundWaitsForRunningBackgroundPass]
-{
-    std::atomic_bool abort{false};
+  std::atomic_bool background_entered{false};
+  std::thread daemon([&]() {
     SyncArbiter background(SyncRole::Background);
-    bool acquired = false;
-    ASSERT_TRUE(background.acquire(abort));
+    std::atomic_bool no_abort{false};
+    background.acquire(no_abort);
+    background_entered = true;
+    background.release();
+  });
+  std::this_thread::sleep_for(600ms);
+  EXPECT_FALSE(background_entered.load())
+      << "Der Hintergrunddienst haette pausieren muessen.";
 
-    std::thread releaser([&]() {
-        std::this_thread::sleep_for(700ms);
-        background.release();
-    });
-    SyncArbiter foreground(SyncRole::Foreground);
-    const auto waited = time_acquire(foreground, abort, acquired);
-    releaser.join();
-
-    EXPECT_TRUE(acquired);
-    EXPECT_GE(waited.count(), 500) << "Die GUI haette auf den laufenden Durchlauf warten muessen.";
-    foreground.release();
+  foreground.release();
+  daemon.join();
+  EXPECT_TRUE(background_entered.load())
+      << "Nach dem Ende der GUI-Synchronisation muss der Dienst weiterlaufen.";
 }
 
-TEST(SyncArbiterTests, AbortEndsTheWaitInsteadOfBlocking)  // [SyncArbiterTests.md#AbortEndsTheWaitInsteadOfBlocking]
+TEST(
+    SyncArbiterTests,
+    ForegroundWaitsForRunningBackgroundPass) // [SyncArbiterTests.md#ForegroundWaitsForRunningBackgroundPass]
 {
-    std::atomic_bool abort{false};
-    SyncArbiter foreground(SyncRole::Foreground);
-    ASSERT_TRUE(foreground.acquire(abort));
+  std::atomic_bool abort{false};
+  SyncArbiter background(SyncRole::Background);
+  bool acquired = false;
+  ASSERT_TRUE(background.acquire(abort));
 
-    std::atomic_bool daemon_abort{false};
-    bool acquired = true;
-    std::chrono::milliseconds waited{0};
-    std::thread daemon([&]() {
-        SyncArbiter background(SyncRole::Background);
-        waited = time_acquire(background, daemon_abort, acquired);
-    });
-    std::this_thread::sleep_for(400ms);
-    daemon_abort = true;
-    daemon.join();
+  std::thread releaser([&]() {
+    std::this_thread::sleep_for(700ms);
+    background.release();
+  });
+  SyncArbiter foreground(SyncRole::Foreground);
+  const auto waited = time_acquire(foreground, abort, acquired);
+  releaser.join();
 
-    EXPECT_FALSE(acquired) << "acquire() muss bei Abbruch false liefern.";
-    EXPECT_LT(waited.count(), 2000);
-    foreground.release();
+  EXPECT_TRUE(acquired);
+  EXPECT_GE(waited.count(), 500)
+      << "Die GUI haette auf den laufenden Durchlauf warten muessen.";
+  foreground.release();
 }
 
-TEST(SyncArbiterTests, RepeatedAcquireOfTheSameHolderReturnsAtOnce)  // [SyncArbiterTests.md#RepeatedAcquireOfTheSameHolderReturnsAtOnce]
+TEST(
+    SyncArbiterTests,
+    AbortEndsTheWaitInsteadOfBlocking) // [SyncArbiterTests.md#AbortEndsTheWaitInsteadOfBlocking]
 {
-    std::atomic_bool abort{false};
-    SyncArbiter foreground(SyncRole::Foreground);
-    ASSERT_TRUE(foreground.acquire(abort));
-    bool acquired = false;
-    EXPECT_LT(time_acquire(foreground, abort, acquired).count(), 100);
-    EXPECT_TRUE(acquired);
-    foreground.release();
+  std::atomic_bool abort{false};
+  SyncArbiter foreground(SyncRole::Foreground);
+  ASSERT_TRUE(foreground.acquire(abort));
+
+  std::atomic_bool daemon_abort{false};
+  bool acquired = true;
+  std::chrono::milliseconds waited{0};
+  std::thread daemon([&]() {
+    SyncArbiter background(SyncRole::Background);
+    waited = time_acquire(background, daemon_abort, acquired);
+  });
+  std::this_thread::sleep_for(400ms);
+  daemon_abort = true;
+  daemon.join();
+
+  EXPECT_FALSE(acquired) << "acquire() muss bei Abbruch false liefern.";
+  EXPECT_LT(waited.count(), 2000);
+  foreground.release();
+}
+
+TEST(
+    SyncArbiterTests,
+    RepeatedAcquireOfTheSameHolderReturnsAtOnce) // [SyncArbiterTests.md#RepeatedAcquireOfTheSameHolderReturnsAtOnce]
+{
+  std::atomic_bool abort{false};
+  SyncArbiter foreground(SyncRole::Foreground);
+  ASSERT_TRUE(foreground.acquire(abort));
+  bool acquired = false;
+  EXPECT_LT(time_acquire(foreground, abort, acquired).count(), 100);
+  EXPECT_TRUE(acquired);
+  foreground.release();
 }
 
 #ifdef _UNIX
-TEST(SyncArbiterTests, UncreatableLockFileIsWarnedAboutAndDoesNotBlock)  // [SyncArbiterTests.md#UncreatableLockFileIsWarnedAboutAndDoesNotBlock]
+TEST(
+    SyncArbiterTests,
+    UncreatableLockFileIsWarnedAboutAndDoesNotBlock) // [SyncArbiterTests.md#UncreatableLockFileIsWarnedAboutAndDoesNotBlock]
 {
-    namespace fs = std::filesystem;
-    if (geteuid() == 0)
-        GTEST_SKIP() << "root ignoriert Dateirechte";
-    const fs::path root = fs::temp_directory_path() / ("autofilesync_arbiter_" + std::to_string(TestPaths::process_id()));
-    fs::create_directories(root / "gesperrt");
-    const tu::ScopedLog log(root / "arbiter.log");
-    fs::permissions(root / "gesperrt", fs::perms::owner_read | fs::perms::owner_exec);
-    std::atomic_bool abort{false};
-    bool foreground_acquired = false;
-    bool background_acquired = false;
-    std::chrono::milliseconds waited{0};
-    {
-        const ScopedEnv locked_temp_dir("TMPDIR", (root / "gesperrt").c_str());  // [SyncArbiterTests.md#locked-temp-dir]
-        SyncArbiter foreground(SyncRole::Foreground);
-        SyncArbiter background(SyncRole::Background);
-        waited = time_acquire(foreground, abort, foreground_acquired) + time_acquire(background, abort, background_acquired);
-    }
+  namespace fs = std::filesystem;
+  if (geteuid() == 0)
+    GTEST_SKIP() << "root ignoriert Dateirechte";
+  const fs::path root =
+      fs::temp_directory_path() /
+      ("autofilesync_arbiter_" + std::to_string(TestPaths::process_id()));
+  fs::create_directories(root / "gesperrt");
+  const tu::ScopedLog log(root / "arbiter.log");
+  fs::permissions(root / "gesperrt",
+                  fs::perms::owner_read | fs::perms::owner_exec);
+  std::atomic_bool abort{false};
+  bool foreground_acquired = false;
+  bool background_acquired = false;
+  std::chrono::milliseconds waited{0};
+  {
+    const ScopedEnv locked_temp_dir(
+        "TMPDIR",
+        (root / "gesperrt").c_str()); // [SyncArbiterTests.md#locked-temp-dir]
+    SyncArbiter foreground(SyncRole::Foreground);
+    SyncArbiter background(SyncRole::Background);
+    waited = time_acquire(foreground, abort, foreground_acquired) +
+             time_acquire(background, abort, background_acquired);
+  }
 
-    EXPECT_TRUE(foreground_acquired);
-    EXPECT_TRUE(background_acquired) << "ohne Sperrdatei darf der Dienst nicht fuer immer warten";
-    EXPECT_LT(waited.count(), 500);
-    EXPECT_NE(tu::read_text_file(log.path()).find(util::wstring_to_string(translation::translate("arbiter_lock_file_failed"))), std::string::npos)
-        << "der Benutzer muss erfahren, dass GUI und Dienst sich nicht mehr abstimmen";
-    fs::permissions(root / "gesperrt", fs::perms::owner_all);
-    fs::remove_all(root);
+  EXPECT_TRUE(foreground_acquired);
+  EXPECT_TRUE(background_acquired)
+      << "ohne Sperrdatei darf der Dienst nicht fuer immer warten";
+  EXPECT_LT(waited.count(), 500);
+  EXPECT_NE(tu::read_text_file(log.path())
+                .find(util::wstring_to_string(
+                    translation::translate("arbiter_lock_file_failed"))),
+            std::string::npos)
+      << "der Benutzer muss erfahren, dass GUI und Dienst sich nicht mehr "
+         "abstimmen";
+  fs::permissions(root / "gesperrt", fs::perms::owner_all);
+  fs::remove_all(root);
 }
 #endif

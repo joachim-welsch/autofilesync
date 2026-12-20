@@ -30,48 +30,53 @@ constexpr int SUNDAY_FIRST_TO_MONDAY_FIRST = 6;
 
 std::tm local_time(std::chrono::system_clock::time_point time)
 {
-    const std::time_t seconds = std::chrono::system_clock::to_time_t(time);
-    std::tm local{};
+  const std::time_t seconds = std::chrono::system_clock::to_time_t(time);
+  std::tm local{};
 #ifdef _WIN32
-    localtime_s(&local, &seconds);
+  localtime_s(&local, &seconds);
 #else
-    localtime_r(&seconds, &local);
+  localtime_r(&seconds, &local);
 #endif
-    return local;
+  return local;
 }
-}
+} // namespace
 
 void Schedule::on(int weekday, bool chosen)
 {
-    weekdays = static_cast<uint8_t>(chosen ? weekdays | (1u << weekday) : weekdays & ~(1u << weekday));
+  weekdays = static_cast<uint8_t>(chosen ? weekdays | (1u << weekday)
+                                         : weekdays & ~(1u << weekday));
 }
 
-bool Schedule::allows(int weekday, int minute) const  // [Schedule.md#allows]
+bool Schedule::allows(int weekday, int minute) const // [Schedule.md#allows]
 {
-    if (!limited)
-        return true;
-    if (from_minute <= until_minute)
-        return on(weekday) && (from_minute == until_minute || (minute >= from_minute && minute < until_minute));
-    if (minute >= from_minute)
-        return on(weekday);
-    return minute < until_minute && on((weekday + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK);  // [Schedule.md#window]
+  if (!limited)
+    return true;
+  if (from_minute <= until_minute)
+    return on(weekday) && (from_minute == until_minute ||
+                           (minute >= from_minute && minute < until_minute));
+  if (minute >= from_minute)
+    return on(weekday);
+  return minute < until_minute && on((weekday + DAYS_PER_WEEK - 1) %
+                                     DAYS_PER_WEEK); // [Schedule.md#window]
 }
 
-bool Schedule::allows(std::chrono::system_clock::time_point time) const  // [Schedule.md#local-time]
+bool Schedule::allows(std::chrono::system_clock::time_point time)
+    const // [Schedule.md#local-time]
 {
-    const std::tm local = local_time(time);
-    return allows((local.tm_wday + SUNDAY_FIRST_TO_MONDAY_FIRST) % DAYS_PER_WEEK, local.tm_hour * 60 + local.tm_min);
+  const std::tm local = local_time(time);
+  return allows((local.tm_wday + SUNDAY_FIRST_TO_MONDAY_FIRST) % DAYS_PER_WEEK,
+                local.tm_hour * 60 + local.tm_min);
 }
 
-Schedule Schedule::normalized() const  // [Schedule.md#normalized]
+Schedule Schedule::normalized() const // [Schedule.md#normalized]
 {
-    Schedule valid = *this;
-    valid.from_minute %= MINUTES_PER_DAY;
-    valid.until_minute %= MINUTES_PER_DAY;
-    valid.weekdays &= EVERY_DAY;
-    if (valid.weekdays == 0)
-        valid.weekdays = EVERY_DAY;
-    return valid;
+  Schedule valid = *this;
+  valid.from_minute %= MINUTES_PER_DAY;
+  valid.until_minute %= MINUTES_PER_DAY;
+  valid.weekdays &= EVERY_DAY;
+  if (valid.weekdays == 0)
+    valid.weekdays = EVERY_DAY;
+  return valid;
 }
 
 } // namespace AFS_Core

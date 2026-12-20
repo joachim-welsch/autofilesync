@@ -25,11 +25,11 @@ class MainWindow;
 class GridCtrl;
 class wxTreeCtrl;
 
-namespace guitest {  // [ViewActions.md#ViewActions]
+namespace guitest { // [ViewActions.md#ViewActions]
 
-void show_view(MainWindow& window, id view);
-GridCtrl* grid_view(MainWindow& window);
-wxTreeCtrl* source_tree(MainWindow& window);
-wxTreeCtrl* target_tree(MainWindow& window);
+void show_view(MainWindow &window, id view);
+GridCtrl *grid_view(MainWindow &window);
+wxTreeCtrl *source_tree(MainWindow &window);
+wxTreeCtrl *target_tree(MainWindow &window);
 
-}
+} // namespace guitest

@@ -44,119 +44,154 @@ die Einstellungen.</p>
 <table><tr><td><b>Start minimiert</b></td><td>Das Fenster erscheint nicht.</td></tr></table>
 </body></html>)";
 
-std::vector<Section> real_help(const fs::path& language = {})  // [HelpKnowledgeTests.md#real_help]
+std::vector<Section>
+real_help(const fs::path &language = {}) // [HelpKnowledgeTests.md#real_help]
 {
-    std::vector<Section> sections;
-    const fs::path help = fs::path(LIB_SOURCE_DIR) / ".." / "AFS_Desktop" / "help" / language;
-    for (const auto& entry : fs::directory_iterator(help))
-        if (entry.path().extension() == ".html") {
-            const std::vector<Section> page = help_knowledge::sections_of(fsu::read_utf8_file(entry.path()));
-            sections.insert(sections.end(), page.begin(), page.end());
-        }
-    return sections;
+  std::vector<Section> sections;
+  const fs::path help =
+      fs::path(LIB_SOURCE_DIR) / ".." / "AFS_Desktop" / "help" / language;
+  for (const auto &entry : fs::directory_iterator(help))
+    if (entry.path().extension() == ".html") {
+      const std::vector<Section> page =
+          help_knowledge::sections_of(fsu::read_utf8_file(entry.path()));
+      sections.insert(sections.end(), page.begin(), page.end());
+    }
+  return sections;
 }
 
-}
+} // namespace
 
 TEST(HelpKnowledgeTests, PageIsSplitAtItsSubheadings)
 {
-    const std::vector<Section> sections = help_knowledge::sections_of(PAGE);
+  const std::vector<Section> sections = help_knowledge::sections_of(PAGE);
 
-    ASSERT_EQ(sections.size(), 3u);
-    EXPECT_EQ(sections[0].page, L"Globale Einstellungen");
-    EXPECT_EQ(sections[0].heading, L"");
-    EXPECT_EQ(sections[0].text, L"Bearbeiten → Globale Einstellungen öffnet die Einstellungen.");
-    EXPECT_EQ(sections[1].heading, L"Sprache");
-    EXPECT_EQ(sections[1].text, L"Die Auswahl Sprache legt die Sprache fest.\n- Deutsch\n- Englisch");
-    EXPECT_EQ(sections[2].text, L"Start minimiert Das Fenster erscheint nicht.");
+  ASSERT_EQ(sections.size(), 3u);
+  EXPECT_EQ(sections[0].page, L"Globale Einstellungen");
+  EXPECT_EQ(sections[0].heading, L"");
+  EXPECT_EQ(sections[0].text,
+            L"Bearbeiten → Globale Einstellungen öffnet die Einstellungen.");
+  EXPECT_EQ(sections[1].heading, L"Sprache");
+  EXPECT_EQ(
+      sections[1].text,
+      L"Die Auswahl Sprache legt die Sprache fest.\n- Deutsch\n- Englisch");
+  EXPECT_EQ(sections[2].text, L"Start minimiert Das Fenster erscheint nicht.");
 }
 
 TEST(HelpKnowledgeTests, SectionWithTheMatchingHeadingIsChosen)
 {
-    const std::wstring excerpt = help_knowledge::excerpt_for(L"Wie stelle ich die Sprache um?", help_knowledge::sections_of(PAGE), 2500);
+  const std::wstring excerpt =
+      help_knowledge::excerpt_for(L"Wie stelle ich die Sprache um?",
+                                  help_knowledge::sections_of(PAGE), 2500);
 
-    EXPECT_EQ(excerpt.rfind(L"[Globale Einstellungen – Sprache]\n", 0), 0u) << util::wstring_to_string(excerpt);
+  EXPECT_EQ(excerpt.rfind(L"[Globale Einstellungen – Sprache]\n", 0), 0u)
+      << util::wstring_to_string(excerpt);
 }
 
-TEST(HelpKnowledgeTests, SmallTalkGetsNoExcerpt)  // [HelpKnowledgeTests.md#SmallTalkGetsNoExcerpt]
+TEST(HelpKnowledgeTests,
+     SmallTalkGetsNoExcerpt) // [HelpKnowledgeTests.md#SmallTalkGetsNoExcerpt]
 {
-    EXPECT_TRUE(help_knowledge::excerpt_for(L"Wie geht es dir?", real_help(), 2500).empty());
+  EXPECT_TRUE(
+      help_knowledge::excerpt_for(L"Wie geht es dir?", real_help(), 2500)
+          .empty());
 }
 
 TEST(HelpKnowledgeTests, ExcerptStaysWithinItsBudget)
 {
-    const std::wstring excerpt = help_knowledge::excerpt_for(L"Wie richte ich eine SSH-Verbindung ein?", real_help(), 300);
+  const std::wstring excerpt = help_knowledge::excerpt_for(
+      L"Wie richte ich eine SSH-Verbindung ein?", real_help(), 300);
 
-    EXPECT_FALSE(excerpt.empty());
-    EXPECT_LE(excerpt.size(), 300u);
+  EXPECT_FALSE(excerpt.empty());
+  EXPECT_LE(excerpt.size(), 300u);
 }
 
-TEST(HelpKnowledgeTests, TypicalQuestionsFindTheirHelpPage)  // [HelpKnowledgeTests.md#TypicalQuestionsFindTheirHelpPage]
+TEST(
+    HelpKnowledgeTests,
+    TypicalQuestionsFindTheirHelpPage) // [HelpKnowledgeTests.md#TypicalQuestionsFindTheirHelpPage]
 {
-    const std::vector<Section> help = real_help();
-    const std::pair<const wchar_t*, const wchar_t*> cases[] = {
-        {L"Wie stelle ich die Sprache um?", L"[Globale Einstellungen – Sprache]"},
-        {L"Was macht der Hintergrunddienst?", L"[Hintergrunddienst"},
-        {L"Wo liegt die Konfigurationsdatei?", L"[Konfigurationsdatei – Wo sie liegt]"},
-        {L"Wie kann ich gelöschte Dateien zurückholen?", L"[Wenn etwas nicht wie erwartet passiert – Gelöschte Dateien zurückholen]"},
-        {L"Was ist ein Sicherungsnachweis?", L"[Sicherungsnachweis"}};
-    for (const auto& [question, label] : cases) {
-        const std::wstring excerpt = help_knowledge::excerpt_for(question, help, 2500);
-        EXPECT_EQ(excerpt.rfind(label, 0), 0u) << util::wstring_to_string(question) << "\n" << util::wstring_to_string(excerpt.substr(0, 120));
-    }
+  const std::vector<Section> help = real_help();
+  const std::pair<const wchar_t *, const wchar_t *> cases[] = {
+      {L"Wie stelle ich die Sprache um?", L"[Globale Einstellungen – Sprache]"},
+      {L"Was macht der Hintergrunddienst?", L"[Hintergrunddienst"},
+      {L"Wo liegt die Konfigurationsdatei?",
+       L"[Konfigurationsdatei – Wo sie liegt]"},
+      {L"Wie kann ich gelöschte Dateien zurückholen?",
+       L"[Wenn etwas nicht wie erwartet passiert – Gelöschte Dateien "
+       L"zurückholen]"},
+      {L"Was ist ein Sicherungsnachweis?", L"[Sicherungsnachweis"}};
+  for (const auto &[question, label] : cases) {
+    const std::wstring excerpt =
+        help_knowledge::excerpt_for(question, help, 2500);
+    EXPECT_EQ(excerpt.rfind(label, 0), 0u)
+        << util::wstring_to_string(question) << "\n"
+        << util::wstring_to_string(excerpt.substr(0, 120));
+  }
 }
 
 TEST(HelpKnowledgeTests, EnglishQuestionsFindTheirEnglishHelpPage)
 {
-    const std::vector<Section> help = real_help("en");
-    const std::pair<const wchar_t*, const wchar_t*> cases[] = {
-        {L"How do I change the language?", L"[Global settings – Language]"},
-        {L"What does the background service do?", L"[Background service"},
-        {L"Where is the configuration file?", L"[Configuration file – Where it is]"}};
-    for (const auto& [question, label] : cases) {
-        const std::wstring excerpt = help_knowledge::excerpt_for(question, help, 2500);
-        EXPECT_EQ(excerpt.rfind(label, 0), 0u) << util::wstring_to_string(question) << "\n" << util::wstring_to_string(excerpt.substr(0, 120));
-    }
+  const std::vector<Section> help = real_help("en");
+  const std::pair<const wchar_t *, const wchar_t *> cases[] = {
+      {L"How do I change the language?", L"[Global settings – Language]"},
+      {L"What does the background service do?", L"[Background service"},
+      {L"Where is the configuration file?",
+       L"[Configuration file – Where it is]"}};
+  for (const auto &[question, label] : cases) {
+    const std::wstring excerpt =
+        help_knowledge::excerpt_for(question, help, 2500);
+    EXPECT_EQ(excerpt.rfind(label, 0), 0u)
+        << util::wstring_to_string(question) << "\n"
+        << util::wstring_to_string(excerpt.substr(0, 120));
+  }
 }
 
 namespace {
 
-std::set<std::string> files_of(const fs::path& directory)
+std::set<std::string> files_of(const fs::path &directory)
 {
-    std::set<std::string> names;
-    for (const auto& entry : fs::directory_iterator(directory))
-        if (entry.is_regular_file() && entry.path().extension() != ".htb")
-            names.insert(entry.path().filename().string());
-    return names;
+  std::set<std::string> names;
+  for (const auto &entry : fs::directory_iterator(directory))
+    if (entry.is_regular_file() && entry.path().extension() != ".htb")
+      names.insert(entry.path().filename().string());
+  return names;
 }
 
-std::multiset<std::string> links_of(const fs::path& directory)
+std::multiset<std::string> links_of(const fs::path &directory)
 {
-    std::multiset<std::string> links;
-    const std::regex href(R"re(href="([^"]+)")re");
-    for (const auto& entry : fs::directory_iterator(directory)) {
-        if (entry.path().extension() != ".html")
-            continue;
-        const std::string page = util::wstring_to_string(fsu::read_utf8_file(entry.path()));
-        for (std::sregex_iterator link(page.begin(), page.end(), href); link != std::sregex_iterator(); ++link)
-            links.insert((*link)[1]);
-    }
-    return links;
+  std::multiset<std::string> links;
+  const std::regex href(R"re(href="([^"]+)")re");
+  for (const auto &entry : fs::directory_iterator(directory)) {
+    if (entry.path().extension() != ".html")
+      continue;
+    const std::string page =
+        util::wstring_to_string(fsu::read_utf8_file(entry.path()));
+    for (std::sregex_iterator link(page.begin(), page.end(), href);
+         link != std::sregex_iterator(); ++link)
+      links.insert((*link)[1]);
+  }
+  return links;
 }
 
-}
+} // namespace
 
-TEST(HelpKnowledgeTests, EveryOfferedLanguageHasACompleteHelpBook)  // [HelpKnowledgeTests.md#EveryOfferedLanguageHasACompleteHelpBook]
+TEST(
+    HelpKnowledgeTests,
+    EveryOfferedLanguageHasACompleteHelpBook) // [HelpKnowledgeTests.md#EveryOfferedLanguageHasACompleteHelpBook]
 {
-    const fs::path help = fs::path(LIB_SOURCE_DIR) / ".." / "AFS_Desktop" / "help";
-    const std::set<std::string> german_files = files_of(help);
-    const std::multiset<std::string> german_links = links_of(help);
-    for (const translation::Language& language : languages::LANGUAGES) {
-        if (std::string_view(language.code) == "de")
-            continue;
-        const fs::path directory = help / language.code;
-        ASSERT_TRUE(fs::exists(directory / "help.hhp")) << "Keine Hilfe in " << language.code;
-        EXPECT_EQ(files_of(directory), german_files) << "Die Hilfe in " << language.code << " hat andere Dateien als die deutsche.";
-        EXPECT_EQ(links_of(directory), german_links) << "Die Hilfe in " << language.code << " verweist anders als die deutsche.";
-    }
+  const fs::path help =
+      fs::path(LIB_SOURCE_DIR) / ".." / "AFS_Desktop" / "help";
+  const std::set<std::string> german_files = files_of(help);
+  const std::multiset<std::string> german_links = links_of(help);
+  for (const translation::Language &language : languages::LANGUAGES) {
+    if (std::string_view(language.code) == "de")
+      continue;
+    const fs::path directory = help / language.code;
+    ASSERT_TRUE(fs::exists(directory / "help.hhp"))
+        << "Keine Hilfe in " << language.code;
+    EXPECT_EQ(files_of(directory), german_files)
+        << "Die Hilfe in " << language.code
+        << " hat andere Dateien als die deutsche.";
+    EXPECT_EQ(links_of(directory), german_links)
+        << "Die Hilfe in " << language.code
+        << " verweist anders als die deutsche.";
+  }
 }

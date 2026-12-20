@@ -26,10 +26,12 @@ export import afs_core.sync_item;
 
 export namespace AFS_Core {
 
-namespace config_summary {  // [ConfigSummary.md#config_summary]
-inline constexpr std::size_t MAX_ITEMS = 30;  // [ConfigSummary.md#MAX_ITEMS]
-std::wstring describe(const SyncItems& items, const std::vector<SshAccount>& accounts);  // [ConfigSummary.md#describe]
-std::wstring current();  // [ConfigSummary.md#current]
-}
+namespace config_summary { // [ConfigSummary.md#config_summary]
+inline constexpr std::size_t MAX_ITEMS = 30; // [ConfigSummary.md#MAX_ITEMS]
+std::wstring describe(
+    const SyncItems &items,
+    const std::vector<SshAccount> &accounts); // [ConfigSummary.md#describe]
+std::wstring current();                       // [ConfigSummary.md#current]
+} // namespace config_summary
 
 } // namespace AFS_Core

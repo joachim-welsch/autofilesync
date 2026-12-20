@@ -30,28 +30,29 @@
 import utilities.logging;
 
 namespace tu {
-class ScopedLoggingSetup {  // [ScopedLoggingSetup.md#ScopedLoggingSetup]
-    Utilities::Logging& log_ = Utilities::Logging::instance();
-    const Utilities::LogLevel level_ = log_.get_log_level();
-    const std::wstring file_ = log_.get_log_file_path_name();
-    const std::wstring editor_ = log_.get_editor_path_name();
-    const uint16_t retention_ = log_.retention_days();
-    const bool notify_active_ = log_.email().notify_active();
-    const std::wstring notify_address_ = log_.email().notify_address();
-    const Utilities::SmtpAccount smtp_ = log_.email().smtp_account();
+class ScopedLoggingSetup { // [ScopedLoggingSetup.md#ScopedLoggingSetup]
+  Utilities::Logging &log_ = Utilities::Logging::instance();
+  const Utilities::LogLevel level_ = log_.get_log_level();
+  const std::wstring file_ = log_.get_log_file_path_name();
+  const std::wstring editor_ = log_.get_editor_path_name();
+  const uint16_t retention_ = log_.retention_days();
+  const bool notify_active_ = log_.email().notify_active();
+  const std::wstring notify_address_ = log_.email().notify_address();
+  const Utilities::SmtpAccount smtp_ = log_.email().smtp_account();
+
 public:
-    ScopedLoggingSetup() = default;
-    ScopedLoggingSetup(const ScopedLoggingSetup&) = delete;
-    ScopedLoggingSetup& operator=(const ScopedLoggingSetup&) = delete;
-    ~ScopedLoggingSetup()
-    {
-        log_.set_log_level(level_);
-        log_.set_log_file_path_name(file_);
-        log_.set_editor_path_name(editor_);
-        log_.retention_days(retention_);
-        log_.email().notify_active(notify_active_);
-        log_.email().notify_address(notify_address_);
-        log_.email().smtp_account(smtp_);
-    }
+  ScopedLoggingSetup() = default;
+  ScopedLoggingSetup(const ScopedLoggingSetup &) = delete;
+  ScopedLoggingSetup &operator=(const ScopedLoggingSetup &) = delete;
+  ~ScopedLoggingSetup()
+  {
+    log_.set_log_level(level_);
+    log_.set_log_file_path_name(file_);
+    log_.set_editor_path_name(editor_);
+    log_.retention_days(retention_);
+    log_.email().notify_active(notify_active_);
+    log_.email().notify_address(notify_address_);
+    log_.email().smtp_account(smtp_);
+  }
 };
 } // namespace tu

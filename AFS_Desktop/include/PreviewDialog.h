@@ -34,18 +34,19 @@ import afs_core.sync_plan;
 
 using namespace AFS_Core;
 
-class PreviewDialog: public wxDialog {  // [PreviewDialog.md#PreviewDialog]
-    wxListCtrl* list_ = nullptr;
-    void fill(const SyncPlan& plan);
-    void add_step(const PlannedStep& step);
+class PreviewDialog : public wxDialog { // [PreviewDialog.md#PreviewDialog]
+  wxListCtrl *list_ = nullptr;
+  void fill(const SyncPlan &plan);
+  void add_step(const PlannedStep &step);
+
 public:
-    PreviewDialog(wxWindow* parent, const SyncPlan& plan, const wxString& notes);  // [PreviewDialog.md#notes]
-    static wxString action_label(PlannedAction action);
-    static wxString step_label(const PlannedStep& step);  // [PreviewDialog.md#link-steps]
-    static wxString summary(const SyncPlan& plan);  // [PreviewDialog.md#summary]
-    wxListCtrl& list() { return *list_; }
+  PreviewDialog(wxWindow *parent, const SyncPlan &plan,
+                const wxString &notes); // [PreviewDialog.md#notes]
+  static wxString action_label(PlannedAction action);
+  static wxString
+  step_label(const PlannedStep &step); // [PreviewDialog.md#link-steps]
+  static wxString summary(const SyncPlan &plan); // [PreviewDialog.md#summary]
+  wxListCtrl &list() { return *list_; }
 };
 
-enum {
-    ID_PREVIEW_LIST = wxID_HIGHEST + 400
-};
+enum { ID_PREVIEW_LIST = wxID_HIGHEST + 400 };

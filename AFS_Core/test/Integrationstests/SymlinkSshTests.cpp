@@ -41,294 +41,358 @@ namespace {
 namespace fs = std::filesystem;
 
 struct Outcome {
-    std::size_t copies = 0;
-    SyncReport report;
+  std::size_t copies = 0;
+  SyncReport report;
 };
 
-class SymlinkSshTest : public ::testing::Test {  // [SymlinkSshTests.md#SymlinkSshTest]
+class SymlinkSshTest
+    : public ::testing::Test { // [SymlinkSshTests.md#SymlinkSshTest]
 protected:
-    const fs::path root_ = fs::path(tu::test_temp_dir()) / ("afs_sshlink_" + std::to_string(TestPaths::process_id()));
-    const fs::path source_ = root_ / "quelle";
-    const fs::path target_ = root_ / "ziel";
-    std::optional<tu::ScopedDeleteMode> delete_mode_;
+  const fs::path root_ =
+      fs::path(tu::test_temp_dir()) /
+      ("afs_sshlink_" + std::to_string(TestPaths::process_id()));
+  const fs::path source_ = root_ / "quelle";
+  const fs::path target_ = root_ / "ziel";
+  std::optional<tu::ScopedDeleteMode> delete_mode_;
 
-    void SetUp() override
-    {
-        fs::remove_all(root_);
-        for (const fs::path& dir : {root_, source_, source_ / "echt", target_}) {
-            fs::create_directories(dir);
-            fs::permissions(dir, fs::perms::all);
-        }
-        tu::write_text_file(source_ / "echt" / "a.txt", "a");
-        tu::write_text_file(source_ / "b.txt", "b");
-        for (const char* file : {"echt/a.txt", "b.txt"})
-            fs::permissions(source_ / file, fs::perms::owner_all | fs::perms::group_read | fs::perms::others_read);
-        SshAccount account;
-        account.set_name("localhost");
-        account.set_user(SSHTest::SSH_USER);
-        account.set_host(SSHTest::SSH_HOST);
-        account.set_password(SSHTest::SSH_PASSWORD);
-        Config::instance().reset();
-        delete_mode_.emplace(DeleteMode::Permanent);  // [SymlinkSshTests.md#SymlinkSshTest]
-        Config::instance().add(account);
-        Synchronize::start();
+  void SetUp() override
+  {
+    fs::remove_all(root_);
+    for (const fs::path &dir : {root_, source_, source_ / "echt", target_}) {
+      fs::create_directories(dir);
+      fs::permissions(dir, fs::perms::all);
     }
+    tu::write_text_file(source_ / "echt" / "a.txt", "a");
+    tu::write_text_file(source_ / "b.txt", "b");
+    for (const char *file : {"echt/a.txt", "b.txt"})
+      fs::permissions(source_ / file, fs::perms::owner_all |
+                                          fs::perms::group_read |
+                                          fs::perms::others_read);
+    SshAccount account;
+    account.set_name("localhost");
+    account.set_user(SSHTest::SSH_USER);
+    account.set_host(SSHTest::SSH_HOST);
+    account.set_password(SSHTest::SSH_PASSWORD);
+    Config::instance().reset();
+    delete_mode_.emplace(
+        DeleteMode::Permanent); // [SymlinkSshTests.md#SymlinkSshTest]
+    Config::instance().add(account);
+    Synchronize::start();
+  }
 
-    void TearDown() override
-    {
-        delete_mode_.reset();
-        Config::instance().reset();
-        if (SSHTest::ssh_available())
-            SSHTest::remove_remote_tree(root_.string());  // [SymlinkSshTests.md#teardown]
-        std::error_code ec;
-        fs::remove_all(root_, ec);
-    }
+  void TearDown() override
+  {
+    delete_mode_.reset();
+    Config::instance().reset();
+    if (SSHTest::ssh_available())
+      SSHTest::remove_remote_tree(
+          root_.string()); // [SymlinkSshTests.md#teardown]
+    std::error_code ec;
+    fs::remove_all(root_, ec);
+  }
 
-    static std::wstring remote(const fs::path& path) { return L"localhost:" + path.wstring(); }
+  static std::wstring remote(const fs::path &path)
+  {
+    return L"localhost:" + path.wstring();
+  }
 
-    SyncItem item(const std::wstring& source, const std::wstring& target) const
-    {
-        SyncItem si;
-        si.sync_cycle(0);
-        si.sync_item_type(SyncItemType::Tree);
-        si.source(source);
-        si.target(target);
-        si.symlink_mode(SymlinkMode::AsLink);
-        return si;
-    }
+  SyncItem item(const std::wstring &source, const std::wstring &target) const
+  {
+    SyncItem si;
+    si.sync_cycle(0);
+    si.sync_item_type(SyncItemType::Tree);
+    si.source(source);
+    si.target(target);
+    si.symlink_mode(SymlinkMode::AsLink);
+    return si;
+  }
 
-    SyncItem to_remote() const { return item(source_.wstring(), remote(target_)); }
-    SyncItem from_remote() const { return item(remote(source_), target_.wstring()); }
+  SyncItem to_remote() const
+  {
+    return item(source_.wstring(), remote(target_));
+  }
+  SyncItem from_remote() const
+  {
+    return item(remote(source_), target_.wstring());
+  }
 
-    static void run(const SyncItem& si, Outcome& outcome, SyncState* state = nullptr)  // [DiskFullTests.md#run]
-    {
-        SyncReportGuard guard(&outcome.report);
-        outcome.copies = tu::run_sync(si, state);
-    }
+  static void run(const SyncItem &si, Outcome &outcome,
+                  SyncState *state = nullptr) // [DiskFullTests.md#run]
+  {
+    SyncReportGuard guard(&outcome.report);
+    outcome.copies = tu::run_sync(si, state);
+  }
 
-    static std::set<std::string> names_in(const fs::path& dir)
-    {
-        std::set<std::string> names;
-        for (const fs::directory_entry& entry : fs::directory_iterator(dir))
-            names.insert(entry.path().filename().string());
-        return names;
-    }
+  static std::set<std::string> names_in(const fs::path &dir)
+  {
+    std::set<std::string> names;
+    for (const fs::directory_entry &entry : fs::directory_iterator(dir))
+      names.insert(entry.path().filename().string());
+    return names;
+  }
 };
 
 } // namespace
 
-TEST_F(SymlinkSshTest, LinkInfoOverSftpTellsLinkFileDirectoryAndNothingApart)  // [SymlinkSshTests.md#LinkInfoOverSftpTellsLinkFileDirectoryAndNothingApart]
+TEST_F(
+    SymlinkSshTest,
+    LinkInfoOverSftpTellsLinkFileDirectoryAndNothingApart) // [SymlinkSshTests.md#LinkInfoOverSftpTellsLinkFileDirectoryAndNothingApart]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_symlink("b.txt", source_ / "datei");
-    fs::create_directory_symlink("echt", source_ / "ordner");
-    fs::create_symlink("weg.txt", source_ / "tot");
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_symlink("b.txt", source_ / "datei");
+  fs::create_directory_symlink("echt", source_ / "ordner");
+  fs::create_symlink("weg.txt", source_ / "tot");
 
-    const std::optional<SshLink> file = ssh_link_info(remote(source_ / "datei"));
-    const std::optional<SshLink> directory = ssh_link_info(remote(source_ / "ordner"));
-    const std::optional<SshLink> dead = ssh_link_info(remote(source_ / "tot"));
-    const std::optional<SshLink> plain = ssh_link_info(remote(source_ / "b.txt"));
-    const std::optional<SshLink> real_directory = ssh_link_info(remote(source_ / "echt"));
-    const std::optional<SshLink> missing = ssh_link_info(remote(source_ / "fehlt"));
+  const std::optional<SshLink> file = ssh_link_info(remote(source_ / "datei"));
+  const std::optional<SshLink> directory =
+      ssh_link_info(remote(source_ / "ordner"));
+  const std::optional<SshLink> dead = ssh_link_info(remote(source_ / "tot"));
+  const std::optional<SshLink> plain = ssh_link_info(remote(source_ / "b.txt"));
+  const std::optional<SshLink> real_directory =
+      ssh_link_info(remote(source_ / "echt"));
+  const std::optional<SshLink> missing =
+      ssh_link_info(remote(source_ / "fehlt"));
 
-    ASSERT_TRUE(file && directory && dead && plain && real_directory && missing) << "every question got an answer";
-    EXPECT_TRUE(file->is_link && file->present && !file->to_directory);
-    EXPECT_EQ(file->text, L"b.txt");
-    EXPECT_TRUE(directory->is_link && directory->to_directory && !directory->is_directory);
-    EXPECT_TRUE(dead->is_link && !dead->to_directory);
-    EXPECT_EQ(dead->text, L"weg.txt");
-    EXPECT_TRUE(plain->present && !plain->is_link && !plain->is_directory);
-    EXPECT_TRUE(real_directory->present && !real_directory->is_link && real_directory->is_directory);
-    EXPECT_FALSE(missing->present);
+  ASSERT_TRUE(file && directory && dead && plain && real_directory && missing)
+      << "every question got an answer";
+  EXPECT_TRUE(file->is_link && file->present && !file->to_directory);
+  EXPECT_EQ(file->text, L"b.txt");
+  EXPECT_TRUE(directory->is_link && directory->to_directory &&
+              !directory->is_directory);
+  EXPECT_TRUE(dead->is_link && !dead->to_directory);
+  EXPECT_EQ(dead->text, L"weg.txt");
+  EXPECT_TRUE(plain->present && !plain->is_link && !plain->is_directory);
+  EXPECT_TRUE(real_directory->present && !real_directory->is_link &&
+              real_directory->is_directory);
+  EXPECT_FALSE(missing->present);
 }
 
-TEST_F(SymlinkSshTest, LinksAreCreatedOnAnSftpTargetWithTheirText)  // [SymlinkSshTests.md#LinksAreCreatedOnAnSftpTargetWithTheirText]
+TEST_F(
+    SymlinkSshTest,
+    LinksAreCreatedOnAnSftpTargetWithTheirText) // [SymlinkSshTests.md#LinksAreCreatedOnAnSftpTargetWithTheirText]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_symlink("b.txt", source_ / "datei.txt");
-    fs::create_directory_symlink("echt", source_ / "ordner");
-    fs::create_symlink(source_ / "b.txt", source_ / "echt" / "absolut.txt");
-    fs::create_symlink("weg.txt", source_ / "tot.txt");
-    Outcome first, second;
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_symlink("b.txt", source_ / "datei.txt");
+  fs::create_directory_symlink("echt", source_ / "ordner");
+  fs::create_symlink(source_ / "b.txt", source_ / "echt" / "absolut.txt");
+  fs::create_symlink("weg.txt", source_ / "tot.txt");
+  Outcome first, second;
 
-    run(to_remote(), first);
+  run(to_remote(), first);
 
-    EXPECT_TRUE(first.report.successful());
-    EXPECT_EQ(first.copies, 6u) << "two files and four links";
-    EXPECT_EQ(fs::read_symlink(target_ / "datei.txt"), fs::path("b.txt")) << "the text arrived, not the reversed pair of an old server quirk";
-    EXPECT_EQ(fs::read_symlink(target_ / "ordner"), fs::path("echt"));
-    EXPECT_EQ(fs::read_symlink(target_ / "echt" / "absolut.txt"), fs::path("../b.txt"));
-    EXPECT_EQ(fs::read_symlink(target_ / "tot.txt"), fs::path("weg.txt"));
-    EXPECT_EQ(tu::read_text_file(target_ / "ordner" / "a.txt"), "a");
+  EXPECT_TRUE(first.report.successful());
+  EXPECT_EQ(first.copies, 6u) << "two files and four links";
+  EXPECT_EQ(fs::read_symlink(target_ / "datei.txt"), fs::path("b.txt"))
+      << "the text arrived, not the reversed pair of an old server quirk";
+  EXPECT_EQ(fs::read_symlink(target_ / "ordner"), fs::path("echt"));
+  EXPECT_EQ(fs::read_symlink(target_ / "echt" / "absolut.txt"),
+            fs::path("../b.txt"));
+  EXPECT_EQ(fs::read_symlink(target_ / "tot.txt"), fs::path("weg.txt"));
+  EXPECT_EQ(tu::read_text_file(target_ / "ordner" / "a.txt"), "a");
 
-    run(to_remote(), second);
+  run(to_remote(), second);
 
-    EXPECT_EQ(second.copies, 0u);
-    EXPECT_EQ(names_in(target_), (std::set<std::string>{"b.txt", "datei.txt", "echt", "ordner", "tot.txt"})) << "nothing prepared or parked is left";
+  EXPECT_EQ(second.copies, 0u);
+  EXPECT_EQ(names_in(target_),
+            (std::set<std::string>{"b.txt", "datei.txt", "echt", "ordner",
+                                   "tot.txt"}))
+      << "nothing prepared or parked is left";
 }
 
-TEST_F(SymlinkSshTest, ChangedLinkReplacesTheOneOnTheSftpTarget)  // [SymlinkSshTests.md#ChangedLinkReplacesTheOneOnTheSftpTarget]
+TEST_F(
+    SymlinkSshTest,
+    ChangedLinkReplacesTheOneOnTheSftpTarget) // [SymlinkSshTests.md#ChangedLinkReplacesTheOneOnTheSftpTarget]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_symlink("b.txt", source_ / "zeiger");
-    Outcome first, second;
-    run(to_remote(), first);
-    fs::remove(source_ / "zeiger");
-    fs::create_symlink("echt/a.txt", source_ / "zeiger");
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_symlink("b.txt", source_ / "zeiger");
+  Outcome first, second;
+  run(to_remote(), first);
+  fs::remove(source_ / "zeiger");
+  fs::create_symlink("echt/a.txt", source_ / "zeiger");
 
-    run(to_remote(), second);
+  run(to_remote(), second);
 
-    EXPECT_TRUE(second.report.successful());
-    EXPECT_EQ(second.copies, 1u);
-    EXPECT_EQ(fs::read_symlink(target_ / "zeiger"), fs::path("echt/a.txt"));
-    EXPECT_EQ(names_in(target_), (std::set<std::string>{"b.txt", "echt", "zeiger"}));
+  EXPECT_TRUE(second.report.successful());
+  EXPECT_EQ(second.copies, 1u);
+  EXPECT_EQ(fs::read_symlink(target_ / "zeiger"), fs::path("echt/a.txt"));
+  EXPECT_EQ(names_in(target_),
+            (std::set<std::string>{"b.txt", "echt", "zeiger"}));
 }
 
-TEST_F(SymlinkSshTest, LinksOfAnSftpSourceArriveAsLinks)  // [SymlinkSshTests.md#LinksOfAnSftpSourceArriveAsLinks]
+TEST_F(
+    SymlinkSshTest,
+    LinksOfAnSftpSourceArriveAsLinks) // [SymlinkSshTests.md#LinksOfAnSftpSourceArriveAsLinks]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_symlink("b.txt", source_ / "datei.txt");
-    fs::create_directory_symlink("echt", source_ / "ordner");
-    fs::create_symlink(source_ / "b.txt", source_ / "absolut.txt");
-    Outcome outcome;
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_symlink("b.txt", source_ / "datei.txt");
+  fs::create_directory_symlink("echt", source_ / "ordner");
+  fs::create_symlink(source_ / "b.txt", source_ / "absolut.txt");
+  Outcome outcome;
 
-    run(from_remote(), outcome);
+  run(from_remote(), outcome);
 
-    EXPECT_TRUE(outcome.report.successful());
-    EXPECT_EQ(outcome.copies, 5u) << "two files and three links";
-    EXPECT_EQ(fs::read_symlink(target_ / "datei.txt"), fs::path("b.txt"));
-    EXPECT_EQ(fs::read_symlink(target_ / "ordner"), fs::path("echt"));
-    EXPECT_EQ(fs::read_symlink(target_ / "absolut.txt"), fs::path("b.txt")) << "made relative by the remote root";
-    EXPECT_FALSE(fs::exists(target_ / "ordner" / "ordner"));
+  EXPECT_TRUE(outcome.report.successful());
+  EXPECT_EQ(outcome.copies, 5u) << "two files and three links";
+  EXPECT_EQ(fs::read_symlink(target_ / "datei.txt"), fs::path("b.txt"));
+  EXPECT_EQ(fs::read_symlink(target_ / "ordner"), fs::path("echt"));
+  EXPECT_EQ(fs::read_symlink(target_ / "absolut.txt"), fs::path("b.txt"))
+      << "made relative by the remote root";
+  EXPECT_FALSE(fs::exists(target_ / "ordner" / "ordner"));
 }
 
-TEST_F(SymlinkSshTest, DeleteInTargetRemovesALinkOnTheSftpTarget)  // [SymlinkSshTests.md#DeleteInTargetRemovesALinkOnTheSftpTarget]
+TEST_F(
+    SymlinkSshTest,
+    DeleteInTargetRemovesALinkOnTheSftpTarget) // [SymlinkSshTests.md#DeleteInTargetRemovesALinkOnTheSftpTarget]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_symlink("b.txt", source_ / "zeiger");
-    SyncItem si = to_remote();
-    si.delete_in_target(true);
-    Outcome first, second;
-    run(si, first);
-    ASSERT_TRUE(fs::is_symlink(target_ / "zeiger"));
-    fs::remove(source_ / "zeiger");
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_symlink("b.txt", source_ / "zeiger");
+  SyncItem si = to_remote();
+  si.delete_in_target(true);
+  Outcome first, second;
+  run(si, first);
+  ASSERT_TRUE(fs::is_symlink(target_ / "zeiger"));
+  fs::remove(source_ / "zeiger");
 
-    run(si, second);
+  run(si, second);
 
-    EXPECT_TRUE(second.report.successful());
-    EXPECT_FALSE(fs::is_symlink(target_ / "zeiger"));
-    EXPECT_EQ(tu::read_text_file(target_ / "b.txt"), "b") << "what the link pointed to stays";
+  EXPECT_TRUE(second.report.successful());
+  EXPECT_FALSE(fs::is_symlink(target_ / "zeiger"));
+  EXPECT_EQ(tu::read_text_file(target_ / "b.txt"), "b")
+      << "what the link pointed to stays";
 }
 
-TEST_F(SymlinkSshTest, TwoWaySyncWithAnSftpTargetCarriesAndDeletesLinks)  // [SymlinkSshTests.md#TwoWaySyncWithAnSftpTargetCarriesAndDeletesLinks]
+TEST_F(
+    SymlinkSshTest,
+    TwoWaySyncWithAnSftpTargetCarriesAndDeletesLinks) // [SymlinkSshTests.md#TwoWaySyncWithAnSftpTargetCarriesAndDeletesLinks]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_symlink("b.txt", source_ / "hier");
-    SyncItem si = to_remote();
-    si.two_way_sync(true);
-    SyncState state(si.source(), si.target());
-    Outcome first, second;
-    run(si, first, &state);
-    ASSERT_TRUE(fs::is_symlink(target_ / "hier"));
-    fs::remove(target_ / "hier");
-    fs::create_symlink("echt", target_ / "dort");
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_symlink("b.txt", source_ / "hier");
+  SyncItem si = to_remote();
+  si.two_way_sync(true);
+  SyncState state(si.source(), si.target());
+  Outcome first, second;
+  run(si, first, &state);
+  ASSERT_TRUE(fs::is_symlink(target_ / "hier"));
+  fs::remove(target_ / "hier");
+  fs::create_symlink("echt", target_ / "dort");
 
-    run(si, second, &state);
+  run(si, second, &state);
 
-    EXPECT_TRUE(second.report.successful());
-    EXPECT_FALSE(fs::is_symlink(source_ / "hier")) << "deleted on the server, so it goes here";
-    EXPECT_EQ(fs::read_symlink(source_ / "dort"), fs::path("echt")) << "new on the server, so it comes here";
+  EXPECT_TRUE(second.report.successful());
+  EXPECT_FALSE(fs::is_symlink(source_ / "hier"))
+      << "deleted on the server, so it goes here";
+  EXPECT_EQ(fs::read_symlink(source_ / "dort"), fs::path("echt"))
+      << "new on the server, so it comes here";
 }
 
-TEST_F(SymlinkSshTest, RealPathOverSftpResolvesALink)  // [SymlinkSshTests.md#RealPathOverSftpResolvesALink]
+TEST_F(
+    SymlinkSshTest,
+    RealPathOverSftpResolvesALink) // [SymlinkSshTests.md#RealPathOverSftpResolvesALink]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_directory_symlink("echt", source_ / "ordner");
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_directory_symlink("echt", source_ / "ordner");
 
-    const std::optional<std::wstring> resolved = ssh_real_path(remote(source_ / "ordner"));
+  const std::optional<std::wstring> resolved =
+      ssh_real_path(remote(source_ / "ordner"));
 
-    ASSERT_TRUE(resolved.has_value());
-    EXPECT_EQ(fs::path(*resolved), fs::canonical(source_ / "echt"));
-    EXPECT_FALSE(ssh_real_path(remote(source_ / "fehlt" / "tiefer")).has_value());
+  ASSERT_TRUE(resolved.has_value());
+  EXPECT_EQ(fs::path(*resolved), fs::canonical(source_ / "echt"));
+  EXPECT_FALSE(ssh_real_path(remote(source_ / "fehlt" / "tiefer")).has_value());
 }
 
-TEST_F(SymlinkSshTest, FollowModeEntersTheDirectoryLinksOfAnSftpSource)  // [SymlinkSshTests.md#FollowModeEntersTheDirectoryLinksOfAnSftpSource]
+TEST_F(
+    SymlinkSshTest,
+    FollowModeEntersTheDirectoryLinksOfAnSftpSource) // [SymlinkSshTests.md#FollowModeEntersTheDirectoryLinksOfAnSftpSource]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_directories(root_ / "fremd");
-    fs::permissions(root_ / "fremd", fs::perms::all);
-    tu::write_text_file(root_ / "fremd" / "f.txt", "f");
-    fs::permissions(root_ / "fremd" / "f.txt", fs::perms::owner_all | fs::perms::group_read | fs::perms::others_read);
-    fs::create_directory_symlink("../fremd", source_ / "raus");
-    fs::create_symlink("b.txt", source_ / "datei.txt");
-    fs::create_directory_symlink(".", source_ / "selbst");
-    fs::create_directory_symlink(source_, root_ / "fremd" / "zurueck");
-    fs::create_symlink("weg.txt", source_ / "tot.txt");
-    tu::write_text_file(target_ / "tot.txt", "liegt schon da");
-    SyncItem si = from_remote();
-    si.symlink_mode(SymlinkMode::Follow);
-    si.delete_in_target(true);
-    Outcome first, second;
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_directories(root_ / "fremd");
+  fs::permissions(root_ / "fremd", fs::perms::all);
+  tu::write_text_file(root_ / "fremd" / "f.txt", "f");
+  fs::permissions(root_ / "fremd" / "f.txt", fs::perms::owner_all |
+                                                 fs::perms::group_read |
+                                                 fs::perms::others_read);
+  fs::create_directory_symlink("../fremd", source_ / "raus");
+  fs::create_symlink("b.txt", source_ / "datei.txt");
+  fs::create_directory_symlink(".", source_ / "selbst");
+  fs::create_directory_symlink(source_, root_ / "fremd" / "zurueck");
+  fs::create_symlink("weg.txt", source_ / "tot.txt");
+  tu::write_text_file(target_ / "tot.txt", "liegt schon da");
+  SyncItem si = from_remote();
+  si.symlink_mode(SymlinkMode::Follow);
+  si.delete_in_target(true);
+  Outcome first, second;
 
-    run(si, first);
+  run(si, first);
 
-    EXPECT_TRUE(first.report.successful());
-    EXPECT_EQ(first.copies, 4u) << "two files of the tree, one behind the directory link and the file link";
-    EXPECT_EQ(tu::read_text_file(target_ / "raus" / "f.txt"), "f");
-    EXPECT_FALSE(fs::is_symlink(target_ / "raus"));
-    EXPECT_EQ(tu::read_text_file(target_ / "datei.txt"), "b") << "over SSH a file link is content in this mode";
-    EXPECT_FALSE(fs::exists(target_ / "selbst")) << "a loop on the server";
-    EXPECT_FALSE(fs::exists(target_ / "raus" / "zurueck")) << "a loop that closes behind the followed link";
-    EXPECT_EQ(tu::read_text_file(target_ / "tot.txt"), "liegt schon da") << "a dead link on the server is no deleted file";
+  EXPECT_TRUE(first.report.successful());
+  EXPECT_EQ(first.copies, 4u) << "two files of the tree, one behind the "
+                                 "directory link and the file link";
+  EXPECT_EQ(tu::read_text_file(target_ / "raus" / "f.txt"), "f");
+  EXPECT_FALSE(fs::is_symlink(target_ / "raus"));
+  EXPECT_EQ(tu::read_text_file(target_ / "datei.txt"), "b")
+      << "over SSH a file link is content in this mode";
+  EXPECT_FALSE(fs::exists(target_ / "selbst")) << "a loop on the server";
+  EXPECT_FALSE(fs::exists(target_ / "raus" / "zurueck"))
+      << "a loop that closes behind the followed link";
+  EXPECT_EQ(tu::read_text_file(target_ / "tot.txt"), "liegt schon da")
+      << "a dead link on the server is no deleted file";
 
-    run(si, second);
+  run(si, second);
 
-    EXPECT_EQ(second.copies, 0u);
+  EXPECT_EQ(second.copies, 0u);
 }
 
-TEST_F(SymlinkSshTest, FileIsNotWrittenThroughALinkOnAnSftpTarget)  // [SymlinkSshTests.md#FileIsNotWrittenThroughALinkOnAnSftpTarget]
+TEST_F(
+    SymlinkSshTest,
+    FileIsNotWrittenThroughALinkOnAnSftpTarget) // [SymlinkSshTests.md#FileIsNotWrittenThroughALinkOnAnSftpTarget]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    tu::write_text_file(root_ / "anderswo.txt", "fremd");
-    fs::permissions(root_ / "anderswo.txt", fs::perms::all);
-    fs::create_symlink(root_ / "anderswo.txt", target_ / "b.txt");
-    fs::create_directories(root_ / "anderswo");
-    fs::permissions(root_ / "anderswo", fs::perms::all);
-    fs::create_directory_symlink(root_ / "anderswo", target_ / "echt");
-    Outcome kept, replaced;
+  SKIP_WITHOUT_SSH_SERVER();
+  tu::write_text_file(root_ / "anderswo.txt", "fremd");
+  fs::permissions(root_ / "anderswo.txt", fs::perms::all);
+  fs::create_symlink(root_ / "anderswo.txt", target_ / "b.txt");
+  fs::create_directories(root_ / "anderswo");
+  fs::permissions(root_ / "anderswo", fs::perms::all);
+  fs::create_directory_symlink(root_ / "anderswo", target_ / "echt");
+  Outcome kept, replaced;
 
-    run(to_remote(), kept);
+  run(to_remote(), kept);
 
-    EXPECT_EQ(kept.report.errors().size(), 2u) << "one for the file and one for the directory";
-    EXPECT_EQ(tu::read_text_file(root_ / "anderswo.txt"), "fremd") << "the upload must not land where the link points";
-    EXPECT_TRUE(fs::is_empty(root_ / "anderswo"));
-    SyncItem si = to_remote();
-    si.delete_in_target(true);
+  EXPECT_EQ(kept.report.errors().size(), 2u)
+      << "one for the file and one for the directory";
+  EXPECT_EQ(tu::read_text_file(root_ / "anderswo.txt"), "fremd")
+      << "the upload must not land where the link points";
+  EXPECT_TRUE(fs::is_empty(root_ / "anderswo"));
+  SyncItem si = to_remote();
+  si.delete_in_target(true);
 
-    run(si, replaced);
+  run(si, replaced);
 
-    EXPECT_TRUE(replaced.report.successful());
-    EXPECT_FALSE(fs::is_symlink(target_ / "b.txt"));
-    EXPECT_EQ(tu::read_text_file(target_ / "b.txt"), "b");
-    EXPECT_FALSE(fs::is_symlink(target_ / "echt"));
-    EXPECT_EQ(tu::read_text_file(target_ / "echt" / "a.txt"), "a");
-    EXPECT_EQ(tu::read_text_file(root_ / "anderswo.txt"), "fremd");
+  EXPECT_TRUE(replaced.report.successful());
+  EXPECT_FALSE(fs::is_symlink(target_ / "b.txt"));
+  EXPECT_EQ(tu::read_text_file(target_ / "b.txt"), "b");
+  EXPECT_FALSE(fs::is_symlink(target_ / "echt"));
+  EXPECT_EQ(tu::read_text_file(target_ / "echt" / "a.txt"), "a");
+  EXPECT_EQ(tu::read_text_file(root_ / "anderswo.txt"), "fremd");
 }
 
-TEST_F(SymlinkSshTest, WildcardSparesADirectoryLinkOfAnSftpSource)  // [SymlinkSshTests.md#WildcardSparesADirectoryLinkOfAnSftpSource]
+TEST_F(
+    SymlinkSshTest,
+    WildcardSparesADirectoryLinkOfAnSftpSource) // [SymlinkSshTests.md#WildcardSparesADirectoryLinkOfAnSftpSource]
 {
-    SKIP_WITHOUT_SSH_SERVER();
-    fs::create_directory_symlink("echt", source_ / "ordner");
-    fs::create_symlink("b.txt", source_ / "zeiger.dat");
-    fs::create_symlink("b.txt", source_ / "zeiger.txt");
-    SyncItem si = from_remote();
-    si.wildcard(L"*.txt");
-    Outcome outcome;
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_directory_symlink("echt", source_ / "ordner");
+  fs::create_symlink("b.txt", source_ / "zeiger.dat");
+  fs::create_symlink("b.txt", source_ / "zeiger.txt");
+  SyncItem si = from_remote();
+  si.wildcard(L"*.txt");
+  Outcome outcome;
 
-    run(si, outcome);
+  run(si, outcome);
 
-    EXPECT_TRUE(fs::is_symlink(target_ / "ordner")) << "the wildcard is for files, as with a local source";
-    EXPECT_TRUE(fs::is_symlink(target_ / "zeiger.txt"));
-    EXPECT_FALSE(fs::exists(fs::symlink_status(target_ / "zeiger.dat"))) << "a link to a file is filtered like a file";
+  EXPECT_TRUE(fs::is_symlink(target_ / "ordner"))
+      << "the wildcard is for files, as with a local source";
+  EXPECT_TRUE(fs::is_symlink(target_ / "zeiger.txt"));
+  EXPECT_FALSE(fs::exists(fs::symlink_status(target_ / "zeiger.dat")))
+      << "a link to a file is filtered like a file";
 }
 #endif

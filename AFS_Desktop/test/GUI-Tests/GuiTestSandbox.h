@@ -23,18 +23,21 @@
 
 namespace guitest {
 
-class GuiTestSandbox {  // [GuiTestSandbox.md#GuiTestSandbox]
+class GuiTestSandbox { // [GuiTestSandbox.md#GuiTestSandbox]
 public:
-    static std::optional<int> run_in_own_process(char** argv);  // [GuiTestSandbox.md#own-process]
-    static void create();
-    static void reset_source_and_target();  // [GuiTestSandbox.md#reset_source_and_target]
-    static void isolate_preferences();  // [GuiTestSandbox.md#isolate_preferences]
-    static void remove();
-    static const std::filesystem::path& root();
-    static const std::filesystem::path& developer_home();  // [GuiTestSandbox.md#developer_home]
-    static std::filesystem::path config_file();
-    static std::filesystem::path source_dir();
-    static std::filesystem::path target_dir();
+  static std::optional<int>
+  run_in_own_process(char **argv); // [GuiTestSandbox.md#own-process]
+  static void create();
+  static void
+  reset_source_and_target(); // [GuiTestSandbox.md#reset_source_and_target]
+  static void isolate_preferences(); // [GuiTestSandbox.md#isolate_preferences]
+  static void remove();
+  static const std::filesystem::path &root();
+  static const std::filesystem::path &
+  developer_home(); // [GuiTestSandbox.md#developer_home]
+  static std::filesystem::path config_file();
+  static std::filesystem::path source_dir();
+  static std::filesystem::path target_dir();
 };
 
-}
+} // namespace guitest

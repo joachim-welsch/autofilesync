@@ -27,11 +27,11 @@ export module afs_core.user_object;
 #ifdef _WIN32
 export namespace AFS_Core {
 
-namespace userobject {  // [UserObject.md#userobject]
+namespace userobject { // [UserObject.md#userobject]
 
-void* create_event(const std::wstring& name);  // [UserObject.md#create_event]
-bool event_exists(const std::wstring& name);  // [UserObject.md#event_exists]
-void* acquire_mutex(const std::wstring& name);  // [UserObject.md#acquire_mutex]
+void *create_event(const std::wstring &name);  // [UserObject.md#create_event]
+bool event_exists(const std::wstring &name);   // [UserObject.md#event_exists]
+void *acquire_mutex(const std::wstring &name); // [UserObject.md#acquire_mutex]
 
 } // namespace userobject
 

@@ -23,22 +23,22 @@
 #include <wx/html/helpctrl.h>
 
 #ifndef WX_PRECOMP
-	#include <wx/wx.h>
-    #include <wx/snglinst.h>
+#include <wx/wx.h>
+#include <wx/snglinst.h>
 #endif
-    
-class App: public wxApp {
-    bool console_mode_ = false;
-    wxLocale locale_;  // [App.md#wx-locale]
-    wxSingleInstanceChecker single_instance_checker_;
-    wxHtmlHelpController    embedded_html_help_;
-    wxHtmlHelpWindow*       embedded_help_window_;
+
+class App : public wxApp {
+  bool console_mode_ = false;
+  wxLocale locale_; // [App.md#wx-locale]
+  wxSingleInstanceChecker single_instance_checker_;
+  wxHtmlHelpController embedded_html_help_;
+  wxHtmlHelpWindow *embedded_help_window_;
 
 public:
-	virtual bool OnInit() wxOVERRIDE;
-    virtual int OnExit() wxOVERRIDE;
-    void OnInitCmdLine(wxCmdLineParser& parser) override;
-    bool OnCmdLineParsed(wxCmdLineParser& parser) override;
+  virtual bool OnInit() wxOVERRIDE;
+  virtual int OnExit() wxOVERRIDE;
+  void OnInitCmdLine(wxCmdLineParser &parser) override;
+  bool OnCmdLineParsed(wxCmdLineParser &parser) override;
 };
 
 DECLARE_APP(App);

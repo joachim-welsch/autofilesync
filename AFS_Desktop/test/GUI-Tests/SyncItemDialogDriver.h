@@ -33,37 +33,40 @@ using namespace AFS_Core;
 
 namespace guitest {
 
-struct SyncItemOptions {  // [SyncItemDialogDriver.md#SyncItemOptions]
-    std::optional<bool> enabled;
-    std::optional<bool> delete_source_after;
-    std::optional<bool> two_way_sync;
-    std::optional<bool> copy_when_target_newer;
-    std::optional<bool> father_son_principle;
-    std::optional<bool> delete_in_target;
-    std::optional<bool> backup_proof;
-    std::optional<bool> sync_empty_files;
-    std::optional<bool> warn_if_unreachable;
-    std::optional<bool> track_moves;
-    std::optional<bool> conflict_copies;
-    std::optional<bool> watch_changes;
-    std::optional<AFS_Core::SymlinkMode> symlink_mode;  // [SyncItemDialogDriver.md#enter_options]
-    std::optional<bool> compare_date;
-    std::optional<bool> compare_size;
-    std::optional<bool> compare_content;
-    std::optional<int> sync_cycle_seconds;
-    std::optional<int> time_tolerance_seconds;
+struct SyncItemOptions { // [SyncItemDialogDriver.md#SyncItemOptions]
+  std::optional<bool> enabled;
+  std::optional<bool> delete_source_after;
+  std::optional<bool> two_way_sync;
+  std::optional<bool> copy_when_target_newer;
+  std::optional<bool> father_son_principle;
+  std::optional<bool> delete_in_target;
+  std::optional<bool> backup_proof;
+  std::optional<bool> sync_empty_files;
+  std::optional<bool> warn_if_unreachable;
+  std::optional<bool> track_moves;
+  std::optional<bool> conflict_copies;
+  std::optional<bool> watch_changes;
+  std::optional<AFS_Core::SymlinkMode>
+      symlink_mode; // [SyncItemDialogDriver.md#enter_options]
+  std::optional<bool> compare_date;
+  std::optional<bool> compare_size;
+  std::optional<bool> compare_content;
+  std::optional<int> sync_cycle_seconds;
+  std::optional<int> time_tolerance_seconds;
 };
 
 struct SyncItemInput {
-    wxString name;
-    wxString source;
-    wxString target;
-    std::optional<SyncItemType> type;
-    std::optional<wxString> wildcard;
-    std::optional<wxString> exclusions;
-    SyncItemOptions options;
+  wxString name;
+  wxString source;
+  wxString target;
+  std::optional<SyncItemType> type;
+  std::optional<wxString> wildcard;
+  std::optional<wxString> exclusions;
+  SyncItemOptions options;
 };
 
-DialogAction fill_sync_item_dialog(const SyncItemInput& input);  // [SyncItemDialogDriver.md#fill_sync_item_dialog]
+DialogAction fill_sync_item_dialog(
+    const SyncItemInput
+        &input); // [SyncItemDialogDriver.md#fill_sync_item_dialog]
 
-}
+} // namespace guitest

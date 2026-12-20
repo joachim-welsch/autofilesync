@@ -32,44 +32,54 @@ namespace {
 constexpr int PLACEMENT_QUIET_MILLISECONDS = 500;
 constexpr int PLACEMENT_TIMEOUT_MILLISECONDS = 3000;
 
-void wait_until_placed(wxWindow& window)  // [GuiTestMain.md#wait_until_placed]
+void wait_until_placed(wxWindow &window) // [GuiTestMain.md#wait_until_placed]
 {
-    wxStopWatch total;
-    wxRect placed;
-    for (wxStopWatch quiet; quiet.Time() < PLACEMENT_QUIET_MILLISECONDS && total.Time() < PLACEMENT_TIMEOUT_MILLISECONDS; guitest::pump(50)) {
-        const wxRect current(window.GetScreenPosition(), window.GetSize());
-        if (current != placed)
-            quiet.Start();
-        placed = current;
-    }
+  wxStopWatch total;
+  wxRect placed;
+  for (wxStopWatch quiet; quiet.Time() < PLACEMENT_QUIET_MILLISECONDS &&
+                          total.Time() < PLACEMENT_TIMEOUT_MILLISECONDS;
+       guitest::pump(50)) {
+    const wxRect current(window.GetScreenPosition(), window.GetSize());
+    if (current != placed)
+      quiet.Start();
+    placed = current;
+  }
 }
 
-}
+} // namespace
 
-int main(int argc, char** argv)
+int main(int argc, char **argv)
 {
-    if (const std::optional<int> exit_code = guitest::GuiTestSandbox::run_in_own_process(argv))  // [GuiTestSandbox.md#own-process]
-        return *exit_code;
-    ::testing::InitGoogleTest(&argc, argv);  // [GuiTestMain.md#gtest-switches-removed-first]
-    guitest::GuiTestSandbox::create();
-    if (!wxEntryStart(argc, argv))
-        return EXIT_FAILURE;
-    guitest::GuiTestSandbox::isolate_preferences();  // [GuiTestSandbox.md#isolate_preferences]
-    guitest::ModalDialogWatcher::instance();  // [GuiTestMain.md#watcher-before-start]
-    int result = EXIT_FAILURE;
-    if (wxTheApp->CallOnInit()) {
-        AFS_Core::on_unknown_host_key([](const std::string&, const std::string&) { return true; });  // [GuiTestMain.md#unknown-host-keys]
-        wxEventLoop main_loop;  // [GuiTestMain.md#active-event-loop-needed]
-        wxEventLoopActivator activate_main_loop(&main_loop);
+  if (const std::optional<int> exit_code =
+          guitest::GuiTestSandbox::run_in_own_process(
+              argv)) // [GuiTestSandbox.md#own-process]
+    return *exit_code;
+  ::testing::InitGoogleTest(
+      &argc, argv); // [GuiTestMain.md#gtest-switches-removed-first]
+  guitest::GuiTestSandbox::create();
+  if (!wxEntryStart(argc, argv))
+    return EXIT_FAILURE;
+  guitest::GuiTestSandbox::
+      isolate_preferences(); // [GuiTestSandbox.md#isolate_preferences]
+  guitest::ModalDialogWatcher::
+      instance(); // [GuiTestMain.md#watcher-before-start]
+  int result = EXIT_FAILURE;
+  if (wxTheApp->CallOnInit()) {
+    AFS_Core::on_unknown_host_key([](const std::string &, const std::string &) {
+      return true;
+    });                    // [GuiTestMain.md#unknown-host-keys]
+    wxEventLoop main_loop; // [GuiTestMain.md#active-event-loop-needed]
+    wxEventLoopActivator activate_main_loop(&main_loop);
 #ifdef _MACOS
-        guitest::disable_window_animations();  // [ForegroundApp.md#disable_window_animations]
-        guitest::bring_to_foreground();  // [ForegroundApp.md#bring_to_foreground]
+    guitest::
+        disable_window_animations(); // [ForegroundApp.md#disable_window_animations]
+    guitest::bring_to_foreground(); // [ForegroundApp.md#bring_to_foreground]
 #endif
-        wait_until_placed(*wxTheApp->GetTopWindow());
-        result = RUN_ALL_TESTS();
-        wxTheApp->OnExit();
-    }
-    wxEntryCleanup();
-    guitest::GuiTestSandbox::remove();
-    return result;
+    wait_until_placed(*wxTheApp->GetTopWindow());
+    result = RUN_ALL_TESTS();
+    wxTheApp->OnExit();
+  }
+  wxEntryCleanup();
+  guitest::GuiTestSandbox::remove();
+  return result;
 }

@@ -22,13 +22,13 @@ import utilities.system_info;
 
 using namespace AFS_Core;
 
-TEST(SystemInfoTests, HostNameIsNeverEmpty)  // [SystemInfo.md#host_name]
+TEST(SystemInfoTests, HostNameIsNeverEmpty) // [SystemInfo.md#host_name]
 {
-    EXPECT_FALSE(system_info::host_name().empty());
+  EXPECT_FALSE(system_info::host_name().empty());
 }
 
 TEST(SystemInfoTests, CurrentPidIsStableAndNotZero)
 {
-    EXPECT_NE(system_info::current_pid(), 0ul);
-    EXPECT_EQ(system_info::current_pid(), system_info::current_pid());
+  EXPECT_NE(system_info::current_pid(), 0ul);
+  EXPECT_EQ(system_info::current_pid(), system_info::current_pid());
 }

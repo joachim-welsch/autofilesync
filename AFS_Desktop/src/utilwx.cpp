@@ -32,36 +32,40 @@ using Utilities::translation::translate;
 
 namespace utilwx {
 
-bool confirm(wxWindow* parent, const wxString& question, const wxString& caption, const wxString& action)
+bool confirm(wxWindow *parent, const wxString &question,
+             const wxString &caption, const wxString &action)
 {
-    wxMessageDialog dialog(parent, question, caption, wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION);
-    dialog.SetYesNoLabels(action, wxString(translate("button_cancel")));
-    return dialog.ShowModal() == wxID_YES;
+  wxMessageDialog dialog(parent, question, caption,
+                         wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION);
+  dialog.SetYesNoLabels(action, wxString(translate("button_cancel")));
+  return dialog.ShowModal() == wxID_YES;
 }
 
-void open_folder(wxWindow* parent, const std::wstring& folder)
+void open_folder(wxWindow *parent, const std::wstring &folder)
 {
-    std::error_code ignored;
-    if (!std::filesystem::is_directory(folder, ignored) || !wxLaunchDefaultApplication(folder))
-        wxMessageBox(translate("folder_not_found", {folder}), translate("error"), wxOK | wxICON_ERROR, parent);
+  std::error_code ignored;
+  if (!std::filesystem::is_directory(folder, ignored) ||
+      !wxLaunchDefaultApplication(folder))
+    wxMessageBox(translate("folder_not_found", {folder}), translate("error"),
+                 wxOK | wxICON_ERROR, parent);
 }
 
-wxString place_of(const AFS_Core::SshAccount& account)
+wxString place_of(const AFS_Core::SshAccount &account)
 {
-    if (account.google_drive())
-        return "Google Drive";
-    if (account.one_drive())
-        return "OneDrive";
-    if (account.dropbox())
-        return "Dropbox";
-    if (account.s3())
-        return "S3 " + wxString::FromUTF8(account.url());
-    return wxString::FromUTF8(account.webdav() ? account.url() : account.host());
+  if (account.google_drive())
+    return "Google Drive";
+  if (account.one_drive())
+    return "OneDrive";
+  if (account.dropbox())
+    return "Dropbox";
+  if (account.s3())
+    return "S3 " + wxString::FromUTF8(account.url());
+  return wxString::FromUTF8(account.webdav() ? account.url() : account.host());
 }
 
-wxString field_label(const char* msgid)
+wxString field_label(const char *msgid)
 {
-    return translate(msgid) + translate("label_colon");
+  return translate(msgid) + translate("label_colon");
 }
 
-}
+} // namespace utilwx

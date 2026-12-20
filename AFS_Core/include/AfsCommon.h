@@ -18,7 +18,7 @@
  */
 #pragma once
 
-#ifndef _WINSOCKAPI_  // winsock.h (version 1) must stay out because winsock2.h is required
+#ifndef _WINSOCKAPI_ // winsock.h (version 1) must stay out because winsock2.h is required
 #define _WINSOCKAPI_
 #endif
 

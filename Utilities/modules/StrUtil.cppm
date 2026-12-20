@@ -30,27 +30,34 @@ export namespace Utilities {
 
 namespace util {
 
-    std::string wstring_to_string(const std::wstring& ws);
-    std::wstring string_to_wstring(const std::string& s);
+std::string wstring_to_string(const std::wstring &ws);
+std::wstring string_to_wstring(const std::string &s);
 
-    uint16_t to_uint16_t(const std::wstring& s);  // [StrUtil.md#to_uint16_t]
-    std::wstring to_string(bool b);
-    std::wstring to_string(uint16_t i);
-    std::wstring to_string(int i);
-    template<std::integral T> std::wstring to_string(T) = delete;  // otherwise other integers convert silently to bool
-    std::string to_string(const std::filesystem::file_time_type& ft);  // [StrUtil.md#to_string-file-time]
+uint16_t to_uint16_t(const std::wstring &s); // [StrUtil.md#to_uint16_t]
+std::wstring to_string(bool b);
+std::wstring to_string(uint16_t i);
+std::wstring to_string(int i);
+template <std::integral T>
+std::wstring
+    to_string(T) = delete; // otherwise other integers convert silently to bool
+std::string to_string(const std::filesystem::file_time_type
+                          &ft); // [StrUtil.md#to_string-file-time]
 
-    std::string trimmed(std::string_view text);  // [StrUtil.md#trimmed]
-    std::wstring trimmed(std::wstring_view text);
-    std::string lowercase(std::string text);  // [StrUtil.md#lowercase]
-    std::wstring lowercase(std::wstring text);
-    std::string joined(const std::vector<std::string>& parts, std::string_view separator);
-    std::wstring joined(const std::vector<std::wstring>& parts, std::wstring_view separator);
-    std::vector<std::string> split(const std::string& text, char separator);  // [StrUtil.md#split]
-    std::string unquoted(std::string_view text);  // [StrUtil.md#unquoted]
-    std::wstring with_trailing_char(const std::wstring& s, wchar_t c);
-    std::string without_trailing_chars(std::string s, char c);
-    bool wildmatch(const std::wstring& input, const std::wstring& wildcard);  // [StrUtil.md#wildmatch]
-}
+std::string trimmed(std::string_view text); // [StrUtil.md#trimmed]
+std::wstring trimmed(std::wstring_view text);
+std::string lowercase(std::string text); // [StrUtil.md#lowercase]
+std::wstring lowercase(std::wstring text);
+std::string joined(const std::vector<std::string> &parts,
+                   std::string_view separator);
+std::wstring joined(const std::vector<std::wstring> &parts,
+                    std::wstring_view separator);
+std::vector<std::string> split(const std::string &text,
+                               char separator); // [StrUtil.md#split]
+std::string unquoted(std::string_view text);    // [StrUtil.md#unquoted]
+std::wstring with_trailing_char(const std::wstring &s, wchar_t c);
+std::string without_trailing_chars(std::string s, char c);
+bool wildmatch(const std::wstring &input,
+               const std::wstring &wildcard); // [StrUtil.md#wildmatch]
+} // namespace util
 
 } // namespace Utilities

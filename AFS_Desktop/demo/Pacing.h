@@ -27,26 +27,33 @@ class wxToolBar;
 class wxNotebook;
 class wxDialog;
 
-namespace demo {  // [Pacing.md#Pacing]
+namespace demo { // [Pacing.md#Pacing]
 
 constexpr int GLIDE_MILLISECONDS = 700;
 constexpr int SHORT_DWELL = 800;
 constexpr int DWELL = 1500;
 constexpr int LONG_DWELL = 3000;
 
-void set_speed(double factor);  // [Pacing.md#set_speed]
+void set_speed(double factor); // [Pacing.md#set_speed]
 int paced(int milliseconds);
 void dwell(int milliseconds);
-wxPoint center_of(wxWindow& control);
-bool glide_to(const wxPoint& screen_point, int milliseconds = GLIDE_MILLISECONDS);  // [Pacing.md#glide_to]
-bool glide_to(wxWindow* control);
-bool glide_click(wxWindow* control);  // [Pacing.md#glide_click]
-bool press_key(int key_code, int modifiers = 0);  // [Pacing.md#press_key]
-bool type_slowly(wxWindow* field, const wxString& text);  // [Pacing.md#type_slowly]
-std::optional<wxRect> tool_rect(wxToolBar& toolbar, int tool_id);  // [Pacing.md#tool_rect]
-std::optional<wxRect> tab_rect(wxNotebook& notebook, size_t page);  // [Pacing.md#tab_rect]
-wxNotebook* notebook_of(wxWindow& dialog);
-std::optional<wxPoint> message_button_center(wxDialog& message_dialog, int button_id);  // [Pacing.md#message_button_center]
-bool click_message_button(wxDialog& message_dialog, int button_id);  // [Pacing.md#click_message_button]
+wxPoint center_of(wxWindow &control);
+bool glide_to(const wxPoint &screen_point,
+              int milliseconds = GLIDE_MILLISECONDS); // [Pacing.md#glide_to]
+bool glide_to(wxWindow *control);
+bool glide_click(wxWindow *control);             // [Pacing.md#glide_click]
+bool press_key(int key_code, int modifiers = 0); // [Pacing.md#press_key]
+bool type_slowly(wxWindow *field,
+                 const wxString &text); // [Pacing.md#type_slowly]
+std::optional<wxRect> tool_rect(wxToolBar &toolbar,
+                                int tool_id); // [Pacing.md#tool_rect]
+std::optional<wxRect> tab_rect(wxNotebook &notebook,
+                               size_t page); // [Pacing.md#tab_rect]
+wxNotebook *notebook_of(wxWindow &dialog);
+std::optional<wxPoint>
+message_button_center(wxDialog &message_dialog,
+                      int button_id); // [Pacing.md#message_button_center]
+bool click_message_button(wxDialog &message_dialog,
+                          int button_id); // [Pacing.md#click_message_button]
 
-}
+} // namespace demo

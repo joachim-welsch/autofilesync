@@ -26,30 +26,42 @@ export import utilities.filesystem_util;
 
 export namespace Utilities {
 
-class RecycleBin {  // [RecycleBin.md#RecycleBin]
+class RecycleBin { // [RecycleBin.md#RecycleBin]
 public:
-	using ItemList = std::vector<std::filesystem::path>;
+  using ItemList = std::vector<std::filesystem::path>;
+
 private:
-	mutable std::mutex mutex_;
-	std::filesystem::path path_;
-	RecycleBin();
-	~RecycleBin();
-	RecycleBin(const RecycleBin&) = delete;
-	RecycleBin& operator=(const RecycleBin&) = delete;
-	bool check_relative(const std::filesystem::path& item) const;  // the private helpers below assume a held mutex_
-	fsu::FileInfoResult move(const std::filesystem::path& from, const std::filesystem::path& to) const;
+  mutable std::mutex mutex_;
+  std::filesystem::path path_;
+  RecycleBin();
+  ~RecycleBin();
+  RecycleBin(const RecycleBin &) = delete;
+  RecycleBin &operator=(const RecycleBin &) = delete;
+  bool check_relative(const std::filesystem::path &item)
+      const; // the private helpers below assume a held mutex_
+  fsu::FileInfoResult move(const std::filesystem::path &from,
+                           const std::filesystem::path &to) const;
+
 public:
-	static RecycleBin& instance();
-	void bin_path(const std::filesystem::path& path);
-	std::filesystem::path bin_path() const;
-	bool add_item(const std::filesystem::path& item);
-	bool add_item(const std::filesystem::path& source, const std::filesystem::path& item);  // [RecycleBin.md#add_item-outside-cwd]
-	fsu::FileInfoResult add_refusal(const std::filesystem::path& source, const std::filesystem::path& item);  // [RecycleBin.md#add_refusal]
-	bool has_item(const std::filesystem::path& item) const;
-	bool restore_item(const std::filesystem::path& item);
-	bool take_item(const std::filesystem::path& item, const std::filesystem::path& destination);  // [RecycleBin.md#take_item]
-	bool remove_item(const std::filesystem::path& item);  // [RecycleBin.md#remove_item]
-	ItemList list_items() const;  // by value: a reference would outlive the lock that protects the bin
+  static RecycleBin &instance();
+  void bin_path(const std::filesystem::path &path);
+  std::filesystem::path bin_path() const;
+  bool add_item(const std::filesystem::path &item);
+  bool add_item(const std::filesystem::path &source,
+                const std::filesystem::path
+                    &item); // [RecycleBin.md#add_item-outside-cwd]
+  fsu::FileInfoResult
+  add_refusal(const std::filesystem::path &source,
+              const std::filesystem::path &item); // [RecycleBin.md#add_refusal]
+  bool has_item(const std::filesystem::path &item) const;
+  bool restore_item(const std::filesystem::path &item);
+  bool take_item(
+      const std::filesystem::path &item,
+      const std::filesystem::path &destination); // [RecycleBin.md#take_item]
+  bool
+  remove_item(const std::filesystem::path &item); // [RecycleBin.md#remove_item]
+  ItemList list_items()
+      const; // by value: a reference would outlive the lock that protects the bin
 };
 
 } // namespace Utilities

@@ -29,7 +29,7 @@ module;
 #include <vector>
 #include <fstream>
 #ifdef _WXWIDGETS
-    #include <wx/app.h>
+#include <wx/app.h>
 #endif
 export module afs_core.synchronize:controler;
 export import afs_core.sync_message;
@@ -44,57 +44,60 @@ class Synchronize;
 enum class SyncCtrlState { Waiting, SyncActive, SyncFinished };
 
 class SyncControler {
-	using SyncCtrlPtr = std::unique_ptr<SyncControler>;
+  using SyncCtrlPtr = std::unique_ptr<SyncControler>;
 
-	static SyncCtrlPtr  instance_;
-	Synchronize*		synchronize_ = nullptr;
-	std::atomic<SyncCtrlState>	state_ = SyncCtrlState::Waiting;
-	std::size_t			count_files_ = 0;
-	SyncPlan			plan_;  // [SyncControler.md#plan_]
-	std::vector<UnreachableItem> unreachable_;
-	std::vector<LogMessage> notes_;  // [Synchronize.md#notes]
+  static SyncCtrlPtr instance_;
+  Synchronize *synchronize_ = nullptr;
+  std::atomic<SyncCtrlState> state_ = SyncCtrlState::Waiting;
+  std::size_t count_files_ = 0;
+  SyncPlan plan_; // [SyncControler.md#plan_]
+  std::vector<UnreachableItem> unreachable_;
+  std::vector<LogMessage> notes_; // [Synchronize.md#notes]
 
 protected:
-	void set_sync_finished();
-	SyncControler() = default;
+  void set_sync_finished();
+  SyncControler() = default;
+
 public:
-	~SyncControler() = default;
-	static SyncControler& instance();
-	bool start_sync(SyncType sync_type, bool mass_deletion_approved = false);  // [Synchronize.md#mass-deletion-approved]
-	void request_stop();
-	void stop_sync();
-	bool sync_finished() const;
-	void reset_state();
-	void destroy_synchronize();
-	SyncMessage get_message() const;
-	uint64_t copied_bytes() const;
-	void count_files(std::size_t);
-	std::size_t count_files() const;
-	void plan(SyncPlan plan) { plan_ = std::move(plan); }
-	SyncPlan take_plan() { return std::exchange(plan_, SyncPlan()); }
-	void unreachable(std::vector<UnreachableItem> items) { unreachable_ = std::move(items); }
-	std::vector<UnreachableItem> take_unreachable() { return std::exchange(unreachable_, {}); }
-	void notes(std::vector<LogMessage> notes) { notes_ = std::move(notes); }  // [Synchronize.md#notes]
-	std::vector<LogMessage> take_notes() { return std::exchange(notes_, {}); }
-	friend class Synchronize;
+  ~SyncControler() = default;
+  static SyncControler &instance();
+  bool start_sync(SyncType sync_type,
+                  bool mass_deletion_approved =
+                      false); // [Synchronize.md#mass-deletion-approved]
+  void request_stop();
+  void stop_sync();
+  bool sync_finished() const;
+  void reset_state();
+  void destroy_synchronize();
+  SyncMessage get_message() const;
+  uint64_t copied_bytes() const;
+  void count_files(std::size_t);
+  std::size_t count_files() const;
+  void plan(SyncPlan plan) { plan_ = std::move(plan); }
+  SyncPlan take_plan() { return std::exchange(plan_, SyncPlan()); }
+  void unreachable(std::vector<UnreachableItem> items)
+  {
+    unreachable_ = std::move(items);
+  }
+  std::vector<UnreachableItem> take_unreachable()
+  {
+    return std::exchange(unreachable_, {});
+  }
+  void notes(std::vector<LogMessage> notes)
+  {
+    notes_ = std::move(notes);
+  } // [Synchronize.md#notes]
+  std::vector<LogMessage> take_notes() { return std::exchange(notes_, {}); }
+  friend class Synchronize;
 };
 
-inline
-void SyncControler::count_files(std::size_t count_files)
+inline void SyncControler::count_files(std::size_t count_files)
 {
-	count_files_ = count_files;
+  count_files_ = count_files;
 }
 
-inline
-std::size_t SyncControler::count_files() const
-{
-	return count_files_;
-}
+inline std::size_t SyncControler::count_files() const { return count_files_; }
 
-inline
-void SyncControler::reset_state()
-{
-	state_ = SyncCtrlState::Waiting;
-}
+inline void SyncControler::reset_state() { state_ = SyncCtrlState::Waiting; }
 
 } // namespace AFS_Core

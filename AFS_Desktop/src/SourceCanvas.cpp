@@ -26,23 +26,23 @@ using namespace AFS_Core;
 
 using std::wstring;
 
-SourceCanvas::SourceCanvas(wxWindow* parent)
- : Canvas(parent, translation::translate("source"))
+SourceCanvas::SourceCanvas(wxWindow *parent)
+    : Canvas(parent, translation::translate("source"))
 {
-    SetName("source");
-    SetToolTip(translation::translate("source_panel"));
+  SetName("source");
+  SetToolTip(translation::translate("source_panel"));
 }
 
 void SourceCanvas::on_select_root()
 {
-    if (!tree_ctrl_->HasFlag(wxTR_HIDE_ROOT))
-        tree_ctrl_->SelectItem(tree_ctrl_->GetRootItem());
+  if (!tree_ctrl_->HasFlag(wxTR_HIDE_ROOT))
+    tree_ctrl_->SelectItem(tree_ctrl_->GetRootItem());
 }
 
 void SourceCanvas::add_data_items()
 {
-    Config& cfg = Config::instance();
-    for (const auto& i : cfg.syncitems()) {
-        add_node(i);
-    }
+  Config &cfg = Config::instance();
+  for (const auto &i : cfg.syncitems()) {
+    add_node(i);
+  }
 }

@@ -24,8 +24,9 @@ export module utilities.json_text;
 
 export namespace Utilities {
 
-namespace json {  // [JsonText.md#json]
-std::wstring to_text(const boost::property_tree::wptree& root);  // [JsonText.md#to_text]
+namespace json { // [JsonText.md#json]
+std::wstring
+to_text(const boost::property_tree::wptree &root); // [JsonText.md#to_text]
 }
 
 } // namespace Utilities

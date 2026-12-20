@@ -38,89 +38,99 @@ using std::wstring;
 
 namespace {
 constexpr std::chrono::seconds CHECK_INTERVAL{2};
-constexpr std::chrono::milliseconds END_PATIENCE{300};  // [LocalPresence.md#end]
-using Side = std::pair<wstring, bool>;  // path, is source
-}
+constexpr std::chrono::milliseconds END_PATIENCE{300}; // [LocalPresence.md#end]
+using Side = std::pair<wstring, bool>;                 // path, is source
+} // namespace
 
 struct LocalPresence::State {
-    std::mutex mutex;
-    std::condition_variable changed;
-    std::vector<Side> watched;
-    std::set<Side> missing;
-    bool rewatched = false;
-    bool stop = false;
-    bool ended = false;
+  std::mutex mutex;
+  std::condition_variable changed;
+  std::vector<Side> watched;
+  std::set<Side> missing;
+  bool rewatched = false;
+  bool stop = false;
+  bool ended = false;
 };
 
-LocalPresence::LocalPresence(Check check)
-    : state_(std::make_shared<State>())
+LocalPresence::LocalPresence(Check check) : state_(std::make_shared<State>())
 {
-    if (!check)
-        check = [](const wstring& path, bool must_exist) { return AFS_Core::CheckPath().path_exists(path, must_exist); };
-    std::thread(run, state_, std::move(check)).detach();  // [LocalPresence.md#state]
+  if (!check)
+    check = [](const wstring &path, bool must_exist) {
+      return AFS_Core::CheckPath().path_exists(path, must_exist);
+    };
+  std::thread(run, state_, std::move(check))
+      .detach(); // [LocalPresence.md#state]
 }
 
 LocalPresence::~LocalPresence()
 {
-    std::unique_lock lock(state_->mutex);
-    state_->stop = true;
-    state_->changed.notify_all();
-    state_->changed.wait_for(lock, END_PATIENCE, [this] { return state_->ended; });
+  std::unique_lock lock(state_->mutex);
+  state_->stop = true;
+  state_->changed.notify_all();
+  state_->changed.wait_for(lock, END_PATIENCE,
+                           [this] { return state_->ended; });
 }
 
-void LocalPresence::watch(std::vector<wstring> sources, std::vector<wstring> targets)
+void LocalPresence::watch(std::vector<wstring> sources,
+                          std::vector<wstring> targets)
 {
-    std::vector<Side> watched;
-    for (wstring& path : sources)
-        watched.emplace_back(std::move(path), true);
-    for (wstring& path : targets)
-        watched.emplace_back(std::move(path), false);
-    const std::lock_guard lock(state_->mutex);
-    state_->watched = std::move(watched);
-    state_->rewatched = true;
-    state_->changed.notify_all();
+  std::vector<Side> watched;
+  for (wstring &path : sources)
+    watched.emplace_back(std::move(path), true);
+  for (wstring &path : targets)
+    watched.emplace_back(std::move(path), false);
+  const std::lock_guard lock(state_->mutex);
+  state_->watched = std::move(watched);
+  state_->rewatched = true;
+  state_->changed.notify_all();
 }
 
-bool LocalPresence::missing(const wstring& path, bool source) const
+bool LocalPresence::missing(const wstring &path, bool source) const
 {
-    const std::lock_guard lock(state_->mutex);
-    return state_->missing.contains({path, source});
+  const std::lock_guard lock(state_->mutex);
+  return state_->missing.contains({path, source});
 }
 
 void LocalPresence::run(std::shared_ptr<State> state, Check check)
 {
-    std::unique_lock lock(state->mutex);
-    while (!state->stop) {
-        const std::vector<Side> watched = state->watched;
-        state->rewatched = false;
-        lock.unlock();
-        std::set<Side> missing;  // [LocalPresence.md#state] checked without the lock: a check may take long
-        for (const Side& side : watched) {
-            if (!check(side.first, side.second))
-                missing.insert(side);
-        }
-        lock.lock();
-        if (!state->rewatched)
-            state->missing = std::move(missing);
-        state->changed.wait_for(lock, CHECK_INTERVAL, [&state] { return state->stop || state->rewatched; });
+  std::unique_lock lock(state->mutex);
+  while (!state->stop) {
+    const std::vector<Side> watched = state->watched;
+    state->rewatched = false;
+    lock.unlock();
+    std::set<Side>
+        missing; // [LocalPresence.md#state] checked without the lock: a check may take long
+    for (const Side &side : watched) {
+      if (!check(side.first, side.second))
+        missing.insert(side);
     }
-    state->ended = true;
-    state->changed.notify_all();
+    lock.lock();
+    if (!state->rewatched)
+      state->missing = std::move(missing);
+    state->changed.wait_for(lock, CHECK_INTERVAL, [&state] {
+      return state->stop || state->rewatched;
+    });
+  }
+  state->ended = true;
+  state->changed.notify_all();
 }
 
-bool LocalPresence::remote(const std::wstring& path)  // [LocalPresence.md#remote]
+bool LocalPresence::remote(
+    const std::wstring &path) // [LocalPresence.md#remote]
 {
-    return AFS_Core::SyncItem(L"", AFS_Core::SyncItemType::Tree, path, L"", L"*").ssh_source();
+  return AFS_Core::SyncItem(L"", AFS_Core::SyncItemType::Tree, path, L"", L"*")
+      .ssh_source();
 }
 
-void LocalPresence::watch(const std::vector<AFS_Core::SyncItem>& items)  // [LocalPresence.md#watch]
+void LocalPresence::watch(
+    const std::vector<AFS_Core::SyncItem> &items) // [LocalPresence.md#watch]
 {
-    std::vector<std::wstring> sources, targets;
-    for (const AFS_Core::SyncItem& item : items) {
-        if (!remote(item.source()))
-            sources.push_back(item.source());
-        if (!remote(item.target()))
-            targets.push_back(item.target());
-    }
-    watch(std::move(sources), std::move(targets));
+  std::vector<std::wstring> sources, targets;
+  for (const AFS_Core::SyncItem &item : items) {
+    if (!remote(item.source()))
+      sources.push_back(item.source());
+    if (!remote(item.target()))
+      targets.push_back(item.target());
+  }
+  watch(std::move(sources), std::move(targets));
 }

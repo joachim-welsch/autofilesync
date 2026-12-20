@@ -29,62 +29,71 @@ using namespace AFS_Core;
 namespace item_status_view {
 
 namespace {
-const wxColour PROBLEM_COLOUR(200, 40, 40);  // [ItemStatusView.md#colour]
+const wxColour PROBLEM_COLOUR(200, 40, 40); // [ItemStatusView.md#colour]
 const std::wstring NAME_STATUS_SEPARATOR = L" \u00b7 ";
 
 std::optional<wxColour> colour_of(StatusKind kind)
 {
-    if (item_status::problem(kind))
-        return PROBLEM_COLOUR;
-    if (kind == StatusKind::Inactive)
-        return wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT);
-    return std::nullopt;
-}
-}
-
-Cell cell(const SyncItem& item)
-{
-    const std::optional<ItemStatus> status = item_status::of(item);
-    return {item_status::text(item, status), colour_of(item_status::kind(item, status))};
-}
-
-wxString symbol(const SyncItem& item)  // [ItemStatusView.md#symbol]
-{
-    switch (item_status::kind(item, item_status::of(item))) {
-    case StatusKind::Succeeded: return L"\u2713";
-    case StatusKind::Unreachable: return L"\u26A0";
-    case StatusKind::Errors: return L"\u2717";
-    case StatusKind::NeverRun: return L"\u25CB";
-    default: return L"\u2013";
-    }
-}
-
-Cell node(const std::vector<SyncItem>& items, bool with_status)  // [ItemStatusView.md#node]
-{
-    std::vector<std::wstring> parts;
-    bool problem = false, inactive = !items.empty();
-    for (const SyncItem& item : items) {
-        const std::optional<ItemStatus> status = item_status::of(item);
-        const StatusKind kind = item_status::kind(item, status);
-        problem = problem || item_status::problem(kind);
-        inactive = inactive && kind == StatusKind::Inactive;
-        parts.push_back(with_status ? item.name() + NAME_STATUS_SEPARATOR + item_status::text(item, status) : item.name());
-    }
-    return {util::joined(parts, with_status ? L"; " : L", "), colour_of(problem ? StatusKind::Errors : inactive ? StatusKind::Inactive : StatusKind::Succeeded)};
-}
-
-wxColour problem_colour()
-{
+  if (item_status::problem(kind))
     return PROBLEM_COLOUR;
+  if (kind == StatusKind::Inactive)
+    return wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT);
+  return std::nullopt;
 }
+} // namespace
 
-wxString problem_names()  // [ItemStatusView.md#problem_names]
+Cell cell(const SyncItem &item)
 {
-    std::vector<std::wstring> names;
-    for (const SyncItem& item : Config::instance().syncitems())
-        if (item_status::problem(item_status::kind(item, item_status::of(item))))
-            names.push_back(item.name());
-    return util::joined(names, L", ");
+  const std::optional<ItemStatus> status = item_status::of(item);
+  return {item_status::text(item, status),
+          colour_of(item_status::kind(item, status))};
 }
 
+wxString symbol(const SyncItem &item) // [ItemStatusView.md#symbol]
+{
+  switch (item_status::kind(item, item_status::of(item))) {
+  case StatusKind::Succeeded:
+    return L"\u2713";
+  case StatusKind::Unreachable:
+    return L"\u26A0";
+  case StatusKind::Errors:
+    return L"\u2717";
+  case StatusKind::NeverRun:
+    return L"\u25CB";
+  default:
+    return L"\u2013";
+  }
 }
+
+Cell node(const std::vector<SyncItem> &items,
+          bool with_status) // [ItemStatusView.md#node]
+{
+  std::vector<std::wstring> parts;
+  bool problem = false, inactive = !items.empty();
+  for (const SyncItem &item : items) {
+    const std::optional<ItemStatus> status = item_status::of(item);
+    const StatusKind kind = item_status::kind(item, status);
+    problem = problem || item_status::problem(kind);
+    inactive = inactive && kind == StatusKind::Inactive;
+    parts.push_back(with_status ? item.name() + NAME_STATUS_SEPARATOR +
+                                      item_status::text(item, status)
+                                : item.name());
+  }
+  return {util::joined(parts, with_status ? L"; " : L", "),
+          colour_of(problem    ? StatusKind::Errors
+                    : inactive ? StatusKind::Inactive
+                               : StatusKind::Succeeded)};
+}
+
+wxColour problem_colour() { return PROBLEM_COLOUR; }
+
+wxString problem_names() // [ItemStatusView.md#problem_names]
+{
+  std::vector<std::wstring> names;
+  for (const SyncItem &item : Config::instance().syncitems())
+    if (item_status::problem(item_status::kind(item, item_status::of(item))))
+      names.push_back(item.name());
+  return util::joined(names, L", ");
+}
+
+} // namespace item_status_view

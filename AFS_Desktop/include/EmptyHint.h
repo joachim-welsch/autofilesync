@@ -20,10 +20,10 @@
 #include <wx/panel.h>
 #include <string>
 
-class EmptyHint: public wxPanel {  // [EmptyHint.md#EmptyHint]
+class EmptyHint : public wxPanel { // [EmptyHint.md#EmptyHint]
 public:
-    explicit EmptyHint(wxWindow* parent);
-    void on_dropped(const std::wstring& path);  // [EmptyHint.md#drop]
+  explicit EmptyHint(wxWindow *parent);
+  void on_dropped(const std::wstring &path); // [EmptyHint.md#drop]
 private:
-    void on_button(wxCommandEvent& event);
+  void on_button(wxCommandEvent &event);
 };

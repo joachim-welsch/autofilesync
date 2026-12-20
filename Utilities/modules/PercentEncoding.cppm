@@ -26,8 +26,8 @@ export namespace Utilities {
 
 namespace percent {
 
-    std::string encoded(std::string_view text);  // [PercentEncoding.md#encoded]
-    std::string decoded(std::string_view text);  // [PercentEncoding.md#decoded]
-}
+std::string encoded(std::string_view text); // [PercentEncoding.md#encoded]
+std::string decoded(std::string_view text); // [PercentEncoding.md#decoded]
+} // namespace percent
 
 } // namespace Utilities

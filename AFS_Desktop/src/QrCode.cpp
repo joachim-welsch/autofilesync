@@ -20,23 +20,26 @@
 #include <wx/dcmemory.h>
 #include "qrcodegen/qrcodegen.hpp"
 
-wxBitmap qr_bitmap(const std::string& text, int pixels)  // [QrCode.md#qr_bitmap]
+wxBitmap qr_bitmap(const std::string &text, int pixels) // [QrCode.md#qr_bitmap]
 {
-    constexpr int QUIET_ZONE = 4;  // modules of white border the QR standard asks for
-    const qrcodegen::QrCode code = qrcodegen::QrCode::encodeText(text.c_str(), qrcodegen::QrCode::Ecc::MEDIUM);
-    const int modules = code.getSize() + 2 * QUIET_ZONE;
-    const int scale = std::max(1, pixels / modules);
-    const int side = modules * scale;
-    wxBitmap bitmap(side, side, 24);
-    wxMemoryDC dc(bitmap);
-    dc.SetBackground(*wxWHITE_BRUSH);
-    dc.Clear();
-    dc.SetBrush(*wxBLACK_BRUSH);
-    dc.SetPen(*wxTRANSPARENT_PEN);
-    for (int y = 0; y < code.getSize(); ++y)
-        for (int x = 0; x < code.getSize(); ++x)
-            if (code.getModule(x, y))
-                dc.DrawRectangle((x + QUIET_ZONE) * scale, (y + QUIET_ZONE) * scale, scale, scale);
-    dc.SelectObject(wxNullBitmap);
-    return bitmap;
+  constexpr int QUIET_ZONE =
+      4; // modules of white border the QR standard asks for
+  const qrcodegen::QrCode code = qrcodegen::QrCode::encodeText(
+      text.c_str(), qrcodegen::QrCode::Ecc::MEDIUM);
+  const int modules = code.getSize() + 2 * QUIET_ZONE;
+  const int scale = std::max(1, pixels / modules);
+  const int side = modules * scale;
+  wxBitmap bitmap(side, side, 24);
+  wxMemoryDC dc(bitmap);
+  dc.SetBackground(*wxWHITE_BRUSH);
+  dc.Clear();
+  dc.SetBrush(*wxBLACK_BRUSH);
+  dc.SetPen(*wxTRANSPARENT_PEN);
+  for (int y = 0; y < code.getSize(); ++y)
+    for (int x = 0; x < code.getSize(); ++x)
+      if (code.getModule(x, y))
+        dc.DrawRectangle((x + QUIET_ZONE) * scale, (y + QUIET_ZONE) * scale,
+                         scale, scale);
+  dc.SelectObject(wxNullBitmap);
+  return bitmap;
 }

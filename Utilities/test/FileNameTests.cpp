@@ -30,41 +30,53 @@ namespace fs = std::filesystem;
 
 TEST(FileNameTests, TimestampPrefixKeepsTheDirectory)
 {
-    const fs::path prefixed = file_name::with_timestamp_prefix(fs::path("dir") / "sub" / "data.txt");
+  const fs::path prefixed =
+      file_name::with_timestamp_prefix(fs::path("dir") / "sub" / "data.txt");
 
-    EXPECT_EQ(prefixed.parent_path(), fs::path("dir") / "sub");
-    EXPECT_TRUE(std::regex_match(prefixed.filename().wstring(),
-        std::wregex(LR"(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}_data\.txt)")));
+  EXPECT_EQ(prefixed.parent_path(), fs::path("dir") / "sub");
+  EXPECT_TRUE(std::regex_match(
+      prefixed.filename().wstring(),
+      std::wregex(LR"(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}_data\.txt)")));
 }
 
-TEST(FileNameTests, TimestampPrefixCarriesTheMilliseconds)  // [FileNameTests.md#TimestampPrefixCarriesTheMilliseconds]
+TEST(
+    FileNameTests,
+    TimestampPrefixCarriesTheMilliseconds) // [FileNameTests.md#TimestampPrefixCarriesTheMilliseconds]
 {
-    using namespace std::chrono;
-    const system_clock::time_point time = system_clock::from_time_t(1700000000) + milliseconds(7);
+  using namespace std::chrono;
+  const system_clock::time_point time =
+      system_clock::from_time_t(1700000000) + milliseconds(7);
 
-    const std::wstring name = file_name::with_timestamp_prefix("data.txt", time).wstring();
+  const std::wstring name =
+      file_name::with_timestamp_prefix("data.txt", time).wstring();
 
-    EXPECT_TRUE(name.ends_with(L"-007_data.txt")) << util::wstring_to_string(name);
+  EXPECT_TRUE(name.ends_with(L"-007_data.txt"))
+      << util::wstring_to_string(name);
 }
 
-TEST(FileNameTests, TimestampPrefixNeedsAFileName)  // [FileNameTests.md#TimestampPrefixNeedsAFileName]
+TEST(
+    FileNameTests,
+    TimestampPrefixNeedsAFileName) // [FileNameTests.md#TimestampPrefixNeedsAFileName]
 {
-    const fs::path directory = fs::path("dir") / "";
+  const fs::path directory = fs::path("dir") / "";
 
-    EXPECT_EQ(file_name::with_timestamp_prefix(directory), directory);
-    EXPECT_EQ(file_name::with_timestamp_prefix(fs::path()), fs::path());
+  EXPECT_EQ(file_name::with_timestamp_prefix(directory), directory);
+  EXPECT_EQ(file_name::with_timestamp_prefix(fs::path()), fs::path());
 }
 
-TEST(FileNameTests, SanitizedReplacesWhatWindowsForbids)  // [FileName.md#sanitized]
+TEST(FileNameTests,
+     SanitizedReplacesWhatWindowsForbids) // [FileName.md#sanitized]
 {
-    EXPECT_EQ(file_name::sanitized(L"Fotos: 2020/21 <neu>?"), L"Fotos_ 2020_21 _neu__");
-    EXPECT_EQ(file_name::sanitized(L"a\tb"), L"a_b");
-    EXPECT_EQ(file_name::sanitized(L"Urlaub. . "), L"Urlaub");
-    EXPECT_EQ(file_name::sanitized(L"Büro"), L"Büro");
-    EXPECT_EQ(file_name::sanitized(L"..."), L"");
+  EXPECT_EQ(file_name::sanitized(L"Fotos: 2020/21 <neu>?"),
+            L"Fotos_ 2020_21 _neu__");
+  EXPECT_EQ(file_name::sanitized(L"a\tb"), L"a_b");
+  EXPECT_EQ(file_name::sanitized(L"Urlaub. . "), L"Urlaub");
+  EXPECT_EQ(file_name::sanitized(L"Büro"), L"Büro");
+  EXPECT_EQ(file_name::sanitized(L"..."), L"");
 }
 
 TEST(FileNameTests, LocalDateHasTheFormOfAnIsoDate)
 {
-    EXPECT_TRUE(std::regex_match(file_name::local_date(), std::wregex(L"\\d{4}-\\d{2}-\\d{2}")));
+  EXPECT_TRUE(std::regex_match(file_name::local_date(),
+                               std::wregex(L"\\d{4}-\\d{2}-\\d{2}")));
 }

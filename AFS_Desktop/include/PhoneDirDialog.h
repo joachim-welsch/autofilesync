@@ -32,27 +32,28 @@
 #include <vector>
 import afs_core.device;
 
-inline constexpr std::array<const wchar_t*, 7> PHONE_FOLDERS{  // [PhoneDirDialog.md#folders]
-    L"/DCIM/Camera", L"/Pictures", L"/Pictures/Screenshots", L"/Download", L"/Documents", L"/Music", L"/Movies"};
+inline constexpr std::array<const wchar_t *, 7> PHONE_FOLDERS{
+    L"/DCIM/Camera", L"/Pictures",  L"/Pictures/Screenshots",
+    L"/Download",    L"/Documents", L"/Music",
+    L"/Movies"}; // [PhoneDirDialog.md#folders]
 
-std::optional<AFS_Core::Device> device_of_path(const wxString& path);  // [PhoneDirDialog.md#device_of_path]
-wxString display_path(const wxString& path);  // [PhoneDirDialog.md#display_path]
+std::optional<AFS_Core::Device>
+device_of_path(const wxString &path); // [PhoneDirDialog.md#device_of_path]
+wxString display_path(const wxString &path); // [PhoneDirDialog.md#display_path]
 
-class PhoneDirDialog : public wxDialog {  // [PhoneDirDialog.md#PhoneDirDialog]
+class PhoneDirDialog : public wxDialog { // [PhoneDirDialog.md#PhoneDirDialog]
 public:
-    PhoneDirDialog(wxWindow* parent, wxWindowID id, const wxString& title, const wxString& current_path);
-    wxString path() const;  // "<device id>:<folder>"
+  PhoneDirDialog(wxWindow *parent, wxWindowID id, const wxString &title,
+                 const wxString &current_path);
+  wxString path() const; // "<device id>:<folder>"
 private:
-    void on_ok(wxCommandEvent& event);
+  void on_ok(wxCommandEvent &event);
 
-    wxChoice* phone_choice_ = nullptr;
-    wxComboBox* folder_box_ = nullptr;
-    AFS_Core::Devices devices_;
+  wxChoice *phone_choice_ = nullptr;
+  wxComboBox *folder_box_ = nullptr;
+  AFS_Core::Devices devices_;
 
-    DECLARE_EVENT_TABLE()
+  DECLARE_EVENT_TABLE()
 };
 
-enum {
-    ID_PHONEDIR_PHONE = wxID_HIGHEST + 320,
-    ID_PHONEDIR_FOLDER
-};
+enum { ID_PHONEDIR_PHONE = wxID_HIGHEST + 320, ID_PHONEDIR_FOLDER };

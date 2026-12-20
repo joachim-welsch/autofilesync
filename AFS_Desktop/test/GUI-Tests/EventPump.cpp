@@ -25,24 +25,24 @@ namespace guitest {
 
 constexpr int IDLE_STEP_MILLISECONDS = 5;
 
-void pump(int milliseconds)  // [EventPump.md#idle-time-not-wall-time]
+void pump(int milliseconds) // [EventPump.md#idle-time-not-wall-time]
 {
-    for (int idle = 0; idle < milliseconds; idle += IDLE_STEP_MILLISECONDS) {
-        wxYield();
-        wxMilliSleep(IDLE_STEP_MILLISECONDS);
-    }
+  for (int idle = 0; idle < milliseconds; idle += IDLE_STEP_MILLISECONDS) {
     wxYield();
+    wxMilliSleep(IDLE_STEP_MILLISECONDS);
+  }
+  wxYield();
 }
 
-bool wait_until(const std::function<bool()>& ready, int timeout_milliseconds)
+bool wait_until(const std::function<bool()> &ready, int timeout_milliseconds)
 {
-    wxStopWatch watch;
-    while (!ready()) {
-        if (watch.Time() > timeout_milliseconds)
-            return false;
-        pump(10);
-    }
-    return true;
+  wxStopWatch watch;
+  while (!ready()) {
+    if (watch.Time() > timeout_milliseconds)
+      return false;
+    pump(10);
+  }
+  return true;
 }
 
-}
+} // namespace guitest

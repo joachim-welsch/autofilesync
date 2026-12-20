@@ -21,11 +21,11 @@
 #include <string>
 #include "TestPaths.h"
 
-namespace SyncTreeTests
-{
-	const std::wstring SOURCE_PATH = TestPaths::in_scratch(L"tree_source/");  // [SyncTreeTests.md#source-in-scratch]
-	const std::wstring TARGET_PATH = TestPaths::in_scratch(L"tree");
-	const std::wstring RESOURCE_PATH = TestPaths::in_repo(L"test/tree/source/");
-	const std::wstring COUNT_TEST_SOURCE_PATH = TestPaths::in_scratch(L"tree/src/");
-	const std::wstring COUNT_TEST_TARGET_PATH = TestPaths::in_scratch(L"tree/dest");
-}
+namespace SyncTreeTests {
+const std::wstring SOURCE_PATH = TestPaths::in_scratch(
+    L"tree_source/"); // [SyncTreeTests.md#source-in-scratch]
+const std::wstring TARGET_PATH = TestPaths::in_scratch(L"tree");
+const std::wstring RESOURCE_PATH = TestPaths::in_repo(L"test/tree/source/");
+const std::wstring COUNT_TEST_SOURCE_PATH = TestPaths::in_scratch(L"tree/src/");
+const std::wstring COUNT_TEST_TARGET_PATH = TestPaths::in_scratch(L"tree/dest");
+} // namespace SyncTreeTests

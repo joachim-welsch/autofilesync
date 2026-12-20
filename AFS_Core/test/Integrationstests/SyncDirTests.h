@@ -21,8 +21,8 @@
 #include <string>
 #include "TestPaths.h"
 
-namespace SyncDirTests
-{
-    const std::wstring SOURCE_PATH = TestPaths::in_scratch(L"dir_source/");  // [SyncDirTests.md#source-in-scratch]
-    const std::wstring TARGET_PATH = TestPaths::in_scratch(L"dir");
-}
+namespace SyncDirTests {
+const std::wstring SOURCE_PATH = TestPaths::in_scratch(
+    L"dir_source/"); // [SyncDirTests.md#source-in-scratch]
+const std::wstring TARGET_PATH = TestPaths::in_scratch(L"dir");
+} // namespace SyncDirTests

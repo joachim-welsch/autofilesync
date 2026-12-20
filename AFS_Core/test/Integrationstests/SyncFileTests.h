@@ -20,21 +20,22 @@
 #include <string>
 #include "TestPaths.h"
 
-namespace SyncFileTests
-{
-    const std::wstring SOURCE_FILENAME = L"test1.txt";
-    const std::wstring LARGER_SOURCE_FILENAME = L"test1_larger.txt";
-    const std::wstring TARGET_FILE = L"test1.txt";
-    const std::wstring RESOURCE_PATH = TestPaths::in_repo(L"test/resources/files/");
-    const std::wstring SOURCE_PATH = TestPaths::in_scratch(L"source/");
-    const std::wstring TARGET_DIR = TestPaths::in_scratch(L"dest/");
-    const std::wstring TARGET_PATH_NAME = TARGET_DIR + TARGET_FILE;
-    const std::wstring LARGER_TARGET_PATH_NAME = TARGET_DIR + LARGER_SOURCE_FILENAME;
+namespace SyncFileTests {
+const std::wstring SOURCE_FILENAME = L"test1.txt";
+const std::wstring LARGER_SOURCE_FILENAME = L"test1_larger.txt";
+const std::wstring TARGET_FILE = L"test1.txt";
+const std::wstring RESOURCE_PATH = TestPaths::in_repo(L"test/resources/files/");
+const std::wstring SOURCE_PATH = TestPaths::in_scratch(L"source/");
+const std::wstring TARGET_DIR = TestPaths::in_scratch(L"dest/");
+const std::wstring TARGET_PATH_NAME = TARGET_DIR + TARGET_FILE;
+const std::wstring LARGER_TARGET_PATH_NAME =
+    TARGET_DIR + LARGER_SOURCE_FILENAME;
 
-    const std::wstring RESOURCE_PATH_NAME = RESOURCE_PATH + SOURCE_FILENAME;
-    const std::wstring LARGER_RESOURCE_PATH_NAME = RESOURCE_PATH + LARGER_SOURCE_FILENAME;
-    const std::wstring SOURCE_PATH_NAME = SOURCE_PATH + SOURCE_FILENAME;
-    const std::wstring LARGER_SOURCE_PATH_NAME = SOURCE_PATH + LARGER_SOURCE_FILENAME;
+const std::wstring RESOURCE_PATH_NAME = RESOURCE_PATH + SOURCE_FILENAME;
+const std::wstring LARGER_RESOURCE_PATH_NAME =
+    RESOURCE_PATH + LARGER_SOURCE_FILENAME;
+const std::wstring SOURCE_PATH_NAME = SOURCE_PATH + SOURCE_FILENAME;
+const std::wstring LARGER_SOURCE_PATH_NAME =
+    SOURCE_PATH + LARGER_SOURCE_FILENAME;
 
-}
-
+} // namespace SyncFileTests

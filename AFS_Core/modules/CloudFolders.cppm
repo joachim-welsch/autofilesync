@@ -26,15 +26,15 @@ export module afs_core.cloud_folders;
 export namespace AFS_Core {
 
 struct CloudFolder {
-    std::wstring provider;
-    std::filesystem::path path;
-    bool operator==(const CloudFolder&) const = default;
+  std::wstring provider;
+  std::filesystem::path path;
+  bool operator==(const CloudFolder &) const = default;
 };
 
 using CloudFolders = std::vector<CloudFolder>;
 
-namespace cloud_folders {  // [CloudFolders.md#cloud_folders]
-CloudFolders detect();  // [CloudFolders.md#detect]
+namespace cloud_folders { // [CloudFolders.md#cloud_folders]
+CloudFolders detect();    // [CloudFolders.md#detect]
 }
 
 } // namespace AFS_Core

@@ -34,16 +34,17 @@
 import afs_core.config;
 
 namespace tu {
-class ScopedConfig {  // [ScopedConfig.md#ScopedConfig]
-    const std::wstring file_ = AFS_Core::Config::instance().pathname();
+class ScopedConfig { // [ScopedConfig.md#ScopedConfig]
+  const std::wstring file_ = AFS_Core::Config::instance().pathname();
+
 public:
-    ScopedConfig() { AFS_Core::Config::instance().reset(); }
-    ~ScopedConfig()
-    {
-        AFS_Core::Config::instance().reset();
-        AFS_Core::Config::instance().pathname(file_);
-    }
-    ScopedConfig(const ScopedConfig&) = delete;
-    ScopedConfig& operator=(const ScopedConfig&) = delete;
+  ScopedConfig() { AFS_Core::Config::instance().reset(); }
+  ~ScopedConfig()
+  {
+    AFS_Core::Config::instance().reset();
+    AFS_Core::Config::instance().pathname(file_);
+  }
+  ScopedConfig(const ScopedConfig &) = delete;
+  ScopedConfig &operator=(const ScopedConfig &) = delete;
 };
 } // namespace tu

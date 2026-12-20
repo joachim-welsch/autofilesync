@@ -27,13 +27,15 @@ export import afs_core.peer_channel;
 
 export namespace AFS_Core {
 
-namespace peer_server {  // [PeerServer.md#peer_server]
+namespace peer_server { // [PeerServer.md#peer_server]
 
-std::string greeting();  // [PeerServer.md#greeting]
-void serve(PeerChannel& channel, const std::function<bool()>& wanted);  // [PeerServer.md#serve]
-std::optional<std::filesystem::path> local_path(const std::string& remote);  // [PeerServer.md#paths]
-std::string remote_path(const std::filesystem::path& local);
+std::string greeting(); // [PeerServer.md#greeting]
+void serve(PeerChannel &channel,
+           const std::function<bool()> &wanted); // [PeerServer.md#serve]
+std::optional<std::filesystem::path>
+local_path(const std::string &remote); // [PeerServer.md#paths]
+std::string remote_path(const std::filesystem::path &local);
 
-}
+} // namespace peer_server
 
 } // namespace AFS_Core

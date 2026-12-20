@@ -23,8 +23,8 @@ export module utilities.cpu_topology;
 
 export namespace Utilities {
 
-	namespace cpu_topology {  // [CpuTopology.md#cpu_topology]
-		unsigned physical_cores();  // [CpuTopology.md#physical_cores]
-	}
-
+namespace cpu_topology {   // [CpuTopology.md#cpu_topology]
+unsigned physical_cores(); // [CpuTopology.md#physical_cores]
 }
+
+} // namespace Utilities

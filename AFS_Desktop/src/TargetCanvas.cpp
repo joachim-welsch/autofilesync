@@ -26,21 +26,19 @@ using namespace AFS_Core;
 
 using std::wstring;
 
-TargetCanvas::TargetCanvas(wxWindow* parent)
- : Canvas(parent, translation::translate("target"))
+TargetCanvas::TargetCanvas(wxWindow *parent)
+    : Canvas(parent, translation::translate("target"))
 {
-	SetName("target");
-	SetToolTip(translation::translate("target_panel"));
+  SetName("target");
+  SetToolTip(translation::translate("target_panel"));
 }
 
-void TargetCanvas::on_select_root()
-{}
+void TargetCanvas::on_select_root() {}
 
 void TargetCanvas::add_data_items()
 {
-    Config& cfg = Config::instance();
-    for (const auto& i : cfg.syncitems()) {
-        add_node(i);
-    }
+  Config &cfg = Config::instance();
+  for (const auto &i : cfg.syncitems()) {
+    add_node(i);
+  }
 }
-

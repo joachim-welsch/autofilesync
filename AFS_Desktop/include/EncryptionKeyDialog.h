@@ -24,26 +24,28 @@
 #include "wx/wx.h"
 #endif
 
-class EncryptionKeyDialog : public wxDialog {  // [EncryptionKeyDialog.md#EncryptionKeyDialog]
+class EncryptionKeyDialog
+    : public wxDialog { // [EncryptionKeyDialog.md#EncryptionKeyDialog]
 public:
-    EncryptionKeyDialog(wxWindow* parent, const wxString& title);
+  EncryptionKeyDialog(wxWindow *parent, const wxString &title);
+
 private:
-    void show_key();  // [EncryptionKeyDialog.md#show_key]
-    void on_copy(wxCommandEvent&);
-    void on_save(wxCommandEvent&);
-    void on_adopt(wxCommandEvent&);  // [EncryptionKeyDialog.md#on_adopt]
-    void on_update_ok(wxUpdateUIEvent& event);  // [EncryptionKeyDialog.md#kept]
-    wxStaticText* state_text_ = nullptr;
-    wxTextCtrl* key_box_ = nullptr;
-    wxButton* copy_button_ = nullptr;
-    wxButton* save_button_ = nullptr;
-    wxCheckBox* kept_check_ = nullptr;
+  void show_key(); // [EncryptionKeyDialog.md#show_key]
+  void on_copy(wxCommandEvent &);
+  void on_save(wxCommandEvent &);
+  void on_adopt(wxCommandEvent &); // [EncryptionKeyDialog.md#on_adopt]
+  void on_update_ok(wxUpdateUIEvent &event); // [EncryptionKeyDialog.md#kept]
+  wxStaticText *state_text_ = nullptr;
+  wxTextCtrl *key_box_ = nullptr;
+  wxButton *copy_button_ = nullptr;
+  wxButton *save_button_ = nullptr;
+  wxCheckBox *kept_check_ = nullptr;
 };
 
 enum {
-    ID_ENCRYPTION_KEY_BOX = wxID_HIGHEST + 1,
-    ID_ENCRYPTION_KEY_COPY,
-    ID_ENCRYPTION_KEY_SAVE,
-    ID_ENCRYPTION_KEY_ADOPT,
-    ID_ENCRYPTION_KEY_KEPT_CHECK
+  ID_ENCRYPTION_KEY_BOX = wxID_HIGHEST + 1,
+  ID_ENCRYPTION_KEY_COPY,
+  ID_ENCRYPTION_KEY_SAVE,
+  ID_ENCRYPTION_KEY_ADOPT,
+  ID_ENCRYPTION_KEY_KEPT_CHECK
 };

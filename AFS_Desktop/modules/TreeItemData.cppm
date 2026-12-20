@@ -21,12 +21,15 @@ module;
 #include <wx/treebase.h>
 export module afs_desktop.tree_item_data;
 
-extern "C++" { class wxTreeCtrl; }  // not the wx headers: g++ 15 rejects an interface that reaches wxColour
+extern "C++" {
+class wxTreeCtrl;
+} // not the wx headers: g++ 15 rejects an interface that reaches wxColour
 
-export class TreeItemData: public wxTreeItemData {
-	wxString description_;
+export class TreeItemData : public wxTreeItemData {
+  wxString description_;
+
 public:
-	TreeItemData(const wxString& desc) : description_(desc) { }
-	void show_info(wxTreeCtrl* tree);
-	wxString const& get_desc() const { return description_; }
+  TreeItemData(const wxString &desc) : description_(desc) {}
+  void show_info(wxTreeCtrl *tree);
+  wxString const &get_desc() const { return description_; }
 };

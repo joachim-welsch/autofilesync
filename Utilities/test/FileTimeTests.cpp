@@ -26,32 +26,41 @@ using namespace AFS_Core;
 
 namespace fs = std::filesystem;
 
-TEST(FileTimeTests, FileTimeRoundTripsThroughTimeT)  // [FileTimeTests.md#FileTimeRoundTripsThroughTimeT]
+TEST(
+    FileTimeTests,
+    FileTimeRoundTripsThroughTimeT) // [FileTimeTests.md#FileTimeRoundTripsThroughTimeT]
 {
-    constexpr std::time_t MOMENT = 1700000000;
+  constexpr std::time_t MOMENT = 1700000000;
 
-    EXPECT_EQ(file_time::to_time_t(file_time::to_file_time(MOMENT)), MOMENT);
-    EXPECT_EQ(file_time::to_time_t(file_time::to_file_time(0)), 0);
+  EXPECT_EQ(file_time::to_time_t(file_time::to_file_time(MOMENT)), MOMENT);
+  EXPECT_EQ(file_time::to_time_t(file_time::to_file_time(0)), 0);
 }
 
-TEST(FileTimeTests, FileTimeRoundTripsThroughUnixNanoseconds)  // [FileTimeTests.md#FileTimeRoundTripsThroughUnixNanoseconds]
+TEST(
+    FileTimeTests,
+    FileTimeRoundTripsThroughUnixNanoseconds) // [FileTimeTests.md#FileTimeRoundTripsThroughUnixNanoseconds]
 {
-    const fs::file_time_type now = fs::file_time_type::clock::now();
-    constexpr int64_t MOMENT = 1'700'000'000'123'456'700;
+  const fs::file_time_type now = fs::file_time_type::clock::now();
+  constexpr int64_t MOMENT = 1'700'000'000'123'456'700;
 
-    EXPECT_EQ(file_time::from_unix_nanoseconds(file_time::to_unix_nanoseconds(now)), now);
-    EXPECT_EQ(file_time::to_unix_nanoseconds(file_time::from_unix_nanoseconds(MOMENT)), MOMENT);
-    EXPECT_EQ(file_time::to_unix_nanoseconds(file_time::from_unix_nanoseconds(0)), 0);
+  EXPECT_EQ(
+      file_time::from_unix_nanoseconds(file_time::to_unix_nanoseconds(now)),
+      now);
+  EXPECT_EQ(
+      file_time::to_unix_nanoseconds(file_time::from_unix_nanoseconds(MOMENT)),
+      MOMENT);
+  EXPECT_EQ(file_time::to_unix_nanoseconds(file_time::from_unix_nanoseconds(0)),
+            0);
 }
 
 TEST(FileTimeTests, EqualAndGreaterCompareFileTimes)
 {
-    const fs::file_time_type earlier = file_time::to_file_time(1000);
-    const fs::file_time_type later = file_time::to_file_time(1001);
+  const fs::file_time_type earlier = file_time::to_file_time(1000);
+  const fs::file_time_type later = file_time::to_file_time(1001);
 
-    EXPECT_TRUE(file_time::equal(earlier, earlier));
-    EXPECT_FALSE(file_time::equal(earlier, later));
-    EXPECT_TRUE(file_time::greater(later, earlier));
-    EXPECT_FALSE(file_time::greater(earlier, later));
-    EXPECT_FALSE(file_time::greater(earlier, earlier));
+  EXPECT_TRUE(file_time::equal(earlier, earlier));
+  EXPECT_FALSE(file_time::equal(earlier, later));
+  EXPECT_TRUE(file_time::greater(later, earlier));
+  EXPECT_FALSE(file_time::greater(earlier, later));
+  EXPECT_FALSE(file_time::greater(earlier, earlier));
 }

@@ -24,14 +24,19 @@ import utilities.cpu_topology;
 
 using namespace AFS_Core;
 
-TEST(CpuTopologyTest, PhysicalCoresBetweenOneAndHardwareThreads)  // [CpuTopologyTests.md#PhysicalCoresBetweenOneAndHardwareThreads]
+TEST(
+    CpuTopologyTest,
+    PhysicalCoresBetweenOneAndHardwareThreads) // [CpuTopologyTests.md#PhysicalCoresBetweenOneAndHardwareThreads]
 {
-    const unsigned cores = cpu_topology::physical_cores();
-    EXPECT_GE(cores, 1u);
-    EXPECT_LE(cores, std::max(1u, std::thread::hardware_concurrency()));
+  const unsigned cores = cpu_topology::physical_cores();
+  EXPECT_GE(cores, 1u);
+  EXPECT_LE(cores, std::max(1u, std::thread::hardware_concurrency()));
 }
 
-TEST(CpuTopologyTest, HyperThreadingHalvesAtMost)  // [CpuTopologyTests.md#HyperThreadingHalvesAtMost]
+TEST(
+    CpuTopologyTest,
+    HyperThreadingHalvesAtMost) // [CpuTopologyTests.md#HyperThreadingHalvesAtMost]
 {
-    EXPECT_GE(cpu_topology::physical_cores() * 2, std::thread::hardware_concurrency());
+  EXPECT_GE(cpu_topology::physical_cores() * 2,
+            std::thread::hardware_concurrency());
 }

@@ -29,18 +29,25 @@ export import afs_core.web_dav;
 
 export namespace AFS_Core {
 
-namespace s3 {  // [S3.md#s3]
+namespace s3 { // [S3.md#s3]
 
 using Entry = webdav::Entry;
 
-std::optional<Entry> stat(const SshAccount& account, const std::string& path);
-std::vector<Entry> list(const SshAccount& account, const std::string& path);  // [S3.md#list]
-void make_directory(const SshAccount& account, const std::string& path);
-void remove(const SshAccount& account, const std::string& path);  // [S3.md#remove]
-void move(const SshAccount& account, const std::string& from, const std::string& to);  // [S3.md#move]
-CopyResult download(const SshAccount& account, const std::string& path, const std::filesystem::path& local_file);  // [S3.md#download]
-CopyResult upload(const std::filesystem::path& local_file, const SshAccount& account, const std::string& path);  // [S3.md#upload]
+std::optional<Entry> stat(const SshAccount &account, const std::string &path);
+std::vector<Entry> list(const SshAccount &account,
+                        const std::string &path); // [S3.md#list]
+void make_directory(const SshAccount &account, const std::string &path);
+void remove(const SshAccount &account,
+            const std::string &path); // [S3.md#remove]
+void move(const SshAccount &account, const std::string &from,
+          const std::string &to); // [S3.md#move]
+CopyResult
+download(const SshAccount &account, const std::string &path,
+         const std::filesystem::path &local_file); // [S3.md#download]
+CopyResult upload(const std::filesystem::path &local_file,
+                  const SshAccount &account,
+                  const std::string &path); // [S3.md#upload]
 
-}
+} // namespace s3
 
 } // namespace AFS_Core

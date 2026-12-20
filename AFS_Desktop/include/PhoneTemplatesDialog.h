@@ -36,31 +36,43 @@
 import afs_core.sync_item;
 import afs_core.device;
 
-enum class PhoneTemplate { Photos, Folder, Music, None };  // [PhoneTemplatesDialog.md#templates]
+enum class PhoneTemplate {
+  Photos,
+  Folder,
+  Music,
+  None
+}; // [PhoneTemplatesDialog.md#templates]
 
-std::optional<AFS_Core::SyncItem> phone_template_item(PhoneTemplate which, const AFS_Core::Device& device, const wxString& pc_folder, const wxString& phone_folder);  // [PhoneTemplatesDialog.md#phone_template_item]
-wxString default_pc_folder(PhoneTemplate which, const AFS_Core::Device& device);
+std::optional<AFS_Core::SyncItem> phone_template_item(
+    PhoneTemplate which, const AFS_Core::Device &device,
+    const wxString &pc_folder,
+    const wxString
+        &phone_folder); // [PhoneTemplatesDialog.md#phone_template_item]
+wxString default_pc_folder(PhoneTemplate which, const AFS_Core::Device &device);
 
-class PhoneTemplatesDialog : public wxDialog {  // [PhoneTemplatesDialog.md#PhoneTemplatesDialog]
+class PhoneTemplatesDialog
+    : public wxDialog { // [PhoneTemplatesDialog.md#PhoneTemplatesDialog]
 public:
-    PhoneTemplatesDialog(wxWindow* parent, wxWindowID id, const wxString& title, const AFS_Core::Device& device);
-    bool created() const { return created_; }
+  PhoneTemplatesDialog(wxWindow *parent, wxWindowID id, const wxString &title,
+                       const AFS_Core::Device &device);
+  bool created() const { return created_; }
+
 private:
-    PhoneTemplate chosen() const;
-    void on_template(wxCommandEvent& event);
-    void on_ok(wxCommandEvent& event);
+  PhoneTemplate chosen() const;
+  void on_template(wxCommandEvent &event);
+  void on_ok(wxCommandEvent &event);
 
-    AFS_Core::Device device_;
-    wxRadioBox* templates_ = nullptr;
-    wxDirPickerCtrl* pc_folder_ = nullptr;
-    wxComboBox* phone_folder_ = nullptr;
-    bool created_ = false;
+  AFS_Core::Device device_;
+  wxRadioBox *templates_ = nullptr;
+  wxDirPickerCtrl *pc_folder_ = nullptr;
+  wxComboBox *phone_folder_ = nullptr;
+  bool created_ = false;
 
-    DECLARE_EVENT_TABLE()
+  DECLARE_EVENT_TABLE()
 };
 
 enum {
-    ID_TEMPLATES_RADIO = wxID_HIGHEST + 330,
-    ID_TEMPLATES_PC_FOLDER,
-    ID_TEMPLATES_PHONE_FOLDER
+  ID_TEMPLATES_RADIO = wxID_HIGHEST + 330,
+  ID_TEMPLATES_PC_FOLDER,
+  ID_TEMPLATES_PHONE_FOLDER
 };

@@ -26,19 +26,19 @@ module;
 #include <ctime>
 
 #ifdef _UNIX
-    #include <libssh/sftp.h>
+#include <libssh/sftp.h>
 #else
-    #ifdef _WIN32
-        #include <winsock2.h>
-        #include <ws2tcpip.h>  // MinGW: link with -lws2_32 -lssh2 in Makefile/CMakeLists.txt
-    #endif
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h> // MinGW: link with -lws2_32 -lssh2 in Makefile/CMakeLists.txt
+#endif
 #endif
 #ifdef _UNIX
 #else
-    #ifdef _WIN32
-        #include <libssh2.h>
-        #include <libssh2_sftp.h>
-    #endif
+#ifdef _WIN32
+#include <libssh2.h>
+#include <libssh2_sftp.h>
+#endif
 #endif
 module afs_core.ssh_file_inspector;
 import afs_core.host_connect;
@@ -52,64 +52,68 @@ import utilities.translation;
 
 namespace AFS_Core {
 
-std::string time_to_iso(time_t t)  // [SshFileInspector.md#time_to_iso]
+std::string time_to_iso(time_t t) // [SshFileInspector.md#time_to_iso]
 {
-    struct tm timeinfo;
-    #ifdef _WIN32
-        localtime_s(&timeinfo, &t);
-    #else
-        localtime_r(&t, &timeinfo);
-    #endif
+  struct tm timeinfo;
+#ifdef _WIN32
+  localtime_s(&timeinfo, &t);
+#else
+  localtime_r(&t, &timeinfo);
+#endif
 
-    std::ostringstream oss;
-    oss << std::put_time(&timeinfo, "%Y-%m-%d %H:%M:%S");
-    return oss.str();
+  std::ostringstream oss;
+  oss << std::put_time(&timeinfo, "%Y-%m-%d %H:%M:%S");
+  return oss.str();
 }
 
-static RemoteFileInfo inspect_webdav(const SshAccount& account, const std::string& remote_path)  // [SshFileInspector.md#webdav]
+static RemoteFileInfo
+inspect_webdav(const SshAccount &account,
+               const std::string &remote_path) // [SshFileInspector.md#webdav]
 {
-    RemoteFileInfo info{};
-    info.last_modified_iso = "N/A";
-    const auto entry = cloud_store::stat(account, remote_path);
-    if (!entry)
-        return info;
-    info.exists = true;
-    info.size_bytes = entry->size;
-    info.raw_mtime = entry->mtime;
-    info.last_modified_iso = time_to_iso(info.raw_mtime);
+  RemoteFileInfo info{};
+  info.last_modified_iso = "N/A";
+  const auto entry = cloud_store::stat(account, remote_path);
+  if (!entry)
     return info;
+  info.exists = true;
+  info.size_bytes = entry->size;
+  info.raw_mtime = entry->mtime;
+  info.last_modified_iso = time_to_iso(info.raw_mtime);
+  return info;
 }
 
 #ifdef _UNIX
-SshFileInspector::SshFileInspector(const SshAccount& account)
+SshFileInspector::SshFileInspector(const SshAccount &account)
     : account_(account)
 {
-    if (!cloud_store::handles(account))  // [SshFileInspector.md#webdav]
-        connection_.connect(account);
+  if (!cloud_store::handles(account)) // [SshFileInspector.md#webdav]
+    connection_.connect(account);
 }
 
 SshFileInspector::~SshFileInspector() = default;
 
-RemoteFileInfo SshFileInspector::inspect_file(const std::string& remote_path)
+RemoteFileInfo SshFileInspector::inspect_file(const std::string &remote_path)
 {
-    if (cloud_store::handles(account_))  // [SshFileInspector.md#webdav]
-        return inspect_webdav(account_, remote_path);
-    RemoteFileInfo info{};
-    info.last_modified_iso = "N/A";
-    const std::string sftp_path = win_to_sftp_path(remote_path);  // [SshFileInspector.md#path-separators]
-    const auto attributes = connection_.stat(sftp_path);
-    if (!attributes) {
-        const int err = sftp_get_error(connection_.sftp());  // [SshFileInspector.md#absence-vs-failure]
-        if (err == SSH_FX_NO_SUCH_FILE || err == SSH_FX_NO_SUCH_PATH)
-            return info;
-        throw std::runtime_error(translation::translate_utf8("sftp_stat_failed")
-            + std::to_string(err) + "): " + sftp_path);
-    }
-    info.exists = true;
-    info.size_bytes = attributes->size;
-    info.raw_mtime = attributes->mtime;
-    info.last_modified_iso = time_to_iso(info.raw_mtime);
-    return info;
+  if (cloud_store::handles(account_)) // [SshFileInspector.md#webdav]
+    return inspect_webdav(account_, remote_path);
+  RemoteFileInfo info{};
+  info.last_modified_iso = "N/A";
+  const std::string sftp_path =
+      win_to_sftp_path(remote_path); // [SshFileInspector.md#path-separators]
+  const auto attributes = connection_.stat(sftp_path);
+  if (!attributes) {
+    const int err = sftp_get_error(
+        connection_.sftp()); // [SshFileInspector.md#absence-vs-failure]
+    if (err == SSH_FX_NO_SUCH_FILE || err == SSH_FX_NO_SUCH_PATH)
+      return info;
+    throw std::runtime_error(translation::translate_utf8("sftp_stat_failed") +
+                             std::to_string(err) + "): " + sftp_path);
+  }
+  info.exists = true;
+  info.size_bytes = attributes->size;
+  info.raw_mtime = attributes->mtime;
+  info.last_modified_iso = time_to_iso(info.raw_mtime);
+  return info;
 }
 
 #else
@@ -117,152 +121,165 @@ RemoteFileInfo SshFileInspector::inspect_file(const std::string& remote_path)
 
 static void init_winsock()
 {
-    static bool initialized = false;
-    if (!initialized) {
-        WSADATA wsadata;
-        int err = WSAStartup(MAKEWORD(2, 2), &wsadata);
-        if (err != 0) {
-            throw std::runtime_error(translation::translate_utf8("wsastartup_failed"));
-        }
-        initialized = true;
+  static bool initialized = false;
+  if (!initialized) {
+    WSADATA wsadata;
+    int err = WSAStartup(MAKEWORD(2, 2), &wsadata);
+    if (err != 0) {
+      throw std::runtime_error(
+          translation::translate_utf8("wsastartup_failed"));
     }
+    initialized = true;
+  }
 }
 
-SshFileInspector::SshFileInspector(const SshAccount& account)  // [SshFileInspector.md#shared-message-ids]
+SshFileInspector::SshFileInspector(
+    const SshAccount &account) // [SshFileInspector.md#shared-message-ids]
     : account_(account)
 {
-    if (cloud_store::handles(account))  // [SshFileInspector.md#webdav]
-        return;
-    init_winsock();
-    ensure_libssh2_initialized();
+  if (cloud_store::handles(account)) // [SshFileInspector.md#webdav]
+    return;
+  init_winsock();
+  ensure_libssh2_initialized();
 
-    const HostConnection attempt = connect_host(account.host(), account.port());  // [HostConnect.md#connect_host]
-    sock_ = attempt.socket;
-    if (attempt.failure == ConnectFailure::Resolve)
-        throw SshUnreachable(translation::translate_utf8("host_name_not_resolvable") + account.host());
-    if (attempt.failure == ConnectFailure::Connect)
-        throw SshUnreachable(translation::translate_utf8("server_connect_failed"));
+  const HostConnection attempt = connect_host(
+      account.host(), account.port()); // [HostConnect.md#connect_host]
+  sock_ = attempt.socket;
+  if (attempt.failure == ConnectFailure::Resolve)
+    throw SshUnreachable(
+        translation::translate_utf8("host_name_not_resolvable") +
+        account.host());
+  if (attempt.failure == ConnectFailure::Connect)
+    throw SshUnreachable(translation::translate_utf8("server_connect_failed"));
 
-    my_ssh_session_ = libssh2_session_init();
-    if (!my_ssh_session_) {
-        closesocket(sock_);
-        sock_ = INVALID_SOCKET;
-        throw std::runtime_error(translation::translate_utf8("ssh_session_create_error"));
-    }
-    apply_ssh_connect_timeout(my_ssh_session_);
+  my_ssh_session_ = libssh2_session_init();
+  if (!my_ssh_session_) {
+    closesocket(sock_);
+    sock_ = INVALID_SOCKET;
+    throw std::runtime_error(
+        translation::translate_utf8("ssh_session_create_error"));
+  }
+  apply_ssh_connect_timeout(my_ssh_session_);
 
-    int rc = libssh2_session_handshake(my_ssh_session_, sock_);
-    if (rc) {
-        cleanup();
-        throw std::runtime_error(translation::translate_utf8("ssh_handshake_failed"));
-    }
-
-    if (!(account.host_key().empty() ? verify_ssh_host_key(my_ssh_session_, account.host(), account.port()) : verify_pinned_host_key(my_ssh_session_, account.host_key(), account.host()))) {
-        cleanup();
-        throw RemoteFailure(Utilities::FilesystemUtil::FileInfoResult::ServerNotTrusted, translation::translate_utf8("host_key_verification_failed"));
-    }
-
-    rc = ssh_login::accepted(my_ssh_session_, account) ? 0 : -1;
-    if (rc) {
-        cleanup();
-        throw std::runtime_error(translation::translate_utf8("ssh_auth_failed"));
-    }
-
-    sftp_session_ptr_ = libssh2_sftp_init(my_ssh_session_);
-    if (!sftp_session_ptr_) {
-        cleanup();
-        throw std::runtime_error(translation::translate_utf8("sftp_init_failed"));
-    }
-}
-
-SshFileInspector::~SshFileInspector()
-{
+  int rc = libssh2_session_handshake(my_ssh_session_, sock_);
+  if (rc) {
     cleanup();
+    throw std::runtime_error(
+        translation::translate_utf8("ssh_handshake_failed"));
+  }
+
+  if (!(account.host_key().empty()
+            ? verify_ssh_host_key(my_ssh_session_, account.host(),
+                                  account.port())
+            : verify_pinned_host_key(my_ssh_session_, account.host_key(),
+                                     account.host()))) {
+    cleanup();
+    throw RemoteFailure(
+        Utilities::FilesystemUtil::FileInfoResult::ServerNotTrusted,
+        translation::translate_utf8("host_key_verification_failed"));
+  }
+
+  rc = ssh_login::accepted(my_ssh_session_, account) ? 0 : -1;
+  if (rc) {
+    cleanup();
+    throw std::runtime_error(translation::translate_utf8("ssh_auth_failed"));
+  }
+
+  sftp_session_ptr_ = libssh2_sftp_init(my_ssh_session_);
+  if (!sftp_session_ptr_) {
+    cleanup();
+    throw std::runtime_error(translation::translate_utf8("sftp_init_failed"));
+  }
 }
+
+SshFileInspector::~SshFileInspector() { cleanup(); }
 
 void SshFileInspector::cleanup()
 {
-    if (sftp_session_ptr_) {
-        libssh2_sftp_shutdown(sftp_session_ptr_);
-        sftp_session_ptr_ = nullptr;
-    }
-    if (my_ssh_session_) {
-        libssh2_session_disconnect(my_ssh_session_, "Normal shutdown");
-        libssh2_session_free(my_ssh_session_);
-        my_ssh_session_ = nullptr;
-    }
-    if (sock_ != INVALID_SOCKET) {
-        closesocket(sock_);
-        sock_ = INVALID_SOCKET;
-    }
+  if (sftp_session_ptr_) {
+    libssh2_sftp_shutdown(sftp_session_ptr_);
+    sftp_session_ptr_ = nullptr;
+  }
+  if (my_ssh_session_) {
+    libssh2_session_disconnect(my_ssh_session_, "Normal shutdown");
+    libssh2_session_free(my_ssh_session_);
+    my_ssh_session_ = nullptr;
+  }
+  if (sock_ != INVALID_SOCKET) {
+    closesocket(sock_);
+    sock_ = INVALID_SOCKET;
+  }
 }
 
-RemoteFileInfo SshFileInspector::inspect_file(const std::string& remote_path)
+RemoteFileInfo SshFileInspector::inspect_file(const std::string &remote_path)
 {
-    if (cloud_store::handles(account_))  // [SshFileInspector.md#webdav]
-        return inspect_webdav(account_, remote_path);
-    RemoteFileInfo info{};
-    info.exists = false;
-    info.size_bytes = 0;
-    info.raw_mtime = 0;
-    info.last_modified_iso = "N/A";
+  if (cloud_store::handles(account_)) // [SshFileInspector.md#webdav]
+    return inspect_webdav(account_, remote_path);
+  RemoteFileInfo info{};
+  info.exists = false;
+  info.size_bytes = 0;
+  info.raw_mtime = 0;
+  info.last_modified_iso = "N/A";
 
-    if (!sftp_session_ptr_) {
-        return info;
-    }
-    auto sftp_path = remote_path;
-#ifdef WIN32
-    sftp_path = win_to_sftp_path(remote_path);  // [SshFileInspector.md#no-double-path-translation]
-#endif
-    LIBSSH2_SFTP_ATTRIBUTES attrs;
-    int rc = libssh2_sftp_stat(sftp_session_ptr_, sftp_path.c_str(), &attrs);
-
-    if (rc != 0) {
-        const unsigned long err = libssh2_sftp_last_error(sftp_session_ptr_);  // [SshFileInspector.md#absence-vs-failure]
-        if (rc == LIBSSH2_ERROR_SFTP_PROTOCOL
-            && (err == LIBSSH2_FX_NO_SUCH_FILE || err == LIBSSH2_FX_NO_SUCH_PATH)) {
-            info.exists = false;
-            return info;
-        }
-        throw std::runtime_error(translation::translate_utf8("sftp_stat_failed")
-            + std::to_string(err) + "): " + remote_path);
-    }
-#ifdef WIN32
-    if (remote_path.empty()) {
-        info.exists = false;
-        return info;
-	}
-#endif
-    info.exists = true;
-    info.size_bytes = attrs.filesize;
-    info.raw_mtime = static_cast<time_t>(attrs.mtime);
-    info.last_modified_iso = time_to_iso(info.raw_mtime);
-
+  if (!sftp_session_ptr_) {
     return info;
+  }
+  auto sftp_path = remote_path;
+#ifdef WIN32
+  sftp_path = win_to_sftp_path(
+      remote_path); // [SshFileInspector.md#no-double-path-translation]
+#endif
+  LIBSSH2_SFTP_ATTRIBUTES attrs;
+  int rc = libssh2_sftp_stat(sftp_session_ptr_, sftp_path.c_str(), &attrs);
+
+  if (rc != 0) {
+    const unsigned long err = libssh2_sftp_last_error(
+        sftp_session_ptr_); // [SshFileInspector.md#absence-vs-failure]
+    if (rc == LIBSSH2_ERROR_SFTP_PROTOCOL &&
+        (err == LIBSSH2_FX_NO_SUCH_FILE || err == LIBSSH2_FX_NO_SUCH_PATH)) {
+      info.exists = false;
+      return info;
+    }
+    throw std::runtime_error(translation::translate_utf8("sftp_stat_failed") +
+                             std::to_string(err) + "): " + remote_path);
+  }
+#ifdef WIN32
+  if (remote_path.empty()) {
+    info.exists = false;
+    return info;
+  }
+#endif
+  info.exists = true;
+  info.size_bytes = attrs.filesize;
+  info.raw_mtime = static_cast<time_t>(attrs.mtime);
+  info.last_modified_iso = time_to_iso(info.raw_mtime);
+
+  return info;
 }
 
-#else  // fallback for unsupported platforms
+#else // fallback for unsupported platforms
 
-SshFileInspector::SshFileInspector(const SshAccount& account)
+SshFileInspector::SshFileInspector(const SshAccount &account)
     : account_(account)
 {
-    throw std::runtime_error(translation::translate_utf8("ssh_unsupported_platform"));
+  throw std::runtime_error(
+      translation::translate_utf8("ssh_unsupported_platform"));
 }
 
 SshFileInspector::~SshFileInspector() {}
 
 void SshFileInspector::cleanup() {}
 
-RemoteFileInfo SshFileInspector::inspect_file(const std::string& remote_path)
+RemoteFileInfo SshFileInspector::inspect_file(const std::string &remote_path)
 {
-    if (cloud_store::handles(account_))  // [SshFileInspector.md#webdav]
-        return inspect_webdav(account_, remote_path);
-    RemoteFileInfo info{};
-    info.exists = false;
-    info.size_bytes = 0;
-    info.raw_mtime = 0;
-    info.last_modified_iso = "N/A";
-    return info;
+  if (cloud_store::handles(account_)) // [SshFileInspector.md#webdav]
+    return inspect_webdav(account_, remote_path);
+  RemoteFileInfo info{};
+  info.exists = false;
+  info.size_bytes = 0;
+  info.raw_mtime = 0;
+  info.last_modified_iso = "N/A";
+  return info;
 }
 
 #endif // _WIN32

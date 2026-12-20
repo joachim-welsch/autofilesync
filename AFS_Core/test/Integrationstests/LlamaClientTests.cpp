@@ -25,41 +25,53 @@ namespace {
 
 ChatHistory conversation()
 {
-    return {{true, L"F1"}, {false, L"A1"}, {true, L"F2"}, {false, L"A2"}, {true, L"F3"}};
+  return {{true, L"F1"},
+          {false, L"A1"},
+          {true, L"F2"},
+          {false, L"A2"},
+          {true, L"F3"}};
 }
 
-std::vector<std::wstring> texts(const ChatHistory& history)
+std::vector<std::wstring> texts(const ChatHistory &history)
 {
-    std::vector<std::wstring> retval;
-    for (const ChatTurn& turn : history)
-        retval.push_back(turn.text);
-    return retval;
+  std::vector<std::wstring> retval;
+  for (const ChatTurn &turn : history)
+    retval.push_back(turn.text);
+  return retval;
 }
 
-}
+} // namespace
 
 TEST(LlamaClientTests, ConversationThatFitsIsKeptWhole)
 {
-    EXPECT_EQ(texts(LlamaClient::fitting(conversation(), [](const ChatHistory&) { return true; })), texts(conversation()));
+  EXPECT_EQ(texts(LlamaClient::fitting(
+                conversation(), [](const ChatHistory &) { return true; })),
+            texts(conversation()));
 }
 
-TEST(LlamaClientTests, OldestRoundsGoFirst)  // [LlamaClientTests.md#OldestRoundsGoFirst]
+TEST(LlamaClientTests,
+     OldestRoundsGoFirst) // [LlamaClientTests.md#OldestRoundsGoFirst]
 {
-    const ChatHistory recent = LlamaClient::fitting(conversation(), [](const ChatHistory& h) { return h.size() <= 3; });
+  const ChatHistory recent = LlamaClient::fitting(
+      conversation(), [](const ChatHistory &h) { return h.size() <= 3; });
 
-    EXPECT_EQ(texts(recent), (std::vector<std::wstring>{L"F2", L"A2", L"F3"}));
+  EXPECT_EQ(texts(recent), (std::vector<std::wstring>{L"F2", L"A2", L"F3"}));
 }
 
 TEST(LlamaClientTests, ShortenedConversationStartsWithAQuestion)
 {
-    const ChatHistory recent = LlamaClient::fitting(conversation(), [](const ChatHistory& h) { return h.size() <= 4; });
+  const ChatHistory recent = LlamaClient::fitting(
+      conversation(), [](const ChatHistory &h) { return h.size() <= 4; });
 
-    ASSERT_FALSE(recent.empty());
-    EXPECT_TRUE(recent.front().from_user) << "Das gekürzte Gespräch beginnt mit einer Antwort.";
-    EXPECT_EQ(texts(recent), (std::vector<std::wstring>{L"F2", L"A2", L"F3"}));
+  ASSERT_FALSE(recent.empty());
+  EXPECT_TRUE(recent.front().from_user)
+      << "Das gekürzte Gespräch beginnt mit einer Antwort.";
+  EXPECT_EQ(texts(recent), (std::vector<std::wstring>{L"F2", L"A2", L"F3"}));
 }
 
 TEST(LlamaClientTests, QuestionThatDoesNotFitAloneLeavesNothing)
 {
-    EXPECT_TRUE(LlamaClient::fitting(conversation(), [](const ChatHistory&) { return false; }).empty());
+  EXPECT_TRUE(LlamaClient::fitting(conversation(), [](const ChatHistory &) {
+                return false;
+              }).empty());
 }

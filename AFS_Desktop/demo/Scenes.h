@@ -25,6 +25,7 @@ class MainWindow;
 
 namespace demo {
 
-bool run_scene(const std::string& name, MainWindow& window, const Options& options);  // [Scenes.md#run_scene]
+bool run_scene(const std::string &name, MainWindow &window,
+               const Options &options); // [Scenes.md#run_scene]
 
 }

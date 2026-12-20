@@ -37,254 +37,334 @@ import utilities.translation;
 
 namespace AFS_Core {
 
-namespace fs=std::filesystem;
+namespace fs = std::filesystem;
 
 using std::wstring;
 using namespace util;
 
 static wstring to_wstring(FileDifference::Result r)
 {
-    using Result = FileDifference::Result;
-    switch (r) {
-    case Result::Equal: return L"Equal";
-    case Result::SourceModified: return L"SourceModified";
-    case Result::DestModified: return L"DestModified";
-    case Result::DestNotExists: return L"DestNotExists";
-    case Result::SourceNotExits: return L"SourceNotExits";
-    case Result::SourceDriveNotMounted: return L"SourceDriveNotMounted";
-    case Result::DestDriveNotMounted: return L"DestDriveNotMounted";
-    case Result::ContentConflict: return L"ContentConflict";
-    case Result::SourceDeleted: return L"SourceDeleted";
-    case Result::DestDeleted: return L"DestDeleted";
-    case Result::BothModified: return L"BothModified";
-    case Result::NeitherExists: return L"NeitherExists";
-    case Result::SourceNotReadable: return L"SourceNotReadable";
-    case Result::DestNotReadable: return L"DestNotReadable";
-    case Result::Undefined: break;
-    }
-    return L"Undefined";
+  using Result = FileDifference::Result;
+  switch (r) {
+  case Result::Equal:
+    return L"Equal";
+  case Result::SourceModified:
+    return L"SourceModified";
+  case Result::DestModified:
+    return L"DestModified";
+  case Result::DestNotExists:
+    return L"DestNotExists";
+  case Result::SourceNotExits:
+    return L"SourceNotExits";
+  case Result::SourceDriveNotMounted:
+    return L"SourceDriveNotMounted";
+  case Result::DestDriveNotMounted:
+    return L"DestDriveNotMounted";
+  case Result::ContentConflict:
+    return L"ContentConflict";
+  case Result::SourceDeleted:
+    return L"SourceDeleted";
+  case Result::DestDeleted:
+    return L"DestDeleted";
+  case Result::BothModified:
+    return L"BothModified";
+  case Result::NeitherExists:
+    return L"NeitherExists";
+  case Result::SourceNotReadable:
+    return L"SourceNotReadable";
+  case Result::DestNotReadable:
+    return L"DestNotReadable";
+  case Result::Undefined:
+    break;
+  }
+  return L"Undefined";
 }
 
-FileDifference::FileDifference(const wstring& source, const wstring& dest, const CompareItems& ci, SSHPATH ssh, bool two_way_sync, const FileState* base, bool dest_encrypted)
-    : source_(source)
-    , dest_(dest)
-    , ci_(ci)
-    , ssh_(ssh)
-    , two_way_sync_(two_way_sync)
-    , dest_encrypted_(dest_encrypted)
-    , base_(two_way_sync ? base : nullptr)  // [FileDifference.md#base-only-two-way]
+FileDifference::FileDifference(const wstring &source, const wstring &dest,
+                               const CompareItems &ci, SSHPATH ssh,
+                               bool two_way_sync, const FileState *base,
+                               bool dest_encrypted)
+    : source_(source), dest_(dest), ci_(ci), ssh_(ssh),
+      two_way_sync_(two_way_sync), dest_encrypted_(dest_encrypted),
+      base_(two_way_sync ? base
+                         : nullptr) // [FileDifference.md#base-only-two-way]
 {
-    if (dest_encrypted_) {  // [FileDifference.md#encrypted-target]
-        ci_.content(false);
-        ci_.time(true);
-    }
-    if (ssh_ != SSHPATH::none && ci_.content()) {  // [FileDifference.md#ssh-content-fallback]
-        ci_.content(false);
-        ci_.size(true);
-        ci_.time(true);
-        log_debug(L"content comparison is not available for SSH paths - comparing size and time instead");
-    }
+  if (dest_encrypted_) { // [FileDifference.md#encrypted-target]
+    ci_.content(false);
+    ci_.time(true);
+  }
+  if (ssh_ != SSHPATH::none &&
+      ci_.content()) { // [FileDifference.md#ssh-content-fallback]
+    ci_.content(false);
+    ci_.size(true);
+    ci_.time(true);
+    log_debug(L"content comparison is not available for SSH paths - comparing "
+              L"size and time instead");
+  }
 }
 
-static bool read_ssh_file_info(const std::wstring& fname, bool& drive_mounted, bool& absent, uint64_t& filesize, fs::file_time_type& last_write_time)
+static bool read_ssh_file_info(const std::wstring &fname, bool &drive_mounted,
+                               bool &absent, uint64_t &filesize,
+                               fs::file_time_type &last_write_time)
 {
-    const auto colon_pos = fname.find(L':');
-    if (colon_pos == std::wstring::npos || colon_pos == 0) {
-        log_error(translation::translate("ssh_path_invalid") + fname);
-        drive_mounted = false; // malformed, not "confirmed absent" - must not look like a deletion-safe SourceNotExits
-        return false;
+  const auto colon_pos = fname.find(L':');
+  if (colon_pos == std::wstring::npos || colon_pos == 0) {
+    log_error(translation::translate("ssh_path_invalid") + fname);
+    drive_mounted =
+        false; // malformed, not "confirmed absent" - must not look like a deletion-safe SourceNotExits
+    return false;
+  }
+  const std::wstring ssh_name = fname.substr(0, colon_pos);
+  const std::wstring remote_path = fname.substr(colon_pos + 1);
+  const std::optional<SshAccount> account =
+      Config::instance().find_ssh_account_by_name(
+          util::wstring_to_string(ssh_name));
+  if (!account.has_value()) {
+    log_error(translation::translate("ssh_account_not_found") + ssh_name);
+    drive_mounted = false;
+    return false;
+  }
+  try {
+    SshFileInspector inspector(account.value());
+    const RemoteFileInfo info =
+        inspector.inspect_file(wstring_to_string(remote_path));
+    if (!info.exists) {
+      absent =
+          true; // successfully connected and confirmed absent - safe to treat as SourceNotExits
+      return false;
     }
-    const std::wstring ssh_name = fname.substr(0, colon_pos);
-    const std::wstring remote_path = fname.substr(colon_pos + 1);
-    const std::optional<SshAccount> account = Config::instance().find_ssh_account_by_name(util::wstring_to_string(ssh_name));
-    if (!account.has_value()) {
-        log_error(translation::translate("ssh_account_not_found") + ssh_name);
-        drive_mounted = false;
-        return false;
-    }
-    try {
-        SshFileInspector inspector(account.value());
-        const RemoteFileInfo info = inspector.inspect_file(wstring_to_string(remote_path));
-        if (!info.exists) {
-            absent = true; // successfully connected and confirmed absent - safe to treat as SourceNotExits
-            return false;
-        }
-        filesize = info.size_bytes;
-        last_write_time = file_time::to_file_time(info.raw_mtime);  // [FileDifference.md#remote-time-conversion]
-        drive_mounted = true;
-        return true;
-    }
-    catch (const SshUnreachable& e) {
-        log_warning(translation::translate("ssh_not_reachable_for") + fname + L": " + string_to_wstring(e.what()));  // [FileDifference.md#unreachable-is-a-warning]
-        drive_mounted = false;
-        return false;
-    }
-    catch (const std::exception& e) {
-        log_error(translation::translate("ssh_read_error_for") + fname + L": " + string_to_wstring(e.what()));  // [FileDifference.md#ssh-error-is-not-absence]
-        drive_mounted = false;
-        return false;
-    }
+    filesize = info.size_bytes;
+    last_write_time = file_time::to_file_time(
+        info.raw_mtime); // [FileDifference.md#remote-time-conversion]
+    drive_mounted = true;
+    return true;
+  } catch (const SshUnreachable &e) {
+    log_warning(translation::translate("ssh_not_reachable_for") + fname +
+                L": " +
+                string_to_wstring(
+                    e.what())); // [FileDifference.md#unreachable-is-a-warning]
+    drive_mounted = false;
+    return false;
+  } catch (const std::exception &e) {
+    log_error(translation::translate("ssh_read_error_for") + fname + L": " +
+              string_to_wstring(
+                  e.what())); // [FileDifference.md#ssh-error-is-not-absence]
+    drive_mounted = false;
+    return false;
+  }
 }
 
 using Side = FileDifference::Side;
 
-static Side read_ssh_side(const std::wstring& fname, uint64_t& filesize, fs::file_time_type& last_write_time)
+static Side read_ssh_side(const std::wstring &fname, uint64_t &filesize,
+                          fs::file_time_type &last_write_time)
 {
-    bool drive_mounted = true, absent = false;
-    if (read_ssh_file_info(fname, drive_mounted, absent, filesize, last_write_time))
-        return Side::Readable;
-    return absent ? Side::Absent : Side::Unmounted;  // [FileDifference.md#ssh-error-is-not-absence]
+  bool drive_mounted = true, absent = false;
+  if (read_ssh_file_info(fname, drive_mounted, absent, filesize,
+                         last_write_time))
+    return Side::Readable;
+  return absent
+             ? Side::Absent
+             : Side::Unmounted; // [FileDifference.md#ssh-error-is-not-absence]
 }
 
-static Side side_of(fsu::FileInfoResult result)  // [FileDifference.md#absent]
+static Side side_of(fsu::FileInfoResult result) // [FileDifference.md#absent]
 {
-    switch (result) {
-    case fsu::FileInfoResult::OK: return Side::Readable;
-    case fsu::FileInfoResult::FileNotExist:
-    case fsu::FileInfoResult::DirectoryNotExist: return Side::Absent;
-    case fsu::FileInfoResult::DriveNotMounted: return Side::Unmounted;
-    default: return Side::NotReadable;
-    }
+  switch (result) {
+  case fsu::FileInfoResult::OK:
+    return Side::Readable;
+  case fsu::FileInfoResult::FileNotExist:
+  case fsu::FileInfoResult::DirectoryNotExist:
+    return Side::Absent;
+  case fsu::FileInfoResult::DriveNotMounted:
+    return Side::Unmounted;
+  default:
+    return Side::NotReadable;
+  }
 }
 
-static Side read_file_info(const std::wstring& fname, uint64_t& filesize, fs::file_time_type& last_write_time, bool ssh, wstring& read_error)
+static Side read_file_info(const std::wstring &fname, uint64_t &filesize,
+                           fs::file_time_type &last_write_time, bool ssh,
+                           wstring &read_error)
 {
-    if (ssh)
-        return read_ssh_side(fname, filesize, last_write_time);
-    const fsu::FileInfoResult result = fsu::fileinfo(fname, filesize, last_write_time);
-    const Side side = side_of(result);
-    if (side == Side::Readable)
-        return side;
-    const wstring message = fsu::make_error_message(result) + L": " + fname;
-    log_info(message);
-    if (side == Side::NotReadable && read_error.empty())
-        read_error = message;
+  if (ssh)
+    return read_ssh_side(fname, filesize, last_write_time);
+  const fsu::FileInfoResult result =
+      fsu::fileinfo(fname, filesize, last_write_time);
+  const Side side = side_of(result);
+  if (side == Side::Readable)
     return side;
+  const wstring message = fsu::make_error_message(result) + L": " + fname;
+  log_info(message);
+  if (side == Side::NotReadable && read_error.empty())
+    read_error = message;
+  return side;
 }
 
-std::optional<ObservedFile> observe_file(const wstring& path, bool ssh)  // [FileDifference.md#observe_file]
+std::optional<ObservedFile>
+observe_file(const wstring &path, bool ssh) // [FileDifference.md#observe_file]
 {
-    ObservedFile observed;
-    wstring read_error;
-    if (read_file_info(path, observed.size, observed.time, ssh, read_error) != Side::Readable)
-        return std::nullopt;
-    return observed;
+  ObservedFile observed;
+  wstring read_error;
+  if (read_file_info(path, observed.size, observed.time, ssh, read_error) !=
+      Side::Readable)
+    return std::nullopt;
+  return observed;
 }
 
-FileDifference::Result FileDifference::result_of(Side source, Side dest) const  // [FileDifference.md#not-readable]
+FileDifference::Result
+FileDifference::result_of(Side source,
+                          Side dest) const // [FileDifference.md#not-readable]
 {
-    if (source == Side::Unmounted)
-        return Result::SourceDriveNotMounted;
-    if (dest == Side::Unmounted)
-        return Result::DestDriveNotMounted;
-    if (source == Side::NotReadable)
-        return Result::SourceNotReadable;
-    if (dest == Side::NotReadable)
-        return Result::DestNotReadable;
-    if (source == Side::Absent)
-        return source_missing(dest == Side::Absent);
-    if (dest == Side::Absent)
-        return dest_missing();
-    return base_ ? compare_with_base() : compare_metadata(sourcetime_, desttime_);
+  if (source == Side::Unmounted)
+    return Result::SourceDriveNotMounted;
+  if (dest == Side::Unmounted)
+    return Result::DestDriveNotMounted;
+  if (source == Side::NotReadable)
+    return Result::SourceNotReadable;
+  if (dest == Side::NotReadable)
+    return Result::DestNotReadable;
+  if (source == Side::Absent)
+    return source_missing(dest == Side::Absent);
+  if (dest == Side::Absent)
+    return dest_missing();
+  return base_ ? compare_with_base() : compare_metadata(sourcetime_, desttime_);
 }
 
 uint64_t FileDifference::operator()()
 {
-    const Side source = read_file_info(source_, sourcesize_, sourcetime_, ssh_ == SSHPATH::source || ssh_ == SSHPATH::both, read_error_);
-    const Side dest = read_file_info(dest_, destsize_, desttime_, ssh_ == SSHPATH::dest || ssh_ == SSHPATH::both, read_error_);
-    result_ = result_of(source, dest);
-    if (result_ == Result::Equal && ci_.content())
-        compare_content(sourcetime_, desttime_);
-    log_debug(wstring(L"FileDifference result: ") + to_wstring(result_));
-    return sourcesize_;
+  const Side source = read_file_info(
+      source_, sourcesize_, sourcetime_,
+      ssh_ == SSHPATH::source || ssh_ == SSHPATH::both, read_error_);
+  const Side dest = read_file_info(
+      dest_, destsize_, desttime_,
+      ssh_ == SSHPATH::dest || ssh_ == SSHPATH::both, read_error_);
+  result_ = result_of(source, dest);
+  if (result_ == Result::Equal && ci_.content())
+    compare_content(sourcetime_, desttime_);
+  log_debug(wstring(L"FileDifference result: ") + to_wstring(result_));
+  return sourcesize_;
 }
 
-FileDifference::Result FileDifference::source_missing(bool dest_absent) const  // [FileDifference.md#three-way]
+FileDifference::Result FileDifference::source_missing(
+    bool dest_absent) const // [FileDifference.md#three-way]
 {
-    if (dest_absent)
-        return Result::NeitherExists;
-    return base_ && unchanged(destsize_, desttime_, base_->target_time) ? Result::SourceDeleted : Result::SourceNotExits;
+  if (dest_absent)
+    return Result::NeitherExists;
+  return base_ && unchanged(destsize_, desttime_, base_->target_time)
+             ? Result::SourceDeleted
+             : Result::SourceNotExits;
 }
 
 FileDifference::Result FileDifference::dest_missing() const
 {
-    return base_ && unchanged(sourcesize_, sourcetime_, base_->source_time) ? Result::DestDeleted : Result::DestNotExists;
+  return base_ && unchanged(sourcesize_, sourcetime_, base_->source_time)
+             ? Result::DestDeleted
+             : Result::DestNotExists;
 }
 
-bool FileDifference::unchanged(uint64_t size, fs::file_time_type time, fs::file_time_type base_time) const  // [FileDifference.md#unchanged]
+bool FileDifference::unchanged(
+    uint64_t size, fs::file_time_type time,
+    fs::file_time_type base_time) const // [FileDifference.md#unchanged]
 {
-    return size == base_->size && !newer(time, base_time) && !newer(base_time, time);
+  return size == base_->size && !newer(time, base_time) &&
+         !newer(base_time, time);
 }
 
-bool FileDifference::alike() const  // [FileDifference.md#both-changed-alike]
+bool FileDifference::alike() const // [FileDifference.md#both-changed-alike]
 {
-    return sourcesize_ == destsize_ && !newer(sourcetime_, desttime_) && !newer(desttime_, sourcetime_);
+  return sourcesize_ == destsize_ && !newer(sourcetime_, desttime_) &&
+         !newer(desttime_, sourcetime_);
 }
 
-FileDifference::Result FileDifference::compare_with_base() const  // [FileDifference.md#three-way]
+FileDifference::Result
+FileDifference::compare_with_base() const // [FileDifference.md#three-way]
 {
-    const bool source_changed = !unchanged(sourcesize_, sourcetime_, base_->source_time);
-    const bool dest_changed = !unchanged(destsize_, desttime_, base_->target_time);
-    if (source_changed && dest_changed)  // [FileDifference.md#both-changed-alike]
-        return alike() ? Result::Equal : Result::BothModified;
-    if (source_changed)
-        return Result::SourceModified;
-    return dest_changed ? Result::DestModified : Result::Equal;
+  const bool source_changed =
+      !unchanged(sourcesize_, sourcetime_, base_->source_time);
+  const bool dest_changed =
+      !unchanged(destsize_, desttime_, base_->target_time);
+  if (source_changed && dest_changed) // [FileDifference.md#both-changed-alike]
+    return alike() ? Result::Equal : Result::BothModified;
+  if (source_changed)
+    return Result::SourceModified;
+  return dest_changed ? Result::DestModified : Result::Equal;
 }
 
-bool FileDifference::newer(fs::file_time_type a, fs::file_time_type b) const  // [FileDifference.md#time-tolerance]
+bool FileDifference::newer(fs::file_time_type a, fs::file_time_type b)
+    const // [FileDifference.md#time-tolerance]
 {
-    const std::chrono::seconds tolerance(ci_.time_tolerance_seconds());
-    if (ssh_ == SSHPATH::none)
-        return file_time::greater(a, b + std::chrono::duration_cast<fs::file_time_type::duration>(tolerance));
-    return file_time::to_time_t(a) > file_time::to_time_t(b) + tolerance.count();  // [FileDifference.md#second-resolution]
+  const std::chrono::seconds tolerance(ci_.time_tolerance_seconds());
+  if (ssh_ == SSHPATH::none)
+    return file_time::greater(
+        a, b + std::chrono::duration_cast<fs::file_time_type::duration>(
+                   tolerance));
+  return file_time::to_time_t(a) >
+         file_time::to_time_t(b) +
+             tolerance.count(); // [FileDifference.md#second-resolution]
 }
 
-bool FileDifference::left_encrypted() const  // [FileDifference.md#left-encrypted]
+bool FileDifference::left_encrypted()
+    const // [FileDifference.md#left-encrypted]
 {
-    if (dest_encrypted_ || two_way_sync_ || destsize_ != age::encrypted_size(sourcesize_))
-        return false;
-    const bool remote = ssh_ == SSHPATH::dest || ssh_ == SSHPATH::both;
-    return remote || target_encryption::encrypted_file(fs::path(dest_));
+  if (dest_encrypted_ || two_way_sync_ ||
+      destsize_ != age::encrypted_size(sourcesize_))
+    return false;
+  const bool remote = ssh_ == SSHPATH::dest || ssh_ == SSHPATH::both;
+  return remote || target_encryption::encrypted_file(fs::path(dest_));
 }
 
-FileDifference::Result FileDifference::compare_metadata(fs::file_time_type sourcetime, fs::file_time_type desttime) const
+FileDifference::Result
+FileDifference::compare_metadata(fs::file_time_type sourcetime,
+                                 fs::file_time_type desttime) const
 {
-    if (left_encrypted())
-        return Result::SourceModified;
-    if (ci_.time() && newer(desttime, sourcetime))
-        return Result::DestModified;
-    if (ci_.time() && newer(sourcetime, desttime))
-        return Result::SourceModified;
-    if (dest_encrypted_)  // [FileDifference.md#encrypted-target]
-        return destsize_ == age::encrypted_size(sourcesize_) ? Result::Equal : Result::SourceModified;
-    if (ci_.size() && sourcesize_ > destsize_)
-        return Result::SourceModified;
-    if (ci_.size() && destsize_ > sourcesize_)
-        return Result::DestModified;
-    return Result::Equal;
+  if (left_encrypted())
+    return Result::SourceModified;
+  if (ci_.time() && newer(desttime, sourcetime))
+    return Result::DestModified;
+  if (ci_.time() && newer(sourcetime, desttime))
+    return Result::SourceModified;
+  if (dest_encrypted_) // [FileDifference.md#encrypted-target]
+    return destsize_ == age::encrypted_size(sourcesize_)
+               ? Result::Equal
+               : Result::SourceModified;
+  if (ci_.size() && sourcesize_ > destsize_)
+    return Result::SourceModified;
+  if (ci_.size() && destsize_ > sourcesize_)
+    return Result::DestModified;
+  return Result::Equal;
 }
 
-void FileDifference::compare_content(fs::file_time_type sourcetime, fs::file_time_type desttime)  // [FileDifference.md#ssh-content-fallback]
+void FileDifference::compare_content(
+    fs::file_time_type sourcetime,
+    fs::file_time_type desttime) // [FileDifference.md#ssh-content-fallback]
 {
-    if (sourcesize_ > 1000000) {
-        std::wostringstream os;
-        os << translation::translate("comparing") << L'\n' << source_ << L'\n' << translation::translate("comparing_with") << L'\n' << dest_ << L"...";
-        Synchronize::set_progress_message(os.str(), L"", sourcesize_);
-    }
-    const fsu::ContentComparison comparison = fsu::compare_content(source_, dest_);
-    if (comparison.equal)
-        return;
-    if (comparison.refusal != fsu::FileInfoResult::OK) {  // [FileDifference.md#not-readable]
-        result_ = comparison.refused_file == source_ ? Result::SourceNotReadable : Result::DestNotReadable;
-        read_error_ = fsu::make_error_message(comparison.refusal) + L": " + comparison.refused_file;
-        log_info(read_error_);
-        return;
-    }
-    if (two_way_sync_ && sourcesize_ == destsize_ && !newer(sourcetime, desttime) && !newer(desttime, sourcetime))
-        result_ = Result::ContentConflict;  // [FileDifference.md#content-conflict]
-    else
-        result_ = two_way_sync_ && newer(desttime, sourcetime) ? Result::DestModified : Result::SourceModified;
+  if (sourcesize_ > 1000000) {
+    std::wostringstream os;
+    os << translation::translate("comparing") << L'\n' << source_ << L'\n'
+       << translation::translate("comparing_with") << L'\n' << dest_ << L"...";
+    Synchronize::set_progress_message(os.str(), L"", sourcesize_);
+  }
+  const fsu::ContentComparison comparison =
+      fsu::compare_content(source_, dest_);
+  if (comparison.equal)
+    return;
+  if (comparison.refusal !=
+      fsu::FileInfoResult::OK) { // [FileDifference.md#not-readable]
+    result_ = comparison.refused_file == source_ ? Result::SourceNotReadable
+                                                 : Result::DestNotReadable;
+    read_error_ = fsu::make_error_message(comparison.refusal) + L": " +
+                  comparison.refused_file;
+    log_info(read_error_);
+    return;
+  }
+  if (two_way_sync_ && sourcesize_ == destsize_ &&
+      !newer(sourcetime, desttime) && !newer(desttime, sourcetime))
+    result_ = Result::ContentConflict; // [FileDifference.md#content-conflict]
+  else
+    result_ = two_way_sync_ && newer(desttime, sourcetime)
+                  ? Result::DestModified
+                  : Result::SourceModified;
 }
 
 } // namespace AFS_Core

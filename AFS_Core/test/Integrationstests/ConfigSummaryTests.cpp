@@ -28,136 +28,192 @@ using translation::translate;
 
 namespace {
 
-SyncItem item_named(const wstring& name)
+SyncItem item_named(const wstring &name)
 {
-    return SyncItem(name, SyncItemType::Tree, L"/quelle/" + name, L"/ziel/" + name, L"*");
+  return SyncItem(name, SyncItemType::Tree, L"/quelle/" + name,
+                  L"/ziel/" + name, L"*");
 }
 
 SyncItems items_named(std::size_t count)
 {
-    SyncItems items;
-    for (std::size_t i = 1; i <= count; ++i)
-        items.push_back(item_named(L"sync" + std::to_wstring(i)));
-    return items;
+  SyncItems items;
+  for (std::size_t i = 1; i <= count; ++i)
+    items.push_back(item_named(L"sync" + std::to_wstring(i)));
+  return items;
 }
 
-bool contains(const wstring& text, const wstring& part)
+bool contains(const wstring &text, const wstring &part)
 {
-    return text.find(part) != wstring::npos;
+  return text.find(part) != wstring::npos;
 }
 
-}
+} // namespace
 
 TEST(ConfigSummaryTests, EmptyConfigurationCountsZero)
 {
-    const wstring summary = config_summary::describe({}, {});
-    EXPECT_TRUE(contains(summary, translate("config_summary_count", {L"0"}))) << summary;
-    EXPECT_FALSE(contains(summary, translate("config_summary_ssh_accounts"))) << summary;
+  const wstring summary = config_summary::describe({}, {});
+  EXPECT_TRUE(contains(summary, translate("config_summary_count", {L"0"})))
+      << summary;
+  EXPECT_FALSE(contains(summary, translate("config_summary_ssh_accounts")))
+      << summary;
 }
 
 TEST(ConfigSummaryTests, DescribesNamePathsStateAndOptions)
 {
-    SyncItems items = items_named(2);
-    items[1].enabled(false);
-    items[1].two_way_sync(true);
-    items[1].sync_cycle(300);
-    const wstring summary = config_summary::describe(items, {});
-    EXPECT_TRUE(contains(summary, translate("config_summary_count", {L"2"}))) << summary;
-    EXPECT_TRUE(contains(summary, L"\"sync1\" (" + sync_item_type_to_str(SyncItemType::Tree) + L", " + translate("active") + L"): /quelle/sync1 -> /ziel/sync1")) << summary;
-    EXPECT_TRUE(contains(summary, L"\"sync2\" (" + sync_item_type_to_str(SyncItemType::Tree) + L", " + translate("inactive") + L")")) << summary;
-    EXPECT_TRUE(contains(summary, translate("config_summary_cycle", {L"300"}))) << summary;
-    EXPECT_TRUE(contains(summary, translate("option_two_way_sync"))) << summary;
-    EXPECT_FALSE(contains(summary, translate("option_father_son_principle"))) << summary;  // [ConfigSummaryTests.md#only-enabled-options]
+  SyncItems items = items_named(2);
+  items[1].enabled(false);
+  items[1].two_way_sync(true);
+  items[1].sync_cycle(300);
+  const wstring summary = config_summary::describe(items, {});
+  EXPECT_TRUE(contains(summary, translate("config_summary_count", {L"2"})))
+      << summary;
+  EXPECT_TRUE(contains(summary, L"\"sync1\" (" +
+                                    sync_item_type_to_str(SyncItemType::Tree) +
+                                    L", " + translate("active") +
+                                    L"): /quelle/sync1 -> /ziel/sync1"))
+      << summary;
+  EXPECT_TRUE(contains(summary, L"\"sync2\" (" +
+                                    sync_item_type_to_str(SyncItemType::Tree) +
+                                    L", " + translate("inactive") + L")"))
+      << summary;
+  EXPECT_TRUE(contains(summary, translate("config_summary_cycle", {L"300"})))
+      << summary;
+  EXPECT_TRUE(contains(summary, translate("option_two_way_sync"))) << summary;
+  EXPECT_FALSE(contains(summary, translate("option_father_son_principle")))
+      << summary; // [ConfigSummaryTests.md#only-enabled-options]
 }
 
-TEST(ConfigSummaryTests, SymlinkModeIsNamedOnlyWhenItIsNotTheDefault)  // [ConfigSummaryTests.md#SymlinkModeIsNamedOnlyWhenItIsNotTheDefault]
+TEST(
+    ConfigSummaryTests,
+    SymlinkModeIsNamedOnlyWhenItIsNotTheDefault) // [ConfigSummaryTests.md#SymlinkModeIsNamedOnlyWhenItIsNotTheDefault]
 {
-    SyncItems items = items_named(2);
-    items[1].symlink_mode(SymlinkMode::AsLink);
+  SyncItems items = items_named(2);
+  items[1].symlink_mode(SymlinkMode::AsLink);
 
-    const wstring plain = config_summary::describe({items[0]}, {});
-    const wstring linked = config_summary::describe({items[1]}, {});
+  const wstring plain = config_summary::describe({items[0]}, {});
+  const wstring linked = config_summary::describe({items[1]}, {});
 
-    EXPECT_FALSE(contains(plain, translate("symlink_mode_label"))) << plain;
-    EXPECT_TRUE(contains(linked, translate("symlink_mode_label") + L": " + symlink_mode_to_str(SymlinkMode::AsLink))) << linked;
+  EXPECT_FALSE(contains(plain, translate("symlink_mode_label"))) << plain;
+  EXPECT_TRUE(contains(linked, translate("symlink_mode_label") + L": " +
+                                   symlink_mode_to_str(SymlinkMode::AsLink)))
+      << linked;
 }
 
-TEST(ConfigSummaryTests, SameConfigurationRendersIdentically)  // [ConfigSummaryTests.md#SameConfigurationRendersIdentically]
+TEST(
+    ConfigSummaryTests,
+    SameConfigurationRendersIdentically) // [ConfigSummaryTests.md#SameConfigurationRendersIdentically]
 {
-    const SyncItems items = items_named(3);
-    EXPECT_EQ(config_summary::describe(items, {}), config_summary::describe(items, {}));
+  const SyncItems items = items_named(3);
+  EXPECT_EQ(config_summary::describe(items, {}),
+            config_summary::describe(items, {}));
 }
 
 TEST(ConfigSummaryTests, ListsAtMostMaxItemsAndCountsTheRest)
 {
-    const SyncItems items = items_named(config_summary::MAX_ITEMS + 5);
-    const wstring summary = config_summary::describe(items, {});
-    EXPECT_TRUE(contains(summary, L"\"sync" + std::to_wstring(config_summary::MAX_ITEMS) + L"\"")) << summary;
-    EXPECT_FALSE(contains(summary, L"\"sync" + std::to_wstring(config_summary::MAX_ITEMS + 1) + L"\"")) << summary;
-    EXPECT_TRUE(contains(summary, translate("config_summary_more", {L"5"}))) << summary;
-    EXPECT_TRUE(contains(summary, translate("config_summary_count", {std::to_wstring(config_summary::MAX_ITEMS + 5)}))) << summary;
+  const SyncItems items = items_named(config_summary::MAX_ITEMS + 5);
+  const wstring summary = config_summary::describe(items, {});
+  EXPECT_TRUE(contains(
+      summary, L"\"sync" + std::to_wstring(config_summary::MAX_ITEMS) + L"\""))
+      << summary;
+  EXPECT_FALSE(contains(
+      summary,
+      L"\"sync" + std::to_wstring(config_summary::MAX_ITEMS + 1) + L"\""))
+      << summary;
+  EXPECT_TRUE(contains(summary, translate("config_summary_more", {L"5"})))
+      << summary;
+  EXPECT_TRUE(contains(
+      summary, translate("config_summary_count",
+                         {std::to_wstring(config_summary::MAX_ITEMS + 5)})))
+      << summary;
 }
 
 TEST(ConfigSummaryTests, NamesSshAccountsWithoutPassword)
 {
-    SshAccount account;
-    account.set_name("nas");
-    account.set_user("pi");
-    account.set_host("192.168.1.2");
-    account.set_password("streng-geheim");
-    const wstring summary = config_summary::describe({}, {account});
-    EXPECT_TRUE(contains(summary, L"nas (pi@192.168.1.2)")) << summary;
-    EXPECT_FALSE(contains(summary, L"streng-geheim")) << summary;
+  SshAccount account;
+  account.set_name("nas");
+  account.set_user("pi");
+  account.set_host("192.168.1.2");
+  account.set_password("streng-geheim");
+  const wstring summary = config_summary::describe({}, {account});
+  EXPECT_TRUE(contains(summary, L"nas (pi@192.168.1.2)")) << summary;
+  EXPECT_FALSE(contains(summary, L"streng-geheim")) << summary;
 }
 
 TEST(ConfigSummaryTests, ItemNotYetSynchronisedSaysSo)
 {
-    EXPECT_TRUE(contains(config_summary::describe({item_named(L"neu")}, {}), translate("config_summary_never_synced")));
+  EXPECT_TRUE(contains(config_summary::describe({item_named(L"neu")}, {}),
+                       translate("config_summary_never_synced")));
 }
 
-TEST(ConfigSummaryTests, LastSyncIsGivenInMinutes)  // [ConfigSummaryTests.md#LastSyncIsGivenInMinutes]
+TEST(
+    ConfigSummaryTests,
+    LastSyncIsGivenInMinutes) // [ConfigSummaryTests.md#LastSyncIsGivenInMinutes]
 {
-    SyncItem item = item_named(L"eben");
-    item.set_last_sync();
-    const wstring summary = config_summary::describe({item}, {});
-    EXPECT_TRUE(contains(summary, translate("config_summary_last_sync", {L"0"}))) << summary;
-    EXPECT_FALSE(contains(summary, translate("config_summary_never_synced"))) << summary;
+  SyncItem item = item_named(L"eben");
+  item.set_last_sync();
+  const wstring summary = config_summary::describe({item}, {});
+  EXPECT_TRUE(contains(summary, translate("config_summary_last_sync", {L"0"})))
+      << summary;
+  EXPECT_FALSE(contains(summary, translate("config_summary_never_synced")))
+      << summary;
 }
 
-TEST(ConfigSummaryTests, UnreachableLastRunExplainsTheWarning)  // [ConfigSummaryTests.md#UnreachableLastRunExplainsTheWarning]
+TEST(
+    ConfigSummaryTests,
+    UnreachableLastRunExplainsTheWarning) // [ConfigSummaryTests.md#UnreachableLastRunExplainsTheWarning]
 {
-    SyncItem item = item_named(L"weg");
-    item.last_run({false, 1, L"nicht erreichbar", std::nullopt});
-    const wstring summary = config_summary::describe({item}, {});
-    EXPECT_TRUE(contains(summary, translate("config_summary_unreachable_warned"))) << summary;
-    EXPECT_FALSE(contains(summary, translate("config_summary_no_unreachable_warning"))) << summary;
+  SyncItem item = item_named(L"weg");
+  item.last_run({false, 1, L"nicht erreichbar", std::nullopt});
+  const wstring summary = config_summary::describe({item}, {});
+  EXPECT_TRUE(contains(summary, translate("config_summary_unreachable_warned")))
+      << summary;
+  EXPECT_FALSE(
+      contains(summary, translate("config_summary_no_unreachable_warning")))
+      << summary;
 }
 
-TEST(ConfigSummaryTests, UnreachableLastRunExplainsTheSilence)  // [ConfigSummaryTests.md#UnreachableLastRunExplainsTheWarning]
+TEST(
+    ConfigSummaryTests,
+    UnreachableLastRunExplainsTheSilence) // [ConfigSummaryTests.md#UnreachableLastRunExplainsTheWarning]
 {
-    SyncItem item = item_named(L"platte");
-    item.warn_if_unreachable(false);
-    item.last_run({false, 0, L"", std::nullopt});
-    const wstring summary = config_summary::describe({item}, {});
-    EXPECT_TRUE(contains(summary, translate("config_summary_unreachable_silent"))) << summary;
-    EXPECT_TRUE(contains(summary, translate("config_summary_no_unreachable_warning"))) << summary;
+  SyncItem item = item_named(L"platte");
+  item.warn_if_unreachable(false);
+  item.last_run({false, 0, L"", std::nullopt});
+  const wstring summary = config_summary::describe({item}, {});
+  EXPECT_TRUE(contains(summary, translate("config_summary_unreachable_silent")))
+      << summary;
+  EXPECT_TRUE(
+      contains(summary, translate("config_summary_no_unreachable_warning")))
+      << summary;
 }
 
-TEST(ConfigSummaryTests, ErrorsOfTheLastRunAreNamedWithTheFirst)  // [ConfigSummaryTests.md#ErrorsOfTheLastRunAreNamedWithTheFirst]
+TEST(
+    ConfigSummaryTests,
+    ErrorsOfTheLastRunAreNamedWithTheFirst) // [ConfigSummaryTests.md#ErrorsOfTheLastRunAreNamedWithTheFirst]
 {
-    SyncItem item = item_named(L"fehler");
-    item.last_run({true, 3, L"Zugriff verweigert: /ziel/a.txt" + wstring(500, L'x'), std::nullopt});
-    const wstring summary = config_summary::describe({item}, {});
-    EXPECT_TRUE(contains(summary, translate("config_summary_last_errors", {L"3", L"Zugriff verweigert: /ziel/a.txt"}).substr(0, 20))) << summary;
-    EXPECT_FALSE(contains(summary, wstring(300, L'x'))) << "Der Fehlertext wurde nicht gekürzt.";
+  SyncItem item = item_named(L"fehler");
+  item.last_run({true, 3,
+                 L"Zugriff verweigert: /ziel/a.txt" + wstring(500, L'x'),
+                 std::nullopt});
+  const wstring summary = config_summary::describe({item}, {});
+  EXPECT_TRUE(
+      contains(summary, translate("config_summary_last_errors",
+                                  {L"3", L"Zugriff verweigert: /ziel/a.txt"})
+                            .substr(0, 20)))
+      << summary;
+  EXPECT_FALSE(contains(summary, wstring(300, L'x')))
+      << "Der Fehlertext wurde nicht gekürzt.";
 }
 
-TEST(ConfigSummaryTests, TwoWayItemNamesTheFilesItsStateKnows)  // [ConfigSummaryTests.md#known-files]
+TEST(
+    ConfigSummaryTests,
+    TwoWayItemNamesTheFilesItsStateKnows) // [ConfigSummaryTests.md#known-files]
 {
-    SyncItem item = item_named(L"beide");
-    item.last_run({true, 0, L"", 42});
-    const wstring hint = translation::translate("config_summary_sync_state", {L"42"});
-    EXPECT_NE(config_summary::describe({item}, {}).find(hint), wstring::npos);
-    item.last_run({true, 0, L"", std::nullopt});
-    EXPECT_EQ(config_summary::describe({item}, {}).find(hint), wstring::npos);
+  SyncItem item = item_named(L"beide");
+  item.last_run({true, 0, L"", 42});
+  const wstring hint =
+      translation::translate("config_summary_sync_state", {L"42"});
+  EXPECT_NE(config_summary::describe({item}, {}).find(hint), wstring::npos);
+  item.last_run({true, 0, L"", std::nullopt});
+  EXPECT_EQ(config_summary::describe({item}, {}).find(hint), wstring::npos);
 }

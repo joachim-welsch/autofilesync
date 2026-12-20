@@ -37,14 +37,23 @@ export import utilities.filesystem_util;
 
 export namespace AFS_Core {
 
-struct RemoteFailure : std::runtime_error {  // [SftpConnection.md#RemoteFailure]
-    Utilities::FilesystemUtil::FileInfoResult reason;
-    RemoteFailure(Utilities::FilesystemUtil::FileInfoResult why, const std::string& message) : std::runtime_error(message), reason(why) {}
+struct RemoteFailure : std::runtime_error { // [SftpConnection.md#RemoteFailure]
+  Utilities::FilesystemUtil::FileInfoResult reason;
+  RemoteFailure(Utilities::FilesystemUtil::FileInfoResult why,
+                const std::string &message)
+      : std::runtime_error(message), reason(why)
+  {
+  }
 };
 
-struct SshUnreachable : RemoteFailure {  // [SftpConnection.md#SshUnreachable]
-    explicit SshUnreachable(const std::string& message, Utilities::FilesystemUtil::FileInfoResult why = Utilities::FilesystemUtil::FileInfoResult::ServerUnreachable)
-        : RemoteFailure(why, message) {}
+struct SshUnreachable : RemoteFailure { // [SftpConnection.md#SshUnreachable]
+  explicit SshUnreachable(
+      const std::string &message,
+      Utilities::FilesystemUtil::FileInfoResult why =
+          Utilities::FilesystemUtil::FileInfoResult::ServerUnreachable)
+      : RemoteFailure(why, message)
+  {
+  }
 };
 
 } // namespace AFS_Core

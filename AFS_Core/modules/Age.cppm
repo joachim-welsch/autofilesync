@@ -27,17 +27,30 @@ export module afs_core.age;
 
 export namespace AFS_Core {
 
-namespace age {  // [Age.md#age]
-enum class Result { OK, Stopped, ReadFailed, WriteFailed, NotEncrypted, WrongKey, Damaged, CryptoFailed };  // [Age.md#Result]
-using Progress = std::function<bool(uint64_t)>;  // [Age.md#Progress]
+namespace age { // [Age.md#age]
+enum class Result {
+  OK,
+  Stopped,
+  ReadFailed,
+  WriteFailed,
+  NotEncrypted,
+  WrongKey,
+  Damaged,
+  CryptoFailed
+}; // [Age.md#Result]
+using Progress = std::function<bool(uint64_t)>; // [Age.md#Progress]
 inline constexpr std::size_t CHUNK_BYTES = 64 * 1024;
-std::optional<std::string> generate_identity();  // [Age.md#identity]
-std::optional<std::string> recipient_of(const std::string& identity);  // [Age.md#identity]
-bool valid_recipient(const std::string& recipient);
-uint64_t encrypted_size(uint64_t plain_bytes);  // [Age.md#encrypted_size]
-bool encrypted(std::istream& in);  // [Age.md#encrypted]
-Result encrypt(std::istream& in, std::ostream& out, const std::string& recipient, const Progress& progress = {});  // [Age.md#encrypt]
-Result decrypt(std::istream& in, std::ostream& out, const std::string& identity, const Progress& progress = {});  // [Age.md#decrypt]
-}
+std::optional<std::string> generate_identity(); // [Age.md#identity]
+std::optional<std::string>
+recipient_of(const std::string &identity); // [Age.md#identity]
+bool valid_recipient(const std::string &recipient);
+uint64_t encrypted_size(uint64_t plain_bytes); // [Age.md#encrypted_size]
+bool encrypted(std::istream &in);              // [Age.md#encrypted]
+Result encrypt(std::istream &in, std::ostream &out,
+               const std::string &recipient,
+               const Progress &progress = {}); // [Age.md#encrypt]
+Result decrypt(std::istream &in, std::ostream &out, const std::string &identity,
+               const Progress &progress = {}); // [Age.md#decrypt]
+} // namespace age
 
 } // namespace AFS_Core

@@ -29,18 +29,23 @@ using utilwx::tul;
 namespace guitest {
 namespace {
 
-constexpr int HIDE_TIMEOUT_MILLISECONDS = 500;  // [HideToBackgroundTest.md#HIDE_TIMEOUT_MILLISECONDS]
+constexpr int HIDE_TIMEOUT_MILLISECONDS =
+    500; // [HideToBackgroundTest.md#HIDE_TIMEOUT_MILLISECONDS]
 
 }
 
-TEST_F(GuiTest, ImHintergrundBleibtDasFensterOhneTrayErreichbar)  // [HideToBackgroundTest.md#ImHintergrundBleibtDasFensterOhneTrayErreichbar]
+TEST_F(
+    GuiTest,
+    ImHintergrundBleibtDasFensterOhneTrayErreichbar) // [HideToBackgroundTest.md#ImHintergrundBleibtDasFensterOhneTrayErreichbar]
 {
-    activate_menu_item(main_window(), tul(id::View_Background));
-    const bool hidden = wait_until([this] { return !main_window().IsShown(); }, HIDE_TIMEOUT_MILLISECONDS);
-    main_window().Iconize(false);  // [HideToBackgroundTest.md#window-restored]
-    main_window().Show(true);
-    EXPECT_EQ(hidden, wxTaskBarIcon::IsAvailable())
-        << "Das Fenster darf nur versteckt werden, wenn ein Tray-Symbol es zurückholen kann.";
+  activate_menu_item(main_window(), tul(id::View_Background));
+  const bool hidden = wait_until([this] { return !main_window().IsShown(); },
+                                 HIDE_TIMEOUT_MILLISECONDS);
+  main_window().Iconize(false); // [HideToBackgroundTest.md#window-restored]
+  main_window().Show(true);
+  EXPECT_EQ(hidden, wxTaskBarIcon::IsAvailable())
+      << "Das Fenster darf nur versteckt werden, wenn ein Tray-Symbol es "
+         "zurückholen kann.";
 }
 
-}
+} // namespace guitest

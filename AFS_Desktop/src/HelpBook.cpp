@@ -32,29 +32,31 @@ import utilities.str_util;
 using namespace AFS_Core;
 
 namespace {
-std::string content_of(wxZipInputStream& zip)
+std::string content_of(wxZipInputStream &zip)
 {
-    std::string bytes;
-    char buffer[4096];
-    while (zip.Read(buffer, sizeof buffer).LastRead() > 0)
-        bytes.append(buffer, zip.LastRead());
-    return bytes;
+  std::string bytes;
+  char buffer[4096];
+  while (zip.Read(buffer, sizeof buffer).LastRead() > 0)
+    bytes.append(buffer, zip.LastRead());
+  return bytes;
 }
-}
+} // namespace
 
-std::vector<help_knowledge::Section> read_help_book(const wxString& path)
+std::vector<help_knowledge::Section> read_help_book(const wxString &path)
 {
-    std::vector<help_knowledge::Section> sections;
-    const wxLogNull quiet;  // [HelpBook.md#quiet]
-    wxFFileInputStream file(path);
-    if (path.empty() || !file.IsOk())
-        return sections;
-    wxZipInputStream zip(file);
-    for (std::unique_ptr<wxZipEntry> entry(zip.GetNextEntry()); entry; entry.reset(zip.GetNextEntry())) {
-        if (!entry->GetName().EndsWith(".html"))
-            continue;
-        const std::vector<help_knowledge::Section> page = help_knowledge::sections_of(util::string_to_wstring(content_of(zip)));
-        sections.insert(sections.end(), page.begin(), page.end());
-    }
+  std::vector<help_knowledge::Section> sections;
+  const wxLogNull quiet; // [HelpBook.md#quiet]
+  wxFFileInputStream file(path);
+  if (path.empty() || !file.IsOk())
     return sections;
+  wxZipInputStream zip(file);
+  for (std::unique_ptr<wxZipEntry> entry(zip.GetNextEntry()); entry;
+       entry.reset(zip.GetNextEntry())) {
+    if (!entry->GetName().EndsWith(".html"))
+      continue;
+    const std::vector<help_knowledge::Section> page =
+        help_knowledge::sections_of(util::string_to_wstring(content_of(zip)));
+    sections.insert(sections.end(), page.begin(), page.end());
+  }
+  return sections;
 }

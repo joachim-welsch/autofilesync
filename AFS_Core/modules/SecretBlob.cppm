@@ -25,11 +25,13 @@ export module afs_core.secret_blob;
 
 export namespace AFS_Core {
 
-namespace secretblob {  // [SecretBlob.md#secretblob]
+namespace secretblob { // [SecretBlob.md#secretblob]
 
-std::optional<std::string> protect(const std::string& plain);  // [SecretBlob.md#protect]
-std::optional<std::string> unprotect(const std::string& stored);  // [SecretBlob.md#unprotect]
-bool outdated(const std::string& stored);  // [SecretBlob.md#outdated]
+std::optional<std::string>
+protect(const std::string &plain); // [SecretBlob.md#protect]
+std::optional<std::string>
+unprotect(const std::string &stored);     // [SecretBlob.md#unprotect]
+bool outdated(const std::string &stored); // [SecretBlob.md#outdated]
 
 } // namespace secretblob
 

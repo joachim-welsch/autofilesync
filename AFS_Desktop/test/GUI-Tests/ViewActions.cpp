@@ -30,33 +30,35 @@ using utilwx::tul;
 namespace guitest {
 namespace {
 
-wxTreeCtrl* tree_of(MainWindow& window, const char* canvas_name)
+wxTreeCtrl *tree_of(MainWindow &window, const char *canvas_name)
 {
-    wxWindow* canvas = wxWindow::FindWindowByName(canvas_name, &window);
-    return canvas != nullptr ? dynamic_cast<wxTreeCtrl*>(find(*canvas, ID_SRC_TREE_CTRL)) : nullptr;
+  wxWindow *canvas = wxWindow::FindWindowByName(canvas_name, &window);
+  return canvas != nullptr
+             ? dynamic_cast<wxTreeCtrl *>(find(*canvas, ID_SRC_TREE_CTRL))
+             : nullptr;
 }
 
-}
+} // namespace
 
-void show_view(MainWindow& window, id view)
+void show_view(MainWindow &window, id view)
 {
-    activate_menu_item(window, tul(view));
-    pump();
+  activate_menu_item(window, tul(view));
+  pump();
 }
 
-GridCtrl* grid_view(MainWindow& window)
+GridCtrl *grid_view(MainWindow &window)
 {
-    return dynamic_cast<GridCtrl*>(find(window, tul(id::GridCtrl)));
+  return dynamic_cast<GridCtrl *>(find(window, tul(id::GridCtrl)));
 }
 
-wxTreeCtrl* source_tree(MainWindow& window)
+wxTreeCtrl *source_tree(MainWindow &window)
 {
-    return tree_of(window, "source");
+  return tree_of(window, "source");
 }
 
-wxTreeCtrl* target_tree(MainWindow& window)
+wxTreeCtrl *target_tree(MainWindow &window)
 {
-    return tree_of(window, "target");
+  return tree_of(window, "target");
 }
 
-}
+} // namespace guitest

@@ -34,24 +34,33 @@ using utilwx::tul;
 namespace guitest {
 namespace {
 
-const wxString PASSWORD_WITH_SPECIAL_CHARACTERS = R"(geheim$+!"#%&/()=?@[]{}\<>|,.;:-_*'^~`)";  // [AddSshAccountTest.md#PASSWORD_WITH_SPECIAL_CHARACTERS]
+const wxString PASSWORD_WITH_SPECIAL_CHARACTERS =
+    R"(geheim$+!"#%&/()=?@[]{}\<>|,.;:-_*'^~`)"; // [AddSshAccountTest.md#PASSWORD_WITH_SPECIAL_CHARACTERS]
 const wxString account_name = "guitest-ssh";
 
-}
+} // namespace
 
 TEST_F(GuiTest, SshPasswortMitSonderzeichenWirdUebernommen)
 {
-    const SshAccountInput input{account_name, "localhost", "pi", PASSWORD_WITH_SPECIAL_CHARACTERS};
-    ModalDialogWatcher::instance().expect(txt::ssh_connections(), add_ssh_account_and_close());
-    ModalDialogWatcher::instance().expect(txt::add_ssh_connection(), fill_ssh_account_dialog(input));
-    ModalDialogWatcher::instance().answer(translation::translate("ssh_host_identity"), wxID_YES);  // [SshAccountDialogDriver.md#host-key-question]
+  const SshAccountInput input{account_name, "localhost", "pi",
+                              PASSWORD_WITH_SPECIAL_CHARACTERS};
+  ModalDialogWatcher::instance().expect(txt::ssh_connections(),
+                                        add_ssh_account_and_close());
+  ModalDialogWatcher::instance().expect(txt::add_ssh_connection(),
+                                        fill_ssh_account_dialog(input));
+  ModalDialogWatcher::instance().answer(
+      translation::translate("ssh_host_identity"),
+      wxID_YES); // [SshAccountDialogDriver.md#host-key-question]
 
-    activate_menu_item(main_window(), tul(id::EditSshAccounts));
-    pump();
+  activate_menu_item(main_window(), tul(id::EditSshAccounts));
+  pump();
 
-    const auto created = Config::instance().find_ssh_account_by_name(account_name.ToStdString());
-    ASSERT_TRUE(created.has_value()) << "Die SSH-Verbindung wurde nicht angelegt.";
-    EXPECT_EQ(created->password(), std::string(PASSWORD_WITH_SPECIAL_CHARACTERS.ToUTF8()));
+  const auto created =
+      Config::instance().find_ssh_account_by_name(account_name.ToStdString());
+  ASSERT_TRUE(created.has_value())
+      << "Die SSH-Verbindung wurde nicht angelegt.";
+  EXPECT_EQ(created->password(),
+            std::string(PASSWORD_WITH_SPECIAL_CHARACTERS.ToUTF8()));
 }
 
-}
+} // namespace guitest

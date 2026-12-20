@@ -27,10 +27,13 @@ export namespace Utilities {
 
 namespace file_name {
 
-    std::filesystem::path with_timestamp_prefix(const std::filesystem::path& pathname,
-        std::chrono::system_clock::time_point time = std::chrono::system_clock::now());  // [FileName.md#with_timestamp_prefix]
-    std::wstring sanitized(const std::wstring& name);  // [FileName.md#sanitized]
-    std::wstring local_date();  // today as YYYY-MM-DD in local time, for names a person reads
-}
+std::filesystem::path with_timestamp_prefix(
+    const std::filesystem::path &pathname,
+    std::chrono::system_clock::time_point time = std::chrono::system_clock::
+        now()); // [FileName.md#with_timestamp_prefix]
+std::wstring sanitized(const std::wstring &name); // [FileName.md#sanitized]
+std::wstring
+local_date(); // today as YYYY-MM-DD in local time, for names a person reads
+} // namespace file_name
 
 } // namespace Utilities

@@ -46,41 +46,44 @@
 import afs_core.peer_client;
 import afs_core.device;
 
-wxString pair_result_text(AFS_Core::peer::PairResult result);  // [PairComputerDialog.md#results]
+wxString pair_result_text(
+    AFS_Core::peer::PairResult result); // [PairComputerDialog.md#results]
 
-class PairComputerDialog : public wxDialog {  // [PairComputerDialog.md#PairComputerDialog]
+class PairComputerDialog
+    : public wxDialog { // [PairComputerDialog.md#PairComputerDialog]
 public:
-    PairComputerDialog(wxWindow* parent, wxWindowID id, const wxString& title);
-    ~PairComputerDialog() override;
-    const std::optional<AFS_Core::Device>& paired() const { return paired_; }
+  PairComputerDialog(wxWindow *parent, wxWindowID id, const wxString &title);
+  ~PairComputerDialog() override;
+  const std::optional<AFS_Core::Device> &paired() const { return paired_; }
+
 private:
-    wxSizer* own_code_box();
-    wxSizer* other_code_box();
-    void show_offer();
-    void show_paired(const AFS_Core::Device& device);
-    void show_status(const wxString& text);
-    void on_timer(wxTimerEvent& event);
-    void on_connect(wxCommandEvent& event);
-    void on_close_button(wxCommandEvent& event);
+  wxSizer *own_code_box();
+  wxSizer *other_code_box();
+  void show_offer();
+  void show_paired(const AFS_Core::Device &device);
+  void show_status(const wxString &text);
+  void on_timer(wxTimerEvent &event);
+  void on_connect(wxCommandEvent &event);
+  void on_close_button(wxCommandEvent &event);
 
-    wxStaticText* own_code_ = nullptr;
-    wxStaticText* details_ = nullptr;
-    wxTextCtrl* other_code_ = nullptr;
-    wxTextCtrl* address_ = nullptr;
-    wxButton* connect_button_ = nullptr;
-    wxStaticText* status_ = nullptr;
-    wxTimer timer_;
-    int closed_ticks_ = 0;
-    std::optional<AFS_Core::Device> paired_;
+  wxStaticText *own_code_ = nullptr;
+  wxStaticText *details_ = nullptr;
+  wxTextCtrl *other_code_ = nullptr;
+  wxTextCtrl *address_ = nullptr;
+  wxButton *connect_button_ = nullptr;
+  wxStaticText *status_ = nullptr;
+  wxTimer timer_;
+  int closed_ticks_ = 0;
+  std::optional<AFS_Core::Device> paired_;
 
-    DECLARE_EVENT_TABLE()
+  DECLARE_EVENT_TABLE()
 };
 
 enum {
-    ID_PAIRCOMPUTER_TIMER = wxID_HIGHEST + 340,
-    ID_PAIRCOMPUTER_OWN_CODE,
-    ID_PAIRCOMPUTER_OTHER_CODE,
-    ID_PAIRCOMPUTER_ADDRESS,
-    ID_PAIRCOMPUTER_CONNECT,
-    ID_PAIRCOMPUTER_STATUS
+  ID_PAIRCOMPUTER_TIMER = wxID_HIGHEST + 340,
+  ID_PAIRCOMPUTER_OWN_CODE,
+  ID_PAIRCOMPUTER_OTHER_CODE,
+  ID_PAIRCOMPUTER_ADDRESS,
+  ID_PAIRCOMPUTER_CONNECT,
+  ID_PAIRCOMPUTER_STATUS
 };

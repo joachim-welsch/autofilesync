@@ -20,4 +20,5 @@
 #include <wx/bitmap.h>
 #include <string>
 
-wxBitmap qr_bitmap(const std::string& text, int pixels);  // [QrCode.md#qr_bitmap]
+wxBitmap qr_bitmap(const std::string &text,
+                   int pixels); // [QrCode.md#qr_bitmap]

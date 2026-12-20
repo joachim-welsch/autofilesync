@@ -37,76 +37,84 @@ namespace {
 
 constexpr int PLACEMENT_MILLISECONDS = 800;
 
-void log_assert(const wxString& file, int line, const wxString& function, const wxString& condition, const wxString& message)  // [DemoMain.md#asserts-to-stderr]
+void log_assert(const wxString &file, int line, const wxString &function,
+                const wxString &condition,
+                const wxString &message) // [DemoMain.md#asserts-to-stderr]
 {
-    std::cerr << "wx assert " << file << ':' << line << ' ' << function << ": " << condition << " - " << message << std::endl;
+  std::cerr << "wx assert " << file << ':' << line << ' ' << function << ": "
+            << condition << " - " << message << std::endl;
 }
 
 bool stdin_has_line()
 {
-    pollfd input{STDIN_FILENO, POLLIN, 0};
-    return poll(&input, 1, 0) > 0;
+  pollfd input{STDIN_FILENO, POLLIN, 0};
+  return poll(&input, 1, 0) > 0;
 }
 
-void wait_for_start(const demo::Options& options)  // [DemoMain.md#wait_for_start]
+void wait_for_start(
+    const demo::Options &options) // [DemoMain.md#wait_for_start]
 {
-    if (!options.trigger_file.empty()) {
-        std::cout << "Warte auf " << options.trigger_file << " ..." << std::endl;
-        guitest::wait_until([&options] { return std::filesystem::exists(options.trigger_file); }, 24 * 3600 * 1000);
-    } else if (options.wait_for_stdin) {
-        std::cout << "Aufnahme starten und dann hier die Eingabetaste druecken ..." << std::endl;
-        guitest::wait_until(stdin_has_line, 24 * 3600 * 1000);
-    } else {
-        guitest::pump(options.start_delay_seconds * 1000);
-    }
+  if (!options.trigger_file.empty()) {
+    std::cout << "Warte auf " << options.trigger_file << " ..." << std::endl;
+    guitest::wait_until(
+        [&options] { return std::filesystem::exists(options.trigger_file); },
+        24 * 3600 * 1000);
+  } else if (options.wait_for_stdin) {
+    std::cout << "Aufnahme starten und dann hier die Eingabetaste druecken ..."
+              << std::endl;
+    guitest::wait_until(stdin_has_line, 24 * 3600 * 1000);
+  } else {
+    guitest::pump(options.start_delay_seconds * 1000);
+  }
 }
 
-int run(const demo::Options& options)
+int run(const demo::Options &options)
 {
-    MainWindow* window = dynamic_cast<MainWindow*>(wxTheApp->GetTopWindow());
-    if (window == nullptr) {
-        std::cerr << "Kein Hauptfenster." << std::endl;
-        return EXIT_FAILURE;
-    }
-    guitest::pump(PLACEMENT_MILLISECONDS);
-    window->Raise();
-    demo::glide_to(demo::center_of(*window), 1);
-    wait_for_start(options);
-    demo::Recording::instance().start(options.markers_file, options.telemetry_file);
-    int failures = 0;
-    for (const std::string& scene : options.scenes)
-        if (!demo::run_scene(scene, *window, options))
-            ++failures;
-    demo::Recording::instance().finish();
-    window->close();
-    guitest::pump(300);
-    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+  MainWindow *window = dynamic_cast<MainWindow *>(wxTheApp->GetTopWindow());
+  if (window == nullptr) {
+    std::cerr << "Kein Hauptfenster." << std::endl;
+    return EXIT_FAILURE;
+  }
+  guitest::pump(PLACEMENT_MILLISECONDS);
+  window->Raise();
+  demo::glide_to(demo::center_of(*window), 1);
+  wait_for_start(options);
+  demo::Recording::instance().start(options.markers_file,
+                                    options.telemetry_file);
+  int failures = 0;
+  for (const std::string &scene : options.scenes)
+    if (!demo::run_scene(scene, *window, options))
+      ++failures;
+  demo::Recording::instance().finish();
+  window->close();
+  guitest::pump(300);
+  return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
-}
+} // namespace
 
-int main(int argc, char** argv)
+int main(int argc, char **argv)
 {
-    const std::optional<demo::Options> options = demo::parse_options(argc, argv);
-    if (!options)
-        return EXIT_FAILURE;
-    demo::set_speed(options->speed);
-    demo::DemoSandbox::create(*options);
-    int wx_argc = 1;  // [DemoMain.md#own-options-not-for-wx]
-    if (!wxEntryStart(wx_argc, argv))
-        return EXIT_FAILURE;
-    wxSetAssertHandler(log_assert);
-    demo::DemoSandbox::isolate_preferences(*options);
-    guitest::ModalDialogWatcher::instance();
-    int result = EXIT_FAILURE;
-    if (wxTheApp->CallOnInit()) {
-        wxEventLoop main_loop;
-        wxEventLoopActivator activate_main_loop(&main_loop);
-        result = run(*options);
-        wxTheApp->OnExit();
-    }
-    wxEntryCleanup();
-    if (!options->keep_sandbox)
-        demo::DemoSandbox::remove();
-    return result;
+  const std::optional<demo::Options> options = demo::parse_options(argc, argv);
+  if (!options)
+    return EXIT_FAILURE;
+  demo::set_speed(options->speed);
+  demo::DemoSandbox::create(*options);
+  int wx_argc = 1; // [DemoMain.md#own-options-not-for-wx]
+  if (!wxEntryStart(wx_argc, argv))
+    return EXIT_FAILURE;
+  wxSetAssertHandler(log_assert);
+  demo::DemoSandbox::isolate_preferences(*options);
+  guitest::ModalDialogWatcher::instance();
+  int result = EXIT_FAILURE;
+  if (wxTheApp->CallOnInit()) {
+    wxEventLoop main_loop;
+    wxEventLoopActivator activate_main_loop(&main_loop);
+    result = run(*options);
+    wxTheApp->OnExit();
+  }
+  wxEntryCleanup();
+  if (!options->keep_sandbox)
+    demo::DemoSandbox::remove();
+  return result;
 }

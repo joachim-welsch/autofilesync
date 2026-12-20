@@ -28,16 +28,16 @@
 
 class ListCtrl;
 
-class ListWindow: public wxScrolledWindow {
+class ListWindow : public wxScrolledWindow {
 public:
-	ListWindow(wxWindow* parent);
-    ListWindow() {}
-    std::wstring get_selected() const;
-    void update();
-    void refresh_status();
-    void select(const std::wstring& name);
-private:
-    ListCtrl* list_ctrl_ = nullptr;
-    wxDECLARE_NO_COPY_CLASS(ListWindow);
-};
+  ListWindow(wxWindow *parent);
+  ListWindow() {}
+  std::wstring get_selected() const;
+  void update();
+  void refresh_status();
+  void select(const std::wstring &name);
 
+private:
+  ListCtrl *list_ctrl_ = nullptr;
+  wxDECLARE_NO_COPY_CLASS(ListWindow);
+};

@@ -28,22 +28,27 @@ module afs_core.device;
 
 namespace AFS_Core {
 
-bool valid_device_id(const std::string& id)  // [Device.md#valid_device_id]
+bool valid_device_id(const std::string &id) // [Device.md#valid_device_id]
 {
-    constexpr size_t LENGTH = 32;
-    return id.size() == LENGTH && std::ranges::all_of(id, [](unsigned char c) { return std::isxdigit(c) && !std::isupper(c); });
+  constexpr size_t LENGTH = 32;
+  return id.size() == LENGTH && std::ranges::all_of(id, [](unsigned char c) {
+           return std::isxdigit(c) && !std::isupper(c);
+         });
 }
 
-bool valid_device_name(const std::string& name)  // [Device.md#valid_device_name]
+bool valid_device_name(const std::string &name) // [Device.md#valid_device_name]
 {
-    constexpr size_t MAX_LENGTH = 128;
-    return !name.empty() && name.size() <= MAX_LENGTH && std::ranges::none_of(name, [](unsigned char c) { return c < 0x20 || c == 0x7f; });
+  constexpr size_t MAX_LENGTH = 128;
+  return !name.empty() && name.size() <= MAX_LENGTH &&
+         std::ranges::none_of(
+             name, [](unsigned char c) { return c < 0x20 || c == 0x7f; });
 }
 
-std::string computer_id(const std::string& cert_fingerprint)  // [Device.md#computer_id]
+std::string
+computer_id(const std::string &cert_fingerprint) // [Device.md#computer_id]
 {
-    constexpr size_t LENGTH = 32;
-    return cert_fingerprint.substr(0, LENGTH);
+  constexpr size_t LENGTH = 32;
+  return cert_fingerprint.substr(0, LENGTH);
 }
 
 } // namespace AFS_Core

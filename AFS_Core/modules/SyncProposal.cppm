@@ -26,21 +26,37 @@ export import afs_core.sync_item;
 
 export namespace AFS_Core {
 
-namespace sync_proposal {  // [SyncProposal.md#sync_proposal]
-struct Deletion { std::wstring name; };  // [SyncProposal.md#Deletion]
-enum class Command { SyncOnce, Preview, StartSync, StopSync, StartService, StopService, OpenLog };  // [SyncProposal.md#Command]
+namespace sync_proposal { // [SyncProposal.md#sync_proposal]
+struct Deletion {
+  std::wstring name;
+}; // [SyncProposal.md#Deletion]
+enum class Command {
+  SyncOnce,
+  Preview,
+  StartSync,
+  StopSync,
+  StartService,
+  StopService,
+  OpenLog
+}; // [SyncProposal.md#Command]
 using Proposal = std::variant<SyncItem, Deletion, Command>;
-std::wstring label(Command command);  // [SyncProposal.md#label]
-bool names_command(const std::wstring& question);  // [SyncProposal.md#names_command]
-std::wstring instruction();  // [SyncProposal.md#instruction]
-std::optional<Proposal> parse(const std::wstring& answer);  // [SyncProposal.md#parse]
-std::wstring without_block(const std::wstring& answer);  // [SyncProposal.md#without_block]
-std::wstring describe(const Proposal& proposal);  // [SyncProposal.md#describe]
-bool names_two_paths(const std::wstring& question);  // [SyncProposal.md#names_two_paths]
-bool names_configured_item(const std::wstring& question, const SyncItems& items);  // [SyncProposal.md#names_configured_item]
-std::wstring extraction_question();  // [SyncProposal.md#extraction]
-std::string grammar(const SyncItems& items);  // [SyncProposal.md#grammar]
-std::wstring as_block(const std::wstring& json);  // [SyncProposal.md#as_block]
-}
+std::wstring label(Command command); // [SyncProposal.md#label]
+bool names_command(
+    const std::wstring &question); // [SyncProposal.md#names_command]
+std::wstring instruction();        // [SyncProposal.md#instruction]
+std::optional<Proposal>
+parse(const std::wstring &answer); // [SyncProposal.md#parse]
+std::wstring
+without_block(const std::wstring &answer); // [SyncProposal.md#without_block]
+std::wstring describe(const Proposal &proposal); // [SyncProposal.md#describe]
+bool names_two_paths(
+    const std::wstring &question); // [SyncProposal.md#names_two_paths]
+bool names_configured_item(
+    const std::wstring &question,
+    const SyncItems &items);        // [SyncProposal.md#names_configured_item]
+std::wstring extraction_question(); // [SyncProposal.md#extraction]
+std::string grammar(const SyncItems &items);     // [SyncProposal.md#grammar]
+std::wstring as_block(const std::wstring &json); // [SyncProposal.md#as_block]
+} // namespace sync_proposal
 
 } // namespace AFS_Core

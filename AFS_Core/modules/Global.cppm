@@ -22,7 +22,7 @@ module;
 #include <string>
 #include <vector>
 #ifdef _WXWIDGETS
-    #include <wx/app.h>
+#include <wx/app.h>
 #endif
 export module afs_core.global;
 
@@ -32,36 +32,37 @@ using StringVector = std::vector<std::wstring>;
 using WStringVector = std::vector<std::wstring>;
 
 enum class SyncType {
-    None,
-    CountFiles,
-    Preview,  // [SyncPlan.md#SyncPlan]
-    Single,
-    Continuous
+  None,
+  CountFiles,
+  Preview, // [SyncPlan.md#SyncPlan]
+  Single,
+  Continuous
 };
 
 using StrVect = std::vector<std::wstring>;
 
 #ifdef WIN32
-    inline constexpr wchar_t DIR_SEPARATOR = '\\';
+inline constexpr wchar_t DIR_SEPARATOR = '\\';
 #else
-    inline constexpr wchar_t DIR_SEPARATOR = L'/';
+inline constexpr wchar_t DIR_SEPARATOR = L'/';
 #endif
 
 #ifdef _WXWIDGETS
-    class Global {
-        wxApp*       app_;
-        StringVector args_;
-        Global() = default;
-        Global(const Global&) = delete;
-        Global& operator=(const Global&) = delete;
-        Global(Global&&) = delete;
-        Global& operator=(Global&&) = delete;
-        ~Global() = default;
-    public:
-        static Global& instance();
-        void set_app(wxApp* app) { app_ = app; }
-        wxApp* get_app() const { return app_; }
-    };
+class Global {
+  wxApp *app_;
+  StringVector args_;
+  Global() = default;
+  Global(const Global &) = delete;
+  Global &operator=(const Global &) = delete;
+  Global(Global &&) = delete;
+  Global &operator=(Global &&) = delete;
+  ~Global() = default;
+
+public:
+  static Global &instance();
+  void set_app(wxApp *app) { app_ = app; }
+  wxApp *get_app() const { return app_; }
+};
 #endif
 
 } // namespace AFS_Core

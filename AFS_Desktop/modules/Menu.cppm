@@ -20,28 +20,32 @@ module;
 #include <UtilitiesConfig.h>
 export module afs_desktop.menu;
 
-extern "C++" { class wxMenu; class wxMenuBar; }  // not the wx headers: g++ 15 rejects an interface that reaches wxColour
+extern "C++" {
+class wxMenu;
+class wxMenuBar;
+} // not the wx headers: g++ 15 rejects an interface that reaches wxColour
 
 export class Menu {
-	wxMenu*		edit_menu_ = nullptr;
-	wxMenu*		view_menu_ = nullptr;
-	wxMenu*		sync_menu_ = nullptr;
-	wxMenu*		background_service_menu_ = nullptr;
-	wxMenuBar*	menu_bar_ = nullptr;
+  wxMenu *edit_menu_ = nullptr;
+  wxMenu *view_menu_ = nullptr;
+  wxMenu *sync_menu_ = nullptr;
+  wxMenu *background_service_menu_ = nullptr;
+  wxMenuBar *menu_bar_ = nullptr;
 
-	wxMenu* create_file_menu();
-	wxMenu* create_edit_menu();
-	wxMenu* create_view_menu();
-	wxMenu* create_sync_menu();
-	wxMenu* create_background_service_menu();
-	wxMenu* create_assistant_menu();
-	wxMenu* create_help_menu();
+  wxMenu *create_file_menu();
+  wxMenu *create_edit_menu();
+  wxMenu *create_view_menu();
+  wxMenu *create_sync_menu();
+  wxMenu *create_background_service_menu();
+  wxMenu *create_assistant_menu();
+  wxMenu *create_help_menu();
+
 public:
-	void create();
-	wxMenuBar* menu_bar();
-	wxMenu* edit_menu();
-	wxMenu* view_menu();
-	wxMenu* sync_menu();
-	wxMenu* background_service_menu();
-	~Menu();
+  void create();
+  wxMenuBar *menu_bar();
+  wxMenu *edit_menu();
+  wxMenu *view_menu();
+  wxMenu *sync_menu();
+  wxMenu *background_service_menu();
+  ~Menu();
 };

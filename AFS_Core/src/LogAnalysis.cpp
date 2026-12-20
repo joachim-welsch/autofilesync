@@ -38,39 +38,45 @@ using util::wstring_to_string;
 
 std::wstring read_recent_log_entries(std::size_t max_chars)
 {
-    const std::wstring path = Logging::instance().get_log_file_path_name();
-    std::ifstream is(std::filesystem::path(path), std::ios::in | std::ios::binary);  // [Logging.md#wide-file-names]
-    if (!is.is_open())
-        return {};
-    is.seekg(0, std::ios::end);
-    const auto size = static_cast<std::size_t>(is.tellg());
-    const std::size_t start = size > max_chars ? size - max_chars : 0;
-    is.seekg(static_cast<std::streamoff>(start));
-    std::string content((std::istreambuf_iterator<char>(is)), std::istreambuf_iterator<char>());
-    if (start > 0) {
-        const auto first_newline = content.find('\n');
-        content.erase(0, first_newline == std::string::npos ? content.size() : first_newline + 1);
-    }
-    return string_to_wstring(content);
+  const std::wstring path = Logging::instance().get_log_file_path_name();
+  std::ifstream is(std::filesystem::path(path),
+                   std::ios::in |
+                       std::ios::binary); // [Logging.md#wide-file-names]
+  if (!is.is_open())
+    return {};
+  is.seekg(0, std::ios::end);
+  const auto size = static_cast<std::size_t>(is.tellg());
+  const std::size_t start = size > max_chars ? size - max_chars : 0;
+  is.seekg(static_cast<std::streamoff>(start));
+  std::string content((std::istreambuf_iterator<char>(is)),
+                      std::istreambuf_iterator<char>());
+  if (start > 0) {
+    const auto first_newline = content.find('\n');
+    content.erase(0, first_newline == std::string::npos ? content.size()
+                                                        : first_newline + 1);
+  }
+  return string_to_wstring(content);
 }
 
 namespace {
-std::vector<std::wstring> log_words()  // [LogAnalysis.md#log_words]
+std::vector<std::wstring> log_words() // [LogAnalysis.md#log_words]
 {
-    std::vector<std::wstring> words{L"log"};
-    std::wistringstream list(translation::translate("log_question_words"));
-    for (std::wstring word; std::getline(list, word, L',');)
-        if (!word.empty())
-            words.push_back(word);
-    return words;
+  std::vector<std::wstring> words{L"log"};
+  std::wistringstream list(translation::translate("log_question_words"));
+  for (std::wstring word; std::getline(list, word, L',');)
+    if (!word.empty())
+      words.push_back(word);
+  return words;
 }
-}
+} // namespace
 
-bool looks_like_log_question(const std::wstring& text)
+bool looks_like_log_question(const std::wstring &text)
 {
-    const std::wstring lower = util::lowercase(text);  // [StrUtil.md#lowercase]
-    const std::vector<std::wstring> words = log_words();
-    return std::ranges::any_of(words, [&lower](const std::wstring& word) { return lower.find(word) != std::wstring::npos; });
+  const std::wstring lower = util::lowercase(text); // [StrUtil.md#lowercase]
+  const std::vector<std::wstring> words = log_words();
+  return std::ranges::any_of(words, [&lower](const std::wstring &word) {
+    return lower.find(word) != std::wstring::npos;
+  });
 }
 
 } // namespace AFS_Core

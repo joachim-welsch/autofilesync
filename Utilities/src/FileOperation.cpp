@@ -30,27 +30,27 @@ using util::wstring_to_string;
 
 namespace FilesystemUtil {
 
-std::error_code last_stream_error()  // [FilesystemUtil.md#last_stream_error]
+std::error_code last_stream_error() // [FilesystemUtil.md#last_stream_error]
 {
 #ifdef WIN32
-    return std::error_code(static_cast<int>(_doserrno), std::system_category());
+  return std::error_code(static_cast<int>(_doserrno), std::system_category());
 #else
-    return std::error_code(errno, std::generic_category());
+  return std::error_code(errno, std::generic_category());
 #endif
 }
 
-FilePtr open_for_reading(const wstring& name, std::error_code& ec)
+FilePtr open_for_reading(const wstring &name, std::error_code &ec)
 {
-    FILE* file = nullptr;
+  FILE *file = nullptr;
 #ifdef WIN32
-    _wfopen_s(&file, name.c_str(), L"rb");
+  _wfopen_s(&file, name.c_str(), L"rb");
 #else
-    file = std::fopen(wstring_to_string(name).c_str(), "rb");
+  file = std::fopen(wstring_to_string(name).c_str(), "rb");
 #endif
-    if (file == nullptr)
-        ec = last_stream_error();
-    return FilePtr(file, std::fclose);
+  if (file == nullptr)
+    ec = last_stream_error();
+  return FilePtr(file, std::fclose);
 }
 
-}
-}
+} // namespace FilesystemUtil
+} // namespace Utilities

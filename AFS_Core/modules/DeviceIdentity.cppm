@@ -27,17 +27,23 @@ export module afs_core.device_identity;
 
 export namespace AFS_Core {
 
-class DeviceIdentity {  // [DeviceIdentity.md#DeviceIdentity]
-    std::string certificate_pem_;
-    std::string key_pem_;
-    std::string fingerprint_;
+class DeviceIdentity { // [DeviceIdentity.md#DeviceIdentity]
+  std::string certificate_pem_;
+  std::string key_pem_;
+  std::string fingerprint_;
+
 public:
-    static std::optional<DeviceIdentity> load_or_create(const std::filesystem::path& dir);  // [DeviceIdentity.md#load_or_create]
-    const std::string& certificate_pem() const { return certificate_pem_; }
-    const std::string& key_pem() const { return key_pem_; }
-    const std::string& fingerprint() const { return fingerprint_; }  // SHA-256 of the DER certificate, lowercase hex
+  static std::optional<DeviceIdentity> load_or_create(
+      const std::filesystem::path &dir); // [DeviceIdentity.md#load_or_create]
+  const std::string &certificate_pem() const { return certificate_pem_; }
+  const std::string &key_pem() const { return key_pem_; }
+  const std::string &fingerprint() const
+  {
+    return fingerprint_;
+  } // SHA-256 of the DER certificate, lowercase hex
 };
 
-std::string certificate_fingerprint(x509_st* certificate);  // [DeviceIdentity.md#certificate_fingerprint]
+std::string certificate_fingerprint(
+    x509_st *certificate); // [DeviceIdentity.md#certificate_fingerprint]
 
 } // namespace AFS_Core

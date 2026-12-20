@@ -28,18 +28,19 @@ using namespace AFS_Core;
 
 namespace autosave {
 
-bool save(wxWindow* parent)
+bool save(wxWindow *parent)
 {
-    Config& cfg = Config::instance();
-    if (cfg.write(cfg.pathname()))
-        return true;
-    wxMessageBox(translation::translate("config_save_failed"), translation::translate("error"), wxOK | wxICON_ERROR, parent);
-    return false;
+  Config &cfg = Config::instance();
+  if (cfg.write(cfg.pathname()))
+    return true;
+  wxMessageBox(translation::translate("config_save_failed"),
+               translation::translate("error"), wxOK | wxICON_ERROR, parent);
+  return false;
 }
 
-bool after_change(wxWindow* parent)
+bool after_change(wxWindow *parent)
 {
-    return !Config::instance().changed() || save(parent);
+  return !Config::instance().changed() || save(parent);
 }
 
-}
+} // namespace autosave

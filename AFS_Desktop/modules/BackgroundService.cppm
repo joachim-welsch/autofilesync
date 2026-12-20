@@ -21,16 +21,22 @@ module;
 #include <string>
 export module afs_desktop.background_service;
 
-export namespace BackgroundService {  // [BackgroundService.md#BackgroundService]
+export namespace BackgroundService { // [BackgroundService.md#BackgroundService]
 
-enum class State { NotInstalled, Stopped, Running, Unknown };  // [BackgroundService.md#State]
+enum class State {
+  NotInstalled,
+  Stopped,
+  Running,
+  Unknown
+}; // [BackgroundService.md#State]
 
-State state();  // [BackgroundService.md#state]
+State state(); // [BackgroundService.md#state]
 
-std::wstring start();  // [BackgroundService.md#command-result]
+std::wstring start(); // [BackgroundService.md#command-result]
 std::wstring stop();
-bool logon_failed();  // [BackgroundService.md#logon_failed]
+bool logon_failed(); // [BackgroundService.md#logon_failed]
 std::wstring account();
-std::wstring set_password(const std::wstring& password);  // [BackgroundService.md#set_password]
+std::wstring set_password(
+    const std::wstring &password); // [BackgroundService.md#set_password]
 
-}
+} // namespace BackgroundService

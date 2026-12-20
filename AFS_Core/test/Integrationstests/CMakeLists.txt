@@ -65,6 +65,8 @@ set(SOURCES
     SymlinkTests.cpp
     SymlinkAsLinkTests.cpp
     SymlinkSshTests.cpp
+    SshTests.cpp
+    ThStrUtil.cpp
     SymlinkCloudTests.cpp
     SymlinkFollowTests.cpp
     UnpluggedDriveTests.cpp

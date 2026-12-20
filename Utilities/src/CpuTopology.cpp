@@ -21,19 +21,19 @@ module;
 #include <algorithm>
 #include <thread>
 #ifdef _WIN32
-    #ifndef NOMINMAX
-    #define NOMINMAX  // its min/max macros would break std::min/std::max below
-    #endif
-    #include <Windows.h>
-    #include <vector>
+#ifndef NOMINMAX
+#define NOMINMAX // its min/max macros would break std::min/std::max below
+#endif
+#include <Windows.h>
+#include <vector>
 #elif defined(_MACOS)
-    #include <sys/sysctl.h>
+#include <sys/sysctl.h>
 #else
-    #include <filesystem>
-    #include <fstream>
-    #include <set>
-    #include <string>
-    #include <system_error>
+#include <filesystem>
+#include <fstream>
+#include <set>
+#include <string>
+#include <system_error>
 #endif
 module utilities.cpu_topology;
 
@@ -45,48 +45,60 @@ namespace {
 #ifdef _WIN32
 unsigned count_cores()
 {
-    DWORD size = 0;
-    GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &size);
-    std::vector<char> buffer(size);
-    if (size == 0 || !GetLogicalProcessorInformationEx(RelationProcessorCore,
-            reinterpret_cast<SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(buffer.data()), &size))
-        return 0;
-    unsigned cores = 0;
-    for (DWORD offset = 0; offset < size; ++cores)  // entries differ in size, one per core
-        offset += reinterpret_cast<const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(buffer.data() + offset)->Size;
-    return cores;
+  DWORD size = 0;
+  GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &size);
+  std::vector<char> buffer(size);
+  if (size == 0 ||
+      !GetLogicalProcessorInformationEx(
+          RelationProcessorCore,
+          reinterpret_cast<SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX *>(
+              buffer.data()),
+          &size))
+    return 0;
+  unsigned cores = 0;
+  for (DWORD offset = 0; offset < size;
+       ++cores) // entries differ in size, one per core
+    offset += reinterpret_cast<const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX *>(
+                  buffer.data() + offset)
+                  ->Size;
+  return cores;
 }
 #elif defined(_MACOS)
 unsigned count_cores()
 {
-    int cores = 0;
-    std::size_t size = sizeof cores;
-    return sysctlbyname("hw.physicalcpu", &cores, &size, nullptr, 0) == 0 && cores > 0 ? static_cast<unsigned>(cores) : 0;
+  int cores = 0;
+  std::size_t size = sizeof cores;
+  return sysctlbyname("hw.physicalcpu", &cores, &size, nullptr, 0) == 0 &&
+                 cores > 0
+             ? static_cast<unsigned>(cores)
+             : 0;
 }
 #else
 unsigned count_cores()
 {
-    namespace fs = std::filesystem;
-    std::set<std::string> cores;  // [CpuTopology.md#sibling-lists]
-    std::error_code ec;
-    for (fs::directory_iterator it("/sys/devices/system/cpu", ec), end; !ec && it != end; it.increment(ec)) {
-        std::ifstream siblings(it->path() / "topology" / "thread_siblings_list");
-        std::string list;
-        if (std::getline(siblings, list))
-            cores.insert(list);
-    }
-    return static_cast<unsigned>(cores.size());
+  namespace fs = std::filesystem;
+  std::set<std::string> cores; // [CpuTopology.md#sibling-lists]
+  std::error_code ec;
+  for (fs::directory_iterator it("/sys/devices/system/cpu", ec), end;
+       !ec && it != end; it.increment(ec)) {
+    std::ifstream siblings(it->path() / "topology" / "thread_siblings_list");
+    std::string list;
+    if (std::getline(siblings, list))
+      cores.insert(list);
+  }
+  return static_cast<unsigned>(cores.size());
 }
 #endif
-}
+} // namespace
 
 unsigned physical_cores()
 {
-    const unsigned logical = std::max(1u, std::thread::hardware_concurrency());
-    const unsigned cores = count_cores();
-    return cores == 0 ? logical : std::min(cores, logical);  // [CpuTopology.md#fallback]
+  const unsigned logical = std::max(1u, std::thread::hardware_concurrency());
+  const unsigned cores = count_cores();
+  return cores == 0 ? logical
+                    : std::min(cores, logical); // [CpuTopology.md#fallback]
 }
 
-}
+} // namespace cpu_topology
 
 } // namespace Utilities

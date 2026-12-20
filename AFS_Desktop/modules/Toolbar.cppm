@@ -20,15 +20,19 @@ module;
 #include <UtilitiesConfig.h>
 export module afs_desktop.toolbar;
 
-extern "C++" { class wxToolBar; class wxFrame; }  // not the wx headers: g++ 15 rejects an interface that reaches wxColour
+extern "C++" {
+class wxToolBar;
+class wxFrame;
+} // not the wx headers: g++ 15 rejects an interface that reaches wxColour
 
 export class Toolbar {
-	wxToolBar* toolbar_ = nullptr;
-	bool started_ = false;
+  wxToolBar *toolbar_ = nullptr;
+  bool started_ = false;
+
 public:
-	void create(wxFrame* parent);
-	wxToolBar* toolbar();
-	void set_started(bool started);  // [Toolbar.md#single-toggle-tool]
-	bool is_started() const { return started_; }
-	void retranslate();  // [Toolbar.md#retranslate-in-place]
+  void create(wxFrame *parent);
+  wxToolBar *toolbar();
+  void set_started(bool started); // [Toolbar.md#single-toggle-tool]
+  bool is_started() const { return started_; }
+  void retranslate(); // [Toolbar.md#retranslate-in-place]
 };

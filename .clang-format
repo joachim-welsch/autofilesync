@@ -1,0 +1,5 @@
+BreakBeforeBraces: Custom
+BraceWrapping: { AfterFunction: true }
+MaxEmptyLinesToKeep: 1
+ReflowComments: Never
+SortIncludes: Never

@@ -29,19 +29,22 @@ export import afs_core.web_dav;
 
 export namespace AFS_Core {
 
-namespace cloud_store {  // [CloudStore.md#cloud_store]
+namespace cloud_store { // [CloudStore.md#cloud_store]
 
 using Entry = webdav::Entry;
 
-bool handles(const SshAccount& account);
-std::optional<Entry> stat(const SshAccount& account, const std::string& path);
-std::vector<Entry> list(const SshAccount& account, const std::string& path);
-void make_directory(const SshAccount& account, const std::string& path);
-void remove(const SshAccount& account, const std::string& path);
-void move(const SshAccount& account, const std::string& from, const std::string& to);
-CopyResult download(const SshAccount& account, const std::string& path, const std::filesystem::path& local_file);
-CopyResult upload(const std::filesystem::path& local_file, const SshAccount& account, const std::string& path);
+bool handles(const SshAccount &account);
+std::optional<Entry> stat(const SshAccount &account, const std::string &path);
+std::vector<Entry> list(const SshAccount &account, const std::string &path);
+void make_directory(const SshAccount &account, const std::string &path);
+void remove(const SshAccount &account, const std::string &path);
+void move(const SshAccount &account, const std::string &from,
+          const std::string &to);
+CopyResult download(const SshAccount &account, const std::string &path,
+                    const std::filesystem::path &local_file);
+CopyResult upload(const std::filesystem::path &local_file,
+                  const SshAccount &account, const std::string &path);
 
-}
+} // namespace cloud_store
 
 } // namespace AFS_Core

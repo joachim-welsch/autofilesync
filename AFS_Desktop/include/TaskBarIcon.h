@@ -19,7 +19,6 @@
 #pragma once
 #include "wx/wxprec.h"
 
-
 #ifndef WX_PRECOMP
 #include "wx/wx.h"
 #endif
@@ -28,20 +27,19 @@
 
 class MainWindow;
 
-class TaskBarIcon: public wxTaskBarIcon {
+class TaskBarIcon : public wxTaskBarIcon {
 public:
-    TaskBarIcon(MainWindow* mwd) : main_window_(mwd) {}
-    void on_left_button_double_click(wxTaskBarIconEvent&);
-    void on_menu_restore(wxCommandEvent&);
-    void on_menu_exit(wxCommandEvent&);
-    void on_menu_set_new_icon(wxCommandEvent&);
-    void on_menu_checkmark(wxCommandEvent&);
-    void on_menu_ui_checkmark(wxUpdateUIEvent&);
-    void on_menu_sub(wxCommandEvent&);
-    virtual wxMenu* CreatePopupMenu() wxOVERRIDE;
+  TaskBarIcon(MainWindow *mwd) : main_window_(mwd) {}
+  void on_left_button_double_click(wxTaskBarIconEvent &);
+  void on_menu_restore(wxCommandEvent &);
+  void on_menu_exit(wxCommandEvent &);
+  void on_menu_set_new_icon(wxCommandEvent &);
+  void on_menu_checkmark(wxCommandEvent &);
+  void on_menu_ui_checkmark(wxUpdateUIEvent &);
+  void on_menu_sub(wxCommandEvent &);
+  virtual wxMenu *CreatePopupMenu() wxOVERRIDE;
+
 private:
-    MainWindow* main_window_ = nullptr;
-    wxDECLARE_EVENT_TABLE();
-
+  MainWindow *main_window_ = nullptr;
+  wxDECLARE_EVENT_TABLE();
 };
-

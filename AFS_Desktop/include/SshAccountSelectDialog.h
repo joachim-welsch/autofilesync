@@ -37,29 +37,28 @@ import afs_core.ssh_account;
 
 using namespace AFS_Core;
 
-class SshAccountSelectDialog : public wxDialog {  // [SshAccountSelectDialog.md#SshAccountSelectDialog]
+class SshAccountSelectDialog
+    : public wxDialog { // [SshAccountSelectDialog.md#SshAccountSelectDialog]
 public:
-    SshAccountSelectDialog(wxWindow* parent,
-        const wxString& title = txt::select_ssh_connection(),
-        const wxPoint& pos = wxDefaultPosition,
-        const wxSize& size = wxDefaultSize,
-        long style = wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
-    virtual ~SshAccountSelectDialog();
+  SshAccountSelectDialog(wxWindow *parent,
+                         const wxString &title = txt::select_ssh_connection(),
+                         const wxPoint &pos = wxDefaultPosition,
+                         const wxSize &size = wxDefaultSize,
+                         long style = wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+  virtual ~SshAccountSelectDialog();
 
-    std::optional<SshAccount> get_selected_account() const;
+  std::optional<SshAccount> get_selected_account() const;
 
 private:
-    void populate_list();
-    void on_list_double_click(wxMouseEvent& event);
-    void on_list_select(wxListEvent& event);
-    void update_buttons();
+  void populate_list();
+  void on_list_double_click(wxMouseEvent &event);
+  void on_list_select(wxListEvent &event);
+  void update_buttons();
 
-    wxListCtrl* list_ctrl_ = nullptr;
-    int selected_index_ = -1;
+  wxListCtrl *list_ctrl_ = nullptr;
+  int selected_index_ = -1;
 
-    DECLARE_EVENT_TABLE()
+  DECLARE_EVENT_TABLE()
 };
 
-enum {
-    ID_SSH_SELECT_LIST = wxID_HIGHEST + 350
-};
+enum { ID_SSH_SELECT_LIST = wxID_HIGHEST + 350 };

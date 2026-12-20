@@ -20,10 +20,10 @@ module;
 #include <UtilitiesConfig.h>
 #include <string>
 #ifdef _WIN32
-#  include <process.h>   // _getpid
-#  include <windows.h>   // GetComputerNameA
+#include <process.h> // _getpid
+#include <windows.h> // GetComputerNameA
 #else
-#  include <unistd.h>    // getpid, gethostname
+#include <unistd.h> // getpid, gethostname
 #endif
 module utilities.system_info;
 
@@ -36,25 +36,25 @@ namespace system_info {
 unsigned long current_pid()
 {
 #ifdef _WIN32
-    return static_cast<unsigned long>(::_getpid());
+  return static_cast<unsigned long>(::_getpid());
 #else
-    return static_cast<unsigned long>(::getpid());
+  return static_cast<unsigned long>(::getpid());
 #endif
 }
 
-string host_name()  // [SystemInfo.md#host_name]
+string host_name() // [SystemInfo.md#host_name]
 {
-    char name[256] = {};
+  char name[256] = {};
 #ifdef _WIN32
-    DWORD size = sizeof name;
-    if (!GetComputerNameA(name, &size))
-        return "localhost";
+  DWORD size = sizeof name;
+  if (!GetComputerNameA(name, &size))
+    return "localhost";
 #else
-    if (gethostname(name, sizeof name) != 0)
-        return "localhost";
-    name[sizeof name - 1] = '\0';
+  if (gethostname(name, sizeof name) != 0)
+    return "localhost";
+  name[sizeof name - 1] = '\0';
 #endif
-    return name[0] == '\0' ? "localhost" : name;
+  return name[0] == '\0' ? "localhost" : name;
 }
 
 } // namespace system_info

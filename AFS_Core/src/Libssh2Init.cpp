@@ -33,12 +33,12 @@ namespace AFS_Core {
 
 void ensure_libssh2_initialized()
 {
-    static std::once_flag init_once;
-    std::call_once(init_once, []() {
-        const int rc = libssh2_init(0);
-        if (rc != 0)
-            log_error(std::string("libssh2_init failed: ") + std::to_string(rc));
-    });
+  static std::once_flag init_once;
+  std::call_once(init_once, []() {
+    const int rc = libssh2_init(0);
+    if (rc != 0)
+      log_error(std::string("libssh2_init failed: ") + std::to_string(rc));
+  });
 }
 
 } // namespace AFS_Core

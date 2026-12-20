@@ -37,28 +37,29 @@
 #include <functional>
 import afs_desktop.local_presence;
 
-class SplitterWindow: public wxSplitterWindow {
+class SplitterWindow : public wxSplitterWindow {
 public:
-    SplitterWindow(wxFrame *parent);
+  SplitterWindow(wxFrame *parent);
 
-    void on_position_changed(wxSplitterEvent& event);
-    void on_position_changing(wxSplitterEvent& event);
-    void on_double_click(wxSplitterEvent& event);
-    void on_unsplit_event(wxSplitterEvent& event);
+  void on_position_changed(wxSplitterEvent &event);
+  void on_position_changing(wxSplitterEvent &event);
+  void on_double_click(wxSplitterEvent &event);
+  void on_unsplit_event(wxSplitterEvent &event);
 
-    void split_vertically();
-    void on_select_root();
-    void update();
-    void refresh_status();
-    void set_size(int x, int y, int width, int height, int size_flags = wxSIZE_AUTO);
-    std::wstring get_selected() const;  // [SplitterWindow.md#get_selected]
-    bool select(const std::wstring& sync_name);
+  void split_vertically();
+  void on_select_root();
+  void update();
+  void refresh_status();
+  void set_size(int x, int y, int width, int height,
+                int size_flags = wxSIZE_AUTO);
+  std::wstring get_selected() const; // [SplitterWindow.md#get_selected]
+  bool select(const std::wstring &sync_name);
+
 private:
-    wxFrame* parent_;
-    LocalPresence presence_;  // [SplitterWindow.md#presence_]
-    Canvas* left_ = nullptr;
-    Canvas* right_ = nullptr;
-    wxDECLARE_EVENT_TABLE();
-    wxDECLARE_NO_COPY_CLASS(SplitterWindow);
+  wxFrame *parent_;
+  LocalPresence presence_; // [SplitterWindow.md#presence_]
+  Canvas *left_ = nullptr;
+  Canvas *right_ = nullptr;
+  wxDECLARE_EVENT_TABLE();
+  wxDECLARE_NO_COPY_CLASS(SplitterWindow);
 };
-

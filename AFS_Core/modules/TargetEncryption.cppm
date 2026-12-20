@@ -27,14 +27,21 @@ export import afs_core.sync_item;
 
 export namespace AFS_Core {
 
-namespace target_encryption {  // [TargetEncryption.md#target_encryption]
-std::optional<std::wstring> refusal(const SyncItem& item);  // [TargetEncryption.md#refusal]
-age::Result encrypt_file(const std::filesystem::path& plain, const std::filesystem::path& encrypted, const age::Progress& progress = {});  // [TargetEncryption.md#encrypt_file]
-age::Result decrypt_file(const std::filesystem::path& encrypted, const std::filesystem::path& plain, const age::Progress& progress = {});  // [TargetEncryption.md#decrypt_file]
-bool encrypted_file(const std::filesystem::path& file);
-std::optional<bool> holds(const std::filesystem::path& encrypted, const std::filesystem::path& plain);  // [TargetEncryption.md#holds]
-std::filesystem::path scratch_file();  // [TargetEncryption.md#scratch_file]
+namespace target_encryption { // [TargetEncryption.md#target_encryption]
+std::optional<std::wstring>
+refusal(const SyncItem &item); // [TargetEncryption.md#refusal]
+age::Result encrypt_file(
+    const std::filesystem::path &plain, const std::filesystem::path &encrypted,
+    const age::Progress &progress = {}); // [TargetEncryption.md#encrypt_file]
+age::Result decrypt_file(
+    const std::filesystem::path &encrypted, const std::filesystem::path &plain,
+    const age::Progress &progress = {}); // [TargetEncryption.md#decrypt_file]
+bool encrypted_file(const std::filesystem::path &file);
+std::optional<bool>
+holds(const std::filesystem::path &encrypted,
+      const std::filesystem::path &plain); // [TargetEncryption.md#holds]
+std::filesystem::path scratch_file();      // [TargetEncryption.md#scratch_file]
 std::wstring message(age::Result result);
-}
+} // namespace target_encryption
 
 } // namespace AFS_Core

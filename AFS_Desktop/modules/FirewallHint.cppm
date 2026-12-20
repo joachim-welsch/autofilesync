@@ -24,6 +24,11 @@ module;
 #include <vector>
 export module afs_desktop.firewall_hint;
 
-export bool ufw_blocks_incoming(const std::filesystem::path& etc = "/etc");  // [FirewallHint.md#ufw_blocks_incoming]
-export std::vector<std::string> local_ipv4_networks();  // [FirewallHint.md#local_ipv4_networks]
-export std::string ufw_allow_command(const std::vector<std::string>& networks, uint16_t port);  // [FirewallHint.md#ufw_allow_command]
+export bool
+ufw_blocks_incoming(const std::filesystem::path &etc =
+                        "/etc"); // [FirewallHint.md#ufw_blocks_incoming]
+export std::vector<std::string>
+local_ipv4_networks(); // [FirewallHint.md#local_ipv4_networks]
+export std::string
+ufw_allow_command(const std::vector<std::string> &networks,
+                  uint16_t port); // [FirewallHint.md#ufw_allow_command]

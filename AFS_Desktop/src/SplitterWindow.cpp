@@ -21,10 +21,10 @@
 #include "wx/wxprec.h"
 
 #ifndef WX_PRECOMP
-    #include "wx/log.h"
-    #include "wx/frame.h"
-    #include "wx/menu.h"
-    #include "wx/dcmirror.h"
+#include "wx/log.h"
+#include "wx/frame.h"
+#include "wx/menu.h"
+#include "wx/dcmirror.h"
 #endif
 
 #include "SourceCanvas.h"
@@ -33,88 +33,80 @@
 
 wxBEGIN_EVENT_TABLE(SplitterWindow, wxSplitterWindow)
     EVT_SPLITTER_SASH_POS_CHANGED(wxID_ANY, SplitterWindow::on_position_changed)
-    EVT_SPLITTER_SASH_POS_CHANGING(wxID_ANY, SplitterWindow::on_position_changing)
+        EVT_SPLITTER_SASH_POS_CHANGING(wxID_ANY,
+                                       SplitterWindow::on_position_changing)
 
-    EVT_SPLITTER_DCLICK(wxID_ANY, SplitterWindow::on_double_click)
+            EVT_SPLITTER_DCLICK(wxID_ANY, SplitterWindow::on_double_click)
 
-    EVT_SPLITTER_UNSPLIT(wxID_ANY, SplitterWindow::on_unsplit_event)
-wxEND_EVENT_TABLE()
+                EVT_SPLITTER_UNSPLIT(wxID_ANY, SplitterWindow::on_unsplit_event)
+                    wxEND_EVENT_TABLE()
 
-SplitterWindow::SplitterWindow(wxFrame *parent)
-                : wxSplitterWindow(parent, wxID_ANY,
-                                   wxDefaultPosition, wxDefaultSize,
-                                   wxSP_3D | wxSP_LIVE_UPDATE |
-                                   wxCLIP_CHILDREN /* | wxSP_NO_XP_THEME */ )
+                        SplitterWindow::SplitterWindow(wxFrame *parent)
+    : wxSplitterWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                       wxSP_3D | wxSP_LIVE_UPDATE |
+                           wxCLIP_CHILDREN /* | wxSP_NO_XP_THEME */)
 {
-    parent_ = parent;
-    left_ = new SourceCanvas(this);
-    right_ = new TargetCanvas(this);
-    right_->other(left_);
-    left_->other(right_);
-    left_->presence(&presence_);
-    right_->presence(&presence_);
-    update();
+  parent_ = parent;
+  left_ = new SourceCanvas(this);
+  right_ = new TargetCanvas(this);
+  right_->other(left_);
+  left_->other(right_);
+  left_->presence(&presence_);
+  right_->presence(&presence_);
+  update();
 }
 
-void SplitterWindow::on_position_changed(wxSplitterEvent& event)
+void SplitterWindow::on_position_changed(wxSplitterEvent &event)
 {
-    event.Skip();
+  event.Skip();
 }
 
-void SplitterWindow::on_position_changing(wxSplitterEvent& event)
+void SplitterWindow::on_position_changing(wxSplitterEvent &event)
 {
-    event.Skip();
+  event.Skip();
 }
 
-void SplitterWindow::on_double_click(wxSplitterEvent& event)
-{
-    event.Skip();
-}
+void SplitterWindow::on_double_click(wxSplitterEvent &event) { event.Skip(); }
 
-void SplitterWindow::on_unsplit_event(wxSplitterEvent& event)
-{
-    event.Skip();
-}
+void SplitterWindow::on_unsplit_event(wxSplitterEvent &event) { event.Skip(); }
 
-void SplitterWindow::split_vertically()
-{
-    SplitVertically(left_, right_, 100);
-}
+void SplitterWindow::split_vertically() { SplitVertically(left_, right_, 100); }
 
-void SplitterWindow::on_select_root()
-{
-    left_->on_select_root();
-}
+void SplitterWindow::on_select_root() { left_->on_select_root(); }
 
-void SplitterWindow::update()  // [SplitterWindow.md#update]
+void SplitterWindow::update() // [SplitterWindow.md#update]
 {
-    const std::wstring sync_name = get_selected(), source = left_->selected_path(), target = right_->selected_path();
-    left_->update();
-    right_->update();
-    presence_.watch(left_->local_paths(), right_->local_paths());
-    if (!select(sync_name) && !left_->select_path(source))
-        right_->select_path(target);
+  const std::wstring sync_name = get_selected(),
+                     source = left_->selected_path(),
+                     target = right_->selected_path();
+  left_->update();
+  right_->update();
+  presence_.watch(left_->local_paths(), right_->local_paths());
+  if (!select(sync_name) && !left_->select_path(source))
+    right_->select_path(target);
 }
 
 void SplitterWindow::refresh_status()
 {
-    left_->refresh_status();
-    right_->refresh_status();
+  left_->refresh_status();
+  right_->refresh_status();
 }
 
-void SplitterWindow::set_size(int x, int y, int width, int height, int size_flags)
+void SplitterWindow::set_size(int x, int y, int width, int height,
+                              int size_flags)
 {
-    SetSize(x, y, width, height, size_flags);
-    left_->SetSize(x, y, width, height);
-    right_->SetSize(x, y, width, height);
+  SetSize(x, y, width, height, size_flags);
+  left_->SetSize(x, y, width, height);
+  right_->SetSize(x, y, width, height);
 }
 
 std::wstring SplitterWindow::get_selected() const
 {
-    return left_->selected_name();
+  return left_->selected_name();
 }
 
-bool SplitterWindow::select(const std::wstring& sync_name)
+bool SplitterWindow::select(const std::wstring &sync_name)
 {
-    return !sync_name.empty() && left_->follow({sync_name}) && right_->follow({sync_name});
+  return !sync_name.empty() && left_->follow({sync_name}) &&
+         right_->follow({sync_name});
 }

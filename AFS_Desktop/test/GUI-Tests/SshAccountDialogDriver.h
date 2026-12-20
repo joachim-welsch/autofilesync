@@ -24,19 +24,29 @@
 namespace guitest {
 
 struct SshAccountInput {
-    wxString name;
-    wxString host;
-    wxString user;
-    wxString password;
-    int port = 22;
-    wxString key_file;
+  wxString name;
+  wxString host;
+  wxString user;
+  wxString password;
+  int port = 22;
+  wxString key_file;
 };
 
-DialogAction fill_ssh_account_dialog(const SshAccountInput& input);  // [SshAccountDialogDriver.md#fill_ssh_account_dialog]
+DialogAction fill_ssh_account_dialog(
+    const SshAccountInput
+        &input); // [SshAccountDialogDriver.md#fill_ssh_account_dialog]
 
-DialogAction add_ssh_account_and_close();  // [SshAccountDialogDriver.md#add_ssh_account_and_close]
-DialogAction edit_ssh_account_and_close(const wxString& account_name);  // [SshAccountDialogDriver.md#edit_ssh_account_and_close]
-DialogAction delete_ssh_account_and_close(const wxString& account_name);  // [SshAccountDialogDriver.md#delete_ssh_account_and_close]
-DialogAction rename_ssh_account_and_close(const wxString& account_name, const wxString& new_name);  // [SshAccountDialogDriver.md#rename_ssh_account_and_close]
+DialogAction
+add_ssh_account_and_close(); // [SshAccountDialogDriver.md#add_ssh_account_and_close]
+DialogAction edit_ssh_account_and_close(
+    const wxString &
+        account_name); // [SshAccountDialogDriver.md#edit_ssh_account_and_close]
+DialogAction delete_ssh_account_and_close(
+    const wxString &
+        account_name); // [SshAccountDialogDriver.md#delete_ssh_account_and_close]
+DialogAction rename_ssh_account_and_close(
+    const wxString &account_name,
+    const wxString
+        &new_name); // [SshAccountDialogDriver.md#rename_ssh_account_and_close]
 
-}
+} // namespace guitest

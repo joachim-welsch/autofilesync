@@ -23,16 +23,17 @@
 
 namespace demo {
 
-class DemoSandbox {  // [DemoSandbox.md#DemoSandbox]
+class DemoSandbox { // [DemoSandbox.md#DemoSandbox]
 public:
-    static void create(const Options& options);
-    static void isolate_preferences(const Options& options);  // [DemoSandbox.md#isolate_preferences]
-    static void remove();
-    static const std::filesystem::path& root();
-    static std::filesystem::path source_dir();
-    static std::filesystem::path target_dir();
-    static std::filesystem::path new_photo();  // [DemoSandbox.md#new_photo]
-    static std::filesystem::path photo_to_delete();
+  static void create(const Options &options);
+  static void isolate_preferences(
+      const Options &options); // [DemoSandbox.md#isolate_preferences]
+  static void remove();
+  static const std::filesystem::path &root();
+  static std::filesystem::path source_dir();
+  static std::filesystem::path target_dir();
+  static std::filesystem::path new_photo(); // [DemoSandbox.md#new_photo]
+  static std::filesystem::path photo_to_delete();
 };
 
-}
+} // namespace demo

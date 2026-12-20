@@ -26,44 +26,48 @@
 
 namespace guitest {
 
-class UsbPhone {  // [UsbPhone.md#UsbPhone]
+class UsbPhone { // [UsbPhone.md#UsbPhone]
 public:
-    using Command = std::vector<std::string>;  // program and arguments, passed without a host shell [UsbPhone.md#quoting]
-    UsbPhone();
-    ~UsbPhone();
-    UsbPhone(const UsbPhone&) = delete;
-    UsbPhone& operator=(const UsbPhone&) = delete;
-    bool ready() const { return why_not_.empty(); }
-    const std::string& why_not() const { return why_not_; }
-    bool reverse(uint16_t port);  // [UsbPhone.md#reverse]
-    bool forward(uint16_t port);  // [UsbPhone.md#forward]
-    bool open_link(const std::string& url);  // [UsbPhone.md#open_link]
-    bool tap(const std::string& string_name, std::chrono::seconds timeout);  // [UsbPhone.md#tap]
-    bool shows(const std::string& string_name);  // [UsbPhone.md#shows]
-    bool shows_text(const std::string& text);
-    bool start_pass();  // [UsbPhone.md#pass]
-    bool pass_finished();
-    bool write_file(const std::string& path, const std::string& content);
-    std::optional<std::string> read_file(const std::string& path);
-    std::vector<std::string> list_dir(const std::string& path);
-    bool remove_file(const std::string& path);
-    bool move_file(const std::string& from, const std::string& to);
-    void remove_dir(const std::string& path);
+  using Command = std::vector<
+      std::
+          string>; // program and arguments, passed without a host shell [UsbPhone.md#quoting]
+  UsbPhone();
+  ~UsbPhone();
+  UsbPhone(const UsbPhone &) = delete;
+  UsbPhone &operator=(const UsbPhone &) = delete;
+  bool ready() const { return why_not_.empty(); }
+  const std::string &why_not() const { return why_not_; }
+  bool reverse(uint16_t port);            // [UsbPhone.md#reverse]
+  bool forward(uint16_t port);            // [UsbPhone.md#forward]
+  bool open_link(const std::string &url); // [UsbPhone.md#open_link]
+  bool tap(const std::string &string_name,
+           std::chrono::seconds timeout);     // [UsbPhone.md#tap]
+  bool shows(const std::string &string_name); // [UsbPhone.md#shows]
+  bool shows_text(const std::string &text);
+  bool start_pass(); // [UsbPhone.md#pass]
+  bool pass_finished();
+  bool write_file(const std::string &path, const std::string &content);
+  std::optional<std::string> read_file(const std::string &path);
+  std::vector<std::string> list_dir(const std::string &path);
+  bool remove_file(const std::string &path);
+  bool move_file(const std::string &from, const std::string &to);
+  void remove_dir(const std::string &path);
+
 private:
-    std::string check();
-    bool unlocked();
-    std::string screen_texts();
-    bool backup_pairing();
-    bool restore_pairing();  // [UsbPhone.md#pairing-backup]
-    Command adb(Command arguments) const;
-    std::string shell(const std::string& phone_command, int* status = nullptr);
-    std::string why_not_;
-    std::string serial_;
-    std::optional<std::string> pairing_;
-    bool backed_up_ = false;
-    std::vector<Command> undo_;
+  std::string check();
+  bool unlocked();
+  std::string screen_texts();
+  bool backup_pairing();
+  bool restore_pairing(); // [UsbPhone.md#pairing-backup]
+  Command adb(Command arguments) const;
+  std::string shell(const std::string &phone_command, int *status = nullptr);
+  std::string why_not_;
+  std::string serial_;
+  std::optional<std::string> pairing_;
+  bool backed_up_ = false;
+  std::vector<Command> undo_;
 };
 
 std::string app_package();
 
-}
+} // namespace guitest

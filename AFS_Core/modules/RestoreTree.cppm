@@ -28,23 +28,26 @@ export module afs_core.restore_tree;
 
 export namespace AFS_Core {
 
-struct TreeRestoreResult {  // [RestoreTree.md#TreeRestoreResult]
-    std::size_t decrypted = 0;
-    std::size_t copied = 0;
-    std::size_t existing = 0;
-    std::size_t versions_left = 0;
-    std::size_t failed = 0;
-    std::vector<std::wstring> failures;
-    std::wstring refusal;
-    bool stopped = false;
-    bool complete() const { return refusal.empty() && failed == 0 && !stopped; }
+struct TreeRestoreResult { // [RestoreTree.md#TreeRestoreResult]
+  std::size_t decrypted = 0;
+  std::size_t copied = 0;
+  std::size_t existing = 0;
+  std::size_t versions_left = 0;
+  std::size_t failed = 0;
+  std::vector<std::wstring> failures;
+  std::wstring refusal;
+  bool stopped = false;
+  bool complete() const { return refusal.empty() && failed == 0 && !stopped; }
 };
 
-namespace restore_tree {  // [RestoreTree.md#restore_tree]
-inline constexpr std::size_t MAX_FAILURES_LISTED = 20;  // [RestoreTree.md#failures]
-using Progress = std::function<void(const std::wstring&)>;
-TreeRestoreResult run(const std::wstring& encrypted_dir, const std::filesystem::path& destination, bool with_versions,
-    const std::atomic<bool>& stop, const Progress& progress = {});  // [RestoreTree.md#run]
-}
+namespace restore_tree { // [RestoreTree.md#restore_tree]
+inline constexpr std::size_t MAX_FAILURES_LISTED =
+    20; // [RestoreTree.md#failures]
+using Progress = std::function<void(const std::wstring &)>;
+TreeRestoreResult run(const std::wstring &encrypted_dir,
+                      const std::filesystem::path &destination,
+                      bool with_versions, const std::atomic<bool> &stop,
+                      const Progress &progress = {}); // [RestoreTree.md#run]
+} // namespace restore_tree
 
 } // namespace AFS_Core

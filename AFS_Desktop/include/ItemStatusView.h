@@ -32,14 +32,15 @@
 #include <memory>
 import afs_core.sync_item;
 
-namespace item_status_view {  // [ItemStatusView.md#item_status_view]
+namespace item_status_view { // [ItemStatusView.md#item_status_view]
 struct Cell {
-    wxString text;
-    std::optional<wxColour> colour;  // [ItemStatusView.md#colour]
+  wxString text;
+  std::optional<wxColour> colour; // [ItemStatusView.md#colour]
 };
-Cell cell(const AFS_Core::SyncItem& item);
-wxString symbol(const AFS_Core::SyncItem& item);  // [ItemStatusView.md#symbol]
-Cell node(const std::vector<AFS_Core::SyncItem>& items, bool with_status);  // [ItemStatusView.md#node]
+Cell cell(const AFS_Core::SyncItem &item);
+wxString symbol(const AFS_Core::SyncItem &item); // [ItemStatusView.md#symbol]
+Cell node(const std::vector<AFS_Core::SyncItem> &items,
+          bool with_status); // [ItemStatusView.md#node]
 wxColour problem_colour();
-wxString problem_names();  // [ItemStatusView.md#problem_names]
-}
+wxString problem_names(); // [ItemStatusView.md#problem_names]
+} // namespace item_status_view

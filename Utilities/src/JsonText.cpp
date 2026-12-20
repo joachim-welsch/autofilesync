@@ -34,73 +34,93 @@ using boost::property_tree::wptree;
 
 std::wstring control_escape(wchar_t c)
 {
-    const wchar_t* hex = L"0123456789ABCDEF";
-    const auto code = static_cast<std::uint32_t>(c);
-    return std::wstring(L"\\u00") + hex[code >> 4] + hex[code & 0xF];
+  const wchar_t *hex = L"0123456789ABCDEF";
+  const auto code = static_cast<std::uint32_t>(c);
+  return std::wstring(L"\\u00") + hex[code >> 4] + hex[code & 0xF];
 }
 
-std::wstring escaped(const std::wstring& text)  // [JsonText.md#escaped]
+std::wstring escaped(const std::wstring &text) // [JsonText.md#escaped]
 {
-    std::wstring retval;
-    retval.reserve(text.size());
-    for (const wchar_t c : text) {
-        switch (c) {
-        case L'"': retval += L"\\\""; break;
-        case L'\\': retval += L"\\\\"; break;
-        case L'\b': retval += L"\\b"; break;
-        case L'\f': retval += L"\\f"; break;
-        case L'\n': retval += L"\\n"; break;
-        case L'\r': retval += L"\\r"; break;
-        case L'\t': retval += L"\\t"; break;
-        default: retval += static_cast<std::uint32_t>(c) < 0x20 ? control_escape(c) : std::wstring(1, c);
-        }
+  std::wstring retval;
+  retval.reserve(text.size());
+  for (const wchar_t c : text) {
+    switch (c) {
+    case L'"':
+      retval += L"\\\"";
+      break;
+    case L'\\':
+      retval += L"\\\\";
+      break;
+    case L'\b':
+      retval += L"\\b";
+      break;
+    case L'\f':
+      retval += L"\\f";
+      break;
+    case L'\n':
+      retval += L"\\n";
+      break;
+    case L'\r':
+      retval += L"\\r";
+      break;
+    case L'\t':
+      retval += L"\\t";
+      break;
+    default:
+      retval += static_cast<std::uint32_t>(c) < 0x20 ? control_escape(c)
+                                                     : std::wstring(1, c);
     }
-    return retval;
+  }
+  return retval;
 }
 
-bool representable(const wptree& node, bool root)  // [JsonText.md#representable]
+bool representable(const wptree &node, bool root) // [JsonText.md#representable]
 {
-    if (!node.data().empty() && (root || !node.empty()))
-        return false;
-    for (const auto& child : node)
-        if (!representable(child.second, false))
-            return false;
-    return true;
+  if (!node.data().empty() && (root || !node.empty()))
+    return false;
+  for (const auto &child : node)
+    if (!representable(child.second, false))
+      return false;
+  return true;
 }
 
-void write(std::wostringstream& out, const wptree& node, int indent);
+void write(std::wostringstream &out, const wptree &node, int indent);
 
-void write_children(std::wostringstream& out, const wptree& node, int indent, bool array)
+void write_children(std::wostringstream &out, const wptree &node, int indent,
+                    bool array)
 {
-    out << (array ? L'[' : L'{') << L'\n';
-    for (auto child = node.begin(); child != node.end(); ++child) {
-        out << std::wstring(4 * (indent + 1), L' ');
-        if (!array)
-            out << L'"' << escaped(child->first) << L"\": ";
-        write(out, child->second, indent + 1);
-        out << (std::next(child) != node.end() ? L",\n" : L"\n");
-    }
-    out << std::wstring(4 * indent, L' ') << (array ? L']' : L'}');
+  out << (array ? L'[' : L'{') << L'\n';
+  for (auto child = node.begin(); child != node.end(); ++child) {
+    out << std::wstring(4 * (indent + 1), L' ');
+    if (!array)
+      out << L'"' << escaped(child->first) << L"\": ";
+    write(out, child->second, indent + 1);
+    out << (std::next(child) != node.end() ? L",\n" : L"\n");
+  }
+  out << std::wstring(4 * indent, L' ') << (array ? L']' : L'}');
 }
 
-void write(std::wostringstream& out, const wptree& node, int indent)  // [JsonText.md#write]
+void write(std::wostringstream &out, const wptree &node,
+           int indent) // [JsonText.md#write]
 {
-    if (indent > 0 && node.empty())
-        out << L'"' << escaped(node.data()) << L'"';
-    else
-        write_children(out, node, indent, indent > 0 && node.count(std::wstring()) == node.size());
+  if (indent > 0 && node.empty())
+    out << L'"' << escaped(node.data()) << L'"';
+  else
+    write_children(out, node, indent,
+                   indent > 0 && node.count(std::wstring()) == node.size());
 }
-}
+} // namespace
 
-std::wstring to_text(const wptree& root)
+std::wstring to_text(const wptree &root)
 {
-    if (!representable(root, true))
-        throw std::invalid_argument("ptree contains data that cannot be represented in JSON format");
-    std::wostringstream out;
-    write(out, root, 0);
-    out << L'\n';
-    return out.str();
+  if (!representable(root, true))
+    throw std::invalid_argument(
+        "ptree contains data that cannot be represented in JSON format");
+  std::wostringstream out;
+  write(out, root, 0);
+  out << L'\n';
+  return out.str();
 }
-}
+} // namespace json
 
 } // namespace Utilities

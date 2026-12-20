@@ -29,15 +29,24 @@ export import afs_core.sync_item;
 
 export namespace AFS_Core {
 
-namespace generations {  // [Generations.md#generations]
+namespace generations { // [Generations.md#generations]
 using Names = std::set<std::wstring>;
-Names siblings(const std::wstring& file, bool remote);  // [Generations.md#siblings]
-std::vector<uint64_t> numbers(const std::wstring& file, const Names& siblings);  // [Generations.md#numbers]
-std::wstring next(const std::wstring& file, const Names& siblings);  // [Generations.md#next]
-std::wstring next(const std::wstring& file, bool remote);
-std::vector<std::wstring> surplus(const std::wstring& file, const Names& siblings, uint16_t keep);  // [Generations.md#surplus]
-void prune(const std::wstring& file, bool remote, uint16_t keep);  // [Generations.md#prune]
-std::size_t prune_target(const SyncItem& item, const std::atomic<bool>& stop);  // [Generations.md#prune_target]
-}
+Names siblings(const std::wstring &file,
+               bool remote); // [Generations.md#siblings]
+std::vector<uint64_t>
+numbers(const std::wstring &file,
+        const Names &siblings); // [Generations.md#numbers]
+std::wstring next(const std::wstring &file,
+                  const Names &siblings); // [Generations.md#next]
+std::wstring next(const std::wstring &file, bool remote);
+std::vector<std::wstring> surplus(const std::wstring &file,
+                                  const Names &siblings,
+                                  uint16_t keep); // [Generations.md#surplus]
+void prune(const std::wstring &file, bool remote,
+           uint16_t keep); // [Generations.md#prune]
+std::size_t
+prune_target(const SyncItem &item,
+             const std::atomic<bool> &stop); // [Generations.md#prune_target]
+} // namespace generations
 
 } // namespace AFS_Core

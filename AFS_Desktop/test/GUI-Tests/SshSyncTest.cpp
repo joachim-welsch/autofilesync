@@ -43,156 +43,212 @@ using utilwx::tul;
 namespace guitest {
 namespace {
 
-const wxString ACCOUNT = "localhost";  // [SshSyncTest.md#account-named-localhost]
-wxString dir_dialog_title()  // translated at the call, once the catalogue is bound
+const wxString ACCOUNT =
+    "localhost"; // [SshSyncTest.md#account-named-localhost]
+wxString
+dir_dialog_title() // translated at the call, once the catalogue is bound
 {
-    return txt::select_ssh_dir();
+  return txt::select_ssh_dir();
 }
-wxString select_dialog_title()
+wxString select_dialog_title() { return txt::select_ssh_connection(); }
+
+bool add_test_account(MainWindow &window)
 {
-    return txt::select_ssh_connection();
+  const SshAccountInput input{ACCOUNT, SSH_TEST_HOST, SSH_TEST_USER,
+                              SSH_TEST_PASSWORD};
+  ModalDialogWatcher::instance().expect(txt::add_ssh_connection(),
+                                        fill_ssh_account_dialog(input));
+  ModalDialogWatcher::instance().answer(
+      translation::translate("ssh_host_identity"),
+      wxID_YES); // [SshAccountDialogDriver.md#host-key-question]
+  activate_menu_item(window, tul(id::File_new_SshConnection));
+  pump();
+  return Config::instance()
+      .find_ssh_account_by_name(std::string(ACCOUNT.ToUTF8()))
+      .has_value();
 }
 
-bool add_test_account(MainWindow& window)
+wxListCtrl *dir_list(wxDialog &dialog)
 {
-    const SshAccountInput input{ACCOUNT, SSH_TEST_HOST, SSH_TEST_USER, SSH_TEST_PASSWORD};
-    ModalDialogWatcher::instance().expect(txt::add_ssh_connection(), fill_ssh_account_dialog(input));
-    ModalDialogWatcher::instance().answer(translation::translate("ssh_host_identity"), wxID_YES);  // [SshAccountDialogDriver.md#host-key-question]
-    activate_menu_item(window, tul(id::File_new_SshConnection));
-    pump();
-    return Config::instance().find_ssh_account_by_name(std::string(ACCOUNT.ToUTF8())).has_value();
+  return dynamic_cast<wxListCtrl *>(find(dialog, ID_SSH_DIR_LIST));
 }
 
-wxListCtrl* dir_list(wxDialog& dialog)
+long row_named(wxListCtrl &list, const wxString &text)
 {
-    return dynamic_cast<wxListCtrl*>(find(dialog, ID_SSH_DIR_LIST));
+  for (long row = 0; row < list.GetItemCount(); ++row)
+    if (list.GetItemText(row) == text)
+      return row;
+  return -1;
 }
 
-long row_named(wxListCtrl& list, const wxString& text)
+wxString status_of(wxDialog &dialog) // [SshSyncTest.md#status_of]
 {
-    for (long row = 0; row < list.GetItemCount(); ++row)
-        if (list.GetItemText(row) == text)
-            return row;
-    return -1;
+  const wxString connection_label =
+      wxString(translation::translate("ssh_connection_info")).BeforeFirst('%');
+  for (wxWindow *child : dialog.GetChildren())
+    if (auto *text = dynamic_cast<wxStaticText *>(child);
+        text != nullptr && text->GetId() == wxID_STATIC &&
+        !text->GetLabelText().StartsWith(connection_label))
+      return text->GetLabelText();
+  return wxString();
 }
 
-wxString status_of(wxDialog& dialog)  // [SshSyncTest.md#status_of]
+bool list_shows_file(wxDialog &dialog, const wxString &name)
 {
-    const wxString connection_label = wxString(translation::translate("ssh_connection_info")).BeforeFirst('%');
-    for (wxWindow* child : dialog.GetChildren())
-        if (auto* text = dynamic_cast<wxStaticText*>(child); text != nullptr && text->GetId() == wxID_STATIC && !text->GetLabelText().StartsWith(connection_label))
-            return text->GetLabelText();
-    return wxString();
+  return wait_until([&dialog, name] {
+    wxListCtrl *list = dir_list(dialog);
+    return list != nullptr && row_named(*list, name) >= 0;
+  });
 }
 
-bool list_shows_file(wxDialog& dialog, const wxString& name)
-{
-    return wait_until([&dialog, name] { wxListCtrl* list = dir_list(dialog); return list != nullptr && row_named(*list, name) >= 0; });
-}
-
-}
+} // namespace
 
 TEST_F(SshGuiTest, SshVerzeichnisdialogDoppelklickSteigtAb)
 {
-    ASSERT_TRUE(sftp().make_dir(probe_dir() + "/unter"));
-    ASSERT_TRUE(sftp().create_file(probe_dir() + "/unter/drin.txt"));
-    ModalDialogWatcher::instance().expect(dir_dialog_title(), [this](wxDialog& dialog) {
-        ASSERT_TRUE(list_shows_file(dialog, "[unter]")) << "Das Unterverzeichnis erscheint nicht in der Liste.";
-        ASSERT_TRUE(click_on(*dir_list(dialog), row_named(*dir_list(dialog), "[unter]"), true));
-        EXPECT_TRUE(list_shows_file(dialog, "drin.txt")) << "Der Doppelklick stieg nicht ins Verzeichnis ab.";
-        EXPECT_EQ(value_of(find(dialog, ID_SSH_DIR_PATH_BOX)), wxString::FromUTF8(probe_dir() + "/unter"));
+  ASSERT_TRUE(sftp().make_dir(probe_dir() + "/unter"));
+  ASSERT_TRUE(sftp().create_file(probe_dir() + "/unter/drin.txt"));
+  ModalDialogWatcher::instance().expect(
+      dir_dialog_title(), [this](wxDialog &dialog) {
+        ASSERT_TRUE(list_shows_file(dialog, "[unter]"))
+            << "Das Unterverzeichnis erscheint nicht in der Liste.";
+        ASSERT_TRUE(click_on(*dir_list(dialog),
+                             row_named(*dir_list(dialog), "[unter]"), true));
+        EXPECT_TRUE(list_shows_file(dialog, "drin.txt"))
+            << "Der Doppelklick stieg nicht ins Verzeichnis ab.";
+        EXPECT_EQ(value_of(find(dialog, ID_SSH_DIR_PATH_BOX)),
+                  wxString::FromUTF8(probe_dir() + "/unter"));
         dialog.EndModal(wxID_CANCEL);
-    });
+      });
 
-    SshDirDialog dialog(&main_window(), dir_dialog_title(), ssh_test_account("guitest-dialog"), wxString::FromUTF8(probe_dir()));
-    dialog.ShowModal();
+  SshDirDialog dialog(&main_window(), dir_dialog_title(),
+                      ssh_test_account("guitest-dialog"),
+                      wxString::FromUTF8(probe_dir()));
+  dialog.ShowModal();
 
-    sftp().remove_file(probe_dir() + "/unter/drin.txt");
-    sftp().remove_dir(probe_dir() + "/unter");
+  sftp().remove_file(probe_dir() + "/unter/drin.txt");
+  sftp().remove_dir(probe_dir() + "/unter");
 }
 
 TEST_F(SshGuiTest, SshVerzeichnisdialogPfadfeldMitEnterNavigiert)
 {
-    ASSERT_TRUE(sftp().make_dir(probe_dir() + "/unter"));
-    ASSERT_TRUE(sftp().create_file(probe_dir() + "/unter/drin.txt"));
-    ModalDialogWatcher::instance().expect(dir_dialog_title(), [this](wxDialog& dialog) {
+  ASSERT_TRUE(sftp().make_dir(probe_dir() + "/unter"));
+  ASSERT_TRUE(sftp().create_file(probe_dir() + "/unter/drin.txt"));
+  ModalDialogWatcher::instance().expect(
+      dir_dialog_title(), [this](wxDialog &dialog) {
         ASSERT_TRUE(list_shows_file(dialog, "[unter]"));
-        ASSERT_TRUE(replace_text(find(dialog, ID_SSH_DIR_PATH_BOX), wxString::FromUTF8(probe_dir() + "/unter")));
+        ASSERT_TRUE(replace_text(find(dialog, ID_SSH_DIR_PATH_BOX),
+                                 wxString::FromUTF8(probe_dir() + "/unter")));
         ASSERT_TRUE(press_return());
-        EXPECT_TRUE(list_shows_file(dialog, "drin.txt")) << "Enter im Pfadfeld wechselte nicht ins Verzeichnis.";
-        EXPECT_TRUE(status_of(dialog).Matches(translation::translate("entries_count", {L"*"}))) << status_of(dialog);
+        EXPECT_TRUE(list_shows_file(dialog, "drin.txt"))
+            << "Enter im Pfadfeld wechselte nicht ins Verzeichnis.";
+        EXPECT_TRUE(status_of(dialog).Matches(
+            translation::translate("entries_count", {L"*"})))
+            << status_of(dialog);
         dialog.EndModal(wxID_CANCEL);
-    });
+      });
 
-    SshDirDialog dialog(&main_window(), dir_dialog_title(), ssh_test_account("guitest-dialog"), wxString::FromUTF8(probe_dir()));
-    dialog.ShowModal();
+  SshDirDialog dialog(&main_window(), dir_dialog_title(),
+                      ssh_test_account("guitest-dialog"),
+                      wxString::FromUTF8(probe_dir()));
+  dialog.ShowModal();
 
-    sftp().remove_file(probe_dir() + "/unter/drin.txt");
-    sftp().remove_dir(probe_dir() + "/unter");
+  sftp().remove_file(probe_dir() + "/unter/drin.txt");
+  sftp().remove_dir(probe_dir() + "/unter");
 }
 
 TEST_F(SshGuiTest, SshVerzeichnisdialogZeigtFehlerBeiUnbekanntemPfad)
 {
-    ModalDialogWatcher::instance().expect(dir_dialog_title(), [this](wxDialog& dialog) {
+  ModalDialogWatcher::instance().expect(
+      dir_dialog_title(), [this](wxDialog &dialog) {
         ASSERT_TRUE(wait_until([&dialog] { return dialog.IsShownOnScreen(); }));
-        ASSERT_TRUE(replace_text(find(dialog, ID_SSH_DIR_PATH_BOX), wxString::FromUTF8(probe_dir() + "/gibt-es-nicht")));
+        ASSERT_TRUE(
+            replace_text(find(dialog, ID_SSH_DIR_PATH_BOX),
+                         wxString::FromUTF8(probe_dir() + "/gibt-es-nicht")));
         ASSERT_TRUE(press_return());
-        EXPECT_TRUE(wait_until([&dialog] { return status_of(dialog).Matches(translation::translate("error_with_reason", {L"*"})) || status_of(dialog) == translation::translate("not_a_directory"); }))
-            << "Der unbekannte Pfad blieb ohne Fehlermeldung, Status: " << status_of(dialog);
+        EXPECT_TRUE(wait_until([&dialog] {
+          return status_of(dialog).Matches(
+                     translation::translate("error_with_reason", {L"*"})) ||
+                 status_of(dialog) == translation::translate("not_a_directory");
+        })) << "Der unbekannte Pfad blieb ohne Fehlermeldung, Status: "
+            << status_of(dialog);
         dialog.EndModal(wxID_CANCEL);
-    });
+      });
 
-    SshDirDialog dialog(&main_window(), dir_dialog_title(), ssh_test_account("guitest-dialog"), wxString::FromUTF8(probe_dir()));
-    dialog.ShowModal();
+  SshDirDialog dialog(&main_window(), dir_dialog_title(),
+                      ssh_test_account("guitest-dialog"),
+                      wxString::FromUTF8(probe_dir()));
+  dialog.ShowModal();
 }
 
-TEST_F(SshGuiTest, SshButtonOeffnetAuswahlUndVerzeichnisdialogUndSetztPfad)  // [SshSyncTest.md#ssh-button]
+TEST_F(
+    SshGuiTest,
+    SshButtonOeffnetAuswahlUndVerzeichnisdialogUndSetztPfad) // [SshSyncTest.md#ssh-button]
 {
-    ASSERT_TRUE(add_test_account(main_window()));
-    ASSERT_TRUE(sftp().make_dir(probe_dir() + "/ziel"));
-    ModalDialogWatcher::instance().expect(txt::add_synchronisation(), [this](wxDialog& dialog) {
+  ASSERT_TRUE(add_test_account(main_window()));
+  ASSERT_TRUE(sftp().make_dir(probe_dir() + "/ziel"));
+  ModalDialogWatcher::instance().expect(
+      txt::add_synchronisation(), [this](wxDialog &dialog) {
         ASSERT_TRUE(wait_until([&dialog] { return dialog.IsShownOnScreen(); }));
-        ASSERT_TRUE(replace_text(find(dialog, ID_TARGET_DIR_BOX), wxString::FromUTF8(":" + probe_dir())));  // [SshSyncTest.md#start-path]
+        ASSERT_TRUE(replace_text(
+            find(dialog, ID_TARGET_DIR_BOX),
+            wxString::FromUTF8(":" +
+                               probe_dir()))); // [SshSyncTest.md#start-path]
         ASSERT_TRUE(click_on(find(dialog, ID_BTN_SSH_TARGET)));
-        EXPECT_EQ(value_of(find(dialog, ID_TARGET_DIR_BOX)), wxString::FromUTF8(std::string(ACCOUNT.ToUTF8()) + ":" + probe_dir() + "/ziel"))
-            << "Das Ziel wurde nicht aus Verbindung und gewähltem Verzeichnis zusammengesetzt.";
+        EXPECT_EQ(value_of(find(dialog, ID_TARGET_DIR_BOX)),
+                  wxString::FromUTF8(std::string(ACCOUNT.ToUTF8()) + ":" +
+                                     probe_dir() + "/ziel"))
+            << "Das Ziel wurde nicht aus Verbindung und gewähltem Verzeichnis "
+               "zusammengesetzt.";
         dialog.EndModal(wxID_CANCEL);
-    });
-    ModalDialogWatcher::instance().expect(select_dialog_title(), [](wxDialog& dialog) {
+      });
+  ModalDialogWatcher::instance().expect(
+      select_dialog_title(), [](wxDialog &dialog) {
         ASSERT_TRUE(wait_until([&dialog] { return dialog.IsShownOnScreen(); }));
-        auto* list = dynamic_cast<wxListCtrl*>(find(dialog, ID_SSH_SELECT_LIST));
+        auto *list =
+            dynamic_cast<wxListCtrl *>(find(dialog, ID_SSH_SELECT_LIST));
         ASSERT_NE(list, nullptr);
-        ASSERT_GE(row_named(*list, ACCOUNT), 0) << "Die Verbindung fehlt in der Auswahl.";
-        EXPECT_FALSE(find(dialog, wxID_OK)->IsEnabled()) << "OK ist ohne Auswahl aktiv.";
+        ASSERT_GE(row_named(*list, ACCOUNT), 0)
+            << "Die Verbindung fehlt in der Auswahl.";
+        EXPECT_FALSE(find(dialog, wxID_OK)->IsEnabled())
+            << "OK ist ohne Auswahl aktiv.";
         ASSERT_TRUE(click_on(*list, row_named(*list, ACCOUNT)));
         ASSERT_TRUE(click_when_enabled(find(dialog, wxID_OK)));
-    });
-    ModalDialogWatcher::instance().expect(dir_dialog_title(), [this](wxDialog& dialog) {
-        ASSERT_TRUE(list_shows_file(dialog, "[ziel]")) << "Der Verzeichnisdialog zeigt das Startverzeichnis nicht.";
-        ASSERT_TRUE(click_on(*dir_list(dialog), row_named(*dir_list(dialog), "[ziel]")));
+      });
+  ModalDialogWatcher::instance().expect(
+      dir_dialog_title(), [this](wxDialog &dialog) {
+        ASSERT_TRUE(list_shows_file(dialog, "[ziel]"))
+            << "Der Verzeichnisdialog zeigt das Startverzeichnis nicht.";
+        ASSERT_TRUE(click_on(*dir_list(dialog),
+                             row_named(*dir_list(dialog), "[ziel]")));
         ASSERT_TRUE(click_when_enabled(find(dialog, wxID_OK)));
-    });
+      });
 
-    activate_menu_item(main_window(), tul(id::File_new_Synchronization));
-    pump();
+  activate_menu_item(main_window(), tul(id::File_new_Synchronization));
+  pump();
 
-    sftp().remove_dir(probe_dir() + "/ziel");
+  sftp().remove_dir(probe_dir() + "/ziel");
 }
 
-TEST_F(SshGuiTest, EinmalSynchronisierenNachSshLegtDateiAufServerAb)  // [SshSyncTest.md#sync-to-server]
+TEST_F(
+    SshGuiTest,
+    EinmalSynchronisierenNachSshLegtDateiAufServerAb) // [SshSyncTest.md#sync-to-server]
 {
-    ASSERT_TRUE(add_test_account(main_window()));
-    const SandboxTree tree(GuiTestSandbox::root() / "nach-ssh", {{"quelle/bericht.txt", "Bericht"}});
-    const std::string remote_target = probe_dir() + "/ziel";
-    SyncItemInput input{"guitest-nach-ssh", tree.path("quelle").string(), wxString::FromUTF8(std::string(ACCOUNT.ToUTF8()) + ":" + remote_target)};
-    input.type = SyncItemType::Dir;
-    ASSERT_TRUE(add_sync_item(main_window(), input));
+  ASSERT_TRUE(add_test_account(main_window()));
+  const SandboxTree tree(GuiTestSandbox::root() / "nach-ssh",
+                         {{"quelle/bericht.txt", "Bericht"}});
+  const std::string remote_target = probe_dir() + "/ziel";
+  SyncItemInput input{
+      "guitest-nach-ssh", tree.path("quelle").string(),
+      wxString::FromUTF8(std::string(ACCOUNT.ToUTF8()) + ":" + remote_target)};
+  input.type = SyncItemType::Dir;
+  ASSERT_TRUE(add_sync_item(main_window(), input));
 
-    ASSERT_TRUE(sync_once(main_window()));
+  ASSERT_TRUE(sync_once(main_window()));
 
-    EXPECT_EQ(sftp().read_file(remote_target + "/bericht.txt"), "Bericht") << "Die Datei kam nicht auf dem Server an.";
-    sftp().remove_file(remote_target + "/bericht.txt");
-    sftp().remove_dir(remote_target);
+  EXPECT_EQ(sftp().read_file(remote_target + "/bericht.txt"), "Bericht")
+      << "Die Datei kam nicht auf dem Server an.";
+  sftp().remove_file(remote_target + "/bericht.txt");
+  sftp().remove_dir(remote_target);
 }
 
-}
+} // namespace guitest

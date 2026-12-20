@@ -25,24 +25,25 @@
 namespace guitest {
 
 struct EmailInput {
-    std::optional<bool> active;
-    std::optional<wxString> address;
-    std::optional<wxString> server;
-    std::optional<int> port;
-    std::optional<wxString> user;
-    std::optional<wxString> password;
-    std::optional<wxString> sender;
+  std::optional<bool> active;
+  std::optional<wxString> address;
+  std::optional<wxString> server;
+  std::optional<int> port;
+  std::optional<wxString> user;
+  std::optional<wxString> password;
+  std::optional<wxString> sender;
 };
 
-struct LoggingInput {  // [LoggingDialogDriver.md#LoggingInput]
-    std::optional<wxString> log_path;
-    std::optional<wxString> log_level;
-    std::optional<int> retention_days;
-    std::optional<wxString> editor;
-    std::optional<wxString> backup_proof_path;
-    EmailInput email;
+struct LoggingInput { // [LoggingDialogDriver.md#LoggingInput]
+  std::optional<wxString> log_path;
+  std::optional<wxString> log_level;
+  std::optional<int> retention_days;
+  std::optional<wxString> editor;
+  std::optional<wxString> backup_proof_path;
+  EmailInput email;
 };
 
-DialogAction fill_logging_dialog(const LoggingInput& input);  // [LoggingDialogDriver.md#fill_logging_dialog]
+DialogAction fill_logging_dialog(
+    const LoggingInput &input); // [LoggingDialogDriver.md#fill_logging_dialog]
 
-}
+} // namespace guitest

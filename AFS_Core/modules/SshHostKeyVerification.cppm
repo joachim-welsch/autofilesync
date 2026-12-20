@@ -24,31 +24,47 @@ module;
 #include <string>
 
 #ifdef _UNIX
-    #include <libssh/libssh.h>
+#include <libssh/libssh.h>
 #else
-    #ifdef _WIN32
-        #include <libssh2.h>
-    #endif
+#ifdef _WIN32
+#include <libssh2.h>
+#endif
 #endif
 export module afs_core.ssh_host_key_verification;
 export import afs_core.ssh_account;
 
 export namespace AFS_Core {
 
-using UnknownHostKeyDecision = std::function<bool(const std::string& host, const std::string& fingerprint)>;
-void on_unknown_host_key(UnknownHostKeyDecision decision);  // [SshHostKeyVerification.md#unknown-host-key]
+using UnknownHostKeyDecision = std::function<bool(
+    const std::string &host, const std::string &fingerprint)>;
+void on_unknown_host_key(
+    UnknownHostKeyDecision
+        decision); // [SshHostKeyVerification.md#unknown-host-key]
 
 #ifdef _UNIX
-bool verify_ssh_host_key(ssh_session session, const std::string& host);  // [SshHostKeyVerification.md#verify_ssh_host_key]
-bool verify_pinned_host_key(ssh_session session, const std::string& expected_line, const std::string& host);  // [SshHostKeyVerification.md#verify_pinned_host_key]
+bool verify_ssh_host_key(
+    ssh_session session,
+    const std::string &host); // [SshHostKeyVerification.md#verify_ssh_host_key]
+bool verify_pinned_host_key(
+    ssh_session session, const std::string &expected_line,
+    const std::string
+        &host); // [SshHostKeyVerification.md#verify_pinned_host_key]
 #else
-    #ifdef _WIN32
-bool verify_ssh_host_key(LIBSSH2_SESSION* session, const std::string& host, unsigned short port = 22);
-bool verify_pinned_host_key(LIBSSH2_SESSION* session, const std::string& expected_line, const std::string& host);  // [SshHostKeyVerification.md#verify_pinned_host_key]
-    #endif
+#ifdef _WIN32
+bool verify_ssh_host_key(LIBSSH2_SESSION *session, const std::string &host,
+                         unsigned short port = 22);
+bool verify_pinned_host_key(
+    LIBSSH2_SESSION *session, const std::string &expected_line,
+    const std::string
+        &host); // [SshHostKeyVerification.md#verify_pinned_host_key]
+#endif
 #endif
 
-std::optional<std::string> fetch_ssh_host_key(const SshAccount& account, std::string& error);  // [SshHostKeyVerification.md#fetch_ssh_host_key]
-std::string host_key_fingerprint(const std::string& host_key_line);  // [SshHostKeyVerification.md#host_key_fingerprint]
+std::optional<std::string> fetch_ssh_host_key(
+    const SshAccount &account,
+    std::string &error); // [SshHostKeyVerification.md#fetch_ssh_host_key]
+std::string host_key_fingerprint(
+    const std::string
+        &host_key_line); // [SshHostKeyVerification.md#host_key_fingerprint]
 
 } // namespace AFS_Core

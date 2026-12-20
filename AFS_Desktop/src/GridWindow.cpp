@@ -25,80 +25,70 @@ import afs_desktop.utilwx;
 import afs_desktop.id;
 import utilities.translation;
 
-using utilwx::tul;
 using std::wstring;
+using utilwx::tul;
 
-wxBEGIN_EVENT_TABLE(GridWindow, wxScrolledWindow)
-EVT_SIZE(GridWindow::on_size)
-EVT_TEXT(tul(id::GridFilter), GridWindow::on_filter)
-EVT_SEARCHCTRL_CANCEL_BTN(tul(id::GridFilter), GridWindow::on_filter_cancelled)
-EVT_MENU(wxID_FIND, GridWindow::on_find)
-wxEND_EVENT_TABLE()
+wxBEGIN_EVENT_TABLE(GridWindow, wxScrolledWindow) EVT_SIZE(GridWindow::on_size)
+    EVT_TEXT(tul(id::GridFilter), GridWindow::on_filter)
+        EVT_SEARCHCTRL_CANCEL_BTN(tul(id::GridFilter),
+                                  GridWindow::on_filter_cancelled)
+            EVT_MENU(wxID_FIND, GridWindow::on_find) wxEND_EVENT_TABLE()
 
-GridWindow::GridWindow(wxWindow* parent)
-	: wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-		wxHSCROLL | wxVSCROLL)
+                GridWindow::GridWindow(wxWindow *parent)
+    : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                       wxHSCROLL | wxVSCROLL)
 {
-	grid_ctrl_ = new GridCtrl(this, tul(id::GridCtrl), wxDefaultPosition, wxDefaultSize);
-	filter_ = new wxSearchCtrl(this, tul(id::GridFilter));  // [GridWindow.md#filter]
-	filter_->SetDescriptiveText(Utilities::translation::translate("grid_filter_hint"));
-	filter_->ShowCancelButton(true);
-	wxAcceleratorEntry find(wxACCEL_CTRL, 'F', wxID_FIND);
-	SetAcceleratorTable(wxAcceleratorTable(1, &find));
-	wxBoxSizer* const sizer = new wxBoxSizer(wxVERTICAL);
-	sizer->Add(filter_, wxSizerFlags().Expand());
-	sizer->Add(grid_ctrl_, wxSizerFlags(2).Expand().Expand());
-	SetSizer(sizer);
-	SetClientSize(GetBestSize());
-	grid_ctrl_->add_data_items();
+  grid_ctrl_ =
+      new GridCtrl(this, tul(id::GridCtrl), wxDefaultPosition, wxDefaultSize);
+  filter_ =
+      new wxSearchCtrl(this, tul(id::GridFilter)); // [GridWindow.md#filter]
+  filter_->SetDescriptiveText(
+      Utilities::translation::translate("grid_filter_hint"));
+  filter_->ShowCancelButton(true);
+  wxAcceleratorEntry find(wxACCEL_CTRL, 'F', wxID_FIND);
+  SetAcceleratorTable(wxAcceleratorTable(1, &find));
+  wxBoxSizer *const sizer = new wxBoxSizer(wxVERTICAL);
+  sizer->Add(filter_, wxSizerFlags().Expand());
+  sizer->Add(grid_ctrl_, wxSizerFlags(2).Expand().Expand());
+  SetSizer(sizer);
+  SetClientSize(GetBestSize());
+  grid_ctrl_->add_data_items();
 }
 
-wstring GridWindow::get_selected() const
-{
-	return grid_ctrl_->get_selected();
-}
+wstring GridWindow::get_selected() const { return grid_ctrl_->get_selected(); }
 
 std::vector<wstring> GridWindow::selected_names() const
 {
-	return grid_ctrl_->selected_names();
+  return grid_ctrl_->selected_names();
 }
 
-void GridWindow::select(const wstring& name)
-{
-	grid_ctrl_->select(name);
-}
+void GridWindow::select(const wstring &name) { grid_ctrl_->select(name); }
 
 void GridWindow::update()
 {
-	grid_ctrl_->update();
-	SetClientSize(GetBestSize());
+  grid_ctrl_->update();
+  SetClientSize(GetBestSize());
 }
 
-void GridWindow::refresh_status()
+void GridWindow::refresh_status() { grid_ctrl_->refresh_status(); }
+
+void GridWindow::on_filter(wxCommandEvent &)
 {
-	grid_ctrl_->refresh_status();
+  grid_ctrl_->filter(filter_->GetValue());
 }
 
-void GridWindow::on_filter(wxCommandEvent&)
+void GridWindow::on_filter_cancelled(wxCommandEvent &) { filter_->Clear(); }
+
+void GridWindow::on_find(wxCommandEvent &)
 {
-	grid_ctrl_->filter(filter_->GetValue());
+  filter_->SetFocus();
+  filter_->SelectAll();
 }
 
-void GridWindow::on_filter_cancelled(wxCommandEvent&)
+void GridWindow::on_size(wxSizeEvent &event)
 {
-	filter_->Clear();
-}
-
-void GridWindow::on_find(wxCommandEvent&)
-{
-	filter_->SetFocus();
-	filter_->SelectAll();
-}
-
-void GridWindow::on_size(wxSizeEvent& event)
-{
-	if (grid_ctrl_) {
-		grid_ctrl_->adjust_column_widths(event.GetSize().GetWidth());
-	}
-	event.Skip();
+  if (grid_ctrl_) {
+    grid_ctrl_->adjust_column_widths(event.GetSize().GetWidth());
+  }
+  event.Skip();
 }

@@ -26,8 +26,8 @@ export namespace Utilities {
 
 namespace hex {
 
-    std::string encoded(std::span<const unsigned char> bytes);  // [Hex.md#encoded]
-    std::string encoded(std::string_view bytes);
-}
+std::string encoded(std::span<const unsigned char> bytes); // [Hex.md#encoded]
+std::string encoded(std::string_view bytes);
+} // namespace hex
 
 } // namespace Utilities

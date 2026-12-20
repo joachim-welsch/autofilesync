@@ -36,24 +36,28 @@ import utilities.recycle_bin;
 
 namespace tu {
 
-class ScopedRecycleBin {  // [ScopedRecycleBin.md#ScopedRecycleBin]
-    std::filesystem::path previous_ = Utilities::RecycleBin::instance().bin_path();
-    std::filesystem::path path_ = std::filesystem::temp_directory_path() / ("autofilesync_recyclebin_" + std::to_string(TestPaths::process_id()));
+class ScopedRecycleBin { // [ScopedRecycleBin.md#ScopedRecycleBin]
+  std::filesystem::path previous_ =
+      Utilities::RecycleBin::instance().bin_path();
+  std::filesystem::path path_ =
+      std::filesystem::temp_directory_path() /
+      ("autofilesync_recyclebin_" + std::to_string(TestPaths::process_id()));
+
 public:
-    ScopedRecycleBin()
-    {
-        std::filesystem::remove_all(path_);
-        Utilities::RecycleBin::instance().bin_path(path_);
-    }
-    ScopedRecycleBin(const ScopedRecycleBin&) = delete;
-    ScopedRecycleBin& operator=(const ScopedRecycleBin&) = delete;
-    ~ScopedRecycleBin()
-    {
-        Utilities::RecycleBin::instance().bin_path(previous_);
-        std::error_code ec;
-        std::filesystem::remove_all(path_, ec);
-    }
-    const std::filesystem::path& path() const { return path_; }
+  ScopedRecycleBin()
+  {
+    std::filesystem::remove_all(path_);
+    Utilities::RecycleBin::instance().bin_path(path_);
+  }
+  ScopedRecycleBin(const ScopedRecycleBin &) = delete;
+  ScopedRecycleBin &operator=(const ScopedRecycleBin &) = delete;
+  ~ScopedRecycleBin()
+  {
+    Utilities::RecycleBin::instance().bin_path(previous_);
+    std::error_code ec;
+    std::filesystem::remove_all(path_, ec);
+  }
+  const std::filesystem::path &path() const { return path_; }
 };
 
 } // namespace tu

@@ -24,20 +24,21 @@ export module afs_core.schedule;
 
 export namespace AFS_Core {
 
-struct Schedule {  // [Schedule.md#Schedule]
-    static constexpr uint8_t EVERY_DAY = 0x7f;
-    static constexpr uint16_t MINUTES_PER_DAY = 24 * 60;
-    static constexpr int DAYS_PER_WEEK = 7;
-    bool limited = false;
-    uint16_t from_minute = 0;  // [Schedule.md#window]
-    uint16_t until_minute = 0;
-    uint8_t weekdays = EVERY_DAY;  // [Schedule.md#weekdays]
-    bool on(int weekday) const { return (weekdays >> weekday) & 1; }
-    void on(int weekday, bool chosen);
-    bool allows(int weekday, int minute) const;  // [Schedule.md#allows]
-    bool allows(std::chrono::system_clock::time_point time) const;  // [Schedule.md#local-time]
-    Schedule normalized() const;  // [Schedule.md#normalized]
-    bool operator==(const Schedule&) const = default;
+struct Schedule { // [Schedule.md#Schedule]
+  static constexpr uint8_t EVERY_DAY = 0x7f;
+  static constexpr uint16_t MINUTES_PER_DAY = 24 * 60;
+  static constexpr int DAYS_PER_WEEK = 7;
+  bool limited = false;
+  uint16_t from_minute = 0; // [Schedule.md#window]
+  uint16_t until_minute = 0;
+  uint8_t weekdays = EVERY_DAY; // [Schedule.md#weekdays]
+  bool on(int weekday) const { return (weekdays >> weekday) & 1; }
+  void on(int weekday, bool chosen);
+  bool allows(int weekday, int minute) const; // [Schedule.md#allows]
+  bool allows(std::chrono::system_clock::time_point time)
+      const;                   // [Schedule.md#local-time]
+  Schedule normalized() const; // [Schedule.md#normalized]
+  bool operator==(const Schedule &) const = default;
 };
 
 } // namespace AFS_Core

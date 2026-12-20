@@ -20,11 +20,13 @@ module;
 #include <UtilitiesConfig.h>
 export module afs_desktop.auto_save;
 
-extern "C++" { class wxWindow; }  // not <wx/window.h>: g++ 15 rejects an interface that reaches wxColour (TU-local wxALPHA_OPAQUE)
+extern "C++" {
+class wxWindow;
+} // not <wx/window.h>: g++ 15 rejects an interface that reaches wxColour (TU-local wxALPHA_OPAQUE)
 
-export namespace autosave {  // [AutoSave.md#autosave]
+export namespace autosave { // [AutoSave.md#autosave]
 
-bool save(wxWindow* parent);  // [AutoSave.md#save]
-bool after_change(wxWindow* parent);  // [AutoSave.md#after_change]
+bool save(wxWindow *parent);         // [AutoSave.md#save]
+bool after_change(wxWindow *parent); // [AutoSave.md#after_change]
 
-}
+} // namespace autosave

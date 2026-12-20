@@ -29,43 +29,36 @@ module afs_core.sync_plan;
 namespace AFS_Core {
 
 namespace {
-    thread_local SyncPlan* current_plan = nullptr;
+thread_local SyncPlan *current_plan = nullptr;
 }
 
 void SyncPlan::add(PlannedStep step)
 {
-    ++counts_[static_cast<std::size_t>(step.action)];
-    if (!deletion(step.action) && !rename(step.action))
-        bytes_ += step.bytes;
-    if (steps_.size() < MAX_STEPS)  // [SyncPlan.md#MAX_STEPS]
-        steps_.push_back(std::move(step));
+  ++counts_[static_cast<std::size_t>(step.action)];
+  if (!deletion(step.action) && !rename(step.action))
+    bytes_ += step.bytes;
+  if (steps_.size() < MAX_STEPS) // [SyncPlan.md#MAX_STEPS]
+    steps_.push_back(std::move(step));
 }
 
 std::size_t SyncPlan::count() const
 {
-    return std::accumulate(counts_.begin(), counts_.end(), std::size_t{0});
+  return std::accumulate(counts_.begin(), counts_.end(), std::size_t{0});
 }
 
-SyncPlanGuard::SyncPlanGuard(SyncPlan* plan)
-    : previous_(current_plan)
+SyncPlanGuard::SyncPlanGuard(SyncPlan *plan) : previous_(current_plan)
 {
-    current_plan = plan;
+  current_plan = plan;
 }
 
-SyncPlanGuard::~SyncPlanGuard()
-{
-    current_plan = previous_;
-}
+SyncPlanGuard::~SyncPlanGuard() { current_plan = previous_; }
 
-bool planning()
-{
-    return current_plan != nullptr;
-}
+bool planning() { return current_plan != nullptr; }
 
 void plan_step(PlannedStep step)
 {
-    if (current_plan != nullptr)
-        current_plan->add(std::move(step));
+  if (current_plan != nullptr)
+    current_plan->add(std::move(step));
 }
 
 } // namespace AFS_Core

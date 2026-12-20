@@ -25,11 +25,10 @@ export module utilities.file_operation;
 
 export namespace Utilities {
 
-namespace FilesystemUtil
-{
-    using FilePtr = std::unique_ptr<FILE, int(*)(FILE*)>;
+namespace FilesystemUtil {
+using FilePtr = std::unique_ptr<FILE, int (*)(FILE *)>;
 
-    std::error_code last_stream_error();  // [FilesystemUtil.md#last_stream_error]
-    FilePtr open_for_reading(const std::wstring& name, std::error_code& ec);
-}
-}
+std::error_code last_stream_error(); // [FilesystemUtil.md#last_stream_error]
+FilePtr open_for_reading(const std::wstring &name, std::error_code &ec);
+} // namespace FilesystemUtil
+} // namespace Utilities

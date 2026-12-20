@@ -24,11 +24,12 @@ export module afs_core.transfer_limit;
 
 export namespace AFS_Core {
 
-namespace transfer_limit {  // [TransferLimit.md#transfer_limit]
+namespace transfer_limit { // [TransferLimit.md#transfer_limit]
 inline constexpr uint64_t BYTES_PER_KB = 1024;
-uint64_t bytes_per_second();  // [TransferLimit.md#bytes_per_second]
-std::chrono::milliseconds time_for(uint64_t bytes, uint64_t limit);  // [TransferLimit.md#time_for]
-void pace(uint64_t transferred);  // [TransferLimit.md#pace]
-}
+uint64_t bytes_per_second(); // [TransferLimit.md#bytes_per_second]
+std::chrono::milliseconds
+time_for(uint64_t bytes, uint64_t limit); // [TransferLimit.md#time_for]
+void pace(uint64_t transferred);          // [TransferLimit.md#pace]
+} // namespace transfer_limit
 
 } // namespace AFS_Core

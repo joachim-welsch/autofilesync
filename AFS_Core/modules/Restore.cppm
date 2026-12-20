@@ -31,21 +31,25 @@ export namespace AFS_Core {
 
 enum class RestorableKind { Deleted, EarlierVersion };
 
-struct Restorable {  // [Restore.md#Restorable]
-    RestorableKind kind = RestorableKind::Deleted;
-    std::filesystem::path stored;
-    std::filesystem::path home;
-    std::chrono::system_clock::time_point time;
-    std::uintmax_t size = 0;
+struct Restorable { // [Restore.md#Restorable]
+  RestorableKind kind = RestorableKind::Deleted;
+  std::filesystem::path stored;
+  std::filesystem::path home;
+  std::chrono::system_clock::time_point time;
+  std::uintmax_t size = 0;
 };
 
 using Restorables = std::vector<Restorable>;
 
-namespace restore {  // [Restore.md#restore]
-Restorables find(const SyncItems& items, const std::atomic<bool>& stop);  // [Restore.md#find]
-std::optional<std::chrono::system_clock::time_point> deleted_at(const std::filesystem::path& bin_item);  // [Restore.md#deleted_at]
-bool place_known(const Restorable& file);  // [Restore.md#place_known]
-std::optional<std::filesystem::path> put_back(const Restorable& file, const std::filesystem::path& directory);  // [Restore.md#put_back]
-}
+namespace restore { // [Restore.md#restore]
+Restorables find(const SyncItems &items,
+                 const std::atomic<bool> &stop); // [Restore.md#find]
+std::optional<std::chrono::system_clock::time_point>
+deleted_at(const std::filesystem::path &bin_item); // [Restore.md#deleted_at]
+bool place_known(const Restorable &file);          // [Restore.md#place_known]
+std::optional<std::filesystem::path>
+put_back(const Restorable &file,
+         const std::filesystem::path &directory); // [Restore.md#put_back]
+} // namespace restore
 
 } // namespace AFS_Core

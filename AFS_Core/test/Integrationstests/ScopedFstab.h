@@ -30,21 +30,23 @@ import utilities.mounted_drives;
 
 namespace tu {
 
-class ScopedFstab {  // [ScopedFstab.md#ScopedFstab]
-    std::filesystem::path file_;
+class ScopedFstab { // [ScopedFstab.md#ScopedFstab]
+  std::filesystem::path file_;
+
 public:
-    explicit ScopedFstab(std::filesystem::path file) : file_(std::move(file)) {}
-    ScopedFstab(const ScopedFstab&) = delete;
-    ScopedFstab& operator=(const ScopedFstab&) = delete;
-    ~ScopedFstab()
-    {
-        Utilities::MountedDrives::instance().set_fstab_path_for_test("/etc/fstab");
-    }
-    void content(const std::string& text) const
-    {
-        std::ofstream(file_) << text;
-        Utilities::MountedDrives::instance().set_fstab_path_for_test(file_.string());
-    }
+  explicit ScopedFstab(std::filesystem::path file) : file_(std::move(file)) {}
+  ScopedFstab(const ScopedFstab &) = delete;
+  ScopedFstab &operator=(const ScopedFstab &) = delete;
+  ~ScopedFstab()
+  {
+    Utilities::MountedDrives::instance().set_fstab_path_for_test("/etc/fstab");
+  }
+  void content(const std::string &text) const
+  {
+    std::ofstream(file_) << text;
+    Utilities::MountedDrives::instance().set_fstab_path_for_test(
+        file_.string());
+  }
 };
 
 } // namespace tu

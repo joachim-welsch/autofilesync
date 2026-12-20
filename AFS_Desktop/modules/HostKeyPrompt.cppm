@@ -21,8 +21,9 @@ module;
 #include <string>
 export module afs_desktop.host_key_prompt;
 
-export namespace hostkeyprompt {  // [HostKeyPrompt.md#hostkeyprompt]
+export namespace hostkeyprompt { // [HostKeyPrompt.md#hostkeyprompt]
 
-bool confirm(const std::string& host, const std::string& fingerprint);  // [HostKeyPrompt.md#confirm]
+bool confirm(const std::string &host,
+             const std::string &fingerprint); // [HostKeyPrompt.md#confirm]
 
 }

@@ -25,14 +25,17 @@ export module afs_core.help_knowledge;
 
 export namespace AFS_Core {
 
-namespace help_knowledge {  // [HelpKnowledge.md#help_knowledge]
+namespace help_knowledge { // [HelpKnowledge.md#help_knowledge]
 struct Section {
-    std::wstring page;
-    std::wstring heading;  // empty for the text before the first subheading
-    std::wstring text;
+  std::wstring page;
+  std::wstring heading; // empty for the text before the first subheading
+  std::wstring text;
 };
-std::vector<Section> sections_of(const std::wstring& html);  // [HelpKnowledge.md#sections_of]
-std::wstring excerpt_for(const std::wstring& question, const std::vector<Section>& sections, std::size_t max_chars);  // [HelpKnowledge.md#excerpt_for]
-}
+std::vector<Section>
+sections_of(const std::wstring &html); // [HelpKnowledge.md#sections_of]
+std::wstring
+excerpt_for(const std::wstring &question, const std::vector<Section> &sections,
+            std::size_t max_chars); // [HelpKnowledge.md#excerpt_for]
+} // namespace help_knowledge
 
 } // namespace AFS_Core

@@ -40,41 +40,50 @@ import afs_core.restore;
 
 class RestoreList;
 
-class RestoreDialog : public wxDialog {  // [RestoreDialog.md#RestoreDialog]
+class RestoreDialog : public wxDialog { // [RestoreDialog.md#RestoreDialog]
 public:
-    RestoreDialog(wxWindow* parent, wxWindowID id, const wxString& title);
-    ~RestoreDialog() override;
-    wxString cell_text(long row, long column) const;
-private:
-    void start_search();
-    void show_found(AFS_Core::Restorables found);
-    void apply_filter();
-    bool matches_filter(const AFS_Core::Restorable& file, const wxString& filter) const;
-    std::vector<std::size_t> selected() const;
-    std::optional<std::filesystem::path> ask_directory();
-    void put_back(bool ask_where);
-    void report(const std::vector<std::filesystem::path>& restored, const AFS_Core::Restorable& last, std::size_t failed);
-    void forget_restored(const std::vector<std::size_t>& restored);
-    void on_put_back(wxCommandEvent& event);
-    void on_put_elsewhere(wxCommandEvent& event);
-    void on_update_restore_button(wxUpdateUIEvent& event);
+  RestoreDialog(wxWindow *parent, wxWindowID id, const wxString &title);
+  ~RestoreDialog() override;
+  wxString cell_text(long row, long column) const;
 
-    AFS_Core::Restorables found_;
-    std::vector<std::size_t> shown_;  // [RestoreDialog.md#filter]
-    bool searching_ = true;
-    std::atomic<bool> stop_search_{false};
-    std::thread search_;  // [RestoreDialog.md#search-thread]
-    wxSearchCtrl* filter_box_ = nullptr;
-    RestoreList* list_ = nullptr;
-    wxStaticText* status_ = nullptr;
+private:
+  void start_search();
+  void show_found(AFS_Core::Restorables found);
+  void apply_filter();
+  bool matches_filter(const AFS_Core::Restorable &file,
+                      const wxString &filter) const;
+  std::vector<std::size_t> selected() const;
+  std::optional<std::filesystem::path> ask_directory();
+  void put_back(bool ask_where);
+  void report(const std::vector<std::filesystem::path> &restored,
+              const AFS_Core::Restorable &last, std::size_t failed);
+  void forget_restored(const std::vector<std::size_t> &restored);
+  void on_put_back(wxCommandEvent &event);
+  void on_put_elsewhere(wxCommandEvent &event);
+  void on_update_restore_button(wxUpdateUIEvent &event);
+
+  AFS_Core::Restorables found_;
+  std::vector<std::size_t> shown_; // [RestoreDialog.md#filter]
+  bool searching_ = true;
+  std::atomic<bool> stop_search_{false};
+  std::thread search_; // [RestoreDialog.md#search-thread]
+  wxSearchCtrl *filter_box_ = nullptr;
+  RestoreList *list_ = nullptr;
+  wxStaticText *status_ = nullptr;
 };
 
 enum {
-    ID_RESTORE_LIST = wxID_HIGHEST + 330,
-    ID_RESTORE_FILTER,
-    ID_RESTORE_PUT_BACK,
-    ID_RESTORE_PUT_ELSEWHERE,
-    ID_RESTORE_STATUS
+  ID_RESTORE_LIST = wxID_HIGHEST + 330,
+  ID_RESTORE_FILTER,
+  ID_RESTORE_PUT_BACK,
+  ID_RESTORE_PUT_ELSEWHERE,
+  ID_RESTORE_STATUS
 };
 
-enum RestoreColumn { RESTORE_COLUMN_FILE, RESTORE_COLUMN_FOLDER, RESTORE_COLUMN_KIND, RESTORE_COLUMN_TIME, RESTORE_COLUMN_SIZE };
+enum RestoreColumn {
+  RESTORE_COLUMN_FILE,
+  RESTORE_COLUMN_FOLDER,
+  RESTORE_COLUMN_KIND,
+  RESTORE_COLUMN_TIME,
+  RESTORE_COLUMN_SIZE
+};

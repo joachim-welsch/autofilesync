@@ -17,20 +17,21 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #pragma once
+#include <optional>
+#include <string>
 
 class ScopedEnv {
 public:
-    ScopedEnv(std::string name, const char* value);
+  ScopedEnv(std::string name, const char *value);
 
-    ~ScopedEnv();
+  ~ScopedEnv();
 
-    ScopedEnv(const ScopedEnv&) = delete;
-    ScopedEnv& operator=(const ScopedEnv&) = delete;
+  ScopedEnv(const ScopedEnv &) = delete;
+  ScopedEnv &operator=(const ScopedEnv &) = delete;
 
 private:
-    static void apply(const char* name, const char* value);
+  static void apply(const char *name, const char *value);
 
-    std::string                name_;
-    std::optional<std::string> saved_;
+  std::string name_;
+  std::optional<std::string> saved_;
 };
-

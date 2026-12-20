@@ -36,85 +36,92 @@ using utilwx::tul;
 
 namespace guitest {
 
-bool add_sync_item(MainWindow& window, const SyncItemInput& input)
+bool add_sync_item(MainWindow &window, const SyncItemInput &input)
 {
-    ModalDialogWatcher::instance().expect(txt::add_synchronisation(), fill_sync_item_dialog(input));
-    activate_menu_item(window, tul(id::File_new_Synchronization));
-    pump();
-    return Config::instance().find_by_name(input.name.ToStdWstring()).has_value();
+  ModalDialogWatcher::instance().expect(txt::add_synchronisation(),
+                                        fill_sync_item_dialog(input));
+  activate_menu_item(window, tul(id::File_new_Synchronization));
+  pump();
+  return Config::instance().find_by_name(input.name.ToStdWstring()).has_value();
 }
 
-bool wait_until_sync_finished(MainWindow& window, int timeout_milliseconds)
+bool wait_until_sync_finished(MainWindow &window, int timeout_milliseconds)
 {
-    return wait_until([&window] {  // [SyncActions.md#wait_until_sync_finished]
-        return window.sync_interface().act_sync_type() == SyncType::None && !Synchronize::has_instance();
-    }, timeout_milliseconds);
+  return wait_until(
+      [&window] { // [SyncActions.md#wait_until_sync_finished]
+        return window.sync_interface().act_sync_type() == SyncType::None &&
+               !Synchronize::has_instance();
+      },
+      timeout_milliseconds);
 }
 
-bool sync_once(MainWindow& window, int timeout_milliseconds)
+bool sync_once(MainWindow &window, int timeout_milliseconds)
 {
-    activate_menu_item(window, tul(id::SyncOnce));
-    pump();
-    return wait_until_sync_finished(window, timeout_milliseconds);
+  activate_menu_item(window, tul(id::SyncOnce));
+  pump();
+  return wait_until_sync_finished(window, timeout_milliseconds);
 }
 
-bool sync_menu_item_enabled(MainWindow& window, int menu_item_id)
+bool sync_menu_item_enabled(MainWindow &window, int menu_item_id)
 {
-    return window.menu().sync_menu()->IsEnabled(menu_item_id);
+  return window.menu().sync_menu()->IsEnabled(menu_item_id);
 }
 
 namespace {
-ProgressDialog* progress_dialog_if(bool shown)
+ProgressDialog *progress_dialog_if(bool shown)
 {
-    for (wxWindow* window : wxTopLevelWindows) {
-        if (auto* dialog = dynamic_cast<ProgressDialog*>(window); dialog != nullptr && dialog->IsShown() == shown)
-            return dialog;
-    }
-    return nullptr;
+  for (wxWindow *window : wxTopLevelWindows) {
+    if (auto *dialog = dynamic_cast<ProgressDialog *>(window);
+        dialog != nullptr && dialog->IsShown() == shown)
+      return dialog;
+  }
+  return nullptr;
 }
+} // namespace
+
+ProgressDialog *progress_dialog() { return progress_dialog_if(true); }
+
+wxString current_file_shown(ProgressDialog &dialog)
+{
+  for (wxWindow *child : dialog.GetChildren()) {
+    if (auto *text = dynamic_cast<wxStaticText *>(child))
+      return text->GetLabelText();
+  }
+  return wxString();
 }
 
-ProgressDialog* progress_dialog()
+wxGauge *gauge_of(ProgressDialog &dialog)
 {
-    return progress_dialog_if(true);
+  for (wxWindow *child : dialog.GetChildren()) {
+    if (auto *gauge = dynamic_cast<wxGauge *>(child))
+      return gauge;
+  }
+  return nullptr;
 }
 
-wxString current_file_shown(ProgressDialog& dialog)
+std::optional<ProgressWatch> watch_progress_dialog(
+    int timeout_milliseconds) // [SyncActions.md#watch_progress_dialog]
 {
-    for (wxWindow* child : dialog.GetChildren()) {
-        if (auto* text = dynamic_cast<wxStaticText*>(child))
-            return text->GetLabelText();
-    }
-    return wxString();
-}
-
-wxGauge* gauge_of(ProgressDialog& dialog)
-{
-    for (wxWindow* child : dialog.GetChildren()) {
-        if (auto* gauge = dynamic_cast<wxGauge*>(child))
-            return gauge;
-    }
-    return nullptr;
-}
-
-std::optional<ProgressWatch> watch_progress_dialog(int timeout_milliseconds)  // [SyncActions.md#watch_progress_dialog]
-{
-    ProgressWatch watch;
-    const bool closed = wait_until([&watch] {
-        ProgressDialog* dialog = progress_dialog();
+  ProgressWatch watch;
+  const bool closed = wait_until(
+      [&watch] {
+        ProgressDialog *dialog = progress_dialog();
         if (dialog == nullptr)
-            return true;
+          return true;
         watch.bar_values.push_back(gauge_of(*dialog)->GetValue());
         const wxString file = current_file_shown(*dialog);
-        if (!file.empty() && (watch.files.empty() || watch.files.back() != file))
-            watch.files.push_back(file);
+        if (!file.empty() &&
+            (watch.files.empty() || watch.files.back() != file))
+          watch.files.push_back(file);
         return false;
-    }, timeout_milliseconds);
-    if (!closed)
-        return std::nullopt;
-    if (ProgressDialog* hidden = progress_dialog_if(false))  // [SyncActions.md#bar-at-the-end]
-        watch.bar_values.push_back(gauge_of(*hidden)->GetValue());
-    return watch;
+      },
+      timeout_milliseconds);
+  if (!closed)
+    return std::nullopt;
+  if (ProgressDialog *hidden =
+          progress_dialog_if(false)) // [SyncActions.md#bar-at-the-end]
+    watch.bar_values.push_back(gauge_of(*hidden)->GetValue());
+  return watch;
 }
 
-}
+} // namespace guitest

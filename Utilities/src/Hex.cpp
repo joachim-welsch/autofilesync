@@ -27,25 +27,26 @@ namespace Utilities {
 namespace hex {
 
 namespace {
-    constexpr char DIGITS[] = "0123456789abcdef";
+constexpr char DIGITS[] = "0123456789abcdef";
 }
 
 std::string encoded(std::span<const unsigned char> bytes)
 {
-    std::string text;
-    text.reserve(bytes.size() * 2);
-    for (const unsigned char byte : bytes) {
-        text += DIGITS[byte >> 4];
-        text += DIGITS[byte & 0xF];
-    }
-    return text;
+  std::string text;
+  text.reserve(bytes.size() * 2);
+  for (const unsigned char byte : bytes) {
+    text += DIGITS[byte >> 4];
+    text += DIGITS[byte & 0xF];
+  }
+  return text;
 }
 
 std::string encoded(std::string_view bytes)
 {
-    return encoded(std::span(reinterpret_cast<const unsigned char*>(bytes.data()), bytes.size()));
+  return encoded(std::span(
+      reinterpret_cast<const unsigned char *>(bytes.data()), bytes.size()));
 }
 
-}
+} // namespace hex
 
 } // namespace Utilities

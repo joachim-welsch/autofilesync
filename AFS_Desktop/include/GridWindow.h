@@ -31,25 +31,24 @@
 class GridCtrl;
 class wxSearchCtrl;
 
-class GridWindow: public wxScrolledWindow {
+class GridWindow : public wxScrolledWindow {
 public:
-    GridWindow(wxWindow* parent);
-    GridWindow() {}
-    std::wstring get_selected() const;
-    std::vector<std::wstring> selected_names() const;
-    void select(const std::wstring& name);
-    void update();
-    void refresh_status();
+  GridWindow(wxWindow *parent);
+  GridWindow() {}
+  std::wstring get_selected() const;
+  std::vector<std::wstring> selected_names() const;
+  void select(const std::wstring &name);
+  void update();
+  void refresh_status();
 
-    void on_size(wxSizeEvent& event);
+  void on_size(wxSizeEvent &event);
+
 private:
-    void on_filter(wxCommandEvent&);  // [GridWindow.md#filter]
-    void on_filter_cancelled(wxCommandEvent&);
-    void on_find(wxCommandEvent&);
-    GridCtrl* grid_ctrl_ = nullptr;
-    wxSearchCtrl* filter_ = nullptr;
-    wxDECLARE_NO_COPY_CLASS(GridWindow);
-    wxDECLARE_EVENT_TABLE();
+  void on_filter(wxCommandEvent &); // [GridWindow.md#filter]
+  void on_filter_cancelled(wxCommandEvent &);
+  void on_find(wxCommandEvent &);
+  GridCtrl *grid_ctrl_ = nullptr;
+  wxSearchCtrl *filter_ = nullptr;
+  wxDECLARE_NO_COPY_CLASS(GridWindow);
+  wxDECLARE_EVENT_TABLE();
 };
-
-

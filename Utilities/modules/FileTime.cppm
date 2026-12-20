@@ -27,12 +27,16 @@ export namespace Utilities {
 
 namespace file_time {
 
-    std::time_t to_time_t(const std::filesystem::file_time_type& ft);  // [FileTime.md#conversions]
-    std::filesystem::file_time_type to_file_time(std::time_t tt);
-    int64_t to_unix_nanoseconds(const std::filesystem::file_time_type& ft);  // [FileTime.md#conversions]
-    std::filesystem::file_time_type from_unix_nanoseconds(int64_t ns);
-    bool equal(const std::filesystem::file_time_type& a, const std::filesystem::file_time_type& b);
-    bool greater(const std::filesystem::file_time_type& a, const std::filesystem::file_time_type& b);
-}
+std::time_t to_time_t(
+    const std::filesystem::file_time_type &ft); // [FileTime.md#conversions]
+std::filesystem::file_time_type to_file_time(std::time_t tt);
+int64_t to_unix_nanoseconds(
+    const std::filesystem::file_time_type &ft); // [FileTime.md#conversions]
+std::filesystem::file_time_type from_unix_nanoseconds(int64_t ns);
+bool equal(const std::filesystem::file_time_type &a,
+           const std::filesystem::file_time_type &b);
+bool greater(const std::filesystem::file_time_type &a,
+             const std::filesystem::file_time_type &b);
+} // namespace file_time
 
 } // namespace Utilities

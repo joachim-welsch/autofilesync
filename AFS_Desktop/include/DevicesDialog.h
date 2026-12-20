@@ -26,34 +26,36 @@
 
 #include <wx/listctrl.h>
 
-class DevicesDialog : public wxDialog {  // [DevicesDialog.md#DevicesDialog]
+class DevicesDialog : public wxDialog { // [DevicesDialog.md#DevicesDialog]
 public:
-    DevicesDialog(wxWindow* parent, wxWindowID id, const wxString& title);
-    bool changed() const { return changed_; }
+  DevicesDialog(wxWindow *parent, wxWindowID id, const wxString &title);
+  bool changed() const { return changed_; }
+
 private:
-    void populate_list();
-    void update_buttons();
-    long selected_index() const;
-    void on_connect(wxCommandEvent& event);
-    void on_connect_computer(wxCommandEvent& event);  // [DevicesDialog.md#computers]
-    void on_unpair(wxCommandEvent& event);
-    void on_setup(wxCommandEvent& event);  // [DevicesDialog.md#setup]
-    void on_list_select(wxListEvent& event);
-    void on_list_deselect(wxListEvent& event);
-    void on_end_label_edit(wxListEvent& event);
-    void on_close_button(wxCommandEvent& event);
+  void populate_list();
+  void update_buttons();
+  long selected_index() const;
+  void on_connect(wxCommandEvent &event);
+  void
+  on_connect_computer(wxCommandEvent &event); // [DevicesDialog.md#computers]
+  void on_unpair(wxCommandEvent &event);
+  void on_setup(wxCommandEvent &event); // [DevicesDialog.md#setup]
+  void on_list_select(wxListEvent &event);
+  void on_list_deselect(wxListEvent &event);
+  void on_end_label_edit(wxListEvent &event);
+  void on_close_button(wxCommandEvent &event);
 
-    wxListCtrl* list_ctrl_ = nullptr;
-    wxButton* unpair_button_ = nullptr;
-    bool changed_ = false;
+  wxListCtrl *list_ctrl_ = nullptr;
+  wxButton *unpair_button_ = nullptr;
+  bool changed_ = false;
 
-    DECLARE_EVENT_TABLE()
+  DECLARE_EVENT_TABLE()
 };
 
 enum {
-    ID_DEVICES_LIST = wxID_HIGHEST + 310,
-    ID_DEVICES_CONNECT,
-    ID_DEVICES_UNPAIR,
-    ID_DEVICES_SETUP,
-    ID_DEVICES_CONNECT_COMPUTER
+  ID_DEVICES_LIST = wxID_HIGHEST + 310,
+  ID_DEVICES_CONNECT,
+  ID_DEVICES_UNPAIR,
+  ID_DEVICES_SETUP,
+  ID_DEVICES_CONNECT_COMPUTER
 };

@@ -24,8 +24,10 @@ export module afs_core.log_analysis;
 
 export namespace AFS_Core {
 
-std::wstring read_recent_log_entries(std::size_t max_chars);  // [LogAnalysis.md#read_recent_log_entries]
+std::wstring read_recent_log_entries(
+    std::size_t max_chars); // [LogAnalysis.md#read_recent_log_entries]
 
-bool looks_like_log_question(const std::wstring& text);  // [LogAnalysis.md#looks_like_log_question]
+bool looks_like_log_question(
+    const std::wstring &text); // [LogAnalysis.md#looks_like_log_question]
 
 } // namespace AFS_Core

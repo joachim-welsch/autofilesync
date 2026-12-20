@@ -23,26 +23,29 @@ module;
 #include <string>
 
 #ifdef _UNIX
-    #include <libssh/libssh.h>
+#include <libssh/libssh.h>
 #else
-    #ifdef _WIN32
-        #include <libssh2.h>
-    #endif
+#ifdef _WIN32
+#include <libssh2.h>
+#endif
 #endif
 export module afs_core.ssh_login;
 export import afs_core.ssh_account;
 
 export namespace AFS_Core {
 
-namespace ssh_login {  // [SshLogin.md#ssh_login]
+namespace ssh_login { // [SshLogin.md#ssh_login]
 
-std::optional<std::string> key_file_refusal(const SshAccount& account);  // [SshLogin.md#key_file_refusal]
+std::optional<std::string>
+key_file_refusal(const SshAccount &account); // [SshLogin.md#key_file_refusal]
 #ifdef _UNIX
-bool accepted(ssh_session session, const SshAccount& account);  // [SshLogin.md#accepted]
+bool accepted(ssh_session session,
+              const SshAccount &account); // [SshLogin.md#accepted]
 #else
-    #ifdef _WIN32
-bool accepted(LIBSSH2_SESSION* session, const SshAccount& account);  // [SshLogin.md#accepted-windows]
-    #endif
+#ifdef _WIN32
+bool accepted(LIBSSH2_SESSION *session,
+              const SshAccount &account); // [SshLogin.md#accepted-windows]
+#endif
 #endif
 
 } // namespace ssh_login

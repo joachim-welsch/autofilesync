@@ -29,18 +29,25 @@ export import afs_core.web_dav;
 
 export namespace AFS_Core {
 
-namespace dropbox {  // [Dropbox.md#dropbox]
+namespace dropbox { // [Dropbox.md#dropbox]
 
 using Entry = webdav::Entry;
 
-std::optional<Entry> stat(const SshAccount& account, const std::string& path);
-std::vector<Entry> list(const SshAccount& account, const std::string& path);  // [Dropbox.md#list]
-void make_directory(const SshAccount& account, const std::string& path);
-void remove(const SshAccount& account, const std::string& path);  // [Dropbox.md#remove]
-void move(const SshAccount& account, const std::string& from, const std::string& to);  // [Dropbox.md#move]
-CopyResult download(const SshAccount& account, const std::string& path, const std::filesystem::path& local_file);  // [Dropbox.md#download]
-CopyResult upload(const std::filesystem::path& local_file, const SshAccount& account, const std::string& path);  // [Dropbox.md#upload]
+std::optional<Entry> stat(const SshAccount &account, const std::string &path);
+std::vector<Entry> list(const SshAccount &account,
+                        const std::string &path); // [Dropbox.md#list]
+void make_directory(const SshAccount &account, const std::string &path);
+void remove(const SshAccount &account,
+            const std::string &path); // [Dropbox.md#remove]
+void move(const SshAccount &account, const std::string &from,
+          const std::string &to); // [Dropbox.md#move]
+CopyResult
+download(const SshAccount &account, const std::string &path,
+         const std::filesystem::path &local_file); // [Dropbox.md#download]
+CopyResult upload(const std::filesystem::path &local_file,
+                  const SshAccount &account,
+                  const std::string &path); // [Dropbox.md#upload]
 
-}
+} // namespace dropbox
 
 } // namespace AFS_Core

@@ -21,13 +21,14 @@
 
 namespace MountedDrivesTests {
 #ifdef _UNIX
-    const std::wstring TESTMOUNT = L"/media/winuser/test";
-    const std::wstring TESTMOUNTFN = L"/afs_missing_dir/test1.txt"; // [MountedDrivesTests.md#root-mount-point]
-    const std::wstring TESTMOUNT2 = L"/";
+const std::wstring TESTMOUNT = L"/media/winuser/test";
+const std::wstring TESTMOUNTFN =
+    L"/afs_missing_dir/test1.txt"; // [MountedDrivesTests.md#root-mount-point]
+const std::wstring TESTMOUNT2 = L"/";
 #else
-	const std::wstring TESTMOUNT = L"C:\\";  // [MountedDrivesTests.md#CheckDriveMounted]
-	const std::wstring TESTMOUNT2 = L"C:\\";
-	const std::wstring TESTMOUNTFN = L"C:\\afs_missing_dir\\test1.txt";
+const std::wstring TESTMOUNT =
+    L"C:\\"; // [MountedDrivesTests.md#CheckDriveMounted]
+const std::wstring TESTMOUNT2 = L"C:\\";
+const std::wstring TESTMOUNTFN = L"C:\\afs_missing_dir\\test1.txt";
 #endif
-}
-
+} // namespace MountedDrivesTests

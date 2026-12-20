@@ -30,25 +30,33 @@
 
 namespace demo {
 
-class Recording: public wxEvtHandler {  // [Recording.md#Recording]
+class Recording : public wxEvtHandler { // [Recording.md#Recording]
 public:
-    static Recording& instance();
-    void start(const std::filesystem::path& markers_file, const std::filesystem::path& telemetry_file);
-    void mark(const wxString& label);  // [Recording.md#mark]
-    void click(const wxPoint& screen_point, bool double_click = false);  // [Recording.md#click]
-    void finish();  // [Recording.md#finish]
-    long elapsed_milliseconds() const { return clock_.Time(); }
+  static Recording &instance();
+  void start(const std::filesystem::path &markers_file,
+             const std::filesystem::path &telemetry_file);
+  void mark(const wxString &label); // [Recording.md#mark]
+  void click(const wxPoint &screen_point,
+             bool double_click = false); // [Recording.md#click]
+  void finish();                         // [Recording.md#finish]
+  long elapsed_milliseconds() const { return clock_.Time(); }
+
 private:
-    struct Sample { long time_ms; double cx; double cy; const char* interaction; };
-    void on_timer(wxTimerEvent&);
-    void sample(const wxPoint& screen_point, const char* interaction);
-    void write_telemetry() const;
-    wxStopWatch clock_;
-    wxTimer timer_;
-    wxRect screen_;
-    std::ofstream markers_;
-    std::filesystem::path telemetry_file_;
-    std::vector<Sample> samples_;
+  struct Sample {
+    long time_ms;
+    double cx;
+    double cy;
+    const char *interaction;
+  };
+  void on_timer(wxTimerEvent &);
+  void sample(const wxPoint &screen_point, const char *interaction);
+  void write_telemetry() const;
+  wxStopWatch clock_;
+  wxTimer timer_;
+  wxRect screen_;
+  std::ofstream markers_;
+  std::filesystem::path telemetry_file_;
+  std::vector<Sample> samples_;
 };
 
-}
+} // namespace demo

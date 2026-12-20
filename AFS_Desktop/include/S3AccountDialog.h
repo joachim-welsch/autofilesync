@@ -27,33 +27,37 @@
 #include <string>
 import afs_core.ssh_account;
 
-class S3AccountDialog : public wxDialog {  // [S3AccountDialog.md#S3AccountDialog]
+class S3AccountDialog
+    : public wxDialog { // [S3AccountDialog.md#S3AccountDialog]
 public:
-    S3AccountDialog(const AFS_Core::SshAccount& account, wxWindow* parent, wxWindowID id, const wxString& title);
-    void save_data(AFS_Core::SshAccount& account) const;
-private:
-    bool TransferDataFromWindow() override;
-    bool Validate() override;
-    bool name_valid();
-    bool address_valid();
-    bool service_answers();  // [S3AccountDialog.md#connection-check]
-    AFS_Core::SshAccount typed() const;
-    wxTextCtrl* add_field(wxSizer* sizer, wxWindowID id, const char* label_msgid, const wxString& value, long style = 0);
-    void on_update_ok_button(wxUpdateUIEvent& event);
+  S3AccountDialog(const AFS_Core::SshAccount &account, wxWindow *parent,
+                  wxWindowID id, const wxString &title);
+  void save_data(AFS_Core::SshAccount &account) const;
 
-    wxString original_name_;
-    wxString name_;
-    wxTextCtrl* name_box_ = nullptr;
-    wxTextCtrl* url_box_ = nullptr;
-    wxTextCtrl* region_box_ = nullptr;
-    wxTextCtrl* access_key_box_ = nullptr;
-    wxTextCtrl* secret_key_box_ = nullptr;
+private:
+  bool TransferDataFromWindow() override;
+  bool Validate() override;
+  bool name_valid();
+  bool address_valid();
+  bool service_answers(); // [S3AccountDialog.md#connection-check]
+  AFS_Core::SshAccount typed() const;
+  wxTextCtrl *add_field(wxSizer *sizer, wxWindowID id, const char *label_msgid,
+                        const wxString &value, long style = 0);
+  void on_update_ok_button(wxUpdateUIEvent &event);
+
+  wxString original_name_;
+  wxString name_;
+  wxTextCtrl *name_box_ = nullptr;
+  wxTextCtrl *url_box_ = nullptr;
+  wxTextCtrl *region_box_ = nullptr;
+  wxTextCtrl *access_key_box_ = nullptr;
+  wxTextCtrl *secret_key_box_ = nullptr;
 };
 
 enum {
-    ID_S3_NAME_BOX = wxID_HIGHEST + 390,
-    ID_S3_URL_BOX,
-    ID_S3_REGION_BOX,
-    ID_S3_ACCESS_KEY_BOX,
-    ID_S3_SECRET_KEY_BOX
+  ID_S3_NAME_BOX = wxID_HIGHEST + 390,
+  ID_S3_URL_BOX,
+  ID_S3_REGION_BOX,
+  ID_S3_ACCESS_KEY_BOX,
+  ID_S3_SECRET_KEY_BOX
 };

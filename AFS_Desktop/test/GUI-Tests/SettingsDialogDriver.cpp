@@ -29,65 +29,97 @@ using namespace AFS_Core;
 namespace guitest {
 namespace {
 
-bool enter_check_box(wxDialog& dialog, const wxString& label, const std::optional<bool>& wanted)  // [SettingsDialogDriver.md#checkboxes-by-label]
+bool enter_check_box(
+    wxDialog &dialog, const wxString &label,
+    const std::optional<bool>
+        &wanted) // [SettingsDialogDriver.md#checkboxes-by-label]
 {
-    if (!wanted || set_check_box(wxWindow::FindWindowByLabel(label, &dialog), *wanted))
-        return true;
-    ADD_FAILURE() << "\"" << label << "\" konnte nicht gesetzt werden.";
+  if (!wanted ||
+      set_check_box(wxWindow::FindWindowByLabel(label, &dialog), *wanted))
+    return true;
+  ADD_FAILURE() << "\"" << label << "\" konnte nicht gesetzt werden.";
+  return false;
+}
+
+bool enter_values(
+    wxDialog &dialog,
+    const SettingsInput &input) // [SettingsDialogDriver.md#enter_values]
+{
+  if (input.delete_mode &&
+      !select_radio_option(find(dialog, ID_DELETE_MODE_RADIO),
+                           *input.delete_mode == DeleteMode::Permanent ? 1
+                                                                       : 0)) {
+    ADD_FAILURE() << "Der Löschmodus konnte im Dialog nicht ausgewählt werden.";
     return false;
+  }
+  if (input.recycle_bin_days &&
+      !set_spin_value(find(dialog, ID_RECYCLEBIN_DAYS_SPIN),
+                      *input.recycle_bin_days)) {
+    ADD_FAILURE() << "Die Aufbewahrungsfrist des Papierkorbs konnte nicht "
+                     "eingegeben werden.";
+    return false;
+  }
+  if (input.transfer_limit_kb &&
+      !set_spin_value(find(dialog, ID_TRANSFER_LIMIT_SPIN),
+                      *input.transfer_limit_kb)) {
+    ADD_FAILURE() << "Die Übertragungsgrenze konnte nicht eingegeben werden.";
+    return false;
+  }
+  if (input.language &&
+      !select_entry(find(dialog, ID_LANGUAGE_CHOICE), *input.language)) {
+    ADD_FAILURE() << "Die Sprache \"" << *input.language
+                  << "\" steht nicht in der Auswahl.";
+    return false;
+  }
+  if (input.recycle_bin_path &&
+      !replace_text(find(dialog, ID_RECYCLEBIN_PATH_BOX),
+                    *input.recycle_bin_path)) {
+    ADD_FAILURE()
+        << "Der Papierkorb-Pfad konnte nicht eingegeben werden; im Feld steht: "
+        << value_of(find(dialog, ID_RECYCLEBIN_PATH_BOX));
+    return false;
+  }
+  return enter_check_box(dialog, translation::translate("settings_autostart"),
+                         input.autostart) &&
+         enter_check_box(dialog,
+                         translation::translate("settings_sync_at_start"),
+                         input.start_sync_at_start) &&
+         enter_check_box(dialog,
+                         translation::translate("settings_start_minimized"),
+                         input.start_minimized) &&
+         enter_check_box(
+             dialog,
+             translation::translate("settings_minimize_instead_of_close"),
+             input.minimize_instead_of_close) &&
+         enter_check_box(dialog, translation::translate("error"),
+                         input.show_errors) &&
+         enter_check_box(dialog, translation::translate("warning"),
+                         input.show_warnings) &&
+         enter_check_box(dialog, translation::translate("info"),
+                         input.show_infos);
 }
 
-bool enter_values(wxDialog& dialog, const SettingsInput& input)  // [SettingsDialogDriver.md#enter_values]
+} // namespace
+
+DialogAction fill_settings_dialog(const SettingsInput &input)
 {
-    if (input.delete_mode && !select_radio_option(find(dialog, ID_DELETE_MODE_RADIO), *input.delete_mode == DeleteMode::Permanent ? 1 : 0)) {
-        ADD_FAILURE() << "Der Löschmodus konnte im Dialog nicht ausgewählt werden.";
-        return false;
-    }
-    if (input.recycle_bin_days && !set_spin_value(find(dialog, ID_RECYCLEBIN_DAYS_SPIN), *input.recycle_bin_days)) {
-        ADD_FAILURE() << "Die Aufbewahrungsfrist des Papierkorbs konnte nicht eingegeben werden.";
-        return false;
-    }
-    if (input.transfer_limit_kb && !set_spin_value(find(dialog, ID_TRANSFER_LIMIT_SPIN), *input.transfer_limit_kb)) {
-        ADD_FAILURE() << "Die Übertragungsgrenze konnte nicht eingegeben werden.";
-        return false;
-    }
-    if (input.language && !select_entry(find(dialog, ID_LANGUAGE_CHOICE), *input.language)) {
-        ADD_FAILURE() << "Die Sprache \"" << *input.language << "\" steht nicht in der Auswahl.";
-        return false;
-    }
-    if (input.recycle_bin_path && !replace_text(find(dialog, ID_RECYCLEBIN_PATH_BOX), *input.recycle_bin_path)) {
-        ADD_FAILURE() << "Der Papierkorb-Pfad konnte nicht eingegeben werden; im Feld steht: "
-                      << value_of(find(dialog, ID_RECYCLEBIN_PATH_BOX));
-        return false;
-    }
-    return enter_check_box(dialog, translation::translate("settings_autostart"), input.autostart)
-        && enter_check_box(dialog, translation::translate("settings_sync_at_start"), input.start_sync_at_start)
-        && enter_check_box(dialog, translation::translate("settings_start_minimized"), input.start_minimized)
-        && enter_check_box(dialog, translation::translate("settings_minimize_instead_of_close"), input.minimize_instead_of_close)
-        && enter_check_box(dialog, translation::translate("error"), input.show_errors)
-        && enter_check_box(dialog, translation::translate("warning"), input.show_warnings)
-        && enter_check_box(dialog, translation::translate("info"), input.show_infos);
+  return [input](wxDialog &dialog) {
+    const bool confirmed =
+        wait_until([&dialog] { return dialog.IsShownOnScreen(); }) &&
+        enter_values(dialog, input) &&
+        click_when_enabled(find(dialog, wxID_OK));
+    if (!confirmed) // [SettingsDialogDriver.md#cancel-instead-of-hanging]
+      dialog.EndModal(wxID_CANCEL);
+  };
 }
 
-}
-
-DialogAction fill_settings_dialog(const SettingsInput& input)
+DialogAction fill_settings_dialog(const wxString &recycle_bin_path,
+                                  DeleteMode delete_mode)
 {
-    return [input](wxDialog& dialog) {
-        const bool confirmed = wait_until([&dialog] { return dialog.IsShownOnScreen(); })
-            && enter_values(dialog, input)
-            && click_when_enabled(find(dialog, wxID_OK));
-        if (!confirmed)  // [SettingsDialogDriver.md#cancel-instead-of-hanging]
-            dialog.EndModal(wxID_CANCEL);
-    };
+  SettingsInput input;
+  input.recycle_bin_path = recycle_bin_path;
+  input.delete_mode = delete_mode;
+  return fill_settings_dialog(input);
 }
 
-DialogAction fill_settings_dialog(const wxString& recycle_bin_path, DeleteMode delete_mode)
-{
-    SettingsInput input;
-    input.recycle_bin_path = recycle_bin_path;
-    input.delete_mode = delete_mode;
-    return fill_settings_dialog(input);
-}
-
-}
+} // namespace guitest

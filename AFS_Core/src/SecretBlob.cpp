@@ -19,9 +19,9 @@
 module;
 #include "AfsCommon.h"
 #ifdef _WIN32
-    #include <windows.h>
-    #include <wincrypt.h>
-    #include <dpapi.h>
+#include <windows.h>
+#include <wincrypt.h>
+#include <dpapi.h>
 #endif
 #include <optional>
 #include <string>
@@ -34,66 +34,57 @@ namespace secretblob {
 #ifdef _WIN32
 namespace {
 
-const std::string MARKER = "AFSDPAPI1\n";  // [SecretBlob.md#marker]
+const std::string MARKER = "AFSDPAPI1\n"; // [SecretBlob.md#marker]
 
-bool marked(const std::string& stored)
+bool marked(const std::string &stored) { return stored.rfind(MARKER, 0) == 0; }
+
+std::optional<std::string> taken(DATA_BLOB &blob)
 {
-    return stored.rfind(MARKER, 0) == 0;
+  std::string content(reinterpret_cast<const char *>(blob.pbData), blob.cbData);
+  SecureZeroMemory(blob.pbData, blob.cbData);
+  LocalFree(blob.pbData);
+  return content;
 }
 
-std::optional<std::string> taken(DATA_BLOB& blob)
+DATA_BLOB blob_of(const std::string &text)
 {
-    std::string content(reinterpret_cast<const char*>(blob.pbData), blob.cbData);
-    SecureZeroMemory(blob.pbData, blob.cbData);
-    LocalFree(blob.pbData);
-    return content;
-}
-
-DATA_BLOB blob_of(const std::string& text)
-{
-    return {static_cast<DWORD>(text.size()), reinterpret_cast<BYTE*>(const_cast<char*>(text.data()))};
+  return {static_cast<DWORD>(text.size()),
+          reinterpret_cast<BYTE *>(const_cast<char *>(text.data()))};
 }
 
 } // namespace
 
-std::optional<std::string> protect(const std::string& plain)
+std::optional<std::string> protect(const std::string &plain)
 {
-    DATA_BLOB in = blob_of(plain), out{};
-    if (!CryptProtectData(&in, nullptr, nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
-        return std::nullopt;
-    return MARKER + *taken(out);
+  DATA_BLOB in = blob_of(plain), out{};
+  if (!CryptProtectData(&in, nullptr, nullptr, nullptr, nullptr,
+                        CRYPTPROTECT_UI_FORBIDDEN, &out))
+    return std::nullopt;
+  return MARKER + *taken(out);
 }
 
-std::optional<std::string> unprotect(const std::string& stored)
+std::optional<std::string> unprotect(const std::string &stored)
 {
-    if (!marked(stored))
-        return stored;
-    const std::string sealed = stored.substr(MARKER.size());
-    DATA_BLOB in = blob_of(sealed), out{};
-    if (!CryptUnprotectData(&in, nullptr, nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
-        return std::nullopt;
-    return taken(out);
-}
-
-bool outdated(const std::string& stored)
-{
-    return !marked(stored);
-}
-#else
-std::optional<std::string> protect(const std::string& plain)
-{
-    return plain;
-}
-
-std::optional<std::string> unprotect(const std::string& stored)
-{
+  if (!marked(stored))
     return stored;
+  const std::string sealed = stored.substr(MARKER.size());
+  DATA_BLOB in = blob_of(sealed), out{};
+  if (!CryptUnprotectData(&in, nullptr, nullptr, nullptr, nullptr,
+                          CRYPTPROTECT_UI_FORBIDDEN, &out))
+    return std::nullopt;
+  return taken(out);
 }
 
-bool outdated(const std::string&)
+bool outdated(const std::string &stored) { return !marked(stored); }
+#else
+std::optional<std::string> protect(const std::string &plain) { return plain; }
+
+std::optional<std::string> unprotect(const std::string &stored)
 {
-    return false;
+  return stored;
 }
+
+bool outdated(const std::string &) { return false; }
 #endif
 
 } // namespace secretblob

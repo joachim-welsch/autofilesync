@@ -21,25 +21,29 @@
 #include <filesystem>
 
 namespace tu {
-class ScopedConfigHome {  // [ScopedConfigHome.md#ScopedConfigHome]
+class ScopedConfigHome { // [ScopedConfigHome.md#ScopedConfigHome]
 #ifdef _WIN32
-    static constexpr const char* VARIABLE = "APPDATA";
+  static constexpr const char *VARIABLE = "APPDATA";
 #elif defined(_MACOS)
-    static constexpr const char* VARIABLE = "HOME";
+  static constexpr const char *VARIABLE = "HOME";
 #else
-    static constexpr const char* VARIABLE = "XDG_CONFIG_HOME";
+  static constexpr const char *VARIABLE = "XDG_CONFIG_HOME";
 #endif
-    const std::filesystem::path home_;
-    ScopedEnv env_;
+  const std::filesystem::path home_;
+  ScopedEnv env_;
+
 public:
-    explicit ScopedConfigHome(std::filesystem::path home): home_(std::move(home)), env_(VARIABLE, home_.string().c_str()) {}
-    std::filesystem::path config_dir() const
-    {
+  explicit ScopedConfigHome(std::filesystem::path home)
+      : home_(std::move(home)), env_(VARIABLE, home_.string().c_str())
+  {
+  }
+  std::filesystem::path config_dir() const
+  {
 #ifdef _MACOS
-        return home_ / "Library" / "Application Support" / "autofilesync";
+    return home_ / "Library" / "Application Support" / "autofilesync";
 #else
-        return home_ / "autofilesync";
+    return home_ / "autofilesync";
 #endif
-    }
+  }
 };
 } // namespace tu

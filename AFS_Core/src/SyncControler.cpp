@@ -30,7 +30,7 @@ module;
 #include <vector>
 #include <fstream>
 #ifdef _WXWIDGETS
-    #include <wx/app.h>
+#include <wx/app.h>
 #endif
 module afs_core.synchronize;
 import utilities.logging;
@@ -39,68 +39,71 @@ namespace AFS_Core {
 
 std::unique_ptr<SyncControler> SyncControler::instance_ = nullptr;
 
-SyncControler& SyncControler::instance()
+SyncControler &SyncControler::instance()
 {
-	if (instance_ == nullptr)
-		instance_ = SyncCtrlPtr(new SyncControler());
-	return *instance_;
+  if (instance_ == nullptr)
+    instance_ = SyncCtrlPtr(new SyncControler());
+  return *instance_;
 }
 
 bool SyncControler::start_sync(SyncType sync_type, bool mass_deletion_approved)
 {
-	log_debug(L"SyncControler::start_sync()");
-	if (synchronize_ != nullptr)
-		return false;
-	state_ = SyncCtrlState::SyncActive;
-    synchronize_ = Synchronize::create(sync_type, this, SyncRole::Foreground, mass_deletion_approved);
-	return true;
+  log_debug(L"SyncControler::start_sync()");
+  if (synchronize_ != nullptr)
+    return false;
+  state_ = SyncCtrlState::SyncActive;
+  synchronize_ = Synchronize::create(sync_type, this, SyncRole::Foreground,
+                                     mass_deletion_approved);
+  return true;
 }
 
 bool SyncControler::sync_finished() const
 {
-	return state_ == SyncCtrlState::SyncFinished;
+  return state_ == SyncCtrlState::SyncFinished;
 }
 
 void SyncControler::set_sync_finished() // called by Workerthread
 {
-	log_debug(L"SyncControler::set_sync_finished()");  // [SyncControler.md#set_sync_finished]
-	state_ = SyncCtrlState::SyncFinished;
+  log_debug(
+      L"SyncControler::set_sync_finished()"); // [SyncControler.md#set_sync_finished]
+  state_ = SyncCtrlState::SyncFinished;
 }
 
 void SyncControler::destroy_synchronize()
 {
-	Synchronize::destroy();
-	synchronize_ = nullptr;
+  Synchronize::destroy();
+  synchronize_ = nullptr;
 }
 
 void SyncControler::request_stop()
 {
-	log_debug(L"SyncControler::request_stop()");  // [SyncControler.md#request_stop]
-	if (state_ != SyncCtrlState::SyncActive)
-		return;
-	Synchronize::stop();
+  log_debug(
+      L"SyncControler::request_stop()"); // [SyncControler.md#request_stop]
+  if (state_ != SyncCtrlState::SyncActive)
+    return;
+  Synchronize::stop();
 }
 
 void SyncControler::stop_sync()
 {
-	log_debug(L"SyncControler::stop_sync()");
-	if (state_ != SyncCtrlState::SyncActive)
-		return;
-	Synchronize::stop();
-	while (!sync_finished())
-		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  log_debug(L"SyncControler::stop_sync()");
+  if (state_ != SyncCtrlState::SyncActive)
+    return;
+  Synchronize::stop();
+  while (!sync_finished())
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
 }
 
 SyncMessage SyncControler::get_message() const
 {
-	if (synchronize_ == nullptr)
-		return SyncMessage();
-	return synchronize_->get_message();
+  if (synchronize_ == nullptr)
+    return SyncMessage();
+  return synchronize_->get_message();
 }
 
 uint64_t SyncControler::copied_bytes() const
 {
-	return synchronize_ == nullptr ? 0 : synchronize_->copied_bytes();
+  return synchronize_ == nullptr ? 0 : synchronize_->copied_bytes();
 }
 
 } // namespace AFS_Core

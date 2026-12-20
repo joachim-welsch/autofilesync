@@ -34,36 +34,40 @@
 #include <vector>
 import afs_core.restore_tree;
 
-class RestoreTreeDialog : public wxDialog {  // [RestoreTreeDialog.md#RestoreTreeDialog]
+class RestoreTreeDialog
+    : public wxDialog { // [RestoreTreeDialog.md#RestoreTreeDialog]
 public:
-    RestoreTreeDialog(wxWindow* parent, const wxString& title);
-    ~RestoreTreeDialog() override;
-    bool running() const { return running_; }
+  RestoreTreeDialog(wxWindow *parent, const wxString &title);
+  ~RestoreTreeDialog() override;
+  bool running() const { return running_; }
+
 private:
-    void add_encrypted_targets();  // [RestoreTreeDialog.md#encrypted-targets]
-    void on_choose_folder(wxCommandEvent&);
-    void on_choose_server(wxCommandEvent&);
-    void on_start(wxCommandEvent&);
-    void on_close(wxCommandEvent& event);  // [RestoreTreeDialog.md#close-while-running]
-    void show_running(bool running);
-    void show_result(const AFS_Core::TreeRestoreResult& result);  // [RestoreTreeDialog.md#show_result]
-    wxComboBox* encrypted_ = nullptr;
-    wxDirPickerCtrl* destination_ = nullptr;
-    wxCheckBox* versions_check_ = nullptr;
-    wxStaticText* state_ = nullptr;
-    wxButton* start_button_ = nullptr;
-    std::atomic<bool> stop_{false};
-    std::atomic<bool> closing_{false};  // [RestoreTreeDialog.md#worker]
-    bool running_ = false;
-    std::thread worker_;  // [RestoreTreeDialog.md#worker]
+  void add_encrypted_targets(); // [RestoreTreeDialog.md#encrypted-targets]
+  void on_choose_folder(wxCommandEvent &);
+  void on_choose_server(wxCommandEvent &);
+  void on_start(wxCommandEvent &);
+  void
+  on_close(wxCommandEvent &event); // [RestoreTreeDialog.md#close-while-running]
+  void show_running(bool running);
+  void show_result(const AFS_Core::TreeRestoreResult
+                       &result); // [RestoreTreeDialog.md#show_result]
+  wxComboBox *encrypted_ = nullptr;
+  wxDirPickerCtrl *destination_ = nullptr;
+  wxCheckBox *versions_check_ = nullptr;
+  wxStaticText *state_ = nullptr;
+  wxButton *start_button_ = nullptr;
+  std::atomic<bool> stop_{false};
+  std::atomic<bool> closing_{false}; // [RestoreTreeDialog.md#worker]
+  bool running_ = false;
+  std::thread worker_; // [RestoreTreeDialog.md#worker]
 };
 
 enum {
-    ID_RESTORE_TREE_ENCRYPTED = wxID_HIGHEST + 380,
-    ID_RESTORE_TREE_FOLDER_BUTTON,
-    ID_RESTORE_TREE_SERVER_BUTTON,
-    ID_RESTORE_TREE_DESTINATION,
-    ID_RESTORE_TREE_VERSIONS_CHECK,
-    ID_RESTORE_TREE_STATE,
-    ID_RESTORE_TREE_START
+  ID_RESTORE_TREE_ENCRYPTED = wxID_HIGHEST + 380,
+  ID_RESTORE_TREE_FOLDER_BUTTON,
+  ID_RESTORE_TREE_SERVER_BUTTON,
+  ID_RESTORE_TREE_DESTINATION,
+  ID_RESTORE_TREE_VERSIONS_CHECK,
+  ID_RESTORE_TREE_STATE,
+  ID_RESTORE_TREE_START
 };

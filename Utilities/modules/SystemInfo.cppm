@@ -25,8 +25,8 @@ export namespace Utilities {
 
 namespace system_info {
 
-    unsigned long current_pid();
-    std::string host_name();  // [SystemInfo.md#host_name]
-}
+unsigned long current_pid();
+std::string host_name(); // [SystemInfo.md#host_name]
+} // namespace system_info
 
 } // namespace Utilities

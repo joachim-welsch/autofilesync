@@ -29,11 +29,18 @@ export import utilities.translation;
 
 export namespace AFS_Core {
 
-namespace languages {  // [Languages.md#languages]
-inline constexpr std::array DEFAULT_LOCALES{"de_DE.UTF-8", "de_DE", "de"};  // [Languages.md#DEFAULT_LOCALES]
-inline constexpr std::array<translation::Language, 7> LANGUAGES{{  // [Languages.md#LANGUAGES]
-    {"de", "Deutsch"}, {"en", "English"}, {"es", "Español"}, {"fr", "Français"},
-    {"it", "Italiano"}, {"pl", "Polski"}, {"uk", "Українська"}}};
-}
+namespace languages { // [Languages.md#languages]
+inline constexpr std::array DEFAULT_LOCALES{
+    "de_DE.UTF-8", "de_DE", "de"}; // [Languages.md#DEFAULT_LOCALES]
+inline constexpr std::array<translation::Language, 7> LANGUAGES{
+    {// [Languages.md#LANGUAGES]
+     {"de", "Deutsch"},
+     {"en", "English"},
+     {"es", "Español"},
+     {"fr", "Français"},
+     {"it", "Italiano"},
+     {"pl", "Polski"},
+     {"uk", "Українська"}}};
+} // namespace languages
 
 } // namespace AFS_Core

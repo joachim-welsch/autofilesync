@@ -29,18 +29,24 @@ export import afs_core.web_dav;
 
 export namespace AFS_Core {
 
-namespace google_drive {  // [GoogleDrive.md#google_drive]
+namespace google_drive { // [GoogleDrive.md#google_drive]
 
 using Entry = webdav::Entry;
 
-std::optional<Entry> stat(const SshAccount& account, const std::string& path);
-std::vector<Entry> list(const SshAccount& account, const std::string& path);  // [GoogleDrive.md#list]
-void make_directory(const SshAccount& account, const std::string& path);
-void remove(const SshAccount& account, const std::string& path);  // [GoogleDrive.md#remove]
-void move(const SshAccount& account, const std::string& from, const std::string& to);  // [GoogleDrive.md#move]
-CopyResult download(const SshAccount& account, const std::string& path, const std::filesystem::path& local_file);
-CopyResult upload(const std::filesystem::path& local_file, const SshAccount& account, const std::string& path);  // [GoogleDrive.md#upload]
+std::optional<Entry> stat(const SshAccount &account, const std::string &path);
+std::vector<Entry> list(const SshAccount &account,
+                        const std::string &path); // [GoogleDrive.md#list]
+void make_directory(const SshAccount &account, const std::string &path);
+void remove(const SshAccount &account,
+            const std::string &path); // [GoogleDrive.md#remove]
+void move(const SshAccount &account, const std::string &from,
+          const std::string &to); // [GoogleDrive.md#move]
+CopyResult download(const SshAccount &account, const std::string &path,
+                    const std::filesystem::path &local_file);
+CopyResult upload(const std::filesystem::path &local_file,
+                  const SshAccount &account,
+                  const std::string &path); // [GoogleDrive.md#upload]
 
-}
+} // namespace google_drive
 
 } // namespace AFS_Core

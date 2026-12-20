@@ -359,6 +359,9 @@
     <ClCompile Include="SymlinkSshTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="SshTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="SymlinkCloudTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>

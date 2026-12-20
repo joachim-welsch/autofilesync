@@ -24,11 +24,14 @@ export module afs_core.bin_cleanup;
 
 export namespace AFS_Core {
 
-namespace bin_cleanup {  // [BinCleanup.md#bin_cleanup]
+namespace bin_cleanup { // [BinCleanup.md#bin_cleanup]
 using Time = std::chrono::system_clock::time_point;
-inline constexpr std::chrono::hours INTERVAL{1};  // [BinCleanup.md#INTERVAL]
-std::size_t remove_older_than(std::chrono::days age, Time now = std::chrono::system_clock::now());  // [BinCleanup.md#remove_older_than]
-void run_if_due();  // [BinCleanup.md#run_if_due]
-}
+inline constexpr std::chrono::hours INTERVAL{1}; // [BinCleanup.md#INTERVAL]
+std::size_t remove_older_than(
+    std::chrono::days age,
+    Time now =
+        std::chrono::system_clock::now()); // [BinCleanup.md#remove_older_than]
+void run_if_due();                         // [BinCleanup.md#run_if_due]
+} // namespace bin_cleanup
 
 } // namespace AFS_Core

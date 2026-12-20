@@ -18,7 +18,7 @@
  */
 #pragma once
 
-#define afsVERSION_MAJOR 0  // [Version.md#macros]
+#define afsVERSION_MAJOR 0 // [Version.md#macros]
 #define afsVERSION_MINOR 7
 #define afsVERSION_PATCH 0
 #define afsVERSION_TEXT "0.7.0"

@@ -20,60 +20,73 @@
 
 #include <string>
 #ifdef _WIN32
-    #include <windows.h>
+#include <windows.h>
 #elif !defined(__APPLE__)
-    #include <wx/arrstr.h>
-    #include <wx/utils.h>
+#include <wx/arrstr.h>
+#include <wx/utils.h>
 #endif
 import afs_desktop.background_service;
 
 namespace guitest {
 
-inline bool service_controllable()  // [RestoredBackgroundService.md#service_controllable]
+inline bool
+service_controllable() // [RestoredBackgroundService.md#service_controllable]
 {
-    using State = BackgroundService::State;
-    const State state = BackgroundService::state();
-    if (state == State::NotInstalled || state == State::Unknown)
-        return false;
+  using State = BackgroundService::State;
+  const State state = BackgroundService::state();
+  if (state == State::NotInstalled || state == State::Unknown)
+    return false;
 #ifdef _WIN32
-    SC_HANDLE manager = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
-    SC_HANDLE service = manager != nullptr ? OpenServiceW(manager, L"backgroundsync", SERVICE_START | SERVICE_STOP) : nullptr;
-    if (service != nullptr)
-        CloseServiceHandle(service);
-    if (manager != nullptr)
-        CloseServiceHandle(manager);
-    return service != nullptr;
+  SC_HANDLE manager = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
+  SC_HANDLE service = manager != nullptr
+                          ? OpenServiceW(manager, L"backgroundsync",
+                                         SERVICE_START | SERVICE_STOP)
+                          : nullptr;
+  if (service != nullptr)
+    CloseServiceHandle(service);
+  if (manager != nullptr)
+    CloseServiceHandle(manager);
+  return service != nullptr;
 #elif defined(__APPLE__)
-    return true;  // a LaunchAgent belongs to the user
+  return true; // a LaunchAgent belongs to the user
 #else
-    wxArrayString output, errors;
-    const wxString unchanged = state == State::Running ? "start" : "stop";
-    return wxExecute("systemctl --no-ask-password " + unchanged + " backgroundsync.service", output, errors, wxEXEC_SYNC) == 0;
+  wxArrayString output, errors;
+  const wxString unchanged = state == State::Running ? "start" : "stop";
+  return wxExecute("systemctl --no-ask-password " + unchanged +
+                       " backgroundsync.service",
+                   output, errors, wxEXEC_SYNC) == 0;
 #endif
 }
 
-inline std::wstring start_obstacle()  // [RestoredBackgroundService.md#start_obstacle]
+inline std::wstring
+start_obstacle() // [RestoredBackgroundService.md#start_obstacle]
 {
-    if (BackgroundService::state() == BackgroundService::State::Running)
-        return L"";
-    return BackgroundService::start();
+  if (BackgroundService::state() == BackgroundService::State::Running)
+    return L"";
+  return BackgroundService::start();
 }
 
-class RestoredBackgroundService {  // [RestoredBackgroundService.md#RestoredBackgroundService]
+class
+    RestoredBackgroundService { // [RestoredBackgroundService.md#RestoredBackgroundService]
 public:
-    RestoredBackgroundService(): was_running_(running()) {}
-    ~RestoredBackgroundService()
-    {
-        if (running() && !was_running_)
-            BackgroundService::stop();
-        else if (!running() && was_running_)
-            BackgroundService::start();
-    }
-    RestoredBackgroundService(const RestoredBackgroundService&) = delete;
-    RestoredBackgroundService& operator=(const RestoredBackgroundService&) = delete;
+  RestoredBackgroundService() : was_running_(running()) {}
+  ~RestoredBackgroundService()
+  {
+    if (running() && !was_running_)
+      BackgroundService::stop();
+    else if (!running() && was_running_)
+      BackgroundService::start();
+  }
+  RestoredBackgroundService(const RestoredBackgroundService &) = delete;
+  RestoredBackgroundService &
+  operator=(const RestoredBackgroundService &) = delete;
+
 private:
-    static bool running() { return BackgroundService::state() == BackgroundService::State::Running; }
-    bool was_running_;
+  static bool running()
+  {
+    return BackgroundService::state() == BackgroundService::State::Running;
+  }
+  bool was_running_;
 };
 
-}
+} // namespace guitest

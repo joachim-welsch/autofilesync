@@ -29,19 +29,22 @@ module;
 export module afs_desktop.local_presence;
 export import afs_core.sync_item;
 
-export class LocalPresence {  // [LocalPresence.md#LocalPresence]
+export class LocalPresence { // [LocalPresence.md#LocalPresence]
 public:
-    using Check = std::function<bool(const std::wstring& path, bool must_exist)>;
-    explicit LocalPresence(Check check = {});  // [LocalPresence.md#check]
-    ~LocalPresence();  // [LocalPresence.md#end]
-    LocalPresence(const LocalPresence&) = delete;
-    LocalPresence& operator=(const LocalPresence&) = delete;
-    void watch(std::vector<std::wstring> sources, std::vector<std::wstring> targets);  // [LocalPresence.md#watch]
-    void watch(const std::vector<AFS_Core::SyncItem>& items);  // [LocalPresence.md#watch]
-    bool missing(const std::wstring& path, bool source) const;  // [LocalPresence.md#missing]
-    static bool remote(const std::wstring& path);  // [LocalPresence.md#remote]
+  using Check = std::function<bool(const std::wstring &path, bool must_exist)>;
+  explicit LocalPresence(Check check = {}); // [LocalPresence.md#check]
+  ~LocalPresence();                         // [LocalPresence.md#end]
+  LocalPresence(const LocalPresence &) = delete;
+  LocalPresence &operator=(const LocalPresence &) = delete;
+  void watch(std::vector<std::wstring> sources,
+             std::vector<std::wstring> targets); // [LocalPresence.md#watch]
+  void watch(
+      const std::vector<AFS_Core::SyncItem> &items); // [LocalPresence.md#watch]
+  bool missing(const std::wstring &path,
+               bool source) const;              // [LocalPresence.md#missing]
+  static bool remote(const std::wstring &path); // [LocalPresence.md#remote]
 private:
-    struct State;
-    std::shared_ptr<State> state_;  // [LocalPresence.md#state]
-    static void run(std::shared_ptr<State> state, Check check);
+  struct State;
+  std::shared_ptr<State> state_; // [LocalPresence.md#state]
+  static void run(std::shared_ptr<State> state, Check check);
 };

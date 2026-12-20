@@ -38,49 +38,90 @@ export import utilities.symlink_util;
 
 export namespace AFS_Core {
 
-class SyncTree: SyncBase {
+class SyncTree : SyncBase {
 public:
-    enum class DirState { Both, NewInSource, NewInTarget, DeletedInSource, DeletedInTarget };  // [SyncTree.md#DirState]
+  enum class DirState {
+    Both,
+    NewInSource,
+    NewInTarget,
+    DeletedInSource,
+    DeletedInTarget
+  }; // [SyncTree.md#DirState]
 private:
-    struct Entry {  // common view of a local or SSH directory entry
-        std::wstring name;
-        bool is_directory;
-        bool is_regular_file;
-        bool is_symlink;
-    };
-    using Names = std::set<std::wstring>;
-    std::optional<symlink_util::LinkTrail> trail_;  // [SyncTree.md#followed-links]
-    wchar_t source_separator() const;
-    wchar_t target_separator() const;
-    std::vector<Entry> list_source(const std::wstring& sourcename) const;
-    bool special_file(const std::wstring& source) const;  // [SyncBase.md#special-files]
-    bool junction_as_link(const std::filesystem::path& path) const;  // [SyncTree.md#junctions]
-    Names list_target_dirs(const std::wstring& targetname) const;  // [SyncTree.md#target-only-directories]
-    bool known_below(const std::wstring& sourcename) const;
-    DirState subtree_state(const std::wstring& name, const std::wstring& sourcename, const Names& target_dirs) const;
-    bool prepare(const std::wstring& sourcename, const std::wstring& targetname, DirState state);  // [SyncTree.md#prepare-and-settle]
-    void settle(const std::wstring& sourcename, const std::wstring& targetname, DirState state);
-    void sync_tree(const std::wstring& sourcename, const std::wstring& targetname, const std::wstring& wildcard, DirState state);
-    Names sync_entries(const std::wstring& sourcename, const std::wstring& targetname, const std::wstring& wildcard, const Names& target_dirs);
-    void sync_entry(const Entry& entry, const std::wstring& sourcename, const std::wstring& targetname, const std::wstring& wildcard, const Names& target_dirs);
-    void sync_link_entry(const Entry& entry, const std::wstring& source, const std::wstring& targetname, const std::wstring& wildcard);  // [SyncTree.md#links-as-links]
-    void follow_link_entry(const Entry& entry, const std::wstring& source, const std::wstring& sourcename, const std::wstring& targetname, const std::wstring& wildcard, const Names& target_dirs);  // [SyncTree.md#followed-links]
-    LinkTally::Count* refused_links(symlink_util::FollowRefusal refusal);  // [SyncTree.md#followed-links]
-    enum class Leads { Unknown, Nowhere, ToFile, ToDirectory };  // [SyncTree.md#followed-links]
-    struct LinkTarget {
-        Leads leads = Leads::Unknown;
-        std::filesystem::path directory;
-    };
-    LinkTarget link_target(const Entry& entry, const std::wstring& source) const;  // [SyncTree.md#followed-links]
-    LinkTarget remote_link_target(const std::wstring& source) const;
-    void start_trail();  // [SyncTree.md#followed-links]
-    void sync_subtree(const std::wstring& name, const std::wstring& sourcename, const std::wstring& targetname, const std::wstring& wildcard, const Names& target_dirs);
-    void sync_file_entry(const std::wstring& name, const std::wstring& sourcename, const std::wstring& targetname, const std::wstring& wildcard);
-    void sync_target_only_dirs(const std::wstring& sourcename, const std::wstring& targetname, const std::wstring& wildcard,
-        const Names& source_names, const Names& target_dirs);  // [SyncTree.md#target-only-directories]
+  struct Entry { // common view of a local or SSH directory entry
+    std::wstring name;
+    bool is_directory;
+    bool is_regular_file;
+    bool is_symlink;
+  };
+  using Names = std::set<std::wstring>;
+  std::optional<symlink_util::LinkTrail> trail_; // [SyncTree.md#followed-links]
+  wchar_t source_separator() const;
+  wchar_t target_separator() const;
+  std::vector<Entry> list_source(const std::wstring &sourcename) const;
+  bool
+  special_file(const std::wstring &source) const; // [SyncBase.md#special-files]
+  bool junction_as_link(
+      const std::filesystem::path &path) const; // [SyncTree.md#junctions]
+  Names list_target_dirs(const std::wstring &targetname)
+      const; // [SyncTree.md#target-only-directories]
+  bool known_below(const std::wstring &sourcename) const;
+  DirState subtree_state(const std::wstring &name,
+                         const std::wstring &sourcename,
+                         const Names &target_dirs) const;
+  bool prepare(const std::wstring &sourcename, const std::wstring &targetname,
+               DirState state); // [SyncTree.md#prepare-and-settle]
+  void settle(const std::wstring &sourcename, const std::wstring &targetname,
+              DirState state);
+  void sync_tree(const std::wstring &sourcename, const std::wstring &targetname,
+                 const std::wstring &wildcard, DirState state);
+  Names sync_entries(const std::wstring &sourcename,
+                     const std::wstring &targetname,
+                     const std::wstring &wildcard, const Names &target_dirs);
+  void sync_entry(const Entry &entry, const std::wstring &sourcename,
+                  const std::wstring &targetname, const std::wstring &wildcard,
+                  const Names &target_dirs);
+  void
+  sync_link_entry(const Entry &entry, const std::wstring &source,
+                  const std::wstring &targetname,
+                  const std::wstring &wildcard); // [SyncTree.md#links-as-links]
+  void
+  follow_link_entry(const Entry &entry, const std::wstring &source,
+                    const std::wstring &sourcename,
+                    const std::wstring &targetname,
+                    const std::wstring &wildcard,
+                    const Names &target_dirs); // [SyncTree.md#followed-links]
+  LinkTally::Count *refused_links(
+      symlink_util::FollowRefusal refusal); // [SyncTree.md#followed-links]
+  enum class Leads {
+    Unknown,
+    Nowhere,
+    ToFile,
+    ToDirectory
+  }; // [SyncTree.md#followed-links]
+  struct LinkTarget {
+    Leads leads = Leads::Unknown;
+    std::filesystem::path directory;
+  };
+  LinkTarget
+  link_target(const Entry &entry,
+              const std::wstring &source) const; // [SyncTree.md#followed-links]
+  LinkTarget remote_link_target(const std::wstring &source) const;
+  void start_trail(); // [SyncTree.md#followed-links]
+  void sync_subtree(const std::wstring &name, const std::wstring &sourcename,
+                    const std::wstring &targetname,
+                    const std::wstring &wildcard, const Names &target_dirs);
+  void sync_file_entry(const std::wstring &name, const std::wstring &sourcename,
+                       const std::wstring &targetname,
+                       const std::wstring &wildcard);
+  void sync_target_only_dirs(
+      const std::wstring &sourcename, const std::wstring &targetname,
+      const std::wstring &wildcard, const Names &source_names,
+      const Names &target_dirs); // [SyncTree.md#target-only-directories]
 public:
-    SyncTree(const SyncItem& si, std::size_t& copy_count, bool only_count, SyncState* state = nullptr);
-    void operator()() override;
+  SyncTree(const SyncItem &si, std::size_t &copy_count, bool only_count,
+           SyncState *state = nullptr);
+  void operator()() override;
 };
 
 } // namespace AFS_Core

@@ -26,13 +26,13 @@ export module afs_core.encryption_key;
 
 export namespace AFS_Core {
 
-namespace encryption_key {  // [EncryptionKey.md#encryption_key]
-std::filesystem::path identity_file();  // [EncryptionKey.md#identity_file]
-std::vector<std::string> identities();  // [EncryptionKey.md#identities]
-std::optional<std::string> identity();  // [EncryptionKey.md#identity]
+namespace encryption_key {               // [EncryptionKey.md#encryption_key]
+std::filesystem::path identity_file();   // [EncryptionKey.md#identity_file]
+std::vector<std::string> identities();   // [EncryptionKey.md#identities]
+std::optional<std::string> identity();   // [EncryptionKey.md#identity]
 std::optional<std::string> recipient();  // [EncryptionKey.md#recipient]
-bool create();  // [EncryptionKey.md#create]
-bool adopt(const std::string& identity);  // [EncryptionKey.md#adopt]
-}
+bool create();                           // [EncryptionKey.md#create]
+bool adopt(const std::string &identity); // [EncryptionKey.md#adopt]
+} // namespace encryption_key
 
 } // namespace AFS_Core

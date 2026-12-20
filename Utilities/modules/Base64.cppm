@@ -26,13 +26,15 @@ export module utilities.base64;
 
 export namespace Utilities {
 
-namespace base64 {  // [Base64.md#alphabets]
+namespace base64 { // [Base64.md#alphabets]
 
-    std::string encoded(std::span<const unsigned char> bytes);
-    std::string encoded(std::string_view bytes);
-    std::string encoded_unpadded(std::span<const unsigned char> bytes);
-    std::string url_encoded(std::span<const unsigned char> bytes);  // [Base64.md#url_encoded]
-    std::vector<unsigned char> decoded(std::string_view text);  // [Base64.md#decoded]
-}
+std::string encoded(std::span<const unsigned char> bytes);
+std::string encoded(std::string_view bytes);
+std::string encoded_unpadded(std::span<const unsigned char> bytes);
+std::string
+url_encoded(std::span<const unsigned char> bytes); // [Base64.md#url_encoded]
+std::vector<unsigned char>
+decoded(std::string_view text); // [Base64.md#decoded]
+} // namespace base64
 
 } // namespace Utilities

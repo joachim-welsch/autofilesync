@@ -209,6 +209,7 @@
     <ClCompile Include="SymlinkTests.cpp" />
     <ClCompile Include="SymlinkAsLinkTests.cpp" />
     <ClCompile Include="SymlinkSshTests.cpp" />
+    <ClCompile Include="SshTests.cpp" />
     <ClCompile Include="SymlinkCloudTests.cpp" />
     <ClCompile Include="SymlinkFollowTests.cpp" />
     <!-- MountedDrivesTests.cpp prueft /etc/fstab bzw. /proc/mounts und ruft

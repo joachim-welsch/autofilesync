@@ -20,27 +20,23 @@ module;
 #include <UtilitiesConfig.h>
 #include <wx/wxprec.h>
 #ifndef WX_PRECOMP
-	#include <wx/wx.h>
-	#include <wx/treebase.h>
-    #include <wx/treectrl.h>
+#include <wx/wx.h>
+#include <wx/treebase.h>
+#include <wx/treectrl.h>
 #endif
 
 #include "wx/treectrl.h"
 module afs_desktop.tree_item_data;
 
-static inline const wxString bool2_string(bool b)
-{
-    return b ? "" : "not ";
-}
+static inline const wxString bool2_string(bool b) { return b ? "" : "not "; }
 
-void TreeItemData::show_info(wxTreeCtrl* tree)
+void TreeItemData::show_info(wxTreeCtrl *tree)
 {
-    wxLogMessage("Item '%s': %sselected, %sexpanded, %sbold,\n"
-        "%u children (%u immediately under this item).",
-        description_,
-        bool2_string(tree->IsSelected(GetId())),
-        bool2_string(tree->IsExpanded(GetId())),
-        bool2_string(tree->IsBold(GetId())),
-        unsigned(tree->GetChildrenCount(GetId())),
-        unsigned(tree->GetChildrenCount(GetId(), false)));
+  wxLogMessage("Item '%s': %sselected, %sexpanded, %sbold,\n"
+               "%u children (%u immediately under this item).",
+               description_, bool2_string(tree->IsSelected(GetId())),
+               bool2_string(tree->IsExpanded(GetId())),
+               bool2_string(tree->IsBold(GetId())),
+               unsigned(tree->GetChildrenCount(GetId())),
+               unsigned(tree->GetChildrenCount(GetId(), false)));
 }

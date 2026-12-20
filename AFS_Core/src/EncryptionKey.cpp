@@ -44,92 +44,104 @@ using std::string;
 namespace {
 constexpr char IDENTITY_PREFIX[] = "AGE-SECRET-KEY-1";
 
-string file_text(const std::vector<string>& identities, const string& recipient)  // [EncryptionKey.md#identity_file]
+string file_text(const std::vector<string> &identities,
+                 const string &recipient) // [EncryptionKey.md#identity_file]
 {
-    string text = "# AutoFileSync - key of the encrypted targets. Keep a copy in a safe place.\n# public key: " + recipient + "\n";
-    for (const string& identity : identities)
-        text += identity + "\n";
-    return text;
+  string text = "# AutoFileSync - key of the encrypted targets. Keep a copy in "
+                "a safe place.\n# public key: " +
+                recipient + "\n";
+  for (const string &identity : identities)
+    text += identity + "\n";
+  return text;
 }
 
-string trimmed(const string& line)  // [EncryptionKey.md#adopt]
+string trimmed(const string &line) // [EncryptionKey.md#adopt]
 {
-    const std::size_t first = line.find_first_not_of(" \t\r\n");
-    const std::size_t last = line.find_last_not_of(" \t\r\n");
-    return first == string::npos ? string() : line.substr(first, last - first + 1);
+  const std::size_t first = line.find_first_not_of(" \t\r\n");
+  const std::size_t last = line.find_last_not_of(" \t\r\n");
+  return first == string::npos ? string()
+                               : line.substr(first, last - first + 1);
 }
 
 string upper(string text)
 {
-    std::ranges::transform(text, text.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
-    return text;
+  std::ranges::transform(text, text.begin(), [](unsigned char c) {
+    return static_cast<char>(std::toupper(c));
+  });
+  return text;
 }
 
-bool store(const string& identity, const string& recipient)  // [EncryptionKey.md#identities]
+bool store(const string &identity,
+           const string &recipient) // [EncryptionKey.md#identities]
 {
-    std::vector<string> all{identity};
-    for (const string& earlier : identities())
-        if (earlier != identity)
-            all.push_back(earlier);
-    std::error_code ec;
-    fs::create_directories(identity_file().parent_path(), ec);
-    if (!fsu::write_private_file(identity_file(), file_text(all, recipient))) {
-        log_error(translation::translate("encryption_key_not_writable"), identity_file().wstring());
-        return false;
-    }
-    Config::instance().settings().encryption_recipient(recipient);
-    Config::instance().set_changed();
-    return true;
+  std::vector<string> all{identity};
+  for (const string &earlier : identities())
+    if (earlier != identity)
+      all.push_back(earlier);
+  std::error_code ec;
+  fs::create_directories(identity_file().parent_path(), ec);
+  if (!fsu::write_private_file(identity_file(), file_text(all, recipient))) {
+    log_error(translation::translate("encryption_key_not_writable"),
+              identity_file().wstring());
+    return false;
+  }
+  Config::instance().settings().encryption_recipient(recipient);
+  Config::instance().set_changed();
+  return true;
 }
-}
+} // namespace
 
-fs::path identity_file()  // [EncryptionKey.md#identity_file]
+fs::path identity_file() // [EncryptionKey.md#identity_file]
 {
 #ifdef _TEST
-    return fs::temp_directory_path() / "autofilesync-test-age-identity.txt";
+  return fs::temp_directory_path() / "autofilesync-test-age-identity.txt";
 #else
-    return fs::path(Config::get_root_pathname()).parent_path() / "age-identity.txt";
+  return fs::path(Config::get_root_pathname()).parent_path() /
+         "age-identity.txt";
 #endif
 }
 
-std::vector<string> identities()  // [EncryptionKey.md#identities]
+std::vector<string> identities() // [EncryptionKey.md#identities]
 {
-    std::vector<string> found;
-    std::ifstream file(identity_file());
-    for (string line; std::getline(file, line);)
-        if (line.starts_with(IDENTITY_PREFIX) && age::recipient_of(trimmed(line)))
-            found.push_back(trimmed(line));
-    return found;
+  std::vector<string> found;
+  std::ifstream file(identity_file());
+  for (string line; std::getline(file, line);)
+    if (line.starts_with(IDENTITY_PREFIX) && age::recipient_of(trimmed(line)))
+      found.push_back(trimmed(line));
+  return found;
 }
 
-std::optional<string> identity()  // [EncryptionKey.md#identity]
+std::optional<string> identity() // [EncryptionKey.md#identity]
 {
-    const std::vector<string> all = identities();
-    return all.empty() ? std::nullopt : std::optional(all.front());
+  const std::vector<string> all = identities();
+  return all.empty() ? std::nullopt : std::optional(all.front());
 }
 
-std::optional<string> recipient()  // [EncryptionKey.md#recipient]
+std::optional<string> recipient() // [EncryptionKey.md#recipient]
 {
-    const string configured = Config::instance().settings().encryption_recipient();
-    return age::valid_recipient(configured) ? std::optional(configured) : std::nullopt;
+  const string configured =
+      Config::instance().settings().encryption_recipient();
+  return age::valid_recipient(configured) ? std::optional(configured)
+                                          : std::nullopt;
 }
 
-bool create()  // [EncryptionKey.md#create]
+bool create() // [EncryptionKey.md#create]
 {
-    if (identity() || recipient())
-        return false;
-    const std::optional<string> made = age::generate_identity();
-    const std::optional<string> to = made ? age::recipient_of(*made) : std::nullopt;
-    return to && store(*made, *to);
+  if (identity() || recipient())
+    return false;
+  const std::optional<string> made = age::generate_identity();
+  const std::optional<string> to =
+      made ? age::recipient_of(*made) : std::nullopt;
+  return to && store(*made, *to);
 }
 
-bool adopt(const string& given)  // [EncryptionKey.md#adopt]
+bool adopt(const string &given) // [EncryptionKey.md#adopt]
 {
-    const string text = trimmed(given);
-    const std::optional<string> to = age::recipient_of(text);
-    return to && store(upper(text), *to);
+  const string text = trimmed(given);
+  const std::optional<string> to = age::recipient_of(text);
+  return to && store(upper(text), *to);
 }
 
-}
+} // namespace encryption_key
 
 } // namespace AFS_Core

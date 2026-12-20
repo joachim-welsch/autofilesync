@@ -25,29 +25,31 @@
 
 namespace demo {
 
-struct Options {  // [Options.md#Options]
-    std::vector<std::string> scenes;  // [Options.md#scenes]
-    std::string sandbox = "photos";  // [Options.md#sandbox]
-    std::filesystem::path root;  // [Options.md#root]
-    std::filesystem::path target;
-    std::filesystem::path telemetry_file;
-    std::filesystem::path markers_file;
-    std::filesystem::path trigger_file;  // [Options.md#start-trigger]
-    bool wait_for_stdin = false;
-    int start_delay_seconds = 3;
-    int window_width = 1280;
-    int window_height = 800;
-    double speed = 1.0;  // [Options.md#speed]
-    int cycle_seconds = 0;  // [Options.md#cycle_seconds]
-    int assistant_wait_seconds = 90;
-    std::wstring question = L"Was passiert, wenn ich die Festplatte abziehe?";
-    std::string source_name = "Bilder";  // [Options.md#names]
-    std::wstring sync_name = L"Fotos";
-    bool keep_sandbox = false;
+struct Options {                   // [Options.md#Options]
+  std::vector<std::string> scenes; // [Options.md#scenes]
+  std::string sandbox = "photos";  // [Options.md#sandbox]
+  std::filesystem::path root;      // [Options.md#root]
+  std::filesystem::path target;
+  std::filesystem::path telemetry_file;
+  std::filesystem::path markers_file;
+  std::filesystem::path trigger_file; // [Options.md#start-trigger]
+  bool wait_for_stdin = false;
+  int start_delay_seconds = 3;
+  int window_width = 1280;
+  int window_height = 800;
+  double speed = 1.0;    // [Options.md#speed]
+  int cycle_seconds = 0; // [Options.md#cycle_seconds]
+  int assistant_wait_seconds = 90;
+  std::wstring question = L"Was passiert, wenn ich die Festplatte abziehe?";
+  std::string source_name = "Bilder"; // [Options.md#names]
+  std::wstring sync_name = L"Fotos";
+  bool keep_sandbox = false;
 };
 
-const std::vector<std::string>& all_scenes();
-const std::vector<std::string>& default_scenes(const std::string& sandbox);  // [Options.md#sandbox]
-std::optional<Options> parse_options(int argc, char** argv);  // [Options.md#parse_options]
+const std::vector<std::string> &all_scenes();
+const std::vector<std::string> &
+default_scenes(const std::string &sandbox); // [Options.md#sandbox]
+std::optional<Options> parse_options(int argc,
+                                     char **argv); // [Options.md#parse_options]
 
-}
+} // namespace demo

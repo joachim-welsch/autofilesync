@@ -29,70 +29,77 @@ namespace pt = boost::property_tree;
 
 namespace {
 
-pt::wptree parsed(const std::wstring& text)
+pt::wptree parsed(const std::wstring &text)
 {
-    pt::wptree root;
-    std::wistringstream in(text);
-    pt::read_json(in, root);
-    return root;
+  pt::wptree root;
+  std::wistringstream in(text);
+  pt::read_json(in, root);
+  return root;
 }
 
-}
+} // namespace
 
-TEST(JsonTextTests, KeepsEveryCharacterReadable)  // [JsonTextTests.md#KeepsEveryCharacterReadable]
+TEST(
+    JsonTextTests,
+    KeepsEveryCharacterReadable) // [JsonTextTests.md#KeepsEveryCharacterReadable]
 {
-    pt::wptree root;
-    root.put(L"Стан", L"Успішно");
-    root.put(L"Name", L"Größe \U0001F600");
+  pt::wptree root;
+  root.put(L"Стан", L"Успішно");
+  root.put(L"Name", L"Größe \U0001F600");
 
-    const std::wstring text = json::to_text(root);
+  const std::wstring text = json::to_text(root);
 
-    EXPECT_NE(text.find(L"\"Стан\": \"Успішно\""), std::wstring::npos) << util::wstring_to_string(text);
-    EXPECT_NE(text.find(L"Größe \U0001F600"), std::wstring::npos) << util::wstring_to_string(text);
-    EXPECT_EQ(text.find(L"\\u"), std::wstring::npos) << "Ein Zeichen wurde maskiert: " << util::wstring_to_string(text);
-    EXPECT_EQ(parsed(text).get<std::wstring>(L"Name"), L"Größe \U0001F600");
+  EXPECT_NE(text.find(L"\"Стан\": \"Успішно\""), std::wstring::npos)
+      << util::wstring_to_string(text);
+  EXPECT_NE(text.find(L"Größe \U0001F600"), std::wstring::npos)
+      << util::wstring_to_string(text);
+  EXPECT_EQ(text.find(L"\\u"), std::wstring::npos)
+      << "Ein Zeichen wurde maskiert: " << util::wstring_to_string(text);
+  EXPECT_EQ(parsed(text).get<std::wstring>(L"Name"), L"Größe \U0001F600");
 }
 
 TEST(JsonTextTests, EscapesOnlyWhatJsonRequires)
 {
-    pt::wptree root;
-    root.put(L"Wert", L"\"a\\b\"\n\t\x01/c");
+  pt::wptree root;
+  root.put(L"Wert", L"\"a\\b\"\n\t\x01/c");
 
-    const std::wstring text = json::to_text(root);
+  const std::wstring text = json::to_text(root);
 
-    EXPECT_NE(text.find(L"\"\\\"a\\\\b\\\"\\n\\t\\u0001/c\""), std::wstring::npos) << util::wstring_to_string(text);
-    EXPECT_EQ(parsed(text).get<std::wstring>(L"Wert"), L"\"a\\b\"\n\t\x01/c");
+  EXPECT_NE(text.find(L"\"\\\"a\\\\b\\\"\\n\\t\\u0001/c\""), std::wstring::npos)
+      << util::wstring_to_string(text);
+  EXPECT_EQ(parsed(text).get<std::wstring>(L"Wert"), L"\"a\\b\"\n\t\x01/c");
 }
 
-TEST(JsonTextTests, LayoutMatchesWriteJson)  // [JsonTextTests.md#LayoutMatchesWriteJson]
+TEST(JsonTextTests,
+     LayoutMatchesWriteJson) // [JsonTextTests.md#LayoutMatchesWriteJson]
 {
-    pt::wptree entry;
-    entry.put(L"Name", L"sicherung");
-    entry.put(L"Files", L"3");
-    pt::wptree list;
-    list.push_back(std::make_pair(std::wstring(), entry));
-    list.push_back(std::make_pair(std::wstring(), entry));
-    pt::wptree root;
-    root.put(L"Settings.Language", L"de");
-    root.add_child(L"Entries", list);
-    root.add_child(L"Empty", pt::wptree());
-    std::wostringstream boost_text;
+  pt::wptree entry;
+  entry.put(L"Name", L"sicherung");
+  entry.put(L"Files", L"3");
+  pt::wptree list;
+  list.push_back(std::make_pair(std::wstring(), entry));
+  list.push_back(std::make_pair(std::wstring(), entry));
+  pt::wptree root;
+  root.put(L"Settings.Language", L"de");
+  root.add_child(L"Entries", list);
+  root.add_child(L"Empty", pt::wptree());
+  std::wostringstream boost_text;
 
-    pt::write_json(boost_text, root);
+  pt::write_json(boost_text, root);
 
-    EXPECT_EQ(json::to_text(root), boost_text.str());
+  EXPECT_EQ(json::to_text(root), boost_text.str());
 }
 
 TEST(JsonTextTests, EmptyRootIsAnEmptyObject)
 {
-    EXPECT_EQ(parsed(json::to_text(pt::wptree())).size(), 0u);
+  EXPECT_EQ(parsed(json::to_text(pt::wptree())).size(), 0u);
 }
 
 TEST(JsonTextTests, ValueWithChildrenIsRejected)
 {
-    pt::wptree root;
-    root.put(L"Knoten", L"Wert");
-    root.put(L"Knoten.Kind", L"auch");
+  pt::wptree root;
+  root.put(L"Knoten", L"Wert");
+  root.put(L"Knoten.Kind", L"auch");
 
-    EXPECT_THROW(json::to_text(root), std::invalid_argument);
+  EXPECT_THROW(json::to_text(root), std::invalid_argument);
 }

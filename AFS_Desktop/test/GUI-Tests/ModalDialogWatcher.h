@@ -26,30 +26,49 @@
 
 namespace guitest {
 
-using DialogAction = std::function<void(wxDialog&)>;
+using DialogAction = std::function<void(wxDialog &)>;
 
-class ModalDialogWatcher: public wxModalDialogHook {  // [ModalDialogWatcher.md#ModalDialogWatcher]
+class ModalDialogWatcher
+    : public wxModalDialogHook { // [ModalDialogWatcher.md#ModalDialogWatcher]
 public:
-    static ModalDialogWatcher& instance();
-    void expect(const wxString& title, DialogAction action);
-    void choose_path(const wxString& title, const wxString& path);  // [ModalDialogWatcher.md#choose_path]
-    void answer(const wxString& title, int button_id);  // wxID_OK, wxID_YES, wxID_NO ... - the dialog's return code, not the wxYES/wxNO style flags [ModalDialogWatcher.md#answer]
-    bool has_pending_expectations() const { return !expected_.empty(); }
-    const std::vector<wxString>& unexpected_dialogs() const { return unexpected_; }
-    const std::vector<wxString>& answered_messages() const { return answered_; }
-    const std::vector<wxString>& dialogs_left_open() const { return left_open_; }  // [ModalDialogWatcher.md#left-open]
-    void reset();
-    int dialogs_entered() const { return entered_; }  // [ModalDialogWatcher.md#dialogs_entered]
+  static ModalDialogWatcher &instance();
+  void expect(const wxString &title, DialogAction action);
+  void choose_path(const wxString &title,
+                   const wxString &path); // [ModalDialogWatcher.md#choose_path]
+  void answer(
+      const wxString &title,
+      int button_id); // wxID_OK, wxID_YES, wxID_NO ... - the dialog's return code, not the wxYES/wxNO style flags [ModalDialogWatcher.md#answer]
+  bool has_pending_expectations() const { return !expected_.empty(); }
+  const std::vector<wxString> &unexpected_dialogs() const
+  {
+    return unexpected_;
+  }
+  const std::vector<wxString> &answered_messages() const { return answered_; }
+  const std::vector<wxString> &dialogs_left_open() const
+  {
+    return left_open_;
+  } // [ModalDialogWatcher.md#left-open]
+  void reset();
+  int dialogs_entered() const
+  {
+    return entered_;
+  } // [ModalDialogWatcher.md#dialogs_entered]
 protected:
-    int Enter(wxDialog* dialog) override;
+  int Enter(wxDialog *dialog) override;
+
 private:
-    void end_if_left_open(wxDialog& dialog);
-    int entered_ = 0;
-    struct Expectation { wxString title; DialogAction action; int answer = wxID_NONE; wxString path; };
-    std::deque<Expectation> expected_;
-    std::vector<wxString> unexpected_;
-    std::vector<wxString> answered_;
-    std::vector<wxString> left_open_;
+  void end_if_left_open(wxDialog &dialog);
+  int entered_ = 0;
+  struct Expectation {
+    wxString title;
+    DialogAction action;
+    int answer = wxID_NONE;
+    wxString path;
+  };
+  std::deque<Expectation> expected_;
+  std::vector<wxString> unexpected_;
+  std::vector<wxString> answered_;
+  std::vector<wxString> left_open_;
 };
 
-}
+} // namespace guitest

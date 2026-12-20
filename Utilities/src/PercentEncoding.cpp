@@ -27,67 +27,68 @@ namespace Utilities {
 namespace percent {
 
 namespace {
-    constexpr char DIGITS[] = "0123456789ABCDEF";
-    constexpr char MARK = '%';
-    constexpr int INVALID = -1;
+constexpr char DIGITS[] = "0123456789ABCDEF";
+constexpr char MARK = '%';
+constexpr int INVALID = -1;
 
-    bool unreserved(char c)  // [PercentEncoding.md#encoded]
-    {
-        return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_' || c == '~';
-    }
-
-    int digit_value(char c)
-    {
-        if (c >= '0' && c <= '9')
-            return c - '0';
-        if (c >= 'A' && c <= 'F')
-            return c - 'A' + 10;
-        return c >= 'a' && c <= 'f' ? c - 'a' + 10 : INVALID;
-    }
-
-    int byte_at(std::string_view text, std::size_t mark)
-    {
-        if (mark + 2 >= text.size())
-            return INVALID;
-        const int high = digit_value(text[mark + 1]);
-        const int low = digit_value(text[mark + 2]);
-        return high == INVALID || low == INVALID ? INVALID : high << 4 | low;
-    }
+bool unreserved(char c) // [PercentEncoding.md#encoded]
+{
+  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+         (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_' || c == '~';
 }
+
+int digit_value(char c)
+{
+  if (c >= '0' && c <= '9')
+    return c - '0';
+  if (c >= 'A' && c <= 'F')
+    return c - 'A' + 10;
+  return c >= 'a' && c <= 'f' ? c - 'a' + 10 : INVALID;
+}
+
+int byte_at(std::string_view text, std::size_t mark)
+{
+  if (mark + 2 >= text.size())
+    return INVALID;
+  const int high = digit_value(text[mark + 1]);
+  const int low = digit_value(text[mark + 2]);
+  return high == INVALID || low == INVALID ? INVALID : high << 4 | low;
+}
+} // namespace
 
 std::string encoded(std::string_view text)
 {
-    std::string result;
-    result.reserve(text.size());
-    for (const char c : text) {
-        if (unreserved(c)) {
-            result += c;
-            continue;
-        }
-        const auto byte = static_cast<unsigned char>(c);
-        result += MARK;
-        result += DIGITS[byte >> 4];
-        result += DIGITS[byte & 0xF];
+  std::string result;
+  result.reserve(text.size());
+  for (const char c : text) {
+    if (unreserved(c)) {
+      result += c;
+      continue;
     }
-    return result;
+    const auto byte = static_cast<unsigned char>(c);
+    result += MARK;
+    result += DIGITS[byte >> 4];
+    result += DIGITS[byte & 0xF];
+  }
+  return result;
 }
 
 std::string decoded(std::string_view text)
 {
-    std::string result;
-    result.reserve(text.size());
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        const int byte = text[i] == MARK ? byte_at(text, i) : INVALID;
-        if (byte == INVALID) {
-            result += text[i];
-            continue;
-        }
-        result += static_cast<char>(byte);
-        i += 2;
+  std::string result;
+  result.reserve(text.size());
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    const int byte = text[i] == MARK ? byte_at(text, i) : INVALID;
+    if (byte == INVALID) {
+      result += text[i];
+      continue;
     }
-    return result;
+    result += static_cast<char>(byte);
+    i += 2;
+  }
+  return result;
 }
 
-}
+} // namespace percent
 
 } // namespace Utilities

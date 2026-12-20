@@ -20,12 +20,13 @@
 
 namespace Utilities {
 
-namespace config {  // [UtilitiesConfig.md#config]
-inline constexpr char APPLICATION_NAME[] = "autofilesync";  // [UtilitiesConfig.md#APPLICATION_NAME]
+namespace config { // [UtilitiesConfig.md#config]
+inline constexpr char APPLICATION_NAME[] =
+    "autofilesync"; // [UtilitiesConfig.md#APPLICATION_NAME]
 }
 
 } // namespace Utilities
 
 namespace AFS_Core {
-using namespace Utilities;  // [UtilitiesConfig.md#namespace]
+using namespace Utilities; // [UtilitiesConfig.md#namespace]
 }

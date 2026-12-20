@@ -32,27 +32,36 @@ export import afs_core.sync_base;
 
 export namespace AFS_Core {
 
-namespace webdav {  // [WebDav.md#webdav]
+namespace webdav { // [WebDav.md#webdav]
 
-using Error = http::Error;  // [WebDav.md#errors]
+using Error = http::Error; // [WebDav.md#errors]
 
 struct Entry {
-    std::string name;
-    bool is_directory = false;
-    uint64_t size = 0;
-    std::time_t mtime = 0;
+  std::string name;
+  bool is_directory = false;
+  uint64_t size = 0;
+  std::time_t mtime = 0;
 };
 
-bool address_allowed(const std::string& url);  // [WebDav.md#https-only]
-std::string working_address(const SshAccount& account);  // [WebDav.md#working_address]
-std::optional<Entry> stat(const SshAccount& account, const std::string& path);  // [WebDav.md#stat]
-std::vector<Entry> list(const SshAccount& account, const std::string& path);  // [WebDav.md#list]
-void make_directory(const SshAccount& account, const std::string& path);  // [WebDav.md#make_directory]
-void remove(const SshAccount& account, const std::string& path);
-void move(const SshAccount& account, const std::string& from, const std::string& to);  // [WebDav.md#move]
-CopyResult download(const SshAccount& account, const std::string& path, const std::filesystem::path& local_file);  // [WebDav.md#download]
-CopyResult upload(const std::filesystem::path& local_file, const SshAccount& account, const std::string& path);  // [WebDav.md#upload]
+bool address_allowed(const std::string &url); // [WebDav.md#https-only]
+std::string
+working_address(const SshAccount &account); // [WebDav.md#working_address]
+std::optional<Entry> stat(const SshAccount &account,
+                          const std::string &path); // [WebDav.md#stat]
+std::vector<Entry> list(const SshAccount &account,
+                        const std::string &path); // [WebDav.md#list]
+void make_directory(const SshAccount &account,
+                    const std::string &path); // [WebDav.md#make_directory]
+void remove(const SshAccount &account, const std::string &path);
+void move(const SshAccount &account, const std::string &from,
+          const std::string &to); // [WebDav.md#move]
+CopyResult
+download(const SshAccount &account, const std::string &path,
+         const std::filesystem::path &local_file); // [WebDav.md#download]
+CopyResult upload(const std::filesystem::path &local_file,
+                  const SshAccount &account,
+                  const std::string &path); // [WebDav.md#upload]
 
-}
+} // namespace webdav
 
 } // namespace AFS_Core

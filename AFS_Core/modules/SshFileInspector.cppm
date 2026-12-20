@@ -24,10 +24,10 @@ module;
 
 #ifdef _UNIX
 #else
-    #ifdef _WIN32
-        #include <libssh2.h>
-        #include <libssh2_sftp.h>
-    #endif
+#ifdef _WIN32
+#include <libssh2.h>
+#include <libssh2_sftp.h>
+#endif
 #endif
 export module afs_core.ssh_file_inspector;
 #ifdef _UNIX
@@ -38,31 +38,34 @@ export import afs_core.ssh_unreachable;
 
 export namespace AFS_Core {
 
-std::string time_to_iso(time_t t);  // [SshFileInspector.md#time_to_iso]
+std::string time_to_iso(time_t t); // [SshFileInspector.md#time_to_iso]
 
 struct RemoteFileInfo {
-    bool exists;
-    uint64_t size_bytes;
-    std::string last_modified_iso;
-    time_t raw_mtime;
+  bool exists;
+  uint64_t size_bytes;
+  std::string last_modified_iso;
+  time_t raw_mtime;
 };
 
 class SshFileInspector {
 #ifdef _UNIX
-    SftpConnection connection_;
+  SftpConnection connection_;
 #else
-    #ifdef _WIN32
-        LIBSSH2_SESSION* my_ssh_session_ = nullptr;
-        LIBSSH2_SFTP* sftp_session_ptr_ = nullptr;
-        SOCKET sock_ = INVALID_SOCKET;
-        void cleanup();
-    #endif
+#ifdef _WIN32
+  LIBSSH2_SESSION *my_ssh_session_ = nullptr;
+  LIBSSH2_SFTP *sftp_session_ptr_ = nullptr;
+  SOCKET sock_ = INVALID_SOCKET;
+  void cleanup();
 #endif
-    SshAccount account_;
+#endif
+  SshAccount account_;
+
 public:
-  SshFileInspector(const SshAccount& account);  // [SshFileInspector.md#SshFileInspector]
+  SshFileInspector(
+      const SshAccount &account); // [SshFileInspector.md#SshFileInspector]
   ~SshFileInspector();
-  RemoteFileInfo inspect_file(const std::string& remote_path);  // [SshFileInspector.md#inspect_file]
+  RemoteFileInfo inspect_file(
+      const std::string &remote_path); // [SshFileInspector.md#inspect_file]
 };
 
 } // namespace AFS_Core

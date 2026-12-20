@@ -30,34 +30,37 @@ export import afs_core.device_identity;
 
 export namespace AFS_Core {
 
-enum class PeerFrame { Data, End, Aborted, Broken };  // [PeerChannel.md#frames]
+enum class PeerFrame { Data, End, Aborted, Broken }; // [PeerChannel.md#frames]
 
-void ignore_broken_pipes();  // [PeerChannel.md#broken-pipes]
+void ignore_broken_pipes(); // [PeerChannel.md#broken-pipes]
 
-class PeerChannel {  // [PeerChannel.md#PeerChannel]
+class PeerChannel { // [PeerChannel.md#PeerChannel]
 public:
-    static constexpr size_t FRAME_LIMIT = 256 * 1024;  // [PeerChannel.md#frames]
-    PeerChannel(ssl_st* ssl, std::intptr_t socket);  // takes both over
-    ~PeerChannel();
-    PeerChannel(const PeerChannel&) = delete;
-    PeerChannel& operator=(const PeerChannel&) = delete;
-    static std::unique_ptr<PeerChannel> connect(const DeviceIdentity& identity, const std::string& host, uint16_t port);  // [PeerChannel.md#connect]
-    const std::string& peer_fingerprint() const { return peer_fingerprint_; }
-    bool read_line(std::string& line);
-    bool write(std::string_view bytes);
-    bool write_frame(std::string_view bytes);
-    bool end_frames(bool aborted = false);
-    PeerFrame read_frame(std::string& bytes);
-    bool wait_readable(std::chrono::seconds limit);  // [PeerChannel.md#wait_readable]
-    void set_timeout(int seconds);
-    void interrupt();  // [PeerChannel.md#interrupt]
+  static constexpr size_t FRAME_LIMIT = 256 * 1024; // [PeerChannel.md#frames]
+  PeerChannel(ssl_st *ssl, std::intptr_t socket);   // takes both over
+  ~PeerChannel();
+  PeerChannel(const PeerChannel &) = delete;
+  PeerChannel &operator=(const PeerChannel &) = delete;
+  static std::unique_ptr<PeerChannel>
+  connect(const DeviceIdentity &identity, const std::string &host,
+          uint16_t port); // [PeerChannel.md#connect]
+  const std::string &peer_fingerprint() const { return peer_fingerprint_; }
+  bool read_line(std::string &line);
+  bool write(std::string_view bytes);
+  bool write_frame(std::string_view bytes);
+  bool end_frames(bool aborted = false);
+  PeerFrame read_frame(std::string &bytes);
+  bool
+  wait_readable(std::chrono::seconds limit); // [PeerChannel.md#wait_readable]
+  void set_timeout(int seconds);
+  void interrupt(); // [PeerChannel.md#interrupt]
 private:
-    bool fill();
-    bool read_exact(char* data, size_t size);
-    ssl_st* ssl_;
-    std::intptr_t socket_;
-    std::string inbound_;
-    std::string peer_fingerprint_;
+  bool fill();
+  bool read_exact(char *data, size_t size);
+  ssl_st *ssl_;
+  std::intptr_t socket_;
+  std::string inbound_;
+  std::string peer_fingerprint_;
 };
 
 } // namespace AFS_Core

@@ -28,29 +28,36 @@ import afs_core.device_identity;
 
 namespace tu {
 
-struct SftpOffer {  // [FakePhone.md#SftpOffer] outside the class: a nested struct's default initialisers are not usable in the class's own default arguments
-    uint16_t port = 52382;
-    std::string user = "afs";
-    std::string password = "one-time";
-    bool serving = false;
+struct
+    SftpOffer { // [FakePhone.md#SftpOffer] outside the class: a nested struct's default initialisers are not usable in the class's own default arguments
+  uint16_t port = 52382;
+  std::string user = "afs";
+  std::string password = "one-time";
+  bool serving = false;
 };
 
-class FakePhone {  // [FakePhone.md#FakePhone]
+class FakePhone { // [FakePhone.md#FakePhone]
 public:
-    struct Reply {
-        bool connected = false;
-        std::vector<std::string> lines;
-        std::string server_fingerprint;
-        std::string type(size_t line = 0) const;  // [FakePhone.md#type]
-        std::string field(const std::string& path, size_t line = 0) const;
-    };
-    explicit FakePhone(const std::filesystem::path& identity_dir);
-    const std::string& fingerprint() const { return identity_.fingerprint(); }
-    Reply send(uint16_t port, const std::string& line, bool with_certificate = true) const;  // [FakePhone.md#send]
-    static std::string pair_line(const std::string& token, const std::string& id, const std::string& name, const std::string& host_key = "ecdsa-sha2-nistp256 AAAAE2VjZHNh");
-    static std::string hello_line(const std::string& id, const SftpOffer& sftp = SftpOffer());
+  struct Reply {
+    bool connected = false;
+    std::vector<std::string> lines;
+    std::string server_fingerprint;
+    std::string type(size_t line = 0) const; // [FakePhone.md#type]
+    std::string field(const std::string &path, size_t line = 0) const;
+  };
+  explicit FakePhone(const std::filesystem::path &identity_dir);
+  const std::string &fingerprint() const { return identity_.fingerprint(); }
+  Reply send(uint16_t port, const std::string &line,
+             bool with_certificate = true) const; // [FakePhone.md#send]
+  static std::string
+  pair_line(const std::string &token, const std::string &id,
+            const std::string &name,
+            const std::string &host_key = "ecdsa-sha2-nistp256 AAAAE2VjZHNh");
+  static std::string hello_line(const std::string &id,
+                                const SftpOffer &sftp = SftpOffer());
+
 private:
-    AFS_Core::DeviceIdentity identity_;
+  AFS_Core::DeviceIdentity identity_;
 };
 
 } // namespace tu

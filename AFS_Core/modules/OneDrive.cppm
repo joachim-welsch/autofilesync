@@ -29,18 +29,25 @@ export import afs_core.web_dav;
 
 export namespace AFS_Core {
 
-namespace one_drive {  // [OneDrive.md#one_drive]
+namespace one_drive { // [OneDrive.md#one_drive]
 
 using Entry = webdav::Entry;
 
-std::optional<Entry> stat(const SshAccount& account, const std::string& path);
-std::vector<Entry> list(const SshAccount& account, const std::string& path);  // [OneDrive.md#list]
-void make_directory(const SshAccount& account, const std::string& path);
-void remove(const SshAccount& account, const std::string& path);  // [OneDrive.md#remove]
-void move(const SshAccount& account, const std::string& from, const std::string& to);  // [OneDrive.md#move]
-CopyResult download(const SshAccount& account, const std::string& path, const std::filesystem::path& local_file);  // [OneDrive.md#download]
-CopyResult upload(const std::filesystem::path& local_file, const SshAccount& account, const std::string& path);  // [OneDrive.md#upload]
+std::optional<Entry> stat(const SshAccount &account, const std::string &path);
+std::vector<Entry> list(const SshAccount &account,
+                        const std::string &path); // [OneDrive.md#list]
+void make_directory(const SshAccount &account, const std::string &path);
+void remove(const SshAccount &account,
+            const std::string &path); // [OneDrive.md#remove]
+void move(const SshAccount &account, const std::string &from,
+          const std::string &to); // [OneDrive.md#move]
+CopyResult
+download(const SshAccount &account, const std::string &path,
+         const std::filesystem::path &local_file); // [OneDrive.md#download]
+CopyResult upload(const std::filesystem::path &local_file,
+                  const SshAccount &account,
+                  const std::string &path); // [OneDrive.md#upload]
 
-}
+} // namespace one_drive
 
 } // namespace AFS_Core

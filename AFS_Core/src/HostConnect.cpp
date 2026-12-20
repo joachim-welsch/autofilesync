@@ -33,43 +33,51 @@ namespace AFS_Core {
 
 namespace {
 
-SOCKET connected(const addrinfo& address)
+SOCKET connected(const addrinfo &address)
 {
-    const SOCKET candidate = socket(address.ai_family, address.ai_socktype, address.ai_protocol);
-    if (candidate == INVALID_SOCKET)
-        return INVALID_SOCKET;
-    if (connect(candidate, address.ai_addr, static_cast<int>(address.ai_addrlen)) == 0)
-        return candidate;
-    closesocket(candidate);
+  const SOCKET candidate =
+      socket(address.ai_family, address.ai_socktype, address.ai_protocol);
+  if (candidate == INVALID_SOCKET)
     return INVALID_SOCKET;
+  if (connect(candidate, address.ai_addr,
+              static_cast<int>(address.ai_addrlen)) == 0)
+    return candidate;
+  closesocket(candidate);
+  return INVALID_SOCKET;
 }
 
-SOCKET first_connected(const addrinfo* addresses, int family)
+SOCKET first_connected(const addrinfo *addresses, int family)
 {
-    for (const addrinfo* address = addresses; address != nullptr; address = address->ai_next) {
-        if (address->ai_family != family)
-            continue;
-        if (const SOCKET candidate = connected(*address); candidate != INVALID_SOCKET)
-            return candidate;
-    }
-    return INVALID_SOCKET;
+  for (const addrinfo *address = addresses; address != nullptr;
+       address = address->ai_next) {
+    if (address->ai_family != family)
+      continue;
+    if (const SOCKET candidate = connected(*address);
+        candidate != INVALID_SOCKET)
+      return candidate;
+  }
+  return INVALID_SOCKET;
 }
 
 } // namespace
 
-HostConnection connect_host(const std::string& host, uint16_t port)
+HostConnection connect_host(const std::string &host, uint16_t port)
 {
-    addrinfo hints{};
-    hints.ai_family = AF_UNSPEC;
-    hints.ai_socktype = SOCK_STREAM;
-    addrinfo* addresses = nullptr;
-    if (getaddrinfo(host.c_str(), std::to_string(port).c_str(), &hints, &addresses) != 0 || addresses == nullptr)
-        return {INVALID_SOCKET, ConnectFailure::Resolve};
-    SOCKET found = first_connected(addresses, AF_INET);  // [HostConnect.md#ipv4-first]
-    if (found == INVALID_SOCKET)
-        found = first_connected(addresses, AF_INET6);
-    freeaddrinfo(addresses);
-    return {found, found == INVALID_SOCKET ? ConnectFailure::Connect : ConnectFailure::None};
+  addrinfo hints{};
+  hints.ai_family = AF_UNSPEC;
+  hints.ai_socktype = SOCK_STREAM;
+  addrinfo *addresses = nullptr;
+  if (getaddrinfo(host.c_str(), std::to_string(port).c_str(), &hints,
+                  &addresses) != 0 ||
+      addresses == nullptr)
+    return {INVALID_SOCKET, ConnectFailure::Resolve};
+  SOCKET found =
+      first_connected(addresses, AF_INET); // [HostConnect.md#ipv4-first]
+  if (found == INVALID_SOCKET)
+    found = first_connected(addresses, AF_INET6);
+  freeaddrinfo(addresses);
+  return {found, found == INVALID_SOCKET ? ConnectFailure::Connect
+                                         : ConnectFailure::None};
 }
 
 } // namespace AFS_Core

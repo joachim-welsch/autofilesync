@@ -23,10 +23,10 @@ export module afs_core.model_location;
 
 export namespace AFS_Core {
 
-namespace model_location {  // [ModelLocation.md#model_location]
+namespace model_location { // [ModelLocation.md#model_location]
 inline constexpr char PATH_VARIABLE[] = "AUTOFILESYNC_LLAMA_MODEL";
-std::filesystem::path directory();  // [ModelLocation.md#directory]
-std::filesystem::path find();  // [ModelLocation.md#find]
-}
+std::filesystem::path directory(); // [ModelLocation.md#directory]
+std::filesystem::path find();      // [ModelLocation.md#find]
+} // namespace model_location
 
 } // namespace AFS_Core

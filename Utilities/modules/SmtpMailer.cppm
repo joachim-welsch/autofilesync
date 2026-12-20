@@ -24,23 +24,25 @@ export module utilities.smtp_mailer;
 
 export namespace Utilities {
 
-struct SmtpAccount {  // [SmtpMailer.md#SmtpAccount]
-	std::wstring server;
-	uint16_t     port = 587;	// submission port; 465 means implicit TLS
-	std::wstring user;			// empty: server accepts unauthenticated relaying
-	std::wstring password;
-	std::wstring sealed_password;	// [SmtpMailer.md#sealed_password]
-	std::wstring from;
-	bool complete() const { return !server.empty() && !from.empty(); }
-	bool operator==(const SmtpAccount&) const = default;
+struct SmtpAccount { // [SmtpMailer.md#SmtpAccount]
+  std::wstring server;
+  uint16_t port = 587; // submission port; 465 means implicit TLS
+  std::wstring user;   // empty: server accepts unauthenticated relaying
+  std::wstring password;
+  std::wstring sealed_password; // [SmtpMailer.md#sealed_password]
+  std::wstring from;
+  bool complete() const { return !server.empty() && !from.empty(); }
+  bool operator==(const SmtpAccount &) const = default;
 };
 
 struct MailResult {  // [SmtpMailer.md#send_mail]
-	std::string error;	// empty when the mail was accepted
-	bool unencrypted = false;	// accepted over a plain connection [SmtpMailer.md#plaintext-without-password]
+  std::string error; // empty when the mail was accepted
+  bool unencrypted =
+      false; // accepted over a plain connection [SmtpMailer.md#plaintext-without-password]
 };
 
-MailResult send_mail(const SmtpAccount& account, const std::wstring& recipient,
-	const std::wstring& subject, const std::string& body);  // [SmtpMailer.md#send_mail]
+MailResult send_mail(const SmtpAccount &account, const std::wstring &recipient,
+                     const std::wstring &subject,
+                     const std::string &body); // [SmtpMailer.md#send_mail]
 
 } // namespace Utilities

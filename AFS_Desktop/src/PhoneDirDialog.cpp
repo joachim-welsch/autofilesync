@@ -25,75 +25,92 @@ import utilities.translation;
 using namespace AFS_Core;
 using translation::translate;
 
-std::optional<Device> device_of_path(const wxString& path)  // [PhoneDirDialog.md#device_of_path]
+std::optional<Device>
+device_of_path(const wxString &path) // [PhoneDirDialog.md#device_of_path]
 {
-    const int colon = path.Find(':');
-    if (colon <= 0)
-        return std::nullopt;
-    return Config::instance().find_device(std::string(path.Left(colon).ToUTF8()));
+  const int colon = path.Find(':');
+  if (colon <= 0)
+    return std::nullopt;
+  return Config::instance().find_device(std::string(path.Left(colon).ToUTF8()));
 }
 
-wxString display_path(const wxString& path)  // [PhoneDirDialog.md#display_path]
+wxString display_path(const wxString &path) // [PhoneDirDialog.md#display_path]
 {
-    const auto device = device_of_path(path);
-    if (!device)
-        return path;
-    const wxString icon = device->computer() ? L"\U0001F5A5 " : L"\U0001F4F1 ";  // [PhoneDirDialog.md#display_path]
-    return icon + wxString::FromUTF8(device->name) + path.Mid(path.Find(':'));
+  const auto device = device_of_path(path);
+  if (!device)
+    return path;
+  const wxString icon =
+      device->computer() ? L"\U0001F5A5 "
+                         : L"\U0001F4F1 "; // [PhoneDirDialog.md#display_path]
+  return icon + wxString::FromUTF8(device->name) + path.Mid(path.Find(':'));
 }
 
 BEGIN_EVENT_TABLE(PhoneDirDialog, wxDialog)
-    EVT_BUTTON(wxID_OK, PhoneDirDialog::on_ok)
+EVT_BUTTON(wxID_OK, PhoneDirDialog::on_ok)
 END_EVENT_TABLE()
 
-PhoneDirDialog::PhoneDirDialog(wxWindow* parent, wxWindowID id, const wxString& title, const wxString& current_path)
-    : wxDialog(parent, id, title, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE), devices_(Config::instance().devices_of(DeviceKind::Phone))
+PhoneDirDialog::PhoneDirDialog(wxWindow *parent, wxWindowID id,
+                               const wxString &title,
+                               const wxString &current_path)
+    : wxDialog(parent, id, title, wxDefaultPosition, wxDefaultSize,
+               wxDEFAULT_DIALOG_STYLE),
+      devices_(Config::instance().devices_of(DeviceKind::Phone))
 {
-    wxBoxSizer* main_sizer = new wxBoxSizer(wxVERTICAL);
-    wxFlexGridSizer* grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(8));
-    grid->AddGrowableCol(1);
-    grid->Add(new wxStaticText(this, wxID_STATIC, utilwx::field_label("phone_dir_phone")), 0, wxALIGN_CENTER_VERTICAL);
-    phone_choice_ = new wxChoice(this, ID_PHONEDIR_PHONE);
-    for (const auto& device : devices_)
-        phone_choice_->Append(wxString::FromUTF8(device.name));
-    grid->Add(phone_choice_, 1, wxEXPAND);
-    grid->Add(new wxStaticText(this, wxID_STATIC, utilwx::field_label("phone_dir_folder")), 0, wxALIGN_CENTER_VERTICAL);
-    folder_box_ = new wxComboBox(this, ID_PHONEDIR_FOLDER, PHONE_FOLDERS[0]);
-    for (const wchar_t* folder : PHONE_FOLDERS)
-        folder_box_->Append(folder);
-    grid->Add(folder_box_, 1, wxEXPAND);
-    main_sizer->Add(grid, 0, wxEXPAND | wxALL, 10);
-    main_sizer->Add(new wxStaticText(this, wxID_STATIC, translate("phone_dir_hint")), 0, wxLEFT | wxRIGHT | wxBOTTOM, 10);
-    main_sizer->Add(CreateStdDialogButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, 10);
-    SetSizer(main_sizer);
-    SetMinSize(FromDIP(wxSize(420, -1)));
-    if (const auto current = device_of_path(current_path); current && !current->computer()) {  // [PhoneDirDialog.md#current-path]
-        for (size_t i = 0; i < devices_.size(); ++i)
-            if (devices_[i].id == current->id)
-                phone_choice_->SetSelection(static_cast<int>(i));
-        folder_box_->SetValue(current_path.Mid(current_path.Find(':') + 1));
-    } else if (!devices_.empty())
-        phone_choice_->SetSelection(0);
-    Fit();
-    Centre();
+  wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
+  wxFlexGridSizer *grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(8));
+  grid->AddGrowableCol(1);
+  grid->Add(new wxStaticText(this, wxID_STATIC,
+                             utilwx::field_label("phone_dir_phone")),
+            0, wxALIGN_CENTER_VERTICAL);
+  phone_choice_ = new wxChoice(this, ID_PHONEDIR_PHONE);
+  for (const auto &device : devices_)
+    phone_choice_->Append(wxString::FromUTF8(device.name));
+  grid->Add(phone_choice_, 1, wxEXPAND);
+  grid->Add(new wxStaticText(this, wxID_STATIC,
+                             utilwx::field_label("phone_dir_folder")),
+            0, wxALIGN_CENTER_VERTICAL);
+  folder_box_ = new wxComboBox(this, ID_PHONEDIR_FOLDER, PHONE_FOLDERS[0]);
+  for (const wchar_t *folder : PHONE_FOLDERS)
+    folder_box_->Append(folder);
+  grid->Add(folder_box_, 1, wxEXPAND);
+  main_sizer->Add(grid, 0, wxEXPAND | wxALL, 10);
+  main_sizer->Add(
+      new wxStaticText(this, wxID_STATIC, translate("phone_dir_hint")), 0,
+      wxLEFT | wxRIGHT | wxBOTTOM, 10);
+  main_sizer->Add(CreateStdDialogButtonSizer(wxOK | wxCANCEL), 0,
+                  wxEXPAND | wxALL, 10);
+  SetSizer(main_sizer);
+  SetMinSize(FromDIP(wxSize(420, -1)));
+  if (const auto current = device_of_path(current_path);
+      current && !current->computer()) { // [PhoneDirDialog.md#current-path]
+    for (size_t i = 0; i < devices_.size(); ++i)
+      if (devices_[i].id == current->id)
+        phone_choice_->SetSelection(static_cast<int>(i));
+    folder_box_->SetValue(current_path.Mid(current_path.Find(':') + 1));
+  } else if (!devices_.empty())
+    phone_choice_->SetSelection(0);
+  Fit();
+  Centre();
 }
 
 wxString PhoneDirDialog::path() const
 {
-    const int selected = phone_choice_->GetSelection();
-    if (selected < 0 || static_cast<size_t>(selected) >= devices_.size())
-        return wxEmptyString;
-    wxString folder = folder_box_->GetValue().Strip(wxString::both);
-    if (!folder.StartsWith("/"))
-        folder = "/" + folder;
-    return wxString::FromUTF8(devices_[static_cast<size_t>(selected)].id) + ":" + folder;
+  const int selected = phone_choice_->GetSelection();
+  if (selected < 0 || static_cast<size_t>(selected) >= devices_.size())
+    return wxEmptyString;
+  wxString folder = folder_box_->GetValue().Strip(wxString::both);
+  if (!folder.StartsWith("/"))
+    folder = "/" + folder;
+  return wxString::FromUTF8(devices_[static_cast<size_t>(selected)].id) + ":" +
+         folder;
 }
 
-void PhoneDirDialog::on_ok(wxCommandEvent& event)
+void PhoneDirDialog::on_ok(wxCommandEvent &event)
 {
-    if (path().empty()) {
-        wxMessageBox(translate("no_devices_paired"), translate("validation_error"), wxOK | wxICON_WARNING, this);
-        return;
-    }
-    event.Skip();
+  if (path().empty()) {
+    wxMessageBox(translate("no_devices_paired"), translate("validation_error"),
+                 wxOK | wxICON_WARNING, this);
+    return;
+  }
+  event.Skip();
 }

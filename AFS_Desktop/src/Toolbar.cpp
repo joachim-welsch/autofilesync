@@ -19,23 +19,23 @@
 module;
 #include <UtilitiesConfig.h>
 #include <wx/wxprec.h>
-	#ifndef WX_PRECOMP
-	#include <wx/wx.h>
+#ifndef WX_PRECOMP
+#include <wx/wx.h>
 #endif
 #ifdef _UNIX
-    #pragma GCC diagnostic push
-    #pragma GCC diagnostic ignored "-Wwrite-strings"
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wwrite-strings"
 
-    #include "../bitmaps/new.xpm"  // [Toolbar.md#xpm-icons]
-    #include "../bitmaps/edit.xpm"
-    #include "../bitmaps/save.xpm"
-    #include "../bitmaps/delete.xpm"
-    #include "../bitmaps/start.xpm"
-    #include "../bitmaps/stop.xpm"
-    #include "../bitmaps/help.xpm"
-    #include "../bitmaps/settings.xpm"
+#include "../bitmaps/new.xpm" // [Toolbar.md#xpm-icons]
+#include "../bitmaps/edit.xpm"
+#include "../bitmaps/save.xpm"
+#include "../bitmaps/delete.xpm"
+#include "../bitmaps/start.xpm"
+#include "../bitmaps/stop.xpm"
+#include "../bitmaps/help.xpm"
+#include "../bitmaps/settings.xpm"
 
-    #pragma GCC diagnostic pop
+#pragma GCC diagnostic pop
 #endif
 module afs_desktop.toolbar;
 import afs_desktop.id;
@@ -45,51 +45,64 @@ import utilities.translation;
 using utilwx::tul;
 
 namespace {
-wxString tooltip(const char* msgid)  // [Toolbar.md#tooltips-without-ellipsis]
+wxString tooltip(const char *msgid) // [Toolbar.md#tooltips-without-ellipsis]
 {
-    wxString label = Utilities::translation::translate(msgid);
-    if (label.EndsWith(L"\u2026"))
-        label.RemoveLast();
-    return label;
+  wxString label = Utilities::translation::translate(msgid);
+  if (label.EndsWith(L"\u2026"))
+    label.RemoveLast();
+  return label;
 }
-}
+} // namespace
 
-wxToolBar* Toolbar::toolbar()
+wxToolBar *Toolbar::toolbar() { return toolbar_; }
+
+void Toolbar::create(wxFrame *parent)
 {
-	return toolbar_;
-}
+  toolbar_ = parent->CreateToolBar(wxTB_FLAT | wxTB_NODIVIDER | wxTB_HORIZONTAL,
+                                   tul(id::ToolBar));
+  toolbar_->SetToolBitmapSize(wxSize(24, 24));
+  toolbar_->AddTool(
+      tul(id::File_new_Synchronization), wxEmptyString, wxBITMAP(new),
+      tooltip("menu_new_synchronisation")); // [Toolbar.md#new-first]
+  toolbar_->AddTool(tul(id::EditSync), wxEmptyString, wxBITMAP(edit),
+                    tooltip("edit_synchronisation"));
+  toolbar_->AddTool(tul(id::File_save), wxEmptyString, wxBITMAP(save),
+                    tooltip("toolbar_save"));
+  toolbar_->AddTool(tul(id::DeleteSync), wxEmptyString, wxBITMAP(delete),
+                    tooltip("delete_synchronisation"));
+  toolbar_->AddTool(tul(id::StartSync), wxEmptyString, wxBITMAP(start),
+                    tooltip("toolbar_start_sync"));
 
-void Toolbar::create(wxFrame* parent)
-{
-	toolbar_ = parent->CreateToolBar(wxTB_FLAT | wxTB_NODIVIDER | wxTB_HORIZONTAL, tul(id::ToolBar));
-	toolbar_->SetToolBitmapSize(wxSize(24, 24));
-	toolbar_->AddTool(tul(id::File_new_Synchronization), wxEmptyString, wxBITMAP(new), tooltip("menu_new_synchronisation"));  // [Toolbar.md#new-first]
-	toolbar_->AddTool(tul(id::EditSync), wxEmptyString, wxBITMAP(edit), tooltip("edit_synchronisation"));
-	toolbar_->AddTool(tul(id::File_save), wxEmptyString, wxBITMAP(save), tooltip("toolbar_save"));
-	toolbar_->AddTool(tul(id::DeleteSync), wxEmptyString, wxBITMAP(delete), tooltip("delete_synchronisation"));
-	toolbar_->AddTool(tul(id::StartSync), wxEmptyString, wxBITMAP(start), tooltip("toolbar_start_sync"));
-
-	toolbar_->AddStretchableSpace();
-	toolbar_->AddTool(tul(id::Help), wxEmptyString, wxBITMAP(help), tooltip("toolbar_help"));
-	toolbar_->AddTool(tul(id::EditSettings), wxEmptyString, wxBITMAP(settings), tooltip("menu_settings"));
-	toolbar_->Realize();
-}
-
-
-void Toolbar::set_started(bool started)  // [Toolbar.md#single-toggle-tool]
-{
-    started_ = started;
-    toolbar_->SetToolNormalBitmap(tul(id::StartSync), started ? wxBITMAP(stop) : wxBITMAP(start));
-    toolbar_->SetToolShortHelp(tul(id::StartSync), tooltip(started ? "toolbar_stop_sync" : "toolbar_start_sync"));
+  toolbar_->AddStretchableSpace();
+  toolbar_->AddTool(tul(id::Help), wxEmptyString, wxBITMAP(help),
+                    tooltip("toolbar_help"));
+  toolbar_->AddTool(tul(id::EditSettings), wxEmptyString, wxBITMAP(settings),
+                    tooltip("menu_settings"));
+  toolbar_->Realize();
 }
 
-void Toolbar::retranslate()  // [Toolbar.md#retranslate-in-place]
+void Toolbar::set_started(bool started) // [Toolbar.md#single-toggle-tool]
 {
-    toolbar_->SetToolShortHelp(tul(id::File_new_Synchronization), tooltip("menu_new_synchronisation"));
-    toolbar_->SetToolShortHelp(tul(id::EditSync), tooltip("edit_synchronisation"));
-    toolbar_->SetToolShortHelp(tul(id::File_save), tooltip("toolbar_save"));
-    toolbar_->SetToolShortHelp(tul(id::DeleteSync), tooltip("delete_synchronisation"));
-    toolbar_->SetToolShortHelp(tul(id::StartSync), tooltip(started_ ? "toolbar_stop_sync" : "toolbar_start_sync"));
-    toolbar_->SetToolShortHelp(tul(id::Help), tooltip("toolbar_help"));
-    toolbar_->SetToolShortHelp(tul(id::EditSettings), tooltip("menu_settings"));
+  started_ = started;
+  toolbar_->SetToolNormalBitmap(tul(id::StartSync),
+                                started ? wxBITMAP(stop) : wxBITMAP(start));
+  toolbar_->SetToolShortHelp(
+      tul(id::StartSync),
+      tooltip(started ? "toolbar_stop_sync" : "toolbar_start_sync"));
+}
+
+void Toolbar::retranslate() // [Toolbar.md#retranslate-in-place]
+{
+  toolbar_->SetToolShortHelp(tul(id::File_new_Synchronization),
+                             tooltip("menu_new_synchronisation"));
+  toolbar_->SetToolShortHelp(tul(id::EditSync),
+                             tooltip("edit_synchronisation"));
+  toolbar_->SetToolShortHelp(tul(id::File_save), tooltip("toolbar_save"));
+  toolbar_->SetToolShortHelp(tul(id::DeleteSync),
+                             tooltip("delete_synchronisation"));
+  toolbar_->SetToolShortHelp(
+      tul(id::StartSync),
+      tooltip(started_ ? "toolbar_stop_sync" : "toolbar_start_sync"));
+  toolbar_->SetToolShortHelp(tul(id::Help), tooltip("toolbar_help"));
+  toolbar_->SetToolShortHelp(tul(id::EditSettings), tooltip("menu_settings"));
 }

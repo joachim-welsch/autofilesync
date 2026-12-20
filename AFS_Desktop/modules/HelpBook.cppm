@@ -25,4 +25,5 @@ module;
 export module afs_desktop.help_book;
 export import afs_core.help_knowledge;
 
-export std::vector<AFS_Core::help_knowledge::Section> read_help_book(const wxString& path);  // [HelpBook.md#read_help_book]
+export std::vector<AFS_Core::help_knowledge::Section>
+read_help_book(const wxString &path); // [HelpBook.md#read_help_book]

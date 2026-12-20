@@ -26,11 +26,12 @@
 #include <wx/treebase.h>
 #endif
 
-class SourceCanvas: public Canvas {
+class SourceCanvas : public Canvas {
 public:
-	SourceCanvas(wxWindow* parent);
-	void on_select_root() override;
-	bool source() const override { return true;  }
+  SourceCanvas(wxWindow *parent);
+  void on_select_root() override;
+  bool source() const override { return true; }
+
 protected:
-	void add_data_items() override;
+  void add_data_items() override;
 };

@@ -23,38 +23,31 @@ import afs_desktop.utilwx;
 import afs_desktop.id;
 import utilities.translation;
 
-using utilwx::tul;
 using std::wstring;
+using utilwx::tul;
 
-ListWindow::ListWindow(wxWindow* parent)
-	: wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-		wxHSCROLL | wxVSCROLL)
+ListWindow::ListWindow(wxWindow *parent)
+    : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                       wxHSCROLL | wxVSCROLL)
 {
-	list_ctrl_ = new ListCtrl(this, tul(id::ListCtrl), wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL | wxBORDER_THEME);
-	wxBoxSizer* const sizer = new wxBoxSizer(wxVERTICAL);
-	sizer->Add(list_ctrl_, wxSizerFlags(2).Expand().Border());
-	SetSizer(sizer);
-	SetClientSize(GetBestSize());
-	list_ctrl_->add_data_items();
+  list_ctrl_ =
+      new ListCtrl(this, tul(id::ListCtrl), wxDefaultPosition, wxDefaultSize,
+                   wxLC_REPORT | wxLC_SINGLE_SEL | wxBORDER_THEME);
+  wxBoxSizer *const sizer = new wxBoxSizer(wxVERTICAL);
+  sizer->Add(list_ctrl_, wxSizerFlags(2).Expand().Border());
+  SetSizer(sizer);
+  SetClientSize(GetBestSize());
+  list_ctrl_->add_data_items();
 }
 
-wstring ListWindow::get_selected() const
-{
-	return list_ctrl_->get_selected();
-}
+wstring ListWindow::get_selected() const { return list_ctrl_->get_selected(); }
 
-void ListWindow::select(const wstring& name)
-{
-	list_ctrl_->select(name);
-}
+void ListWindow::select(const wstring &name) { list_ctrl_->select(name); }
 
 void ListWindow::update()
 {
-	list_ctrl_->update();
-	SetClientSize(GetBestSize());
+  list_ctrl_->update();
+  SetClientSize(GetBestSize());
 }
 
-void ListWindow::refresh_status()
-{
-	list_ctrl_->refresh_status();
-}
+void ListWindow::refresh_status() { list_ctrl_->refresh_status(); }

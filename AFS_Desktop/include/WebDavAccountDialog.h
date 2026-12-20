@@ -27,33 +27,37 @@
 #include <string>
 import afs_core.ssh_account;
 
-class WebDavAccountDialog : public wxDialog {  // [WebDavAccountDialog.md#WebDavAccountDialog]
+class WebDavAccountDialog
+    : public wxDialog { // [WebDavAccountDialog.md#WebDavAccountDialog]
 public:
-    WebDavAccountDialog(const AFS_Core::SshAccount& account, wxWindow* parent, wxWindowID id, const wxString& title);
-    void save_data(AFS_Core::SshAccount& account) const;
-private:
-    bool TransferDataFromWindow() override;
-    bool Validate() override;
-    bool name_valid();
-    bool address_valid();
-    bool server_answers();  // [WebDavAccountDialog.md#connection-check]
-    wxTextCtrl* add_field(wxSizer* sizer, wxWindowID id, const char* label_msgid, const wxString& value, long style = 0);
-    void on_update_ok_button(wxUpdateUIEvent& event);
+  WebDavAccountDialog(const AFS_Core::SshAccount &account, wxWindow *parent,
+                      wxWindowID id, const wxString &title);
+  void save_data(AFS_Core::SshAccount &account) const;
 
-    wxString original_name_;
-    wxString name_;
-    wxString url_;
-    wxString user_;
-    wxString password_;
-    wxTextCtrl* name_box_ = nullptr;
-    wxTextCtrl* url_box_ = nullptr;
-    wxTextCtrl* user_box_ = nullptr;
-    wxTextCtrl* password_box_ = nullptr;
+private:
+  bool TransferDataFromWindow() override;
+  bool Validate() override;
+  bool name_valid();
+  bool address_valid();
+  bool server_answers(); // [WebDavAccountDialog.md#connection-check]
+  wxTextCtrl *add_field(wxSizer *sizer, wxWindowID id, const char *label_msgid,
+                        const wxString &value, long style = 0);
+  void on_update_ok_button(wxUpdateUIEvent &event);
+
+  wxString original_name_;
+  wxString name_;
+  wxString url_;
+  wxString user_;
+  wxString password_;
+  wxTextCtrl *name_box_ = nullptr;
+  wxTextCtrl *url_box_ = nullptr;
+  wxTextCtrl *user_box_ = nullptr;
+  wxTextCtrl *password_box_ = nullptr;
 };
 
 enum {
-    ID_WEBDAV_NAME_BOX = wxID_HIGHEST + 370,
-    ID_WEBDAV_URL_BOX,
-    ID_WEBDAV_USER_BOX,
-    ID_WEBDAV_PASSWORD_BOX
+  ID_WEBDAV_NAME_BOX = wxID_HIGHEST + 370,
+  ID_WEBDAV_URL_BOX,
+  ID_WEBDAV_USER_BOX,
+  ID_WEBDAV_PASSWORD_BOX
 };

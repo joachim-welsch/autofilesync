@@ -24,19 +24,23 @@ module;
 export module afs_desktop.utilwx;
 export import afs_core.ssh_account;
 
-extern "C++" { class wxWindow; }  // not <wx/window.h>: g++ 15 rejects an interface that reaches wxColour (TU-local wxALPHA_OPAQUE)
+extern "C++" {
+class wxWindow;
+} // not <wx/window.h>: g++ 15 rejects an interface that reaches wxColour (TU-local wxALPHA_OPAQUE)
 
 export namespace utilwx {
 
-bool confirm(wxWindow* parent, const wxString& question, const wxString& caption, const wxString& action);  // [utilwx.md#confirm]
-void open_folder(wxWindow* parent, const std::wstring& folder);  // [utilwx.md#open_folder]
-wxString place_of(const AFS_Core::SshAccount& account);  // [utilwx.md#place_of]
-wxString field_label(const char* msgid);  // [utilwx.md#field_label]
+bool confirm(wxWindow *parent, const wxString &question,
+             const wxString &caption,
+             const wxString &action); // [utilwx.md#confirm]
+void open_folder(wxWindow *parent,
+                 const std::wstring &folder); // [utilwx.md#open_folder]
+wxString place_of(const AFS_Core::SshAccount &account); // [utilwx.md#place_of]
+wxString field_label(const char *msgid); // [utilwx.md#field_label]
 
-template <typename E>
-constexpr auto tul(E e) noexcept
+template <typename E> constexpr auto tul(E e) noexcept
 {
-    return static_cast<std::underlying_type_t<E>>(e);
+  return static_cast<std::underlying_type_t<E>>(e);
 }
 
-}
+} // namespace utilwx

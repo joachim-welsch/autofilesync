@@ -33,76 +33,91 @@ using namespace std::chrono;
 
 namespace {
 
-constexpr seconds CONFIGURED_TIMEOUT(15);  // SSH_CONNECT_TIMEOUT_SECONDS in SshConnectTimeout.cpp
+constexpr seconds CONFIGURED_TIMEOUT(
+    15); // SSH_CONNECT_TIMEOUT_SECONDS in SshConnectTimeout.cpp
 constexpr seconds MARGIN(10);
 
-class SilentServer {  // [SshConnectTimeoutTests.md#SilentServer]
-    int listener_ = socket(AF_INET, SOCK_STREAM, 0);
-    uint16_t port_ = 0;
+class SilentServer { // [SshConnectTimeoutTests.md#SilentServer]
+  int listener_ = socket(AF_INET, SOCK_STREAM, 0);
+  uint16_t port_ = 0;
+
 public:
-    SilentServer()
-    {
-        sockaddr_in address{};
-        address.sin_family = AF_INET;
-        address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-        if (bind(listener_, reinterpret_cast<sockaddr*>(&address), sizeof address) != 0 || listen(listener_, 4) != 0)
-            throw std::runtime_error("SilentServer: cannot listen on 127.0.0.1");
-        socklen_t size = sizeof address;
-        getsockname(listener_, reinterpret_cast<sockaddr*>(&address), &size);
-        port_ = ntohs(address.sin_port);
-    }
-    ~SilentServer() { close(listener_); }
-    SilentServer(const SilentServer&) = delete;
-    SilentServer& operator=(const SilentServer&) = delete;
-    uint16_t port() const { return port_; }
+  SilentServer()
+  {
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (bind(listener_, reinterpret_cast<sockaddr *>(&address),
+             sizeof address) != 0 ||
+        listen(listener_, 4) != 0)
+      throw std::runtime_error("SilentServer: cannot listen on 127.0.0.1");
+    socklen_t size = sizeof address;
+    getsockname(listener_, reinterpret_cast<sockaddr *>(&address), &size);
+    port_ = ntohs(address.sin_port);
+  }
+  ~SilentServer() { close(listener_); }
+  SilentServer(const SilentServer &) = delete;
+  SilentServer &operator=(const SilentServer &) = delete;
+  uint16_t port() const { return port_; }
 };
 
-SshAccount account_for(const std::string& host)
+SshAccount account_for(const std::string &host)
 {
-    SshAccount account;
-    account.set_name("stumm");
-    account.set_user("nobody");
-    account.set_host(host);
-    account.set_password("irrelevant");
-    return account;
+  SshAccount account;
+  account.set_name("stumm");
+  account.set_user("nobody");
+  account.set_host(host);
+  account.set_password("irrelevant");
+  return account;
 }
 
-seconds seconds_until_unreachable(const SshAccount& account)  // [SshConnectTimeoutTests.md#seconds_until_unreachable]
+seconds seconds_until_unreachable(
+    const SshAccount
+        &account) // [SshConnectTimeoutTests.md#seconds_until_unreachable]
 {
-    const auto start = steady_clock::now();
-    EXPECT_THROW(SftpConnection connection(account), SshUnreachable);
-    return duration_cast<seconds>(steady_clock::now() - start);
+  const auto start = steady_clock::now();
+  EXPECT_THROW(SftpConnection connection(account), SshUnreachable);
+  return duration_cast<seconds>(steady_clock::now() - start);
 }
 
 } // namespace
 
-TEST(SshConnectTimeoutTests, AServerThatNeverAnswersIsGivenUpWithinTheTimeout)  // [SshConnectTimeoutTests.md#AServerThatNeverAnswersIsGivenUpWithinTheTimeout]
+TEST(
+    SshConnectTimeoutTests,
+    AServerThatNeverAnswersIsGivenUpWithinTheTimeout) // [SshConnectTimeoutTests.md#AServerThatNeverAnswersIsGivenUpWithinTheTimeout]
 {
-    const SilentServer server;
-    ssh_session session = ssh_new();
-    ASSERT_NE(session, nullptr);
-    const char* host = "127.0.0.1";
-    int port = server.port();
-    ssh_options_set(session, SSH_OPTIONS_HOST, host);
-    ssh_options_set(session, SSH_OPTIONS_PORT, &port);
-    apply_ssh_connect_timeout(session);
+  const SilentServer server;
+  ssh_session session = ssh_new();
+  ASSERT_NE(session, nullptr);
+  const char *host = "127.0.0.1";
+  int port = server.port();
+  ssh_options_set(session, SSH_OPTIONS_HOST, host);
+  ssh_options_set(session, SSH_OPTIONS_PORT, &port);
+  apply_ssh_connect_timeout(session);
 
-    const auto start = steady_clock::now();
-    const int result = ssh_connect(session);
-    const seconds elapsed = duration_cast<seconds>(steady_clock::now() - start);
-    ssh_free(session);
+  const auto start = steady_clock::now();
+  const int result = ssh_connect(session);
+  const seconds elapsed = duration_cast<seconds>(steady_clock::now() - start);
+  ssh_free(session);
 
-    EXPECT_NE(result, SSH_OK);
-    EXPECT_LT(elapsed, CONFIGURED_TIMEOUT + MARGIN) << "die Verbindung blockierte laenger als die Zeitbegrenzung erlaubt";
-    EXPECT_GE(elapsed, seconds(2)) << "ohne Antwort des Servers muss die Zeitbegrenzung greifen, nicht ein sofortiger Fehler";
+  EXPECT_NE(result, SSH_OK);
+  EXPECT_LT(elapsed, CONFIGURED_TIMEOUT + MARGIN)
+      << "die Verbindung blockierte laenger als die Zeitbegrenzung erlaubt";
+  EXPECT_GE(elapsed, seconds(2))
+      << "ohne Antwort des Servers muss die Zeitbegrenzung greifen, nicht ein "
+         "sofortiger Fehler";
 }
 
-TEST(SshConnectTimeoutTests, ABlackholeAddressIsGivenUpWithinTheTimeout)  // [SshConnectTimeoutTests.md#ABlackholeAddressIsGivenUpWithinTheTimeout]
+TEST(
+    SshConnectTimeoutTests,
+    ABlackholeAddressIsGivenUpWithinTheTimeout) // [SshConnectTimeoutTests.md#ABlackholeAddressIsGivenUpWithinTheTimeout]
 {
-    const seconds elapsed = seconds_until_unreachable(account_for("192.0.2.1"));
+  const seconds elapsed = seconds_until_unreachable(account_for("192.0.2.1"));
 
-    EXPECT_LT(elapsed, CONFIGURED_TIMEOUT + MARGIN) << "die Verbindung blockierte laenger als die Zeitbegrenzung erlaubt";
-    if (elapsed < seconds(2))
-        GTEST_SKIP() << "dieses Netz lehnt die Adresse sofort ab, die Zeitbegrenzung kam nicht zum Zug";
+  EXPECT_LT(elapsed, CONFIGURED_TIMEOUT + MARGIN)
+      << "die Verbindung blockierte laenger als die Zeitbegrenzung erlaubt";
+  if (elapsed < seconds(2))
+    GTEST_SKIP() << "dieses Netz lehnt die Adresse sofort ab, die "
+                    "Zeitbegrenzung kam nicht zum Zug";
 }
 #endif

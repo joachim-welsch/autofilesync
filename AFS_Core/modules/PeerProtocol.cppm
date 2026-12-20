@@ -37,15 +37,18 @@ export import utilities.filesystem_util;
 
 export namespace AFS_Core {
 
-namespace peer_protocol {  // [PeerProtocol.md#peer_protocol]
+namespace peer_protocol { // [PeerProtocol.md#peer_protocol]
 
-inline constexpr const char* VERSION = "1";
-std::string json_string(const std::string& text);  // [PeerProtocol.md#json-output]
-std::optional<boost::property_tree::ptree> parse(const std::string& line);
-std::string reason_name(Utilities::FilesystemUtil::FileInfoResult reason);  // [PeerProtocol.md#reasons]
-Utilities::FilesystemUtil::FileInfoResult reason_named(const std::string& name);
-std::string refusal_line(Utilities::FilesystemUtil::FileInfoResult reason, const std::string& message);
+inline constexpr const char *VERSION = "1";
+std::string
+json_string(const std::string &text); // [PeerProtocol.md#json-output]
+std::optional<boost::property_tree::ptree> parse(const std::string &line);
+std::string reason_name(Utilities::FilesystemUtil::FileInfoResult
+                            reason); // [PeerProtocol.md#reasons]
+Utilities::FilesystemUtil::FileInfoResult reason_named(const std::string &name);
+std::string refusal_line(Utilities::FilesystemUtil::FileInfoResult reason,
+                         const std::string &message);
 
-}
+} // namespace peer_protocol
 
 } // namespace AFS_Core

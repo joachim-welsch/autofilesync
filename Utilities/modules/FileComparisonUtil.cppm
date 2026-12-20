@@ -22,35 +22,59 @@ export module utilities.filesystem_util:file_comparison;
 
 export namespace Utilities {
 
-namespace FilesystemUtil
-{
-    enum class FileInfoResult { OK, FileNotExist, DirectoryNotExist, DriveNotMounted, CannotReadFileAttributes, CannotSetFileAttributes,
-        PermissionDenied, FileLocked, InvalidFileTime, ErrorReadFileInfo, ErrorWriteFileInfo, CannotCreateDirectory,
-        DiskFull, ReadOnlyFilesystem, LinksNotSupported, ServerUnreachable, InvalidFileType,
-        SymbolicLinkError, RecycleBinFull, NetworkUnavailable, ConnectionLost, ConnectionTimeout, ServerUnavailable,
-        AuthenticationFailed, AccessTokenExpired, RemoteStorageFull,
-        SourceFileChanged, TargetFileChanged,
-        FileConflict,  // different changes to the source and destination
-        FileSizeMismatch,  // file sizes do not match after copying
-        ChecksumMismatch,  // contents do not match after copying
-        UnsupportedOperation,  // this operation is not supported by the file system
-        ServerNotTrusted,  // the server showed a host key or certificate that was not accepted
-        InvalidFileName,  // the place does not take a file of this name
-        PathTooLong,
-        FileTooLarge,  // larger than a single file may be there, however much room is left
-        DeviceError,  // the drive itself failed to read or write
-        UnknownError
-    };  // [FileComparisonUtil.md#FileInfoResult]
+namespace FilesystemUtil {
+enum class FileInfoResult {
+  OK,
+  FileNotExist,
+  DirectoryNotExist,
+  DriveNotMounted,
+  CannotReadFileAttributes,
+  CannotSetFileAttributes,
+  PermissionDenied,
+  FileLocked,
+  InvalidFileTime,
+  ErrorReadFileInfo,
+  ErrorWriteFileInfo,
+  CannotCreateDirectory,
+  DiskFull,
+  ReadOnlyFilesystem,
+  LinksNotSupported,
+  ServerUnreachable,
+  InvalidFileType,
+  SymbolicLinkError,
+  RecycleBinFull,
+  NetworkUnavailable,
+  ConnectionLost,
+  ConnectionTimeout,
+  ServerUnavailable,
+  AuthenticationFailed,
+  AccessTokenExpired,
+  RemoteStorageFull,
+  SourceFileChanged,
+  TargetFileChanged,
+  FileConflict,         // different changes to the source and destination
+  FileSizeMismatch,     // file sizes do not match after copying
+  ChecksumMismatch,     // contents do not match after copying
+  UnsupportedOperation, // this operation is not supported by the file system
+  ServerNotTrusted, // the server showed a host key or certificate that was not accepted
+  InvalidFileName, // the place does not take a file of this name
+  PathTooLong,
+  FileTooLarge, // larger than a single file may be there, however much room is left
+  DeviceError, // the drive itself failed to read or write
+  UnknownError
+}; // [FileComparisonUtil.md#FileInfoResult]
 
-    struct ContentComparison {  // [FileComparisonUtil.md#ContentComparison]
-        bool equal = false;
-        FileInfoResult refusal = FileInfoResult::OK;
-        std::wstring refused_file;
-    };
+struct ContentComparison { // [FileComparisonUtil.md#ContentComparison]
+  bool equal = false;
+  FileInfoResult refusal = FileInfoResult::OK;
+  std::wstring refused_file;
+};
 
-    ContentComparison compare_content(const std::wstring& input1, const std::wstring& input2);  // [FilesystemUtil.md#compare_content]
-    bool files_equal(const std::wstring& input1, const std::wstring& input2);
+ContentComparison compare_content(
+    const std::wstring &input1,
+    const std::wstring &input2); // [FilesystemUtil.md#compare_content]
+bool files_equal(const std::wstring &input1, const std::wstring &input2);
 
-}
+} // namespace FilesystemUtil
 
-}
+} // namespace Utilities

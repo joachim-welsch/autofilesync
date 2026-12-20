@@ -26,14 +26,22 @@ export import afs_core.sync_file_ssh;
 
 export namespace AFS_Core {
 
-class SyncDir: public SyncBase {
+class SyncDir : public SyncBase {
 private:
-    bool followed_file_link(const SshDirEntry& entry, const std::wstring& source_path) const;  // [SyncDir.md#followed-file-links]
-    bool filtered(const SshDirEntry& entry, const std::wstring& source_path, const std::wstring& wildcard) const;
-    void sync_ssh_dir_entry(const SshDirEntry& entry, const std::wstring& source_path, const std::wstring& wildcard, const std::wstring& destination);
+  bool followed_file_link(const SshDirEntry &entry,
+                          const std::wstring &source_path)
+      const; // [SyncDir.md#followed-file-links]
+  bool filtered(const SshDirEntry &entry, const std::wstring &source_path,
+                const std::wstring &wildcard) const;
+  void sync_ssh_dir_entry(const SshDirEntry &entry,
+                          const std::wstring &source_path,
+                          const std::wstring &wildcard,
+                          const std::wstring &destination);
+
 public:
-    SyncDir(const SyncItem& si, std::size_t& copy_count, bool only_count, SyncState* state = nullptr);
-    void operator()() override;
+  SyncDir(const SyncItem &si, std::size_t &copy_count, bool only_count,
+          SyncState *state = nullptr);
+  void operator()() override;
 };
 
 } // namespace AFS_Core

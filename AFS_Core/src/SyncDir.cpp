@@ -36,84 +36,103 @@ using std::wstring;
 namespace fs = std::filesystem;
 using namespace util;
 
-SyncDir::SyncDir(const SyncItem& si, std::size_t& copy_count, bool only_count, SyncState* state)
+SyncDir::SyncDir(const SyncItem &si, std::size_t &copy_count, bool only_count,
+                 SyncState *state)
     : SyncBase(si, copy_count, only_count, state)
-{}
-
-bool SyncDir::followed_file_link(const SshDirEntry& entry, const wstring& source_path) const  // [SyncDir.md#followed-file-links]
 {
-    if (!entry.is_symlink || !follows_links())
-        return false;
-    const std::optional<SshLink> link = ssh_link_info(util::with_trailing_char(source_path, L'/') + entry.name);
-    return link && link->resolves && !link->to_directory;
 }
 
-bool SyncDir::filtered(const SshDirEntry& entry, const wstring& source_path, const wstring& wildcard) const
+bool SyncDir::followed_file_link(
+    const SshDirEntry &entry,
+    const wstring &source_path) const // [SyncDir.md#followed-file-links]
 {
-    if (!entry.is_regular_file && !entry.is_directory && !entry.is_symlink)  // [SyncBase.md#special-files]
-        report_sync_hint("special_files_skipped", util::with_trailing_char(source_path, L'/') + entry.name);
-    if (!entry.is_regular_file && !followed_file_link(entry, source_path))
-        return true;
-    return (!wildcard.empty() && !wildmatch(entry.name, wildcard)) || is_excluded(entry.name, sync_item_.exclusions());
+  if (!entry.is_symlink || !follows_links())
+    return false;
+  const std::optional<SshLink> link =
+      ssh_link_info(util::with_trailing_char(source_path, L'/') + entry.name);
+  return link && link->resolves && !link->to_directory;
 }
 
-void SyncDir::sync_ssh_dir_entry(const SshDirEntry& entry, const wstring& source_path, const wstring& wildcard, const wstring& destination)
+bool SyncDir::filtered(const SshDirEntry &entry, const wstring &source_path,
+                       const wstring &wildcard) const
 {
-    log_debug(L"sync_ssh_dir_entry: " + entry.name);
-    const bool as_link = entry.is_symlink && links_as_links();  // [SyncBase.md#links_as_links]
-    const wstring fname = util::with_trailing_char(source_path, L'/') + entry.name;  // [SyncDir.md#ssh-source-local-target]
-    if (as_link ? link_filtered(entry.name, fname, true, false, wildcard) : filtered(entry, source_path, wildcard))
-        return;
-    const wstring dest = util::with_trailing_char(destination, sync_item_.ssh_target() ? L'/' : DIR_SEPARATOR) + entry.name;
-    if (as_link)
-        sync_link(fname, dest);
-    else
-        sync_file(fname, dest, wildcard);
+  if (!entry.is_regular_file && !entry.is_directory &&
+      !entry.is_symlink) // [SyncBase.md#special-files]
+    report_sync_hint("special_files_skipped",
+                     util::with_trailing_char(source_path, L'/') + entry.name);
+  if (!entry.is_regular_file && !followed_file_link(entry, source_path))
+    return true;
+  return (!wildcard.empty() && !wildmatch(entry.name, wildcard)) ||
+         is_excluded(entry.name, sync_item_.exclusions());
+}
+
+void SyncDir::sync_ssh_dir_entry(const SshDirEntry &entry,
+                                 const wstring &source_path,
+                                 const wstring &wildcard,
+                                 const wstring &destination)
+{
+  log_debug(L"sync_ssh_dir_entry: " + entry.name);
+  const bool as_link =
+      entry.is_symlink && links_as_links(); // [SyncBase.md#links_as_links]
+  const wstring fname = util::with_trailing_char(source_path, L'/') +
+                        entry.name; // [SyncDir.md#ssh-source-local-target]
+  if (as_link ? link_filtered(entry.name, fname, true, false, wildcard)
+              : filtered(entry, source_path, wildcard))
+    return;
+  const wstring dest =
+      util::with_trailing_char(destination,
+                               sync_item_.ssh_target() ? L'/' : DIR_SEPARATOR) +
+      entry.name;
+  if (as_link)
+    sync_link(fname, dest);
+  else
+    sync_file(fname, dest, wildcard);
 }
 
 void SyncDir::operator()()
 {
-    log_debug(L"SyncDir::operator()()");
-    const wstring source = sync_item_.source();
-    if (source.empty())
-        return;
-    const wstring destination = sync_item_.target();
-    const wstring wildcard = sync_item_.wildcard();
-    std::set<wstring> source_names;  // [SyncDir.md#source-names]
-    try {
-        if (!create_target_dir_if_not_exist())
-            return;
-        if (sync_item_.ssh_source()) {
-            for (const auto& entry : ssh_list_dir(source)) {
-                source_names.insert(entry.name);
-                sync_ssh_dir_entry(entry, source, wildcard, destination);
-                if (stop_requested())
-                    break;
-            }
-        } else {
-            const wstring local_dest = sync_item_.ssh_target() ? destination : without_volume_spec(destination);
-            for (const fs::directory_entry& dir_entry : fs::directory_iterator(without_volume_spec(source))) {
-                source_names.insert(dir_entry.path().filename().wstring());
-                sync_dir_entry(dir_entry, wildcard, local_dest);
-                if (stop_requested())
-                    break;
-            }
-        }
-        if (!stop_requested())
-            sync_target_only_entries(source, destination, wildcard, source_names);
-        finish_pass();
+  log_debug(L"SyncDir::operator()()");
+  const wstring source = sync_item_.source();
+  if (source.empty())
+    return;
+  const wstring destination = sync_item_.target();
+  const wstring wildcard = sync_item_.wildcard();
+  std::set<wstring> source_names; // [SyncDir.md#source-names]
+  try {
+    if (!create_target_dir_if_not_exist())
+      return;
+    if (sync_item_.ssh_source()) {
+      for (const auto &entry : ssh_list_dir(source)) {
+        source_names.insert(entry.name);
+        sync_ssh_dir_entry(entry, source, wildcard, destination);
+        if (stop_requested())
+          break;
+      }
+    } else {
+      const wstring local_dest = sync_item_.ssh_target()
+                                     ? destination
+                                     : without_volume_spec(destination);
+      for (const fs::directory_entry &dir_entry :
+           fs::directory_iterator(without_volume_spec(source))) {
+        source_names.insert(dir_entry.path().filename().wstring());
+        sync_dir_entry(dir_entry, wildcard, local_dest);
+        if (stop_requested())
+          break;
+      }
     }
-    catch (const fs::filesystem_error& e) {
-        report_failure(source, e);
-    }
-    catch (const std::exception& e) {
-        log_error(source, destination, string_to_wstring(e.what()));
-        report_sync_error(source + L": " + string_to_wstring(e.what()));
-    }
-    catch (...) {
-        log_error(source, destination, L" - " + translation::translate("unknown_error"));
-        report_sync_error(translation::translate("unknown_error_for") + source);
-    }
+    if (!stop_requested())
+      sync_target_only_entries(source, destination, wildcard, source_names);
+    finish_pass();
+  } catch (const fs::filesystem_error &e) {
+    report_failure(source, e);
+  } catch (const std::exception &e) {
+    log_error(source, destination, string_to_wstring(e.what()));
+    report_sync_error(source + L": " + string_to_wstring(e.what()));
+  } catch (...) {
+    log_error(source, destination,
+              L" - " + translation::translate("unknown_error"));
+    report_sync_error(translation::translate("unknown_error_for") + source);
+  }
 }
 
 } // namespace AFS_Core

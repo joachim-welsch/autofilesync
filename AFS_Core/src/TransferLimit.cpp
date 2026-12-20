@@ -33,43 +33,48 @@ namespace transfer_limit {
 namespace {
 using Clock = std::chrono::steady_clock;
 using std::chrono::milliseconds;
-constexpr milliseconds SLICE{100};  // [TransferLimit.md#pace]
+constexpr milliseconds SLICE{100}; // [TransferLimit.md#pace]
 constexpr uint64_t MILLISECONDS_PER_SECOND = 1000;
 
-struct Transfer {  // [TransferLimit.md#pace]
-    Clock::time_point paid_until = Clock::now();
-    uint64_t seen = 0;
+struct Transfer { // [TransferLimit.md#pace]
+  Clock::time_point paid_until = Clock::now();
+  uint64_t seen = 0;
 };
 thread_local Transfer transfer;
 
 void wait(milliseconds time)
 {
-    for (milliseconds waited{0}; waited < time && !Synchronize::stopping(); waited += SLICE)
-        std::this_thread::sleep_for(std::min(SLICE, time - waited));
+  for (milliseconds waited{0}; waited < time && !Synchronize::stopping();
+       waited += SLICE)
+    std::this_thread::sleep_for(std::min(SLICE, time - waited));
 }
-}
+} // namespace
 
-uint64_t bytes_per_second()  // [TransferLimit.md#bytes_per_second]
+uint64_t bytes_per_second() // [TransferLimit.md#bytes_per_second]
 {
-    return Config::instance().settings().transfer_limit_kb() * BYTES_PER_KB;
+  return Config::instance().settings().transfer_limit_kb() * BYTES_PER_KB;
 }
 
-milliseconds time_for(uint64_t bytes, uint64_t limit)  // [TransferLimit.md#time_for]
+milliseconds time_for(uint64_t bytes,
+                      uint64_t limit) // [TransferLimit.md#time_for]
 {
-    if (limit == 0)
-        return milliseconds(0);
-    return milliseconds(bytes / limit * MILLISECONDS_PER_SECOND + bytes % limit * MILLISECONDS_PER_SECOND / limit);
+  if (limit == 0)
+    return milliseconds(0);
+  return milliseconds(bytes / limit * MILLISECONDS_PER_SECOND +
+                      bytes % limit * MILLISECONDS_PER_SECOND / limit);
 }
 
-void pace(uint64_t transferred)  // [TransferLimit.md#pace]
+void pace(uint64_t transferred) // [TransferLimit.md#pace]
 {
-    const uint64_t added = transferred >= transfer.seen ? transferred - transfer.seen : transferred;
-    transfer.seen = transferred;
-    const Clock::time_point now = Clock::now();
-    transfer.paid_until = std::max(transfer.paid_until, now) + time_for(added, bytes_per_second());
-    wait(std::chrono::duration_cast<milliseconds>(transfer.paid_until - now));
+  const uint64_t added =
+      transferred >= transfer.seen ? transferred - transfer.seen : transferred;
+  transfer.seen = transferred;
+  const Clock::time_point now = Clock::now();
+  transfer.paid_until =
+      std::max(transfer.paid_until, now) + time_for(added, bytes_per_second());
+  wait(std::chrono::duration_cast<milliseconds>(transfer.paid_until - now));
 }
 
-}
+} // namespace transfer_limit
 
 } // namespace AFS_Core

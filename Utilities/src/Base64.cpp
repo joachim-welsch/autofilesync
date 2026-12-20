@@ -31,84 +31,91 @@ namespace Utilities {
 namespace base64 {
 
 namespace {
-    constexpr char STANDARD_ALPHABET[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    constexpr char URL_ALPHABET[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    constexpr char PADDING = '=';
-    constexpr std::size_t MAX_PADDING = 2;
-    constexpr int INVALID = -1;
+constexpr char STANDARD_ALPHABET[] =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+constexpr char URL_ALPHABET[] =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+constexpr char PADDING = '=';
+constexpr std::size_t MAX_PADDING = 2;
+constexpr int INVALID = -1;
 
-    std::string encoded_with(std::span<const unsigned char> bytes, const char* alphabet)
-    {
-        std::string text;
-        text.reserve((bytes.size() + 2) / 3 * 4);
-        for (std::size_t i = 0; i < bytes.size(); i += 3) {
-            const std::size_t count = std::min<std::size_t>(3, bytes.size() - i);
-            const unsigned chunk = bytes[i] << 16 | (count > 1 ? bytes[i + 1] << 8 : 0) | (count > 2 ? bytes[i + 2] : 0);
-            text += alphabet[chunk >> 18];
-            text += alphabet[chunk >> 12 & 63];
-            text += count > 1 ? alphabet[chunk >> 6 & 63] : PADDING;
-            text += count > 2 ? alphabet[chunk & 63] : PADDING;
-        }
-        return text;
-    }
-
-    int value_of(char c)
-    {
-        const std::string_view alphabet = STANDARD_ALPHABET;
-        const auto pos = alphabet.find(c);
-        return pos == alphabet.npos ? INVALID : static_cast<int>(pos);
-    }
-
-    std::size_t padding_of(std::string_view text)
-    {
-        const auto last = text.find_last_not_of(PADDING);
-        return last == text.npos ? text.size() : text.size() - last - 1;
-    }
+std::string encoded_with(std::span<const unsigned char> bytes,
+                         const char *alphabet)
+{
+  std::string text;
+  text.reserve((bytes.size() + 2) / 3 * 4);
+  for (std::size_t i = 0; i < bytes.size(); i += 3) {
+    const std::size_t count = std::min<std::size_t>(3, bytes.size() - i);
+    const unsigned chunk = bytes[i] << 16 |
+                           (count > 1 ? bytes[i + 1] << 8 : 0) |
+                           (count > 2 ? bytes[i + 2] : 0);
+    text += alphabet[chunk >> 18];
+    text += alphabet[chunk >> 12 & 63];
+    text += count > 1 ? alphabet[chunk >> 6 & 63] : PADDING;
+    text += count > 2 ? alphabet[chunk & 63] : PADDING;
+  }
+  return text;
 }
+
+int value_of(char c)
+{
+  const std::string_view alphabet = STANDARD_ALPHABET;
+  const auto pos = alphabet.find(c);
+  return pos == alphabet.npos ? INVALID : static_cast<int>(pos);
+}
+
+std::size_t padding_of(std::string_view text)
+{
+  const auto last = text.find_last_not_of(PADDING);
+  return last == text.npos ? text.size() : text.size() - last - 1;
+}
+} // namespace
 
 std::string encoded(std::span<const unsigned char> bytes)
 {
-    return encoded_with(bytes, STANDARD_ALPHABET);
+  return encoded_with(bytes, STANDARD_ALPHABET);
 }
 
 std::string encoded(std::string_view bytes)
 {
-    return encoded(std::span(reinterpret_cast<const unsigned char*>(bytes.data()), bytes.size()));
+  return encoded(std::span(
+      reinterpret_cast<const unsigned char *>(bytes.data()), bytes.size()));
 }
 
 std::string encoded_unpadded(std::span<const unsigned char> bytes)
 {
-    return util::without_trailing_chars(encoded(bytes), PADDING);
+  return util::without_trailing_chars(encoded(bytes), PADDING);
 }
 
 std::string url_encoded(std::span<const unsigned char> bytes)
 {
-    return util::without_trailing_chars(encoded_with(bytes, URL_ALPHABET), PADDING);
+  return util::without_trailing_chars(encoded_with(bytes, URL_ALPHABET),
+                                      PADDING);
 }
 
 std::vector<unsigned char> decoded(std::string_view text)
 {
-    const std::size_t padding = padding_of(text);
-    if (text.size() % 4 != 0 || padding > MAX_PADDING)
-        return {};
-    std::vector<unsigned char> bytes;
-    bytes.reserve(text.size() / 4 * 3);
-    unsigned buffer = 0;
-    int bits = 0;
-    for (const char c : text.substr(0, text.size() - padding)) {
-        const int value = value_of(c);
-        if (value == INVALID)
-            return {};
-        buffer = buffer << 6 | static_cast<unsigned>(value);
-        bits += 6;
-        if (bits >= 8) {
-            bits -= 8;
-            bytes.push_back(static_cast<unsigned char>(buffer >> bits & 0xFF));
-        }
+  const std::size_t padding = padding_of(text);
+  if (text.size() % 4 != 0 || padding > MAX_PADDING)
+    return {};
+  std::vector<unsigned char> bytes;
+  bytes.reserve(text.size() / 4 * 3);
+  unsigned buffer = 0;
+  int bits = 0;
+  for (const char c : text.substr(0, text.size() - padding)) {
+    const int value = value_of(c);
+    if (value == INVALID)
+      return {};
+    buffer = buffer << 6 | static_cast<unsigned>(value);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push_back(static_cast<unsigned char>(buffer >> bits & 0xFF));
     }
-    return bytes;
+  }
+  return bytes;
 }
 
-}
+} // namespace base64
 
 } // namespace Utilities

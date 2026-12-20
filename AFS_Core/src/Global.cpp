@@ -21,18 +21,18 @@ module;
 #include <string>
 #include <vector>
 #ifdef _WXWIDGETS
-    #include <wx/app.h>
+#include <wx/app.h>
 #endif
 module afs_core.global;
 
 namespace AFS_Core {
 
 #ifdef _WXWIDGETS
-    Global& Global::instance()
-    {
-        static Global instance;
-        return instance;
-    }
+Global &Global::instance()
+{
+  static Global instance;
+  return instance;
+}
 #endif
 
 } // namespace AFS_Core

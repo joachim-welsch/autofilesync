@@ -34,24 +34,32 @@
 #include <memory>
 import afs_core.sync_item;
 
-enum class SyncTemplate { Backup, Mirror, BothWays };  // [SyncTemplateDialog.md#templates]
+enum class SyncTemplate {
+  Backup,
+  Mirror,
+  BothWays
+}; // [SyncTemplateDialog.md#templates]
 
-std::optional<AFS_Core::SyncItem> sync_template_item(SyncTemplate which, const wxString& source, const wxString& target);  // [SyncTemplateDialog.md#sync_template_item]
+std::optional<AFS_Core::SyncItem> sync_template_item(
+    SyncTemplate which, const wxString &source,
+    const wxString &target); // [SyncTemplateDialog.md#sync_template_item]
 
-class SyncTemplateDialog : public wxDialog {  // [SyncTemplateDialog.md#SyncTemplateDialog]
+class SyncTemplateDialog
+    : public wxDialog { // [SyncTemplateDialog.md#SyncTemplateDialog]
 public:
-    SyncTemplateDialog(wxWindow* parent, const wxString& title);
-    bool created() const { return created_; }
+  SyncTemplateDialog(wxWindow *parent, const wxString &title);
+  bool created() const { return created_; }
+
 private:
-    void on_ok(wxCommandEvent& event);
-    wxRadioBox* templates_ = nullptr;
-    wxDirPickerCtrl* source_ = nullptr;
-    wxDirPickerCtrl* target_ = nullptr;
-    bool created_ = false;
+  void on_ok(wxCommandEvent &event);
+  wxRadioBox *templates_ = nullptr;
+  wxDirPickerCtrl *source_ = nullptr;
+  wxDirPickerCtrl *target_ = nullptr;
+  bool created_ = false;
 };
 
 enum {
-    ID_SYNC_TEMPLATE_RADIO = wxID_HIGHEST + 360,
-    ID_SYNC_TEMPLATE_SOURCE,
-    ID_SYNC_TEMPLATE_TARGET
+  ID_SYNC_TEMPLATE_RADIO = wxID_HIGHEST + 360,
+  ID_SYNC_TEMPLATE_SOURCE,
+  ID_SYNC_TEMPLATE_TARGET
 };

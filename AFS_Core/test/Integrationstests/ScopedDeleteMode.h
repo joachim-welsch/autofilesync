@@ -34,12 +34,20 @@
 import afs_core.config;
 
 namespace tu {
-class ScopedDeleteMode {  // [ScopedDeleteMode.md#ScopedDeleteMode]
-    const AFS_Core::DeleteMode previous_ = AFS_Core::Config::instance().settings().delete_mode();
+class ScopedDeleteMode { // [ScopedDeleteMode.md#ScopedDeleteMode]
+  const AFS_Core::DeleteMode previous_ =
+      AFS_Core::Config::instance().settings().delete_mode();
+
 public:
-    explicit ScopedDeleteMode(AFS_Core::DeleteMode mode) { AFS_Core::Config::instance().settings().delete_mode(mode); }
-    ~ScopedDeleteMode() { AFS_Core::Config::instance().settings().delete_mode(previous_); }
-    ScopedDeleteMode(const ScopedDeleteMode&) = delete;
-    ScopedDeleteMode& operator=(const ScopedDeleteMode&) = delete;
+  explicit ScopedDeleteMode(AFS_Core::DeleteMode mode)
+  {
+    AFS_Core::Config::instance().settings().delete_mode(mode);
+  }
+  ~ScopedDeleteMode()
+  {
+    AFS_Core::Config::instance().settings().delete_mode(previous_);
+  }
+  ScopedDeleteMode(const ScopedDeleteMode &) = delete;
+  ScopedDeleteMode &operator=(const ScopedDeleteMode &) = delete;
 };
 } // namespace tu

@@ -22,20 +22,20 @@ import utilities.hex;
 
 using namespace AFS_Core;
 
-TEST(HexTests, EncodesTwoLowercaseDigitsPerByte)  // [Hex.md#encoded]
+TEST(HexTests, EncodesTwoLowercaseDigitsPerByte) // [Hex.md#encoded]
 {
-    const std::vector<unsigned char> bytes = {0x00, 0x0F, 0x10, 0xAB, 0xFF};
-    EXPECT_EQ(hex::encoded(bytes), "000f10abff");
+  const std::vector<unsigned char> bytes = {0x00, 0x0F, 0x10, 0xAB, 0xFF};
+  EXPECT_EQ(hex::encoded(bytes), "000f10abff");
 }
 
 TEST(HexTests, EncodesNothingAsEmptyText)
 {
-    EXPECT_EQ(hex::encoded(std::vector<unsigned char>{}), "");
-    EXPECT_EQ(hex::encoded(""), "");
+  EXPECT_EQ(hex::encoded(std::vector<unsigned char>{}), "");
+  EXPECT_EQ(hex::encoded(""), "");
 }
 
 TEST(HexTests, EncodesTheBytesOfText)
 {
-    EXPECT_EQ(hex::encoded("AZ"), "415a");
-    EXPECT_EQ(hex::encoded(std::string("\x00\xFE", 2)), "00fe");
+  EXPECT_EQ(hex::encoded("AZ"), "415a");
+  EXPECT_EQ(hex::encoded(std::string("\x00\xFE", 2)), "00fe");
 }

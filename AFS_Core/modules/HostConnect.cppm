@@ -29,14 +29,19 @@ export module afs_core.host_connect;
 #ifdef _WIN32
 export namespace AFS_Core {
 
-enum class ConnectFailure { None, Resolve, Connect };  // [HostConnect.md#ConnectFailure]
+enum class ConnectFailure {
+  None,
+  Resolve,
+  Connect
+}; // [HostConnect.md#ConnectFailure]
 
 struct HostConnection {
-    SOCKET socket = INVALID_SOCKET;
-    ConnectFailure failure = ConnectFailure::None;
+  SOCKET socket = INVALID_SOCKET;
+  ConnectFailure failure = ConnectFailure::None;
 };
 
-HostConnection connect_host(const std::string& host, uint16_t port);  // [HostConnect.md#connect_host]
+HostConnection connect_host(const std::string &host,
+                            uint16_t port); // [HostConnect.md#connect_host]
 
 } // namespace AFS_Core
 #endif
