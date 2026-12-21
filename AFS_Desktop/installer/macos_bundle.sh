@@ -44,7 +44,8 @@ afs_check_dependencies() {
 afs_build_release() {
     local build_dir="$1"
     afs_info "=== Release bauen ==="
-    cmake -S "${AFS_SOURCE_DIR}" -B "${build_dir}" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    source "${AFS_SOURCE_DIR}/scripts/configure_ninja.sh"
+    afs_configure_ninja "${build_dir}" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     cmake --build "${build_dir}" --config Release --target autofilesync backgroundsync -j "$(sysctl -n hw.ncpu)"
     [ -x "${build_dir}/autofilesync.app/Contents/MacOS/autofilesync" ] \
         || afs_fail "Build hat kein Programmbündel erzeugt."

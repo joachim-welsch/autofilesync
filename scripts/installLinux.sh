@@ -9,6 +9,7 @@ PACKAGE_DIR="${SOURCE_DIR}/build/release-package"
 UNIT=backgroundsync.service
 DROPIN=/etc/systemd/system/${UNIT}.d/user.conf
 FROM_HEAD=false
+source "${SOURCE_DIR}/scripts/configure_ninja.sh"
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[0;33m'; NC='\033[0m'
 
 info() { echo -e "${GREEN}$*${NC}"; }
@@ -100,6 +101,7 @@ provide_llama()
 build_package()
 {
     rm -rf "${PACKAGE_DIR}"
+    afs_discard_foreign_generator "$1/build/Debian"  # a release built before the modules left a Makefiles cache that the release's own script cannot reuse
     "$1/scripts/makeDebianPackage.sh" --output "${PACKAGE_DIR}"  # the release's own script matches the layout of its sources
 }
 

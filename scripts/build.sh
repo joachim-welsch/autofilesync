@@ -83,10 +83,8 @@ mkdir -p "${BUILD_DIR}"
 
 # Configure CMake
 echo -e "${YELLOW}Configuring CMake...${NC}"
-cmake -S "${SOURCE_DIR}" \
-      -B "${BUILD_DIR}" \
-      -G Ninja \
-      -DCMAKE_BUILD_TYPE=${BUILD_TYPE}
+source "${SOURCE_DIR}/scripts/configure_ninja.sh"
+afs_configure_ninja "${BUILD_DIR}" -DCMAKE_BUILD_TYPE=${BUILD_TYPE}
 
 # Build
 echo -e "${YELLOW}Building project...${NC}"

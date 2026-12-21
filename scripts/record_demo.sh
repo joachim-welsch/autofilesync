@@ -77,7 +77,8 @@ for tool in ffmpeg Xvfb; do
 done
 [ "$WATCH" = 1 ] && ! command -v Xephyr >/dev/null && { echo "Xephyr fehlt (sudo apt install xserver-xephyr)" >&2; exit 1; }
 
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAFS_BUILD_DEMO=ON >/dev/null
+source scripts/configure_ninja.sh
+afs_configure_ninja build -DCMAKE_BUILD_TYPE=Release -DAFS_BUILD_DEMO=ON >/dev/null
 cmake --build build --target afs_demo -j"$(nproc)"
 
 DISPLAY_NUMBER=:97
