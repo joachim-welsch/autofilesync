@@ -82,6 +82,16 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def reply_ranged(self, data, headers=()):
+        span = self.headers.get("Range", "")
+        if not span.startswith("bytes=") or not getattr(self.server, "ranges", True):
+            return self.reply(200, data, headers)
+        first, _, last = span[6:].partition("-")
+        first, last = int(first), min(int(last) if last else len(data) - 1, len(data) - 1)
+        if first > last:
+            return self.reply(416, headers=[("Content-Range", "bytes */%d" % len(data))])
+        self.reply(206, data[first:last + 1], list(headers) + [("Content-Range", "bytes %d-%d/%d" % (first, last, len(data)))])
+
     def reply_json(self, value, status=200):
         self.reply(status, json.dumps(value).encode("utf-8"), [("Content-Type", "application/json; charset=utf-8")])
 
@@ -183,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
                                      "content": i["content"].decode("utf-8", "replace")} for p, i in self.drive.items.items() if p])
         if path.startswith("/download/"):
             item = self.drive.items.get(self.drive.downloads.get(path.rsplit("/", 1)[-1]))
-            return self.reply(200, item["content"]) if item else self.reply(404)
+            return self.reply_ranged(item["content"]) if item else self.reply(404)
         if not self.authorised():
             return
         where = self.address(path)

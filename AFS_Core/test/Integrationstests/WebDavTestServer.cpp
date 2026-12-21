@@ -49,7 +49,7 @@ void visit_like_a_browser(
 namespace {
 std::vector<std::string> webdav_arguments(const std::filesystem::path &root,
                                           bool keep_mtime,
-                                          bool nextcloud_layout)
+                                          bool nextcloud_layout, bool ranges)
 {
   std::vector<std::string> arguments = {root.string(), "--user",
                                         WebDavTestServer::USER, "--password",
@@ -59,14 +59,18 @@ std::vector<std::string> webdav_arguments(const std::filesystem::path &root,
   if (nextcloud_layout)
     arguments.insert(arguments.end(),
                      {"--prefix", WebDavTestServer::NEXTCLOUD_PREFIX});
+  if (!ranges)
+    arguments.push_back("--no-ranges");
   return arguments;
 }
 } // namespace
 
 WebDavTestServer::WebDavTestServer(const std::filesystem::path &root,
-                                   bool keep_mtime, bool nextcloud_layout)
-    : PythonTestServer("webdavTestServer.py",
-                       webdav_arguments(root, keep_mtime, nextcloud_layout))
+                                   bool keep_mtime, bool nextcloud_layout,
+                                   bool ranges)
+    : PythonTestServer(
+          "webdavTestServer.py",
+          webdav_arguments(root, keep_mtime, nextcloud_layout, ranges))
 {
 }
 

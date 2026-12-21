@@ -382,6 +382,17 @@ CopyResult download(const SshAccount &account, const std::string &path,
   return CopyResult::OK;
 }
 
+bool download_range(const SshAccount &account, const std::string &path,
+                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
+                    const http::Progress &progress) // [HttpClient.md#ranges]
+{
+  DropboxRequest request(account, content_url("/files/download"), "GET");
+  request.header("Dropbox-API-Arg: {\"path\":" + json_text(api_path(path)) +
+                 "}");
+  request.download_range(out, offset, size, progress);
+  return request.perform_range();
+}
+
 CopyResult upload(const fs::path &local_file, const SshAccount &account,
                   const std::string &path)
 {

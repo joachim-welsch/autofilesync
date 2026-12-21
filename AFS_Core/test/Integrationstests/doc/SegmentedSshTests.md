@@ -8,7 +8,7 @@ Synchronises between a local folder and the SSH test server, with two workers so
 can call a helper (Synchronize.md#stream-helpers). Both sides lie on this machine
 (SyncSshToSshTests.md#both-sides-on-disk), so the tests read the server's side directly.
 Configuration, policy and the folders are put back as they were found. The tests run in the
-libssh build only; the libssh2 build for Windows does not transfer in segments yet.
+libssh build only: they read the server's side from the local disk and by inode.
 
 ## small-segments
 
@@ -43,15 +43,27 @@ Their files still go in segments, but no helper may open a third connection.
 
 ## in-place
 
-On an ordinary server an upload in segments writes into the file that is there
+On an ordinary server an upload or a copy between servers in segments writes into the file that is there
 (SyncFileSsh.md#segmented-upload): the file on the server is the same file afterwards - the
 same inode, which the test can read because the server's side lies on this machine - with the
 new content.
 
 ## stop
 
-A stop in the middle of an upload in place: the half file is cleared away, as after an upload
-in one piece, and no part file exists.
+A stop in the middle of an upload or of a copy between servers, written in place: the half
+file is cleared away, as after a copy in one piece, and no part file exists.
+
+## server-to-server
+
+Source and target are two folders on the test server, made by the test and opened to the SSH
+user. A file of sixteen segments and a rest arrives byte for byte with its time, and a helper
+moved at least one segment (SyncFileSsh.md#relay).
+
+## both-accounts
+
+A second account for the same server is the target of a copy between servers and of an
+upload that runs beside it, so the target account is full while the source account has room.
+No helper may be called: it would need a connection on both (SyncFileSsh.md#relay-accounts).
 
 ## stop-pinned
 

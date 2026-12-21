@@ -1,6 +1,6 @@
 # Konzept: Parallele Synchronisation
 
-Stand: 21.12.2026 · Status: Entscheidungen getroffen, Schritt 0 bis 2 umgesetzt, Schritt 3 begonnen (SFTP)
+Stand: 21.12.2026 · Status: Entscheidungen getroffen, Schritt 0 bis 3 umgesetzt; offen: Schwellen der Stufe 3 messen, Windows-Zweig bauen und testen
 
 ## 1. Ziel
 
@@ -421,10 +421,13 @@ Thread synchronisiert“ aus dem Code.
 | Itemname als Kontext in jeder Protokollzeile eines gleichzeitigen Laufs (`LogContext`) | umgesetzt |
 | Rückfrage zum Host-Schlüssel serialisieren (`HostKeyQuestions`); die Warteschlange ist getestet, das Zusammenspiel mit dem Meldungsfenster unter Windows nicht | umgesetzt |
 | ThreadSanitizer: `WorkerPool*`, `ParallelSync*`, `SyncProgress*`, `TransferLimit*`, `SynchronizeTests`, `CheckPath*`, `Logging*`, WebDAV-Limit , `HostKeyQuestions*`, `SyncArbiter*` (101 Tests) mit clang 21 ohne Meldung gelaufen | einmalig von Hand |
-| ThreadSanitizer als fester Build und für die ganze Suite; g++ 15 kann `-fsanitize=thread` nicht mit Modulen übersetzen (libstdc++ `shared_ptr_atomic.h`), es braucht clang | offen |
+| ThreadSanitizer als fester Lauf: `tools/tsanTests.sh` (clang, `build/tsan`), Standard die Tests mit Threads, `--all` die ganze Suite; in `doc/BUILD.md` beschrieben. Eine CI, die ihn von selbst startet, gibt es im Projekt nicht | umgesetzt |
 | Stufe 2: fortlaufender Betrieb in Runden, Reihenfolge nach letztem Start, Dienst startet nichts Neues, solange das Programm wartet | umgesetzt |
 | Stufe 3, Steuerung: `utilities.segmented_transfer` (Abschnitte, Helfer nur über `try_submit()`, Rate messen, Helfer behalten oder entlassen) | umgesetzt |
 | Stufe 3, SFTP-Upload und -Download in Abschnitten (libssh: Linux, macOS), Helfer innerhalb der Kontogrenze; Upload an Ort und Stelle, auf Handys über die Teildatei | umgesetzt |
 | Stufe 3, Schwellen (64 MiB, 30 s, 20 %, Abschnitt 8 MiB): Vorgaben des Konzepts, **nicht** an echten Leitungen gemessen | offen |
-| Stufe 3, SFTP von Server zu Server, libssh2-Zweig (Windows), HTTP-Download mit `Range`, S3-Multipart | offen |
-| Stufe 3, Grund eines Fehlers auf einem Helfer erreicht die Meldung des Items nicht (steht nur im Protokoll) | offen |
+| Stufe 3, SFTP von Server zu Server in Abschnitten (libssh); ein Helfer nur, wenn beide Konten noch eine Verbindung tragen | umgesetzt |
+| Stufe 3, Download von Cloud-Speichern (WebDAV, Google Drive, OneDrive, Dropbox, S3) in Bereichen mit `Range`; ein Server, der `Range` übergeht, bekommt die Datei wie bisher in einem Stück | umgesetzt |
+| Stufe 3, S3-Upload: Multipart-Teile über mehrere Worker | umgesetzt |
+| Stufe 3, libssh2-Zweig (Windows): Upload, Download und Server zu Server in Abschnitten. Hier nicht übersetzbar; der Kern (Abschnitt lesen/schreiben, Helfer-Sitzung) lief in einem Prüfprogramm gegen den Testserver, die Einbindung in die drei Kopierfunktionen ist **ungebaut und ungetestet** | umgesetzt, Windows-Build und -Test offen |
+| Stufe 3, Grund eines Fehlers auf einem Helfer erreicht das Item (SFTP: Grund der Sitzung, Cloud: die Ausnahme selbst); ohne eigenen Test, ein Helfer lässt sich im Test nicht gezielt scheitern lassen | umgesetzt |

@@ -67,3 +67,8 @@ asks again, and the caller sees none of it (SyncFileSsh.md#token-renewed-once).
 An account whose refresh token the server does not know: the renewal is refused with
 "invalid_grant". Listing through that account is one error that names the expired sign-in
 and abandons the pass, and a removal answers AccessTokenExpired (GoogleAuth.md#expired).
+
+## ranges
+
+One part of a file is read into the middle of a local file and the bytes around it stay
+(HttpClient.md#ranges).

@@ -18,7 +18,9 @@
  */
 module;
 #include "AfsCommon.h"
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <string>
 #include <vector>
@@ -135,6 +137,53 @@ CopyResult upload(const std::filesystem::path &local_file,
       [&] { return dropbox::upload(local_file, account, path); },
       [&] { return s3::upload(local_file, account, path); },
       [&] { return peer::upload(local_file, account, path); });
+}
+
+bool reads_ranges(const SshAccount &account) // [CloudStore.md#ranges]
+{
+  return handles(account) && !account.computer();
+}
+
+bool download_range(const SshAccount &account, const std::string &path,
+                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
+                    const http::Progress &progress)
+{
+  const auto unsupported = [&]() -> bool {
+    throw http::RangeIgnored(account.name() + ":" + path);
+  };
+  return by_kind(
+      account,
+      [&] {
+        return webdav::download_range(account, path, out, offset, size,
+                                      progress);
+      },
+      [&] {
+        return google_drive::download_range(account, path, out, offset, size,
+                                            progress);
+      },
+      [&] {
+        return one_drive::download_range(account, path, out, offset, size,
+                                         progress);
+      },
+      [&] {
+        return dropbox::download_range(account, path, out, offset, size,
+                                       progress);
+      },
+      [&] {
+        return s3::download_range(account, path, out, offset, size, progress);
+      },
+      unsupported);
+}
+
+bool uploads_parts(const SshAccount &account) // [CloudStore.md#parts]
+{
+  return account.s3() && !account.computer();
+}
+
+bool replaces_whole(const SshAccount &account) // [CloudStore.md#replaces_whole]
+{
+  return !account.computer() && (account.s3() || account.google_drive() ||
+                                 account.one_drive() || account.dropbox());
 }
 
 } // namespace cloud_store

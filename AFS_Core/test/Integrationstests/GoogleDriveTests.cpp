@@ -505,4 +505,22 @@ TEST_F(GoogleDriveTest, TwoWaySyncCarriesChangesAndDeletionsBothWays)
       << "The deletion in the drive did not come back.";
 }
 
+TEST_F(GoogleDriveTest,
+       APartOfAFileIsRead) // [GoogleDriveTests.md#ranges]
+{
+  put_on_server("film.bin", "0123456789");
+  std::ofstream(local_ / "teil.bin", std::ios::binary) << std::string(10, '.');
+  std::fstream out(local_ / "teil.bin",
+                   std::ios::in | std::ios::out | std::ios::binary);
+  std::uint64_t reported = 0;
+
+  EXPECT_TRUE(google_drive::download_range(
+      account_, "/film.bin", out, 3, 4,
+      [&reported](std::uint64_t added) { reported += added; }));
+
+  out.close();
+  EXPECT_EQ(content_of(local_ / "teil.bin"), "...3456...");
+  EXPECT_EQ(reported, 4u);
+}
+
 } // namespace

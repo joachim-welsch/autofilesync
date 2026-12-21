@@ -48,6 +48,16 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def reply_ranged(self, data, headers=()):
+        span = self.headers.get("Range", "")
+        if not span.startswith("bytes=") or not getattr(self.server, "ranges", True):
+            return self.reply(200, data, headers)
+        first, _, last = span[6:].partition("-")
+        first, last = int(first), min(int(last) if last else len(data) - 1, len(data) - 1)
+        if first > last:
+            return self.reply(416, headers=[("Content-Range", "bytes */%d" % len(data))])
+        self.reply(206, data[first:last + 1], list(headers) + [("Content-Range", "bytes %d-%d/%d" % (first, last, len(data)))])
+
     def body(self):
         return self.rfile.read(int(self.headers.get("Content-Length", 0)))
 
@@ -106,7 +116,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(404)
         with open(path, "rb") as source:
             data = source.read()
-        self.reply(200, data, [("Last-Modified", email.utils.formatdate(int(os.stat(path).st_mtime), usegmt=True))])
+        self.reply_ranged(data, [("Last-Modified", email.utils.formatdate(int(os.stat(path).st_mtime), usegmt=True))])
 
     def do_PUT(self):
         path = self.target()
@@ -173,11 +183,13 @@ def main():
     parser.add_argument("--user")
     parser.add_argument("--password", default="")
     parser.add_argument("--prefix", default="")
+    parser.add_argument("--no-ranges", action="store_true")
     args = parser.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.daemon_threads = True
     server.root = os.path.abspath(args.root)
     server.keep_mtime = args.keep_mtime
+    server.ranges = not args.no_ranges
     server.prefix = args.prefix.rstrip("/")
     server.credentials = None if args.user is None else args.user + ":" + args.password
     print(server.server_address[1], flush=True)

@@ -22,6 +22,7 @@ module;
 #include <cstdint>
 #include <ctime>
 #include <fstream>
+#include <functional>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -33,6 +34,7 @@ export namespace AFS_Core {
 namespace http { // [HttpClient.md#http]
 
 inline constexpr long OK = 200;
+inline constexpr long PARTIAL_CONTENT = 206;
 inline constexpr long MULTIPLE_CHOICES = 300;
 inline constexpr long UNAUTHORIZED = 401;
 inline constexpr long NOT_FOUND = 404;
@@ -51,6 +53,16 @@ reason_of(long status, const std::string &answer); // [HttpClient.md#reason_of]
 Utilities::FilesystemUtil::FileInfoResult
 transport_reason(int curl_code); // [HttpClient.md#errors]
 
+struct RangeIgnored : Error { // [HttpClient.md#ranges]
+  explicit RangeIgnored(const std::string &url)
+      : Error("the server sent the whole file instead of a part: " + url,
+              Utilities::FilesystemUtil::FileInfoResult::UnsupportedOperation)
+  {
+  }
+};
+
+using Progress = std::function<void(std::uint64_t added)>;
+
 using HeaderCallback = std::size_t (*)(char *data, std::size_t size,
                                        std::size_t count, void *context);
 
@@ -67,8 +79,18 @@ class Request { // [HttpClient.md#Request]
     std::ifstream *file = nullptr;
     std::uintmax_t remaining = 0;
     std::uintmax_t size = 0;
-    std::streamoff start = 0; // [HttpClient.md#rewind]
+    std::streamoff start = 0;           // [HttpClient.md#rewind]
+    const Progress *progress = nullptr; // [HttpClient.md#parts]
+    std::uintmax_t reported = 0;
   } upload_;
+  struct RangeSink { // [HttpClient.md#ranges]
+    std::fstream *file = nullptr;
+    std::uint64_t remaining = 0;
+    const Progress *progress = nullptr;
+    void *curl = nullptr;
+    bool ignored = false;
+  } range_;
+  Progress progress_;
   std::uintmax_t progress_offset_ = 0;
 
 public:
@@ -85,7 +107,15 @@ public:
   void download_to(std::ofstream &file); // [HttpClient.md#transfers]
   void upload_from(std::ifstream &file, std::uintmax_t size,
                    std::uintmax_t already_sent = 0);
+  void download_range(std::fstream &file, std::uint64_t offset,
+                      std::uint64_t size,
+                      const Progress &progress); // [HttpClient.md#ranges]
+  bool perform_range();                          // [HttpClient.md#ranges]
+  void upload_part(std::ifstream &file, std::uint64_t offset,
+                   std::uint64_t size,
+                   const Progress &progress); // [HttpClient.md#parts]
   struct UploadReader;
+  struct RangeWriter;
   void on_header(HeaderCallback callback, void *context);
   void without_body();           // [HttpClient.md#without_body]
   std::optional<long> perform(); // [HttpClient.md#perform]

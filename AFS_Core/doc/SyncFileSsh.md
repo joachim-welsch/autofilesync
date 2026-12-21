@@ -308,13 +308,19 @@ limited.
 
 ## target-kept
 
-Whether the last copy to a server on this thread wrote beside its target (#part-files)
-and so left the target as it was, whatever became of the copy. SyncFile
-clears away the half file of a failed or stopped copy (SyncFile.md#restore_backup); after a
-copy through a part file there is no half file under the final name - what stands there is
-the old, complete file, and clearing it away deleted exactly what the part file was meant to
-protect. That happened for phones since they got part files. Kept per thread, like the reason
-of a failure (#failure-reason), and reset by every copy.
+Whether the target on the server is still what it was before the last copy on this thread,
+whatever became of the copy. SyncFile clears away the half file of a failed or stopped copy
+(SyncFile.md#restore_backup), and it may only do so when the copy did write into the target.
+That is so from the moment an upload has opened the target in place, which empties it. It is
+not so before that - the source could not be read, the server was not reached, the target
+could not be opened - nor for a copy through a part file (#part-files), nor for a cloud store
+that shows an upload only when it is complete (CloudStore.md#replaces_whole): there the
+target is the old, complete file, and clearing it away deleted what was never touched. That
+happened: for phones since they got part files, for a target the server would not open while
+its folder let the file be removed, and for a stopped upload to S3, Google Drive, OneDrive or
+Dropbox. Kept per thread, like the reason of a failure (#failure-reason); every copy starts
+with "kept". The libssh2 branch for Windows says "not kept" from the start of an upload, as
+it always did.
 
 ## segments
 
@@ -327,8 +333,10 @@ requests are pipelined as for a whole file (#pipelined-requests); the read pipel
 length of the segment and asks for no byte beyond it. Every stream pays the transfer limit
 for its own bytes (TransferLimit.md#spend), so the sum stays within the limit; the progress
 is reported by the owner alone, with the bytes of all streams, since only its thread belongs
-to the item. Uploads and downloads are done; a copy from server to server and the libssh2
-branch for Windows still go in one piece. The two counters are for the tests: how many files
+to the item. Over SFTP uploads, downloads and copies from server to server (#relay) go in
+segments, from a cloud store downloads (#cloud-segments) and to S3 uploads (#cloud-parts).
+What decides and runs the segments stands in front of the two SFTP branches and is the same
+for all ways. The two counters are for the tests: how many files
 went in segments and how many segments helpers moved.
 
 ## short-read
@@ -344,8 +352,8 @@ What a helper holds for its segments: the log context of the item it helps
 (Logging.md#LogContext-handed-on), a connection of its own, and the two file handles. It is
 built on the helper's thread and ends there. A helper whose connection or file cannot be
 opened hands back no stream and the transfer goes on without it. The reason of a segment that
-fails on a helper is in the log, under the item's name; the item itself reports the copy as
-failed without that reason, since reasons are kept per thread (#failure-reason).
+fails on a helper reaches the item through the faults the streams of a file share
+(#stream-faults).
 
 ## segmented-upload
 
@@ -365,5 +373,89 @@ file, and writing in place was chosen for these servers.
 
 Written to the final name plus PART_SUFFIX, made as large as the file at once so that every
 stream can write at its position, and renamed when all segments are through; otherwise the
-part file is removed. SyncFile has moved an existing target aside before the copy and puts it
-back when the copy fails.
+part file is removed. PartFile does that for downloads over SFTP and from a cloud store
+alike: whatever way the function is left, a part file that was not published is gone.
+SyncFile has moved an existing target aside before the copy and puts it back when the copy
+fails.
+
+## relay
+
+A copy from server to server in segments. A stream holds a connection to either server, a
+handle on the source file and one on the target file; a segment is read from the one and
+written to the other at the same position, both pipelined, without touching the local disk.
+The target is written where a whole file would be written, in place or for a phone under the
+part name, and its size is compared with the source at the end (#segmented-upload). A segment
+that fails does not tell the transfer why; so that the message names the right side, the
+faults the streams share (#stream-faults) carry a mark that is set when the source gave less
+than was asked for.
+
+## relay-accounts
+
+A helper between two servers opens a connection on either account, so it is called only
+while both accounts bear a further one: the count is the smaller of the two
+(Synchronize.md#stream-helpers). With both sides on the same account that account is asked
+once, as the item itself counts once on it (ParallelSync.md#admits).
+
+## stream-faults
+
+What the streams of one file tell each other and the item: whether the source gave too little
+(#relay), and the reason the session of a helper names for a segment that failed. Reasons are
+kept per thread (#failure-reason), so a helper's reason would be lost with its thread; it is
+put here instead and the item's thread notes it when the transfer is over. The reason of the
+item's own connection is noted after it and wins when there is one.
+
+## cloud-segments
+
+A download from a cloud store in segments: each stream asks for its segment with a Range
+header (HttpClient.md#ranges) and writes it into the part file (#segmented-download) through a
+handle of its own. It is tried when the item runs on a worker with helpers, the store reads
+ranges (CloudStore.md#ranges) and the size the store reports is large enough
+(ParallelSync.md#segment_policy); the size costs one question more per file, asked only when
+helpers are to be had at all. The time of the file is the one the store reported. A helper
+needs no connection of its own to open: each thread has its HTTP handle
+(HttpClient.md#connection-reuse).
+
+## range-ignored
+
+A server that answers a range with the whole file is noticed before a byte is written
+(HttpClient.md#ranges). The owner's first segment finds that out, the segments end, and the
+file is fetched in one piece as before - no failure, only the time of one request lost.
+
+## cloud-parts
+
+An upload to S3 in parts (S3.md#parts): the segments are the parts, numbered by their
+position, and each stream sends its parts from a handle of its own on the local file. The
+tags are collected in a list with one place per part, which each stream fills for its own
+parts only, and the upload is completed when all are through. Otherwise - a part failed, the
+user stopped - it is abandoned. The parts have the size of the policy, enlarged for a file
+that would otherwise need more parts than S3 takes. Until the upload is completed the bucket
+shows the old file or none, so there is no half file to clear away.
+
+## cloud-mishap
+
+The cloud calls throw, and an exception must not leave a helper's task
+(Synchronize.md#worker-exceptions). Each segment therefore runs guarded: the first exception
+of any stream is kept, the segment answers false, and when the transfer is over the item's
+thread throws it again, into the handling every cloud call has (#webdav-errors) - with the
+reason, the renewal of an expired token and the message as for a file in one piece. A range
+that was ignored is kept apart, since it is no failure (#range-ignored).
+
+## segments-windows
+
+The libssh2 branch moves segments as well. A segment is read or written block by block at
+its position; libssh2 answers each request before the next, so there is no pipeline to give a
+length to, and a read that returns less than was asked for is simply continued. The three
+copy functions keep their shape: where they would start their loop they ask whether the file
+goes in segments and, if so, run the segments instead of the loop, on the handles they have
+opened. Uploads and copies between servers write in place as the loop does; a download goes
+through the part file, which takes the name of the empty file the function had created. A
+helper's reason is not handed on here, the branch notes none for transfers
+(#failure-reason). This code is not covered by the tests of this repository, which need the
+libssh build; its segment functions were checked once against a server with a small program.
+
+## helper-session-windows
+
+What a helper needs of a connection in the libssh2 branch, which has no connection class:
+socket, session, SFTP channel and one open file, set up in the order the copy functions use
+and released in reverse when the stream ends. Any step that fails leaves the helper without a
+stream and the transfer goes on without it.

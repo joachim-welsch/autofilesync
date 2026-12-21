@@ -468,6 +468,19 @@ CopyResult download(const SshAccount &account, const std::string &path,
   return CopyResult::OK;
 }
 
+bool download_range(const SshAccount &account, const std::string &path,
+                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
+                    const http::Progress &progress) // [HttpClient.md#ranges]
+{
+  DriveRequest request(
+      account,
+      files_url(account, "/" + percent::encoded(existing(account, path).id) +
+                             "?alt=media"),
+      "GET");
+  request.download_range(out, offset, size, progress);
+  return request.perform_range();
+}
+
 CopyResult upload(const fs::path &local_file, const SshAccount &account,
                   const std::string &path)
 {

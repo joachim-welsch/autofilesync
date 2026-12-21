@@ -107,6 +107,7 @@ set(TEST_SOURCES
     OneDriveTests.cpp
     DropboxTests.cpp
     S3Tests.cpp
+    SegmentedCloudTests.cpp
     WebDavTestServer.cpp
     ${LIB_DIR}/../Utilities/test/CpuTopologyTests.cpp
     ${LIB_DIR}/../Utilities/test/WorkerPoolTests.cpp

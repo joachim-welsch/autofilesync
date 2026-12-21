@@ -113,3 +113,24 @@ long a transfer waits in one piece - short enough that a slow limit moves evenly
 from the stall timeout (#timeouts), even with several transfers queueing for the line. The
 wait itself ends with a stop request (TransferLimit.md#pace), and curl's next progress call
 then aborts (#stop). Without a limit nothing is changed.
+
+## ranges
+
+download_range() asks for one part of a file with a Range header and writes it at its position
+into a file that is open for reading and writing; perform_range() says whether the part
+arrived whole and false when the user stopped. Every backend has a download_range() of its
+own that builds its authorised request and hands on. A server may ignore the header and
+answer 200 with the whole file. The writer looks at the status before the first byte: only a
+206 is written, anything else ends the transfer without touching the file, and
+perform_range() throws RangeIgnored, by which the caller knows to fetch the file in one piece
+(SyncFileSsh.md#range-ignored). More bytes than were asked for end the transfer as well. The
+bytes are reported to the caller as they arrive, block by block, and pay the transfer limit;
+the progress of the item is not reported from here, because several parts of one file run at
+once and only their sum means anything (SyncFileSsh.md#segments). A stop still ends the
+transfer at once.
+
+## parts
+
+upload_part() sends a stretch of a file from a given position and reports the bytes as they
+are read. A request that is rewound (#rewind) reads bytes again; they are reported only once,
+which the high-water mark in the upload source sees to.

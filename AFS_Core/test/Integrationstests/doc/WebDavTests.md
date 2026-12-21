@@ -54,3 +54,13 @@ leaves a tenth of a second for the last block, which is on its way before it is 
 
 A transfer that is held back must still end with a stop request: the wait is taken in slices
 and the next progress call of curl aborts (HttpClient.md#stop).
+
+## ranges
+
+One part of a file is read into the middle of a local file and the bytes around it stay
+(HttpClient.md#ranges). From a server that sends the whole file instead nothing is written,
+and the call says so with RangeIgnored.
+
+## WholeFilesWebDavTest
+
+The WebDAV server started so that it ignores Range (WebDavTestServer.md#ranges).

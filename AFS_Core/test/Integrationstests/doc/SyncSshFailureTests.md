@@ -192,3 +192,10 @@ The same for a target directory that would have to be created below the mount.
 The read-only mount has no room either, which the check before an upload finds first. The
 error must be the write protection, with the rest of the item skipped, and not "disk full"
 (SyncFile.md#no-room-on-a-read-only-drive).
+
+## ACopyThatNeverReachedTheTargetLeavesTheOldFile
+
+The file on the server belongs to another user than the SSH user and is read-only, in a
+folder everybody may write to: the upload cannot open it, but a removal would succeed. The
+old file must stay (SyncFileSsh.md#target-kept); before the fix it was removed as if it were
+a half-written copy. Skipped when the SSH user owns the test's files.

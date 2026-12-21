@@ -41,3 +41,8 @@ piece that does not continue where the last one ended.
 
 After the first request the account in the configuration must hold the refresh token the
 server issued with the access token, not the one it was set up with (GoogleAuth.md#renewed-refresh-token).
+
+## ranges
+
+One part of a file is read into the middle of a local file and the bytes around it stay
+(HttpClient.md#ranges).

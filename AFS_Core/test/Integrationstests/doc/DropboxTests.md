@@ -42,3 +42,8 @@ ended.
 
 A file laid down as "Urlaub/Strand.JPG" is found under "/urlaub/strand.jpg" and reports its
 name in the original case.
+
+## ranges
+
+One part of a file is read into the middle of a local file and the bytes around it stay
+(HttpClient.md#ranges).

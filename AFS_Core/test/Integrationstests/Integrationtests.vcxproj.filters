@@ -329,6 +329,9 @@
     <ClCompile Include="SegmentedSshTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="SegmentedCloudTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="SyncTreeTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>

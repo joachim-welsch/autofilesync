@@ -54,3 +54,14 @@ parts does not match what it received.
 
 The moved file must arrive with its content and its modification time, the old key must be
 gone, and a taken name must stay untouched.
+
+## ranges
+
+One part of an object is read into the middle of a local file and the bytes around it stay
+(HttpClient.md#ranges).
+
+## parts
+
+The steps of a multipart upload one by one (S3.md#parts): parts sent in another order than
+their numbers make the file, which shows only after the upload was completed; an upload that
+was abandoned cannot be completed and leaves nothing.

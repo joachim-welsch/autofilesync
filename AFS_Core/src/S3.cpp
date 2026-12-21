@@ -402,28 +402,38 @@ std::optional<std::string> upload_part(const SshAccount &account,
   return headers["etag"];
 }
 
-CopyResult upload_parts(const SshAccount &account, const Place &place,
-                        const std::string &upload_id, std::ifstream &in,
-                        std::uintmax_t size) // [S3.md#upload]
+void complete_upload(const SshAccount &account, const Place &place,
+                     const std::string &upload_id,
+                     const std::vector<std::string> &etags) // [S3.md#upload]
 {
   std::string parts = "<CompleteMultipartUpload>";
-  int number = 1;
-  for (std::uintmax_t sent = 0; sent < size; ++number) {
-    const std::uintmax_t length = std::min(PART_BYTES, size - sent);
-    const auto etag =
-        upload_part(account, place, upload_id, number, in, length, sent);
-    if (!etag)
-      return CopyResult::Stopped;
-    parts += "<Part><PartNumber>" + std::to_string(number) +
-             "</PartNumber><ETag>" + *etag + "</ETag></Part>";
-    sent += length;
-  }
+  for (std::size_t at = 0; at < etags.size(); ++at)
+    parts += "<Part><PartNumber>" + std::to_string(at + 1) +
+             "</PartNumber><ETag>" + etags[at] + "</ETag></Part>";
   const auto request =
       request_for(account, {"POST", place, {{"uploadId", upload_id}}, {}});
   request->body(parts + "</CompleteMultipartUpload>");
   expect_success(*request, request->perform());
   if (request->response().find("<Error>") != std::string::npos)
     fail(*request, http::OK);
+}
+
+CopyResult upload_parts(const SshAccount &account, const Place &place,
+                        const std::string &upload_id, std::ifstream &in,
+                        std::uintmax_t size) // [S3.md#upload]
+{
+  std::vector<std::string> etags;
+  for (std::uintmax_t sent = 0; sent < size;) {
+    const std::uintmax_t length = std::min(PART_BYTES, size - sent);
+    const auto etag =
+        upload_part(account, place, upload_id,
+                    static_cast<int>(etags.size()) + 1, in, length, sent);
+    if (!etag)
+      return CopyResult::Stopped;
+    etags.push_back(*etag);
+    sent += length;
+  }
+  complete_upload(account, place, upload_id, etags);
   return CopyResult::OK;
 }
 
@@ -438,9 +448,8 @@ void abandon_upload(const SshAccount &account, const Place &place,
   }
 }
 
-CopyResult upload_multipart(const SshAccount &account, const Place &place,
-                            const fs::path &local_file, std::ifstream &in,
-                            std::uintmax_t size)
+std::string started_upload(const SshAccount &account, const Place &place,
+                           const fs::path &local_file)
 {
   const pt::ptree started =
       answered_xml(account, {"POST",
@@ -451,6 +460,14 @@ CopyResult upload_multipart(const SshAccount &account, const Place &place,
       started.get<std::string>("InitiateMultipartUploadResult.UploadId", "");
   if (upload_id.empty())
     throw Error("S3 named no multipart upload");
+  return upload_id;
+}
+
+CopyResult upload_multipart(const SshAccount &account, const Place &place,
+                            const fs::path &local_file, std::ifstream &in,
+                            std::uintmax_t size)
+{
+  const std::string upload_id = started_upload(account, place, local_file);
   try {
     const CopyResult result = upload_parts(account, place, upload_id, in, size);
     if (result != CopyResult::OK)
@@ -597,6 +614,57 @@ CopyResult upload(const fs::path &local_file, const SshAccount &account,
     return CopyResult::Stopped;
   expect_success(*request, status);
   return CopyResult::OK;
+}
+
+bool download_range(const SshAccount &account, const std::string &path,
+                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
+                    const http::Progress &progress) // [HttpClient.md#ranges]
+{
+  const auto request = request_for(account, {"GET", place_of(path), {}, {}});
+  request->download_range(out, offset, size, progress);
+  return request->perform_range();
+}
+
+std::string start_parts(const fs::path &local_file, const SshAccount &account,
+                        const std::string &path) // [S3.md#parts]
+{
+  return started_upload(account, place_of(path), local_file);
+}
+
+std::optional<std::string> send_part(const SshAccount &account,
+                                     const std::string &path,
+                                     const std::string &upload_id, int number,
+                                     std::ifstream &in, std::uint64_t offset,
+                                     std::uint64_t size,
+                                     const http::Progress &progress)
+{
+  const auto request = request_for(
+      account,
+      {"PUT",
+       place_of(path),
+       {{"partNumber", std::to_string(number)}, {"uploadId", upload_id}},
+       {}});
+  Fields headers;
+  request->upload_part(in, offset, size, progress);
+  request->on_header(note_header, &headers);
+  const auto status = request->perform();
+  if (!status)
+    return std::nullopt;
+  expect_success(*request, status);
+  return headers["etag"];
+}
+
+void finish_parts(const SshAccount &account, const std::string &path,
+                  const std::string &upload_id,
+                  const std::vector<std::string> &etags)
+{
+  complete_upload(account, place_of(path), upload_id, etags);
+}
+
+void abandon_parts(const SshAccount &account, const std::string &path,
+                   const std::string &upload_id)
+{
+  abandon_upload(account, place_of(path), upload_id);
 }
 
 } // namespace s3

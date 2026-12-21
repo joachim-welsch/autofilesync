@@ -18,7 +18,9 @@
  */
 module;
 #include <UtilitiesConfig.h>
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <string>
 #include <vector>
@@ -46,6 +48,9 @@ CopyResult download(const SshAccount &account, const std::string &path,
 CopyResult upload(const std::filesystem::path &local_file,
                   const SshAccount &account,
                   const std::string &path); // [GoogleDrive.md#upload]
+bool download_range(const SshAccount &account, const std::string &path,
+                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
+                    const http::Progress &progress); // [HttpClient.md#ranges]
 
 } // namespace google_drive
 

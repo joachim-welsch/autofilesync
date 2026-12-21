@@ -40,7 +40,7 @@ import utilities.segmented_transfer;
 import utilities.str_util;
 import utilities.file_time;
 
-#ifdef _UNIX // the libssh build transfers in segments, the libssh2 build does not yet
+#ifdef _UNIX // [SegmentedSshTests.md#SegmentedSshTest]
 
 using namespace AFS_Core;
 using namespace SSHTest;
@@ -180,6 +180,15 @@ protected:
   {
     struct stat status{};
     return ::stat(file.c_str(), &status) == 0 ? status.st_ino : 0;
+  }
+
+  fs::path on_server_dir(
+      const char *name) const // [SegmentedSshTests.md#server-to-server]
+  {
+    const fs::path dir = remote_ / name;
+    fs::create_directories(dir);
+    fs::permissions(dir, fs::perms::all);
+    return dir;
   }
 
   static bool part_left_in(const fs::path &dir)
@@ -334,6 +343,90 @@ TEST_F(
   EXPECT_EQ(ssh_segmented_files.load(), 1) << "the stop came too early or late";
   EXPECT_EQ(content_of(remote_ / "film.bin"), "alter Stand");
   EXPECT_FALSE(part_left_in(remote_));
+}
+
+TEST_F(
+    SegmentedSshTest,
+    ACopyFromServerToServerInSegmentsArrivesIntact) // [SegmentedSshTests.md#server-to-server]
+{
+  const fs::path from = on_server_dir("von"), to = on_server_dir("nach");
+  const std::string content = patterned(FILE_SIZE + 4711);
+  write(from / "film.bin", content);
+  fs::last_write_time(from / "film.bin", fs::file_time_type::clock::now() -
+                                             std::chrono::hours(30));
+  add_item(L"quer", on_server(from), on_server(to));
+
+  ASSERT_TRUE(synchronised());
+
+  EXPECT_EQ(content_of(to / "film.bin") == content, true)
+      << "the file on the target server differs";
+  EXPECT_EQ(ssh_segmented_files.load(), 1);
+  EXPECT_GT(ssh_helper_segments.load(), 0) << "no helper took a segment";
+  EXPECT_FALSE(part_left_in(to));
+  EXPECT_EQ(file_time::to_time_t(fs::last_write_time(to / "film.bin")),
+            file_time::to_time_t(fs::last_write_time(from / "film.bin")));
+}
+
+TEST_F(
+    SegmentedSshTest,
+    ACopyFromServerToServerWritesIntoTheFileThatIsThere) // [SegmentedSshTests.md#in-place]
+{
+  const fs::path from = on_server_dir("von"), to = on_server_dir("nach");
+  const std::string content = patterned(FILE_SIZE);
+  write(from / "film.bin", content);
+  write(to / "film.bin", "alter Stand");
+  fs::last_write_time(to / "film.bin", fs::file_time_type::clock::now() -
+                                           std::chrono::hours(30));
+  const ino_t file_before = inode_of(to / "film.bin");
+  add_item(L"quer", on_server(from), on_server(to));
+
+  ASSERT_TRUE(synchronised());
+
+  EXPECT_EQ(ssh_segmented_files.load(), 1);
+  EXPECT_EQ(content_of(to / "film.bin") == content, true);
+  EXPECT_EQ(inode_of(to / "film.bin"), file_before)
+      << "the target was replaced by a new file";
+}
+
+TEST_F(
+    SegmentedSshTest,
+    AHelperBetweenServersNeedsRoomOnBothAccounts) // [SegmentedSshTests.md#both-accounts]
+{
+  SshAccount second = test_account();
+  second.set_name("zweites");
+  Config::instance().add(second);
+  const fs::path from = on_server_dir("von"), to = on_server_dir("nach"),
+                 beside = on_server_dir("daneben");
+  const std::string content = patterned(FILE_SIZE);
+  write(from / "film.bin", content);
+  write(local_ / "film.bin", content);
+  add_item(L"quer", on_server(from),
+           string_to_wstring("zweites:" + to.string()));
+  add_item(L"hoch", local_.wstring(),
+           string_to_wstring("zweites:" + beside.string()));
+
+  ASSERT_TRUE(synchronised());
+
+  EXPECT_EQ(content_of(to / "film.bin") == content, true);
+  EXPECT_EQ(content_of(beside / "film.bin") == content, true);
+  EXPECT_EQ(ssh_segmented_files.load(), 2);
+  EXPECT_EQ(ssh_helper_segments.load(), 0)
+      << "a helper was called although the target account bears no more";
+}
+
+TEST_F(
+    SegmentedSshTest,
+    AStoppedCopyFromServerToServerLeavesNoHalfFile) // [SegmentedSshTests.md#stop]
+{
+  const fs::path from = on_server_dir("von"), to = on_server_dir("nach");
+  write(from / "film.bin", patterned(4 * FILE_SIZE));
+  add_item(L"quer", on_server(from), on_server(to));
+
+  ASSERT_TRUE(stopped_in_the_middle());
+
+  EXPECT_EQ(ssh_segmented_files.load(), 1) << "the stop came too early or late";
+  EXPECT_FALSE(fs::exists(to / "film.bin"));
+  EXPECT_FALSE(part_left_in(to));
 }
 
 #endif

@@ -122,7 +122,7 @@ std::size_t write_file(char *data, std::size_t size, std::size_t count,
 int transfer_progress(void *offset, curl_off_t, curl_off_t downloaded,
                       curl_off_t, curl_off_t uploaded) // [HttpClient.md#stop]
 {
-  if (downloaded + uploaded > 0)
+  if (offset != nullptr && downloaded + uploaded > 0)
     Synchronize::report_copied_bytes(
         *static_cast<std::uintmax_t *>(offset) +
         static_cast<uint64_t>(downloaded + uploaded));
@@ -200,6 +200,12 @@ struct Request::UploadReader { // [HttpClient.md#transfers]
     const auto read = static_cast<std::size_t>(upload->file->gcount());
     upload->remaining -= read;
     transfer_limit::spend(read); // [HttpClient.md#transfer-limit]
+    const std::uintmax_t sent = upload->size - upload->remaining;
+    if (upload->progress != nullptr &&
+        sent > upload->reported) { // [HttpClient.md#parts]
+      (*upload->progress)(sent - upload->reported);
+      upload->reported = sent;
+    }
     return read;
   }
   static int seek(void *source, curl_off_t offset,
@@ -215,6 +221,27 @@ struct Request::UploadReader { // [HttpClient.md#transfers]
       return CURL_SEEKFUNC_FAIL;
     upload->remaining = upload->size - static_cast<std::uintmax_t>(offset);
     return CURL_SEEKFUNC_OK;
+  }
+};
+
+struct Request::RangeWriter { // [HttpClient.md#ranges]
+  static std::size_t write(char *data, std::size_t size, std::size_t count,
+                           void *context)
+  {
+    auto *sink = static_cast<RangeSink *>(context);
+    const std::uint64_t bytes = size * count;
+    long status = 0;
+    curl_easy_getinfo(handle_of(sink->curl), CURLINFO_RESPONSE_CODE, &status);
+    sink->ignored = status != PARTIAL_CONTENT;
+    if (bytes == 0)
+      return 0;
+    if (sink->ignored || bytes > sink->remaining ||
+        !sink->file->write(data, static_cast<std::streamsize>(bytes)))
+      return 0; // any count but the one given ends the transfer
+    sink->remaining -= bytes;
+    transfer_limit::spend(bytes); // [HttpClient.md#transfer-limit]
+    (*sink->progress)(bytes);
+    return bytes;
   }
 };
 
@@ -286,6 +313,52 @@ void Request::download_to(std::ofstream &file)
   watch_transfer(curl, &progress_offset_);
 }
 
+void Request::download_range(std::fstream &file, std::uint64_t offset,
+                             std::uint64_t size, const Progress &progress)
+{
+  CURL *curl = handle_of(curl_);
+  progress_ = progress;
+  file.clear();
+  file.seekp(static_cast<std::streamoff>(offset));
+  range_ = {&file, size, &progress_, curl_, false};
+  header("Range: bytes=" + std::to_string(offset) + "-" +
+         std::to_string(offset + size - 1));
+  curl_easy_setopt(curl, CURLOPT_HTTPGET, 1L);
+  curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
+  curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, RangeWriter::write);
+  curl_easy_setopt(curl, CURLOPT_WRITEDATA, &range_);
+  curl_easy_setopt(
+      curl, CURLOPT_BUFFERSIZE,
+      static_cast<long>(std::min(limited_block(),
+                                 MAX_BLOCK))); // [HttpClient.md#limited-block]
+  watch_transfer(curl, nullptr);
+}
+
+bool Request::perform_range()
+{
+  const auto status = perform();
+  if (!status)
+    return false;
+  if (range_.ignored && *status == OK)
+    throw RangeIgnored(url_);
+  expect_success(status);
+  if (*status != PARTIAL_CONTENT || range_.remaining > 0 ||
+      !range_.file->flush())
+    throw Error("the part of the file did not arrive whole: " + url_);
+  return true;
+}
+
+void Request::upload_part(std::ifstream &file, std::uint64_t offset,
+                          std::uint64_t size, const Progress &progress)
+{
+  progress_ = progress;
+  file.clear();
+  file.seekg(static_cast<std::streamoff>(offset));
+  upload_from(file, size);
+  upload_.progress = &progress_;
+  watch_transfer(handle_of(curl_), nullptr);
+}
+
 void Request::upload_from(std::ifstream &file, std::uintmax_t size,
                           std::uintmax_t already_sent)
 {
@@ -322,10 +395,12 @@ std::optional<long> Request::perform()
   const CURLcode code = curl_easy_perform(curl);
   if (code == CURLE_ABORTED_BY_CALLBACK && Synchronize::stopping())
     return std::nullopt;
+  const bool range_refused =
+      code == CURLE_WRITE_ERROR && range_.ignored; // [HttpClient.md#ranges]
   const std::string reason = error_[0] != 0 ? error_ : curl_easy_strerror(code);
   if (unreachable(code))
     throw SshUnreachable(reason, transport_reason(code));
-  if (code != CURLE_OK)
+  if (code != CURLE_OK && !range_refused)
     throw Error(reason, transport_reason(code));
   long status = 0;
   curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);

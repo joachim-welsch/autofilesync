@@ -54,7 +54,8 @@ public:
   static constexpr char NEXTCLOUD_PREFIX[] =
       "/remote.php/dav/files/anna"; // [WebDavTestServer.md#nextcloud-layout]
   WebDavTestServer(const std::filesystem::path &root, bool keep_mtime,
-                   bool nextcloud_layout = false);
+                   bool nextcloud_layout = false,
+                   bool ranges = true); // [WebDavTestServer.md#ranges]
 };
 
 class GoogleDriveTestServer

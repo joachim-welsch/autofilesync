@@ -29,6 +29,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 import afs_core.s3;
@@ -401,6 +402,66 @@ TEST_F(S3Test, TwoWaySyncCarriesChangesAndDeletionsBothWays)
       << "The local deletion did not reach the bucket.";
   EXPECT_FALSE(fs::exists(local_ / "lokal.txt"))
       << "The deletion in the bucket did not come back.";
+}
+
+TEST_F(S3Test,
+       APartOfAFileIsRead) // [S3Tests.md#ranges]
+{
+  put_on_server("film.bin", "0123456789");
+  std::ofstream(local_ / "teil.bin", std::ios::binary) << std::string(10, '.');
+  std::fstream out(local_ / "teil.bin",
+                   std::ios::in | std::ios::out | std::ios::binary);
+  std::uint64_t reported = 0;
+
+  EXPECT_TRUE(s3::download_range(
+      account_, in_bucket("film.bin"), out, 3, 4,
+      [&reported](std::uint64_t added) { reported += added; }));
+
+  out.close();
+  EXPECT_EQ(content_of(local_ / "teil.bin"), "...3456...");
+  EXPECT_EQ(reported, 4u);
+}
+
+TEST_F(S3Test,
+       PartsSentInAnyOrderMakeTheFile) // [S3Tests.md#parts]
+{
+  write(local_ / "film.bin", "aaaabbbbcc");
+  std::ifstream in(local_ / "film.bin", std::ios::binary);
+  const std::string key = in_bucket("film.bin");
+  std::uint64_t reported = 0;
+  const auto count = [&reported](std::uint64_t added) { reported += added; };
+  const std::string id = s3::start_parts(local_ / "film.bin", account_, key);
+  std::vector<std::string> etags(3);
+
+  for (const int number : {3, 1, 2}) {
+    const auto etag =
+        s3::send_part(account_, key, id, number, in, (number - 1) * 4,
+                      number == 3 ? 2 : 4, count);
+    ASSERT_TRUE(etag.has_value());
+    etags[number - 1] = *etag;
+  }
+  EXPECT_FALSE(on_server().contains(BUCKET + "/film.bin"))
+      << "The file showed before all parts were named.";
+  s3::finish_parts(account_, key, id, etags);
+
+  EXPECT_EQ(on_server()[BUCKET + "/film.bin"], "aaaabbbbcc");
+  EXPECT_EQ(reported, 10u);
+}
+
+TEST_F(S3Test,
+       AnAbandonedUploadLeavesNoFile) // [S3Tests.md#parts]
+{
+  write(local_ / "film.bin", "aaaabbbbcc");
+  std::ifstream in(local_ / "film.bin", std::ios::binary);
+  const std::string key = in_bucket("film.bin");
+  const std::string id = s3::start_parts(local_ / "film.bin", account_, key);
+  ASSERT_TRUE(
+      s3::send_part(account_, key, id, 1, in, 0, 4, [](std::uint64_t) {}));
+
+  s3::abandon_parts(account_, key, id);
+
+  EXPECT_THROW(s3::finish_parts(account_, key, id, {"x"}), http::Error);
+  EXPECT_TRUE(on_server().empty());
 }
 
 } // namespace

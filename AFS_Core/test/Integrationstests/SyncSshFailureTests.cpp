@@ -215,6 +215,36 @@ TEST_F(
 
 TEST_F(
     SyncSshFailureTest,
+    ACopyThatNeverReachedTheTargetLeavesTheOldFile) // [SyncSshFailureTests.md#ACopyThatNeverReachedTheTargetLeavesTheOldFile]
+{
+  tu::write_text_file(local_dir_ / "a.txt", "neu");
+  tu::write_text_file(server_dir_ / "a.txt", "alt", seconds(3600));
+  fs::permissions(server_dir_, fs::perms::all);
+  fs::permissions(
+      server_dir_ / "a.txt",
+      fs::perms::owner_read | fs::perms::group_read |
+          fs::perms::
+              others_read); // [SyncSshFailureTests.md#ACopyThatNeverReachedTheTargetLeavesTheOldFile]
+  if (!owned_by_another_than_the_ssh_user(server_dir_ / "a.txt"))
+    GTEST_SKIP() << "the SSH user owns the test's files and may open them";
+  SyncItem si;
+  si.sync_cycle(0);
+  si.sync_item_type(SyncItemType::File);
+  si.source((local_dir_ / "a.txt").wstring());
+  si.target(on_server(PLAIN_ACCOUNT) + L"/a.txt");
+
+  const Outcome outcome = run(si);
+
+  EXPECT_EQ(outcome.copies, 0u);
+  EXPECT_FALSE(outcome.report.successful());
+  ASSERT_TRUE(fs::exists(server_dir_ / "a.txt"))
+      << "die Kopie auf dem Server wurde gelöscht, obwohl nichts sie "
+         "überschrieben hat";
+  EXPECT_EQ(tu::read_text_file(server_dir_ / "a.txt"), "alt");
+}
+
+TEST_F(
+    SyncSshFailureTest,
     PartFileThatCannotReplaceTheTargetLeavesTheOldFile) // [SyncSshFailureTests.md#PartFileThatCannotReplaceTheTargetLeavesTheOldFile]
 {
   tu::write_text_file(local_dir_ / "a.txt", "neu");

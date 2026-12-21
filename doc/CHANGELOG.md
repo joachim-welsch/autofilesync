@@ -12,11 +12,14 @@
 - Im fortlaufenden Betrieb und im Hintergrunddienst hält eine lange
   Synchronisation die übrigen nicht mehr auf: Was fällig ist und nicht
   denselben Ordner berührt, startet, während sie noch läuft.
-- Große Dateien (ab 64 MiB) werden bei gleichzeitigen Synchronisationen über
-  SFTP in Abschnitten übertragen, wenn ein zweiter Strom messbar schneller
-  ist (Linux und macOS).
-- Behoben: Ein abgebrochener oder fehlgeschlagener Upload auf ein Handy
-  löschte die alte, unversehrte Datei auf dem Handy.
+- Große Dateien (ab 64 MiB) werden bei gleichzeitigen Synchronisationen in
+  Abschnitten übertragen, wenn ein zweiter Strom messbar schneller ist: über
+  SFTP in beide Richtungen und von Server zu Server, beim Download von
+  WebDAV, Google Drive, OneDrive, Dropbox und S3 sowie beim Upload zu S3.
+- Behoben: Ein abgebrochener oder fehlgeschlagener Upload löschte in einigen
+  Fällen die alte, unversehrte Datei im Ziel: auf Handys, bei S3, Google
+  Drive, OneDrive und Dropbox sowie auf SFTP-Servern, wenn die Zieldatei gar
+  nicht zum Schreiben geöffnet werden konnte.
 - Der **Fortschritt** zeigt bei gleichzeitigen Synchronisationen je laufender
   Synchronisation eine Zeile mit ihrem Namen und der Datei; der Balken läuft
   weiter über alle Dateien.

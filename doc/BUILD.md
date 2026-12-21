@@ -436,6 +436,17 @@ cmake --build build --target Integrationtests
 ./build/Integrationtests
 ```
 
+### ThreadSanitizer (parallele Synchronisation)
+
+`tools/tsanTests.sh` baut die Integrationstests mit clang und `-fsanitize=thread`
+in `build/tsan` und lässt die Tests laufen, die Threads benutzen; jede Meldung
+des Sanitizers lässt den Lauf fehlschlagen. `tools/tsanTests.sh --all` nimmt die
+ganze Suite (dauert deutlich länger), ein eigenes Muster geht als Argument
+(`tools/tsanTests.sh 'WorkerPool*'`). Vor der Freigabe einer Änderung an der
+parallelen Synchronisation soll der Lauf ohne Meldung sein
+(`doc/PARALLEL-SYNC-CONCEPT.md`, Prinzip 8). g++ 15 kann Module nicht mit
+`-fsanitize=thread` übersetzen, deshalb clang.
+
 ### GUI-Tests (AFS_Desktop)
 Unter Linux brauchen die GUI-Tests zusätzlich Google Test, Xvfb und die
 XTest-Erweiterung; ohne den lokalen SSH-Testserver aus

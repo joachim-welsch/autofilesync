@@ -358,6 +358,20 @@ CopyResult download(const SshAccount &account, const std::string &path,
   return CopyResult::OK;
 }
 
+bool download_range(const SshAccount &account, const std::string &path,
+                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
+                    const http::Progress &progress) // [HttpClient.md#ranges]
+{
+  const auto item = item_at(account, path, "");
+  const std::string url =
+      item ? value_of(*item, "@microsoft.graph.downloadUrl") : "";
+  if (url.empty() || !webdav::address_allowed(url))
+    throw Error("OneDrive named no place for the download");
+  http::Request request(url, "GET");
+  request.download_range(out, offset, size, progress);
+  return request.perform_range();
+}
+
 CopyResult upload(const fs::path &local_file, const SshAccount &account,
                   const std::string &path)
 {

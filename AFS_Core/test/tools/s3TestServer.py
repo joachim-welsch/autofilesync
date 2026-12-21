@@ -77,6 +77,16 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def reply_ranged(self, data, headers=()):
+        span = self.headers.get("Range", "")
+        if not span.startswith("bytes=") or not getattr(self.server, "ranges", True):
+            return self.reply(200, data, headers)
+        first, _, last = span[6:].partition("-")
+        first, last = int(first), min(int(last) if last else len(data) - 1, len(data) - 1)
+        if first > last:
+            return self.reply(416, headers=[("Content-Range", "bytes */%d" % len(data))])
+        self.reply(206, data[first:last + 1], list(headers) + [("Content-Range", "bytes %d-%d/%d" % (first, last, len(data)))])
+
     def reply_xml(self, xml, status=200):
         self.reply(status, ('<?xml version="1.0" encoding="UTF-8"?>' + xml).encode("utf-8"), [("Content-Type", "application/xml")])
 
@@ -173,6 +183,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/__test/botocore":
             return self.reply(200, b"yes" if HAVE_BOTOCORE else b"no")
+        if self.path == "/__test/uploads":
+            return self.reply(200, str(len(self.store.uploads)).encode("ascii"))
         if self.path == "/__test/files":
             return self.reply(200, json.dumps([{"path": bucket + "/" + key, "content": item["data"].decode("utf-8", "replace"), "meta": item["meta"],
                                                 "folder": False, "modifiedTime": item["meta"].get("mtime", "")}
@@ -189,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.list_objects(objects, self.query())
         if key not in objects:
             return self.error(404, "NoSuchKey", "The specified key does not exist.")
-        self.reply(200, objects[key]["data"], self.object_headers(objects[key]))
+        self.reply_ranged(objects[key]["data"], self.object_headers(objects[key]))
 
     def do_HEAD(self):
         if not self.signed():

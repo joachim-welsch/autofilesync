@@ -88,3 +88,9 @@ and redirects only to the registered ports.
 Starts test/tools/s3TestServer.py, a stand-in for an S3 service that keeps two buckets in
 memory and answers only requests with a valid signature for the keys and the region named
 here.
+
+## ranges
+
+All five servers answer a GET with a Range header with 206 and the part asked for. The
+WebDAV server can be started without that; it then sends the whole file with 200, as HTTP
+allows a server to.

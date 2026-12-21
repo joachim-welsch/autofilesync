@@ -30,6 +30,7 @@
 #include <string>
 #include <thread>
 import afs_core.web_dav;
+import afs_core.http_client;
 import afs_core.config;
 import afs_core.ssh_unreachable;
 import afs_core.sync_file_ssh;
@@ -55,6 +56,7 @@ protected:
   SshAccount account_;
 
   virtual bool server_keeps_time() const { return true; }
+  virtual bool server_reads_ranges() const { return true; }
 
   void SetUp() override
   {
@@ -68,8 +70,8 @@ protected:
     local_ = root_ / "lokal";
     fs::create_directories(remote_);
     fs::create_directories(local_);
-    server_ =
-        std::make_unique<tu::WebDavTestServer>(remote_, server_keeps_time());
+    server_ = std::make_unique<tu::WebDavTestServer>(
+        remote_, server_keeps_time(), false, server_reads_ranges());
     if (!server_->running())
       GTEST_SKIP()
           << "The WebDAV test server could not be started (needs python3).";
@@ -521,4 +523,47 @@ TEST_F(WebDavTest,
   EXPECT_LT(std::chrono::steady_clock::now() - start, std::chrono::seconds(5))
       << "200 kB at 10 kB/s would take 20 s";
   Synchronize::start();
+}
+
+TEST_F(WebDavTest,
+       APartOfAFileIsRead) // [WebDavTests.md#ranges]
+{
+  write(remote_ / "film.bin", "0123456789");
+  std::ofstream(local_ / "teil.bin", std::ios::binary) << std::string(10, '.');
+  std::fstream out(local_ / "teil.bin",
+                   std::ios::in | std::ios::out | std::ios::binary);
+  std::uint64_t reported = 0;
+
+  EXPECT_TRUE(webdav::download_range(
+      account_, "/film.bin", out, 3, 4,
+      [&reported](std::uint64_t added) { reported += added; }));
+
+  out.close();
+  EXPECT_EQ(content_of(local_ / "teil.bin"), "...3456...");
+  EXPECT_EQ(reported, 4u);
+}
+
+namespace {
+class WholeFilesWebDavTest
+    : public WebDavTest { // [WebDavTests.md#WholeFilesWebDavTest]
+protected:
+  bool server_reads_ranges() const override { return false; }
+};
+} // namespace
+
+TEST_F(WholeFilesWebDavTest,
+       AServerThatSendsTheWholeFileIsNamed) // [WebDavTests.md#ranges]
+{
+  write(remote_ / "film.bin", "0123456789");
+  std::ofstream(local_ / "teil.bin", std::ios::binary) << std::string(10, '.');
+  std::fstream out(local_ / "teil.bin",
+                   std::ios::in | std::ios::out | std::ios::binary);
+
+  EXPECT_THROW(webdav::download_range(account_, "/film.bin", out, 3, 4,
+                                      [](std::uint64_t) {}),
+               http::RangeIgnored);
+
+  out.close();
+  EXPECT_EQ(content_of(local_ / "teil.bin"), "..........")
+      << "Bytes of the whole file were written into the part.";
 }

@@ -110,6 +110,7 @@ set(SOURCES
     SyncSshTwoWayTests.cpp
     SyncSshToSshTests.cpp
     SegmentedSshTests.cpp
+    SegmentedCloudTests.cpp
     SshPathEncodingTests.cpp
     SshHostKeyTests.cpp
     SshLoginTests.cpp

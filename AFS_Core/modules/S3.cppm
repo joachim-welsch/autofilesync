@@ -18,7 +18,9 @@
  */
 module;
 #include <UtilitiesConfig.h>
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <string>
 #include <vector>
@@ -47,6 +49,24 @@ download(const SshAccount &account, const std::string &path,
 CopyResult upload(const std::filesystem::path &local_file,
                   const SshAccount &account,
                   const std::string &path); // [S3.md#upload]
+bool download_range(const SshAccount &account, const std::string &path,
+                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
+                    const http::Progress &progress); // [HttpClient.md#ranges]
+inline constexpr std::uint64_t MAX_PARTS = 10000;    // [S3.md#parts]
+std::string start_parts(const std::filesystem::path &local_file,
+                        const SshAccount &account,
+                        const std::string &path); // [S3.md#parts]
+std::optional<std::string> send_part(const SshAccount &account,
+                                     const std::string &path,
+                                     const std::string &upload_id, int number,
+                                     std::ifstream &in, std::uint64_t offset,
+                                     std::uint64_t size,
+                                     const http::Progress &progress);
+void finish_parts(const SshAccount &account, const std::string &path,
+                  const std::string &upload_id,
+                  const std::vector<std::string> &etags);
+void abandon_parts(const SshAccount &account, const std::string &path,
+                   const std::string &upload_id);
 
 } // namespace s3
 

@@ -375,6 +375,15 @@ CopyResult upload(const fs::path &local_file, const SshAccount &account,
   return CopyResult::OK;
 }
 
+bool download_range(const SshAccount &account, const std::string &path,
+                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
+                    const http::Progress &progress) // [HttpClient.md#ranges]
+{
+  Request request(account, url_of(account, path), "GET");
+  request.download_range(out, offset, size, progress);
+  return request.perform_range();
+}
+
 } // namespace webdav
 
 } // namespace AFS_Core
