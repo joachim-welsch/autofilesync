@@ -1,0 +1,24 @@
+00:00.0  Folge 1: Hauptfenster mit drei Synchronisationen
+00:00.0  Zeile Fotos
+00:02.8  Zeile Dokumente
+00:05.6  Zeile Haushaltsbuch
+00:09.5  Werkzeug: Neue Synchronisation
+00:12.5  Werkzeug: Bearbeiten
+00:15.5  Werkzeug: Speichern
+00:18.4  Werkzeug: Loeschen
+00:21.4  Werkzeug: Start
+00:24.4  Werkzeug: Hilfe
+00:27.3  Werkzeug: Einstellungen
+00:30.3  Statuszeile
+00:34.9  Ansicht Baum
+00:42.3  Ansicht Tabelle
+00:49.9  Haekchen Aktiv bei Dokumente wegnehmen
+00:52.1  Dokumente ist inaktiv
+00:55.4  Ansicht Liste
+00:58.7  Doppelklick auf Fotos
+01:07.9  Dialog geschlossen
+01:08.8  Haushaltsbuch auswaehlen
+01:11.8  Loeschen-Symbol
+01:20.0  Haushaltsbuch geloescht
+01:22.8  Szene 6: Abschlussbild
+01:30.2  Ende

@@ -1,0 +1,18 @@
+00:00.0  Szene 3: Neue Synchronisation anlegen
+00:26.3  Synchronisation steht in der Liste
+00:28.0  Szene 3: Vorschau
+00:37.0  Szene 3: Start
+00:39.1  Erster Lauf fertig, alle Fotos auf dem Ziel
+00:41.8  Neues Foto kommt in die Quelle (Schnitt: Warten auf den Zyklus)
+00:44.1  Neues Foto ist auf dem Ziel angekommen
+00:45.7  Szene 4: Fenster schliessen, Programm laeuft weiter
+00:54.2  Szene 4: Ziel nicht erreichbar (Festplatte abgezogen)
+00:57.5  Szene 4: Festplatte wieder da
+00:59.2  Szene 4: Foto in der Quelle geloescht, Ziel behaelt es
+01:02.4  Szene 4: Menue Hintergrunddienst zeigen
+01:07.8  Szene 5: Optionen zeigen
+01:20.7  Szene 5: Neue SSH-Verbindung zeigen
+01:27.8  Szene 5: Assistent
+03:13.3  Assistent hat vollstaendig geantwortet
+03:20.9  Szene 6: Abschlussbild
+03:28.2  Ende
