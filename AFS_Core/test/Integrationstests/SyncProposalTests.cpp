@@ -286,7 +286,7 @@ TEST(SyncProposalTests,
   ASSERT_TRUE(proposal.has_value());
   ASSERT_TRUE(std::holds_alternative<sync_proposal::Command>(*proposal));
   EXPECT_EQ(std::get<sync_proposal::Command>(*proposal),
-            sync_proposal::Command::StartService);
+            sync_proposal::Command::ServiceStart);
   EXPECT_EQ(sync_proposal::without_block(answer), PROSE);
 }
 

@@ -137,9 +137,9 @@ id menu_id_of(sync_proposal::Command command)
     return id::StartSync;
   case Command::StopSync:
     return id::StopSync;
-  case Command::StartService:
+  case Command::ServiceStart:
     return id::BackgroundServiceStart;
-  case Command::StopService:
+  case Command::ServiceStop:
     return id::BackgroundServiceStop;
   case Command::OpenLog:
     return id::View_Log;
@@ -603,8 +603,8 @@ wxString MainWindow::why_not_possible(sync_proposal::Command command) const
     return translation::translate("sync_already_running");
   case Command::StopSync:
     return translation::translate("no_sync_active");
-  case Command::StartService:
-  case Command::StopService:
+  case Command::ServiceStart:
+  case Command::ServiceStop:
   case Command::OpenLog:
     break;
   }

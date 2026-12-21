@@ -36,6 +36,11 @@ if [ -f "$build_dir/build.ninja" ]; then
 fi
 
 # --- 2. License headers ---
+if [ -z "$PYTHON" ]; then
+  for candidate in python3 python py; do # Windows: python3 may be the Microsoft Store stub, which fails to run
+    "$candidate" -c '' >/dev/null 2>&1 && { PYTHON=$candidate; break; }
+  done
+fi
 if [ -f tools/licenseHeaders.py ]; then
   if ! out=$("${PYTHON:-python3}" tools/licenseHeaders.py --check 2>&1); then
     add "Lizenz-Header fehlen (python tools/licenseHeaders.py --apply):"$'\n'"$out"
@@ -64,7 +69,7 @@ while IFS= read -r src; do
   if [ -n "$vcx_files" ] && ! grep -qxF "$src" "$vcx_ignore" 2>/dev/null; then
     listed "$name" $vcx_files || missing_vcx+="  $src"$'\n'
   fi
-done < <(find AFS_Core AFS_Desktop Utilities backgroundsync \( -name '*.cpp' -o -name '*.cppm' \) -not -path "*/$build_dir/*" 2>/dev/null | sed 's|^\./||' | sort)
+done < <(git ls-files --cached --others --exclude-standard -- AFS_Core AFS_Desktop Utilities backgroundsync 2>/dev/null | grep -E '\.(cpp|cppm)$' | grep -v "/$build_dir/" | sort)
 
 [ -n "$missing_cmake" ] && add "Nicht in den CMake-Quelllisten eingetragen (AfsCore.cmake, Utilities.cmake, AfsDesktop.cmake):"$'\n'"$missing_cmake"
 [ -n "$missing_vcx" ] && add "Nicht in den .vcxproj-Dateien eingetragen (gewollte Ausnahmen in $vcx_ignore):"$'\n'"$missing_vcx"

@@ -35,8 +35,8 @@ enum class Command {
   Preview,
   StartSync,
   StopSync,
-  StartService,
-  StopService,
+  ServiceStart,
+  ServiceStop,
   OpenLog
 }; // [SyncProposal.md#Command]
 using Proposal = std::variant<SyncItem, Deletion, Command>;
