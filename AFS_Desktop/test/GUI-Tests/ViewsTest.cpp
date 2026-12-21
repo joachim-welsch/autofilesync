@@ -299,6 +299,7 @@ TEST_F(GuiTest, BaumGruppiertNachOrt) // [ViewsTest.md#tree-locations]
 TEST_F(GuiTest, BaumFasstOrdnerkettenZusammen) // [ViewsTest.md#tree-chains]
 {
   const std::filesystem::path root = GuiTestSandbox::root();
+  const SandboxTree photos(root / "fotos", {{"urlaub/", ""}, {"familie/", ""}}); // missing sources would carry the missing mark in front of the path
   Config::instance().add(SyncItem(FIRST.ToStdWstring(), SyncItemType::Tree,
                                   (root / "fotos" / "urlaub").wstring(),
                                   (root / "ziel-eins").wstring(), L"*"));
