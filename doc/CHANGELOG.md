@@ -1,5 +1,43 @@
 # Änderungen
 
+## 0.8.0 – 2026-12-21
+
+- Die **Baumansicht** ordnet die Ordner nach dem Ort, an dem sie liegen: zuerst
+  dieser Rechner, dann je ein Eintrag mit Symbol für jeden Server,
+  Cloud-Speicher, jedes Handy und jeden verbundenen Rechner (unter dem Namen,
+  den er bekommen hat). Ordner ohne Verzweigung stehen in einer Zeile statt auf
+  einer Ebene je Ordner. Jede Synchronisation steht fett mit Namen und Status
+  in den Farben der Liste; Quell- und Zielbaum zeigen immer dieselbe
+  Synchronisation, auch bei Auswahl mit der Tastatur. Doppelklick und Eingabe
+  öffnen sie, Entf löscht sie; das Kontextmenü (auch mit Umschalt+F10) richtet
+  sich nach dem Eintrag: Bei einem einfachen Ordner bietet es eine neue
+  Synchronisation mit diesem Ordner als Quelle oder Ziel an. Ein lokaler
+  Ordner, der fehlt – gelöscht oder auf einem nicht eingesteckten Laufwerk –,
+  ist mit einem Warnzeichen und „(nicht gefunden)“ markiert.
+- Die **Tabellenansicht** wählt eine Zeile mit einem Klick und öffnet sie mit
+  einem Doppelklick. Ein Klick auf eine Spaltenüberschrift sortiert auf- und
+  absteigend, ein dritter stellt die Reihenfolge wieder her; der Status sortiert
+  nach Dringlichkeit. Neue Spalten Art und Modus, ein **Filterfeld** (Strg+F),
+  Eingabe, Entf, Kontextmenü und die Markierung fehlender Ordner wie im Baum.
+  Mit Strg oder Umschalt gewählte Zeilen werden gemeinsam ein- oder
+  ausgeschaltet oder gelöscht. Sortierung und Spaltenbreiten bleiben auch über
+  einen Neustart erhalten; ein Rechtsklick auf eine Überschrift gibt die
+  Breiten der automatischen Anordnung zurück.
+- Die **Listenansicht** hat ein Häkchen zum Ein- und Ausschalten (auch mit der
+  Leertaste), ein Statuszeichen und eine Spalte „Quelle → Ziel“ mit der
+  Markierung fehlender Ordner; Doppelklick, Eingabe, Entf und das volle
+  Kontextmenü wirken wie in Baum und Tabelle. Strg+↑/↓ ändert die Reihenfolge
+  der Durchläufe.
+- Ein Ordner, der aus dem Dateimanager auf Liste, Tabelle oder Baum gezogen
+  wird, öffnet den Dialog einer neuen Synchronisation mit diesem Ordner als
+  Quelle (im Zielbaum als Ziel); eine einzelne Datei ergibt eine
+  Dateisynchronisation.
+- Eine leere Ansicht zeigt einen Hinweis mit Schaltflächen zum Anlegen einer
+  Synchronisation. Die gewählte Ansicht bleibt für den nächsten Start erhalten.
+- Die Hilfe beschreibt Baum, Tabelle und Liste vollständig.
+- Behoben (Windows): Die Leertaste öffnete in der Liste den Dialog, statt das
+  Häkchen umzuschalten.
+
 ## 0.7.0 – 2026-12-14
 
 - **Datei → Rechner verbinden…** verbindet zwei Rechner, auf denen AutoFileSync
