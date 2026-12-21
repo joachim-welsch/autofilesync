@@ -452,7 +452,8 @@ remove_partial_target(const wstring &dest) // [SyncFile.md#restore_backup]
 {
   if (!get_account_from_path(dest).has_value())
     fsu::remove_file(dest);
-  else if (ssh_exists(dest))
+  else if (!ssh_copy_kept_target() &&
+           ssh_exists(dest)) // [SyncFileSsh.md#target-kept]
     ssh_remove_file(dest);
 }
 
@@ -1237,9 +1238,7 @@ bool SyncFile::copy_source_to_dest(const wstring &source,
   if (drive_not_exist(destination, ssh_dest()))
     return false;
 #ifdef _WXWIDGETS
-  Synchronize::set_progress_message(
-      translation::translate("copy_progress", {source, destination}), source,
-      size);
+  Synchronize::report_file(source, size);
 #endif
   if (copy_refused(source, destination, size) || target_changed(destination))
     return false;
@@ -1283,9 +1282,7 @@ bool SyncFile::copy_dest_to_source(const wstring &destination,
   if (drive_not_exist(source, ssh_source()))
     return false;
 #ifdef _WXWIDGETS
-  Synchronize::set_progress_message(
-      translation::translate("copy_progress", {destination, source}),
-      destination, size);
+  Synchronize::report_file(destination, size);
 #endif
   if (copy_refused(destination, source, size) || target_changed(source))
     return false;

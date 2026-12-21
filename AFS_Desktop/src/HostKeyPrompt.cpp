@@ -27,6 +27,7 @@ module;
 #include <memory>
 #include <string>
 module afs_desktop.host_key_prompt;
+import afs_core.ssh_host_key_verification;
 import afs_core.synchronize;
 import utilities.translation;
 
@@ -76,6 +77,8 @@ bool ask_from_worker(
     const std::string &host,
     const std::string &fingerprint) // [HostKeyPrompt.md#worker-threads]
 {
+  if (AFS_Core::Synchronize::stopping()) // [HostKeyPrompt.md#one-at-a-time]
+    return false;
   const auto answer = std::make_shared<std::promise<bool>>();
   std::future<bool> given = answer->get_future();
   wxTheApp->CallAfter([answer, host, fingerprint] {
@@ -97,8 +100,10 @@ namespace hostkeyprompt {
 
 bool confirm(const std::string &host, const std::string &fingerprint)
 {
+  static AFS_Core::HostKeyQuestions
+      questions; // [HostKeyPrompt.md#one-at-a-time]
   return wxThread::IsMain() ? ask(host, fingerprint)
-                            : ask_from_worker(host, fingerprint);
+                            : questions.ask(host, fingerprint, ask_from_worker);
 }
 
 } // namespace hostkeyprompt

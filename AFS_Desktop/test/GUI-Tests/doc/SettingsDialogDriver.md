@@ -31,3 +31,11 @@ without saying which step failed.
 Enters the given settings in the "Globale Einstellungen" dialog the way a user would and
 confirms it with OK. Pass the result to ModalDialogWatcher::expect(). The two-argument form
 is the original one for the recycle bin.
+
+## worker_threads
+
+The number of items that may run at the same time, as the settings store it: 0 is the first
+entry of the choice, "automatic", whose text names a number that differs from computer to
+computer and is therefore taken from the choice itself; any other number is the entry that
+reads so. The choice only takes an entry while the check box above it is set, so the driver
+sets the check box first.

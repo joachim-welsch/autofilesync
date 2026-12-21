@@ -38,9 +38,6 @@ export namespace AFS_Core {
 
 class CheckPath {
   mutable std::mutex drive_check_cache_mutex_;
-
-  mutable fsu::FileInfoResult refusal_ =
-      fsu::FileInfoResult::OK; // [CheckPath.md#refusal]
   struct DriveCheckCacheEntry {
     bool result;
     fsu::FileInfoResult refusal;
@@ -48,6 +45,8 @@ class CheckPath {
     std::chrono::steady_clock::time_point timestamp;
   };
   mutable std::map<std::wstring, DriveCheckCacheEntry> drive_check_cache_;
+  std::optional<DriveCheckCacheEntry>
+  cached(const std::wstring &key) const; // [CheckPath.md#check-outside-the-lock]
   static bool expired(const DriveCheckCacheEntry &entry);
   bool both_sides_reachable(const std::wstring &source,
                             const std::wstring &dest) const;

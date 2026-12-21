@@ -46,6 +46,14 @@ through unlimited; a pause before a block earns no credit; without a limit nothi
 Synchronize::start() clears a stop request an earlier test may have left, which would end
 every wait at once.
 
+## pace-in-sum
+
+The limit is the user's line, not a thread's: two threads that each transfer 30 kB at
+100 kB/s need 0.6 s together (TransferLimit.md#pace). With the state per thread that an
+earlier version kept they were done after 0.3 s, at twice the limit. The pause before the
+start lets the time the test before has paid for run out, so the measurement starts from
+now.
+
 ## left-as-found
 
 The two tests without a fixture fill Config. ScopedConfig.md#ScopedConfig empties it before and

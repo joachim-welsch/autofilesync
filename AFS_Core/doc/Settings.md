@@ -44,3 +44,16 @@ stand in the configuration file; the secret key never does.
 
 The highest rate for transfers over SSH and to cloud stores in kilobytes per second
 (TransferLimit.md); 0 means unlimited and is the default.
+
+## parallel_sync_
+
+Whether several sync items may run at the same time (ParallelSync.md#parallel_sync). Off is
+the default, also for a configuration from before the option: one item after the other is the
+behaviour every user knows, and running them side by side is something to ask for.
+
+## worker_threads_
+
+How many items may run at the same time when parallel_sync_ is on. 0 is "automatic" and the
+default: the number is then worked out on the computer that runs
+(ParallelSync.md#worker_count), so a configuration carried to another computer fits there. A
+stored number is a wish; what is used is kept within what the computer allows.

@@ -37,3 +37,16 @@ greyed out and no dialog yet - the busy cursor is the only sign the program is w
 (SyncInterface.md#counting_cursor_). The menu command is dispatched synchronously, so right
 after it the state is still CountFiles and the cursor must already be busy; once the progress
 dialog is up the cursor has to be normal again, and so after the run.
+
+## parallel
+
+Two items with MANY_FILES each and two workers. The dialog has a line per worker, and while
+both items copy each line names its item in front of the file - which is the only way to tell
+the lines apart. The bar still runs over all files of the run: it never goes back although
+two items report at once (SyncProgress.md#files_done), and it is full at the end. The
+settings are put back by RestoredSettings.
+
+## one-line
+
+Without the switch the dialog is what it was: one line, and it names the file alone - with a
+single item under way its name in front would only take room from the path.

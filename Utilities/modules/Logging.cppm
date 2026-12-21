@@ -44,6 +44,21 @@ struct LogMessage { // [Logging.md#collected_]
   std::string text;
 };
 
+class LogContext { // [Logging.md#LogContext]
+  std::string previous_;
+
+public:
+  struct Text { // [Logging.md#LogContext-handed-on]
+    std::string formatted;
+  };
+  static Text of_thread();
+  explicit LogContext(const Text &text);
+  explicit LogContext(const std::wstring &name);
+  ~LogContext();
+  LogContext(const LogContext &) = delete;
+  LogContext &operator=(const LogContext &) = delete;
+};
+
 class Logging {
   using LoggingPtr = std::unique_ptr<Logging>;
   struct Repetition {

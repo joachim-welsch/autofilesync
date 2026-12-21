@@ -20,8 +20,11 @@ module;
 #include "AfsCommon.h"
 #include <string_view>
 #include <openssl/evp.h>
+#include <condition_variable>
+#include <cstddef>
 #include <functional>
 #include <filesystem>
+#include <memory>
 #include <mutex>
 #include <utility>
 #include <vector>
@@ -106,6 +109,67 @@ void on_unknown_host_key(UnknownHostKeyDecision decision)
 {
   std::lock_guard<std::mutex> lock(decision_mutex);
   unknown_key_decision = std::move(decision);
+}
+
+class HostKeyQuestions::Open { // [SshHostKeyVerification.md#HostKeyQuestions]
+  HostKeyQuestions &questions_;
+  std::shared_ptr<Question> question_;
+
+public:
+  Open(HostKeyQuestions &questions, std::shared_ptr<Question> question)
+      : questions_(questions), question_(std::move(question))
+  {
+  }
+  ~Open()
+  {
+    const std::lock_guard<std::mutex> lock(questions_.mutex_);
+    question_->answered = true;
+    questions_.open_.reset();
+    questions_.changed_.notify_all(); // [Synchronize.md#notify-under-the-lock]
+  }
+  Open(const Open &) = delete;
+  Open &operator=(const Open &) = delete;
+  bool answer(bool accepted)
+  {
+    const std::lock_guard<std::mutex> lock(questions_.mutex_);
+    return question_->accepted = accepted;
+  }
+};
+
+std::shared_ptr<HostKeyQuestions::Question>
+HostKeyQuestions::open_or_awaited(const std::string &key, bool &accepted)
+{
+  std::unique_lock<std::mutex> lock(mutex_);
+  ++waiting_;
+  while (open_ != nullptr && open_->key != key)
+    changed_.wait(lock);
+  if (const std::shared_ptr<Question> same = open_; same != nullptr) {
+    changed_.wait(lock, [&same] { return same->answered; });
+    accepted = same->accepted;
+    --waiting_;
+    return nullptr;
+  }
+  --waiting_;
+  return open_ = std::make_shared<Question>(Question{key});
+}
+
+bool HostKeyQuestions::ask(const std::string &host,
+                           const std::string &fingerprint,
+                           const UnknownHostKeyDecision &decision)
+{
+  bool accepted = false;
+  std::shared_ptr<Question> mine =
+      open_or_awaited(host + " " + fingerprint, accepted);
+  if (mine == nullptr)
+    return accepted;
+  Open open(*this, std::move(mine));
+  return open.answer(decision && decision(host, fingerprint));
+}
+
+std::size_t HostKeyQuestions::waiting() const
+{
+  const std::lock_guard<std::mutex> lock(mutex_);
+  return waiting_;
 }
 
 #ifdef _UNIX

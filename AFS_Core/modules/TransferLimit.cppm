@@ -30,6 +30,7 @@ uint64_t bytes_per_second(); // [TransferLimit.md#bytes_per_second]
 std::chrono::milliseconds
 time_for(uint64_t bytes, uint64_t limit); // [TransferLimit.md#time_for]
 void pace(uint64_t transferred);          // [TransferLimit.md#pace]
+void spend(uint64_t bytes);               // [TransferLimit.md#spend]
 } // namespace transfer_limit
 
 } // namespace AFS_Core

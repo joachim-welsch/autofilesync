@@ -67,3 +67,22 @@ The test switches back to the language of the system in its last lines. If it en
 that, the settings are put back but menu, tool bar and help stay English for every later test,
 because only the settings dialog rebuilds them. The guard goes through the dialog once more
 when the language is still set at the end.
+
+## parallel
+
+Several synchronisations at the same time are off by default and the number is "automatic".
+The check box and a chosen number reach the settings and the file; choosing "automatic"
+again stores 0 and leaves the check box alone.
+
+## parallel-choice
+
+The number only means something with the check box set, so the choice is greyed out without
+it (SettingsDialog.md#parallel_sync). Its first entry names the number this computer would
+use, the others run from two to what the computer allows. Cancel takes nothing over.
+
+## parallel-kept
+
+A configuration from a larger computer may store more workers than this one offers. The
+dialog shows the largest entry it has; OK without touching the choice must not replace the
+stored number by it - the same rule as for a language the dialog cannot show
+(SettingsDialog.md#language_index).

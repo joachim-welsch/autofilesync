@@ -39,6 +39,7 @@ import afs_desktop.text_resources;
 import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.file_delete;
+import afs_core.parallel_sync;
 import utilities.recycle_bin;
 
 using namespace AFS_Core;
@@ -313,5 +314,87 @@ TEST_F(GuiTest,
       << "Der Run-Eintrag blieb nach dem Abwählen stehen.";
 }
 #endif
+
+TEST_F(GuiTest,
+       GleichzeitigeLaeufeWerdenUebernommen) // [SettingsTest.md#parallel]
+{
+  const RestoredSettings restored;
+  const Settings &settings = Config::instance().settings();
+  ASSERT_FALSE(settings.parallel_sync()) << "Die Vorgabe ist nicht \"aus\".";
+  ASSERT_EQ(settings.worker_threads(), 0u)
+      << "Die Vorgabe ist nicht \"automatisch\".";
+  SettingsInput input;
+  input.parallel_sync = true;
+  input.worker_threads = 2;
+
+  apply_settings(main_window(), input);
+
+  EXPECT_TRUE(settings.parallel_sync());
+  EXPECT_EQ(settings.worker_threads(), 2u);
+  std::ostringstream saved_file;
+  saved_file << std::ifstream(GuiTestSandbox::config_file()).rdbuf();
+  EXPECT_NE(saved_file.str().find("\"ParallelSync\": \"true\""),
+            std::string::npos)
+      << "Die Einstellung steht nicht in der Datei.";
+  EXPECT_NE(saved_file.str().find("\"WorkerThreads\": \"2\""),
+            std::string::npos);
+
+  SettingsInput automatic;
+  automatic.worker_threads = 0;
+  apply_settings(main_window(), automatic);
+
+  EXPECT_TRUE(settings.parallel_sync());
+  EXPECT_EQ(settings.worker_threads(), 0u);
+}
+
+TEST_F(
+    GuiTest,
+    AnzahlGleichzeitigerLaeufeGiltNurMitHaken) // [SettingsTest.md#parallel-choice]
+{
+  const RestoredSettings restored;
+  ModalDialogWatcher::instance().expect(txt::settings(), [](wxDialog &dialog) {
+    auto *workers =
+        dynamic_cast<wxChoice *>(find(dialog, ID_WORKER_THREADS_CHOICE));
+    EXPECT_TRUE(wait_until([&dialog] { return dialog.IsShownOnScreen(); }));
+    ASSERT_NE(workers, nullptr);
+    EXPECT_FALSE(workers->IsEnabled())
+        << "Die Anzahl ist ohne Haken bedienbar.";
+    EXPECT_EQ(workers->GetSelection(), 0);
+    EXPECT_TRUE(workers->GetString(0).Contains(
+        wxString::Format("%u", parallel_sync::automatic_workers())))
+        << "\"Automatisch\" nennt die Anzahl nicht: " << workers->GetString(0);
+    EXPECT_EQ(workers->GetString(1), "2");
+    EXPECT_EQ(workers->GetString(workers->GetCount() - 1),
+              wxString::Format("%u", parallel_sync::max_workers()));
+    EXPECT_TRUE(set_check_box(find(dialog, ID_PARALLEL_SYNC_CHECK), true));
+    EXPECT_TRUE(workers->IsEnabled())
+        << "Die Anzahl bleibt trotz Haken gesperrt.";
+    dialog.EndModal(wxID_CANCEL);
+  });
+
+  activate_menu_item(main_window(), tul(id::EditSettings));
+  pump();
+
+  EXPECT_FALSE(Config::instance().settings().parallel_sync())
+      << "Abbrechen hat den Haken übernommen.";
+}
+
+TEST_F(
+    GuiTest,
+    EineZuGrosseAnzahlBleibtOhneAenderungErhalten) // [SettingsTest.md#parallel-kept]
+{
+  const RestoredSettings restored;
+  Config::instance().settings().parallel_sync(true);
+  Config::instance().settings().worker_threads(500);
+  SettingsInput input;
+  input.show_infos = true;
+
+  apply_settings(main_window(), input);
+
+  EXPECT_TRUE(Config::instance().settings().show_infos());
+  EXPECT_EQ(Config::instance().settings().worker_threads(), 500u)
+      << "OK hat eine Anzahl überschrieben, die der Dialog nur nicht anzeigen "
+         "kann.";
+}
 
 } // namespace guitest

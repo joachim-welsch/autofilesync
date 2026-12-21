@@ -203,6 +203,8 @@
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="..\Utilities\src\CpuTopology.cpp" />
+    <ClCompile Include="..\Utilities\src\WorkerPool.cpp" />
+    <ClCompile Include="..\Utilities\src\SegmentedTransfer.cpp" />
     <ClCompile Include="..\AFS_Core\src\SyncProposal.cpp" />
     <ClCompile Include="..\AFS_Core\modules\SyncProposal.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
@@ -339,6 +341,12 @@
     <ClCompile Include="..\Utilities\modules\CpuTopology.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
+    <ClCompile Include="..\Utilities\modules\WorkerPool.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\modules\SegmentedTransfer.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\Utilities\modules\StrUtil.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
@@ -398,7 +406,15 @@
     </ClCompile>
     <ClCompile Include="..\Utilities\src\PercentEncoding.cpp" />
     <ClCompile Include="..\AFS_Core\src\SyncArbiter.cpp" />
+    <ClCompile Include="..\AFS_Core\src\ParallelSync.cpp" />
+    <ClCompile Include="..\AFS_Core\src\SyncProgress.cpp" />
     <ClCompile Include="..\AFS_Core\modules\SyncArbiter.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\AFS_Core\modules\ParallelSync.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="..\AFS_Core\modules\SyncProgress.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SyncBase.cpp" />
@@ -431,10 +447,6 @@
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SyncItem.cpp" />
     <ClCompile Include="..\AFS_Core\modules\SyncItem.cppm">
-      <CompileAs>CompileAsCppModule</CompileAs>
-    </ClCompile>
-    <ClCompile Include="..\AFS_Core\src\SyncMessage.cpp" />
-    <ClCompile Include="..\AFS_Core\modules\SyncMessage.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="..\AFS_Core\src\SyncPlan.cpp" />

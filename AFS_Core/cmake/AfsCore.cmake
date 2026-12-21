@@ -80,13 +80,14 @@ set(AFS_CORE_SOURCES
     SshHostKeyVerification.cpp
     SshLogin.cpp
     SyncArbiter.cpp
+    ParallelSync.cpp
+    SyncProgress.cpp
     SyncBase.cpp
     SyncControler.cpp
     SyncDir.cpp
     SyncFile.cpp
     SyncLink.cpp
     SyncFileSsh.cpp
-    SyncMessage.cpp
     SyncPlan.cpp
     SyncState.cpp
     SyncTree.cpp
@@ -151,6 +152,8 @@ set(AFS_CORE_MODULES
     SshLogin.cppm
     SshUnreachable.cppm
     SyncArbiter.cppm
+    ParallelSync.cppm
+    SyncProgress.cppm
     SyncBase.cppm
     SyncControler.cppm
     SyncDir.cppm
@@ -158,7 +161,6 @@ set(AFS_CORE_MODULES
     SyncFileSsh.cppm
     SyncItem.cppm
     SyncLink.cppm
-    SyncMessage.cppm
     SyncPlan.cppm
     SyncProposal.cppm
     SyncState.cppm

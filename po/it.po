@@ -3676,3 +3676,19 @@ msgstr "Sposta in &alto"
 #: AFS_Desktop/src/ListCtrl.cpp
 msgid "context_move_down"
 msgstr "Sposta in &basso"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_parallel_sync"
+msgstr "Esegui più sincronizzazioni contemporaneamente"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_parallel_workers"
+msgstr "Al massimo contemporaneamente:"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_workers_automatic"
+msgstr "Automatico (%1)"
+
+#: AFS_Desktop/src/ProgressDialog.cpp
+msgid "progress_more_items"
+msgstr "e altre %1"

@@ -194,6 +194,12 @@
     <ClCompile Include="..\..\..\Utilities\test\CpuTopologyTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\test\WorkerPoolTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\test\SegmentedTransferTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="SyncProposalTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
@@ -287,6 +293,12 @@
     <ClCompile Include="SyncArbiterTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="ParallelSyncTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
+    <ClCompile Include="SyncProgressTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="SyncDirTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
@@ -312,6 +324,9 @@
       <Filter>Integrationtests</Filter>
     </ClCompile>
     <ClCompile Include="SyncSshToSshTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
+    <ClCompile Include="SegmentedSshTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
     <ClCompile Include="SyncTreeTests.cpp">
@@ -563,6 +578,12 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\CpuTopology.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\src\WorkerPool.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\src\SegmentedTransfer.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncProposal.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
@@ -773,6 +794,12 @@
     <ClCompile Include="$(LibDir)\..\Utilities\modules\CpuTopology.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\WorkerPool.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\SegmentedTransfer.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\StrUtil.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
@@ -836,7 +863,19 @@
     <ClCompile Include="$(LibDir)\src\SyncArbiter.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\src\ParallelSync.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\src\SyncProgress.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\modules\SyncArbiter.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\ParallelSync.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncProgress.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncBase.cpp">
@@ -885,12 +924,6 @@
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\modules\SyncItem.cppm">
-      <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="$(LibDir)\src\SyncMessage.cpp">
-      <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="$(LibDir)\modules\SyncMessage.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncPlan.cpp">

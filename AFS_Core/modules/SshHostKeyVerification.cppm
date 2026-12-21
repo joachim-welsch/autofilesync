@@ -19,7 +19,11 @@
 module;
 #include <UtilitiesConfig.h>
 
+#include <condition_variable>
+#include <cstddef>
 #include <functional>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 
@@ -40,6 +44,27 @@ using UnknownHostKeyDecision = std::function<bool(
 void on_unknown_host_key(
     UnknownHostKeyDecision
         decision); // [SshHostKeyVerification.md#unknown-host-key]
+
+class HostKeyQuestions { // [SshHostKeyVerification.md#HostKeyQuestions]
+  struct Question {
+    std::string key;
+    bool answered = false;
+    bool accepted = false;
+  };
+  class Open;
+  mutable std::mutex mutex_;
+  std::condition_variable changed_;
+  std::shared_ptr<Question> open_;
+  std::size_t waiting_ = 0;
+
+  std::shared_ptr<Question> open_or_awaited(const std::string &key,
+                                            bool &accepted);
+
+public:
+  bool ask(const std::string &host, const std::string &fingerprint,
+           const UnknownHostKeyDecision &decision);
+  std::size_t waiting() const;
+};
 
 #ifdef _UNIX
 bool verify_ssh_host_key(

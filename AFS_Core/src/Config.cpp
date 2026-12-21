@@ -325,6 +325,10 @@ Settings get_settings(boost::property_tree::wptree &sf)
       L"RecycleBinDays", L"0"))); // [Settings.md#recycle_bin_days_]
   retval.transfer_limit_kb(static_cast<uint32_t>(std::stoul(sf.get<wstring>(
       L"TransferLimitKB", L"0")))); // [Settings.md#transfer_limit_kb_]
+  retval.parallel_sync(sf.get<wstring>(L"ParallelSync", L"false") ==
+                       L"true"); // [Settings.md#parallel_sync_]
+  retval.worker_threads(to_uint16_t(sf.get<wstring>(
+      L"WorkerThreads", L"0"))); // [Settings.md#worker_threads_]
   retval.language(util::wstring_to_string(sf.get<wstring>(L"Language", L"")));
   retval.encryption_recipient(util::wstring_to_string(sf.get<wstring>(
       L"EncryptionRecipient", L""))); // [Settings.md#encryption_recipient_]
@@ -355,6 +359,9 @@ void Config::write_settings(boost::property_tree::wptree &root)
                std::to_wstring(settings_.recycle_bin_days()));
   settings.put(wstring(L"TransferLimitKB"),
                std::to_wstring(settings_.transfer_limit_kb()));
+  settings.put(wstring(L"ParallelSync"), to_string(settings_.parallel_sync()));
+  settings.put(wstring(L"WorkerThreads"),
+               std::to_wstring(settings_.worker_threads()));
   settings.put(wstring(L"Language"),
                util::string_to_wstring(settings_.language()));
   settings.put(wstring(L"EncryptionRecipient"),

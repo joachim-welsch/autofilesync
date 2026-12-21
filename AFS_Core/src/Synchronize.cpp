@@ -43,10 +43,19 @@ module;
 #include <stack>
 #include <cstdint>
 #include <vector>
+#include <algorithm>
+#include <iterator>
+#include <numeric>
+#include <deque>
+#include <functional>
+#include <optional>
+#include <stop_token>
 #ifdef _WXWIDGETS
 #include <wx/app.h>
 #endif
 module afs_core.synchronize;
+import afs_core.parallel_sync;
+import utilities.worker_pool;
 import afs_core.device_link;
 import afs_core.config;
 import afs_core.sync_item;
@@ -83,6 +92,58 @@ namespace {
 thread_local const std::atomic<bool> *own_stop =
     nullptr; // [Synchronize.md#StopOverride]
 }
+
+class Synchronize::CurrentRun { // [Synchronize.md#item-run]
+  static thread_local ItemRun *run_;
+
+public:
+  explicit CurrentRun(ItemRun &run) { run_ = &run; }
+  ~CurrentRun() { run_ = nullptr; }
+  CurrentRun(const CurrentRun &) = delete;
+  CurrentRun &operator=(const CurrentRun &) = delete;
+  static ItemRun *get() { return run_; }
+};
+thread_local Synchronize::ItemRun *Synchronize::CurrentRun::run_ = nullptr;
+
+class Synchronize::OpenLane { // [Synchronize.md#progress_]
+  SyncProgress &progress_;
+  ItemRun &run_;
+
+public:
+  OpenLane(SyncProgress &progress, ItemRun &run)
+      : progress_(progress), run_(run)
+  {
+    run_.lane = progress_.open(run_.item.name());
+  }
+  ~OpenLane() { progress_.close(run_.lane, run_.outcome.files); }
+  OpenLane(const OpenLane &) = delete;
+  OpenLane &operator=(const OpenLane &) = delete;
+};
+
+class Synchronize::OnWorker { // [Synchronize.md#stream-helpers]
+  static thread_local bool on_worker_;
+
+public:
+  OnWorker() { on_worker_ = true; }
+  ~OnWorker() { on_worker_ = false; }
+  OnWorker(const OnWorker &) = delete;
+  OnWorker &operator=(const OnWorker &) = delete;
+  static bool here() { return on_worker_; }
+};
+
+thread_local bool Synchronize::OnWorker::on_worker_ = false;
+
+static_assert(parallel_sync::MAX_WORKERS <=
+              SyncProgress::LANES); // [SyncProgress.md#lanes]
+
+#ifdef _TEST
+Synchronize::ItemHook Synchronize::item_start_hook_;
+
+void Synchronize::on_item_start(ItemHook hook) // [Synchronize.md#test-hooks]
+{
+  item_start_hook_ = std::move(hook);
+}
+#endif
 
 Synchronize::StopOverride::StopOverride(const std::atomic<bool> &stop)
     : previous_(std::exchange(own_stop, &stop))
@@ -188,35 +249,20 @@ void Synchronize::start()
   stop_ = false;
 }
 #endif
-void Synchronize::set_progress_message(const std::wstring &m,
-                                       const std::wstring &file,
-                                       int64_t sourcesize)
+void Synchronize::report_file(const std::wstring &file,
+                              uint64_t size) // [Synchronize.md#progress_]
 {
-  Synchronize *this_ptr = this_.load();
-  if (this_ptr == nullptr)
-    return;
-  this_ptr->copied_bytes_ = 0; // [Synchronize.md#copied_bytes_]
-  this_ptr->messages_.push(
-      SyncMessage(m, file, this_ptr->count_files_, sourcesize));
+  Synchronize *inst = this_.load();
+  if (const ItemRun *run = CurrentRun::get(); inst != nullptr && run != nullptr)
+    inst->progress_.file(run->lane, file, size, run->outcome.files);
 }
 
-void Synchronize::report_copied_bytes(uint64_t bytes)
+void Synchronize::report_copied_bytes(
+    uint64_t bytes) // [Synchronize.md#progress_]
 {
-  if (Synchronize *this_ptr = this_.load())
-    this_ptr->copied_bytes_ = bytes;
-}
-
-uint64_t Synchronize::copied_bytes() const { return copied_bytes_; }
-
-SyncMessage Synchronize::get_message()
-{
-  SyncMessage retval;
-  if (!messages_.empty()) {
-    messages_.pop(retval);
-    while (!messages_.empty())
-      messages_.pop(); //  delete superfluous messages
-  }
-  return retval;
+  Synchronize *inst = this_.load();
+  if (const ItemRun *run = CurrentRun::get(); inst != nullptr && run != nullptr)
+    inst->progress_.copied(run->lane, bytes);
 }
 
 std::size_t Synchronize::count_files() const { return count_files_; }
@@ -245,15 +291,16 @@ bool Synchronize::path_exists(const std::wstring &pathname) const
 
 SyncControler &Synchronize::sync_controler() const { return *sync_controler_; }
 
-bool Synchronize::is_ssh_target_dir(const std::wstring &target)
+bool Synchronize::is_ssh_target_dir(const std::wstring &target,
+                                    ItemMemory &memory)
 {
   const auto now = std::chrono::steady_clock::now();
-  auto it = ssh_target_dir_cache_.find(target);
-  if (it != ssh_target_dir_cache_.end() &&
-      now - it->second.checked < std::chrono::seconds(60))
-    return it->second.is_dir;
+  const std::optional<SshTargetDir> &known = memory.ssh_target_dir;
+  if (known && known->target == target &&
+      now - known->checked < std::chrono::seconds(60))
+    return known->is_dir;
   const bool is_dir = ssh_is_directory(target);
-  ssh_target_dir_cache_[target] = {is_dir, now};
+  memory.ssh_target_dir = {target, is_dir, now};
   return is_dir;
 }
 
@@ -323,34 +370,49 @@ bool Synchronize::due(const SyncItem &i) // [Synchronize.md#due]
   return now >= i.last_sync() + WATCHED_SCAN_INTERVAL;
 }
 
-void Synchronize::sync_item(SyncItem &i)
+bool Synchronize::wanted(const SyncItem &i) // [Synchronize.md#wanted]
 {
-  log_debug(L"Synchronize::sync_item: ", i.name());
+  log_debug(L"Synchronize::wanted: ", i.name());
   if (!i.enabled())
-    return;
-  log_debug(L"Synchronize::operator()() Start of ", i.name());
+    return false;
   if (sync_type_ == SyncType::Continuous &&
       !i.schedule().allows(
           std::chrono::system_clock::now())) // [Synchronize.md#schedule]
-    return;
+    return false;
   std::string device_id;
-  const bool of_device =
-      device_item(i, device_id); // [Synchronize.md#device-items]
-  if (of_device && !DeviceLink::instance().serving(device_id))
-    return;
-  if (!of_device && sync_type_ != SyncType::Preview &&
-      !due(i)) // [Synchronize.md#preview-ignores-the-pause]
-    return;
+  if (device_item(i, device_id)) // [Synchronize.md#device-items]
+    return DeviceLink::instance().serving(device_id);
+  return sync_type_ == SyncType::Preview ||
+         due(i); // [Synchronize.md#preview-ignores-the-pause]
+}
+
+void Synchronize::pass_item(ItemRun &run)
+{
+  const SyncItem &i = run.item;
+  log_debug(L"Synchronize::pass_item() Start of ", i.name());
+  const CurrentRun current(run);
+  const OpenLane lane(progress_, run);
+  SyncPlanGuard guard(sync_type_ == SyncType::Preview
+                          ? &run.outcome.plan
+                          : nullptr); // [Synchronize.md#preview]
+  [[maybe_unused]] SshSessionScope
+      ssh_sessions; // [Synchronize.md#ssh-sessions]
+#ifdef _TEST
+  if (item_start_hook_) // [Synchronize.md#test-hooks]
+    item_start_hook_(i.name());
+#endif
   const auto pass_start = std::chrono::steady_clock::now();
   if (touches_nothing()) // [Synchronize.md#no-proof-for-counting-passes]
-    run_sync_item(i);
+    run_sync_item(run);
   else
-    report_sync_item(i);
+    report_sync_item(run);
+  count_files_ += run.outcome.files; // [Synchronize.md#count_files_]
   if (watcher_)
     watcher_->clear(
         i.name(),
         pass_start); // [Synchronize.md#due] a change during the pass leads to one more pass
-  if (of_device && !touches_nothing())
+  std::string device_id;
+  if (!touches_nothing() && device_item(i, device_id))
     DeviceLink::instance().item_passed(device_id, i.name());
 }
 
@@ -376,28 +438,278 @@ void Synchronize::wake()
     inst->cv_.notify_all();
 }
 
-void Synchronize::sync_items()
+std::vector<Synchronize::ItemRun>
+Synchronize::runs_of_this_pass() // [Synchronize.md#item-run]
 {
-  SyncPlanGuard guard(sync_type_ == SyncType::Preview
-                          ? &plan_
-                          : nullptr); // [Synchronize.md#preview]
-  [[maybe_unused]] SshSessionScope
-      ssh_sessions; // [Synchronize.md#ssh-sessions]
-  for (auto &i : Config::instance().syncitems()) {
+  std::vector<ItemRun> runs;
+  for (const SyncItem &i : Config::instance().syncitems()) {
+    std::string device_id;
+    if (!device_filter_.empty() &&
+        (!device_item(i, device_id) || device_id != device_filter_))
+      continue;                  // [Synchronize.md#device-filter]
+    if (parallel_ && !wanted(i)) // [Synchronize.md#wanted]
+      continue;
+    runs.push_back({i, &memory_.try_emplace(i.name()).first->second, {}});
+  }
+  return runs;
+}
+
+void Synchronize::run_in_turn(std::vector<ItemRun> &runs)
+{
+  for (ItemRun &run : runs) {
     if (stop_request_.load())
       break;
+    if (wanted(run.item)) // [Synchronize.md#wanted]
+      run_item(run);
+  }
+}
+
+void Synchronize::run_item(ItemRun &run) // [Synchronize.md#test-hooks]
+{
+#ifdef _TEST
+  ++started_items_;
+  const int now = ++running_items_;
+  int most = most_running_items_.load();
+  while (most < now && !most_running_items_.compare_exchange_weak(most, now))
+    ;
+#endif
+  pass_item(run);
+#ifdef _TEST
+  --running_items_;
+#endif
+}
+
+void Synchronize::use_pool(unsigned workers) // [Synchronize.md#pool_]
+{
+  if (!pool_ || pool_->size() != workers)
+    pool_ = std::make_unique<WorkerPool>(workers);
+}
+
+std::vector<SyncItem> Synchronize::running_items() const
+{
+  std::vector<SyncItem> items;
+  for (const ItemRun *run : running_)
+    items.push_back(run->item);
+  return items;
+}
+
+void Synchronize::start(ItemRun &run)
+{
+  run.memory->started = std::chrono::steady_clock::now();
+  running_.push_back(&run);
+  pool_->submit([this, &run] { run_on_worker(run); });
+}
+
+void Synchronize::run_on_worker(
+    ItemRun &run) // [Synchronize.md#worker-exceptions]
+{
+  const LogContext context(run.item.name()); // [Synchronize.md#log-context]
+  const OnWorker on_worker;
+  try {
+    run_item(run);
+  } catch (const std::exception &ex) {
+    pass_aborted(string_to_wstring(ex.what()));
+  } catch (...) {
+    pass_aborted(translation::translate("unknown_error"));
+  }
+  item_finished(run);
+}
+
+void Synchronize::item_finished(ItemRun &run)
+{
+  {
+    const std::lock_guard<std::mutex> lock(pass_mutex_);
+    std::erase(running_, &run);
+    item_done_.notify_all(); // [Synchronize.md#notify-under-the-lock]
+  }
+  const std::lock_guard<std::mutex> lock(cv_mutex_);
+  ++ended_runs_;
+  cv_.notify_all(); // [Synchronize.md#round-wait]
+}
+
+unsigned Synchronize::free_streams(const std::string &account)
+{
+  if (pool_->queued()) // [WorkerPool.md#queued]
+    return 0;
+  const std::lock_guard<std::mutex> lock(pass_mutex_);
+  return parallel_sync::free_streams(running_items(), account);
+}
+
+SegmentedTransfer::Helpers Synchronize::stream_helpers(
+    const std::string &account) // [Synchronize.md#stream-helpers]
+{
+  Synchronize *inst = this_.load();
+  if (inst == nullptr || !OnWorker::here())
+    return {};
+  return {inst->pool_.get(), {}, [inst, account] {
+            return inst->free_streams(account);
+          }};
+}
+
+void Synchronize::start_admitted(std::vector<ItemRun> &runs,
+                                 std::deque<std::size_t> &waiting)
+{
+  for (auto next = waiting.begin();
+       next != waiting.end() && running_.size() < pool_->size();) {
+    if (!parallel_sync::admits(running_items(), runs[*next].item)) {
+      ++next;
+      continue;
+    }
+    start(runs[*next]);
+    next = waiting.erase(next);
+  }
+}
+
+void Synchronize::run_on_workers(
+    std::vector<ItemRun> &runs,
+    unsigned workers) // [Synchronize.md#parallel-pass]
+{
+  use_pool(workers);
+  std::deque<std::size_t> waiting(runs.size());
+  std::iota(waiting.begin(), waiting.end(), std::size_t{0});
+  std::unique_lock<std::mutex> lock(pass_mutex_);
+  while (true) {
+    if (!stop_request_.load())
+      start_admitted(runs, waiting);
+    if (running_.empty())
+      break;
+    const std::size_t under_way = running_.size();
+    item_done_.wait(lock, [&] { return running_.size() < under_way; });
+  }
+}
+
+bool Synchronize::under_way(const wstring &name) const
+{
+  return std::ranges::any_of(under_way_, [&name](const ItemRun &run) {
+    return run.item.name() == name;
+  });
+}
+
+void Synchronize::collect_ended() // [Synchronize.md#continuous-rounds]
+{
+  std::vector<ItemRun *> running;
+  {
+    const std::lock_guard<std::mutex> lock(pass_mutex_);
+    running = running_;
+  }
+  for (auto run = under_way_.begin(); run != under_way_.end();) {
+    if (std::ranges::find(running, &*run) != running.end()) {
+      ++run;
+      continue;
+    }
+    collect(run->outcome);
+    run = under_way_.erase(run);
+  }
+}
+
+std::vector<SyncItem> Synchronize::due_items() // [Synchronize.md#taking-turns]
+{
+  std::vector<SyncItem> items;
+  for (const SyncItem &i : Config::instance().syncitems()) {
     std::string device_id;
     if (!device_filter_.empty() &&
         (!device_item(i, device_id) || device_id != device_filter_))
       continue; // [Synchronize.md#device-filter]
-    sync_item(i);
+    if (!under_way(i.name()) && wanted(i))
+      items.push_back(i);
+  }
+  std::ranges::stable_sort(items, {}, [this](const SyncItem &i) {
+    return memory_.try_emplace(i.name()).first->second.started;
+  });
+  return items;
+}
+
+void Synchronize::start_due(unsigned workers)
+{
+  if (under_way_.empty())
+    use_pool(workers); // [Synchronize.md#pool_]
+  const std::vector<SyncItem> items = due_items();
+  const std::lock_guard<std::mutex> lock(pass_mutex_);
+  for (const SyncItem &i : items) {
+    if (running_.size() >= pool_->size())
+      break;
+    if (!parallel_sync::admits(running_items(), i))
+      continue;
+    under_way_.push_back({i, &memory_.try_emplace(i.name()).first->second, {}});
+    start(under_way_.back());
   }
 }
 
-void Synchronize::report_unreachable(const SyncItem &i)
+bool Synchronize::round(unsigned workers) // [Synchronize.md#continuous-rounds]
 {
-  bool &reachable = item_reachable_.try_emplace(i.name(), true).first->second;
-  if (!std::exchange(reachable, false))
+  collect_ended();
+  if (role_ == SyncRole::Background && under_way_.empty())
+    arbiter_.release(); // [Synchronize.md#yield-to-the-program]
+  if (!arbiter_.acquire(stop_request_))
+    return false;
+  bin_cleanup::run_if_due(); // [BinCleanup.md#run_if_due]
+  if (!stop_request_.load() && !arbiter_.yield_requested())
+    start_due(workers);
+  return true;
+}
+
+bool Synchronize::in_rounds(unsigned workers) const
+{
+  return sync_type_ == SyncType::Continuous &&
+         (workers > 1 || !under_way_.empty());
+}
+
+void Synchronize::wait_for_round() // [Synchronize.md#round-wait]
+{
+  std::unique_lock<std::mutex> lock(cv_mutex_);
+  cv_.wait_for(lock, std::chrono::seconds(1), [this] {
+    return stop_request_.load() || stop_.load() ||
+           ended_runs_.load() != seen_ended_runs_;
+  });
+  seen_ended_runs_ = ended_runs_.load();
+}
+
+void Synchronize::end_rounds() // [Synchronize.md#rounds-end]
+{
+  {
+    std::unique_lock<std::mutex> lock(pass_mutex_);
+    item_done_.wait(lock, [this] { return running_.empty(); });
+  }
+  collect_ended();
+}
+
+void Synchronize::collect(ItemOutcome &outcome) // [Synchronize.md#item-outcome]
+{
+  plan_.append(outcome.plan);
+  std::ranges::move(outcome.unreachable, std::back_inserter(unreachable_));
+  const std::lock_guard<std::mutex> lock(notes_mutex_);
+  std::ranges::move(outcome.notes, std::back_inserter(notes_));
+}
+
+void Synchronize::pass() // [Synchronize.md#parallel-pass]
+{
+  sync_items();
+  if (!touches_nothing())
+    bin_cleanup::run_if_due(); // [BinCleanup.md#run_if_due]
+  if (role_ == SyncRole::Background)
+    arbiter_.release();
+}
+
+void Synchronize::sync_items()
+{
+  [[maybe_unused]] SshSessionScope
+      ssh_sessions; // [Synchronize.md#ssh-sessions]
+  const unsigned workers =
+      parallel_sync::worker_count(Config::instance().settings());
+  parallel_ = workers > 1;
+  std::vector<ItemRun> runs = runs_of_this_pass();
+  if (parallel_)
+    run_on_workers(runs, workers);
+  else
+    run_in_turn(runs);
+  for (ItemRun &run : runs)
+    collect(run.outcome);
+}
+
+void Synchronize::report_unreachable(ItemRun &run)
+{
+  const SyncItem &i = run.item;
+  if (!std::exchange(run.memory->reachable, false))
     return;
   const fsu::FileInfoResult why = check_path_.refusal(
       i.source(), i.target()); // [Synchronize.md#unreachable-reason]
@@ -417,27 +729,28 @@ void Synchronize::report_unreachable(const SyncItem &i)
     report_sync_error(message);
   } else
     log_info(message);
-  unreachable_.push_back(
+  run.outcome.unreachable.push_back(
       {i.name(), message, i.warn_if_unreachable() || needs_the_user});
 }
 
 void Synchronize::note(LogLevel level,
                        const wstring &text) // [Synchronize.md#notes]
 {
-  if (Synchronize *inst = this_.load())
-    inst->notes_.push_back({level, util::wstring_to_string(text)});
+  const LogMessage message{level, util::wstring_to_string(text)};
+  if (ItemRun *run = CurrentRun::get())
+    return run->outcome.notes.push_back(message);
+  if (Synchronize *inst = this_.load()) {
+    const std::lock_guard<std::mutex> lock(inst->notes_mutex_);
+    inst->notes_.push_back(message);
+  }
 }
 
-LastRun Synchronize::last_run_of(const SyncItem &i,
+LastRun Synchronize::last_run_of(const ItemRun &run,
                                  const SyncReport &report) const
 {
-  const auto reachable = item_reachable_.find(i.name());
-  const auto known = known_files_.find(i.name());
-  return {reachable == item_reachable_.end() || reachable->second,
-          report.errors().size(),
+  return {run.memory->reachable, report.errors().size(),
           report.errors().empty() ? wstring() : report.errors().front(),
-          known == known_files_.end() ? std::nullopt
-                                      : std::optional(known->second)};
+          run.memory->known_files};
 }
 
 namespace {
@@ -517,24 +830,24 @@ bool Synchronize::target_vanished(
   return !fs::exists(names_a_directory(i) ? target : target.parent_path(), ec);
 }
 
-void Synchronize::report_sync_item(SyncItem &i)
+void Synchronize::report_sync_item(ItemRun &run)
 {
+  const SyncItem &i = run.item;
   SyncReport report;
-  const std::size_t files_before = count_files_;
   {
     SyncReportGuard guard(&report);
-    run_sync_item(i);
+    run_sync_item(run);
   }
-  const std::size_t files = count_files_ - files_before;
+  const std::size_t files = run.outcome.files;
   for (const wstring &line : report.hint_lines()) { // [CopyLog.md#hints]
     log_warning(line);
     note(LogLevel::Warning, line);
   }
-  const LastRun run = last_run_of(i, report);
-  Config::instance().record_last_run(i.name(),
-                                     run); // [Synchronize.md#record_last_run]
+  const LastRun last_run = last_run_of(run, report);
+  Config::instance().record_last_run(
+      i.name(), last_run);   // [Synchronize.md#record_last_run]
   if (!stop_request_.load()) // [Synchronize.md#status-of-a-whole-pass]
-    item_status::record(i, run);
+    item_status::record(i, last_run);
   if (!i.backup_proof() ||
       Config::instance().settings().backup_proof_path().empty() ||
       (files == 0 && report.empty()))
@@ -585,15 +898,16 @@ bool Synchronize::write_protected(
   return true;
 }
 
-void Synchronize::run_sync_item(SyncItem &i)
+void Synchronize::run_sync_item(ItemRun &run)
 {
+  const SyncItem &i = run.item;
   try {
     if (!check_path_(i.source(), i.target(),
                      i.ssh_path_type() != SSHPATH::none)) {
-      report_unreachable(i);
+      report_unreachable(run);
       return;
     }
-    item_reachable_[i.name()] = true;
+    run.memory->reachable = true;
     if (const std::optional<wstring> refused = target_encryption::refusal(
             i)) { // [Synchronize.md#encryption-refused]
       log_error(*refused, i.name());
@@ -601,8 +915,8 @@ void Synchronize::run_sync_item(SyncItem &i)
       return;
     }
     if (sync_type_ == SyncType::CountFiles || !write_protected(i)) {
-      run_reachable_item(i);
-      prune_generations(i);
+      run_reachable_item(run);
+      prune_generations(run);
     }
   } catch (std::filesystem::filesystem_error const &ex) {
     fsu::handle_last_error(ex);
@@ -624,26 +938,28 @@ void Synchronize::run_sync_item(SyncItem &i)
 }
 
 void Synchronize::prune_generations(
-    const SyncItem &i) // [Synchronize.md#prune_generations]
+    ItemRun &run) // [Synchronize.md#prune_generations]
 {
+  const SyncItem &i = run.item;
   if (touches_nothing() || !i.father_son_principle() ||
       i.max_generations() == 0 || stop_request_.load())
     return;
   const auto now = std::chrono::steady_clock::now();
-  const auto last = generations_pruned_.find(i.name());
-  if (last != generations_pruned_.end() &&
-      last->second.limit == i.max_generations() &&
-      now - last->second.at < GENERATIONS_PRUNE_INTERVAL)
+  const std::optional<GenerationsPruned> &last = run.memory->pruned;
+  if (last && last->limit == i.max_generations() &&
+      now - last->at < GENERATIONS_PRUNE_INTERVAL)
     return;
-  generations_pruned_[i.name()] = {i.max_generations(), now};
+  run.memory->pruned = {i.max_generations(), now};
   const std::size_t count = generations::prune_target(i, stop_request_);
   if (count > 0)
     log_info(translation::translate("generations_pruned",
                                     {std::to_wstring(count), i.name()}));
 }
 
-void Synchronize::run_reachable_item(const SyncItem &i)
+void Synchronize::run_reachable_item(ItemRun &run)
 {
+  const SyncItem &i = run.item;
+  std::size_t &files = run.outcome.files;
   SyncStateKeeper keeper(i, state_kind(i, sync_type_),
                          !touches_nothing()); // [Synchronize.md#sync-state]
   if (i.two_way_sync() && keeper.knows_files() &&
@@ -658,23 +974,22 @@ void Synchronize::run_reachable_item(const SyncItem &i)
       mass_deletion_approved_) // [Synchronize.md#mass-deletion-approved]
     keeper.state()->approve_mass_deletion();
   if (i.sync_item_type() == SyncItemType::Dir) {
-    SyncDir sd(i, count_files_, touches_nothing(), keeper.state());
+    SyncDir sd(i, files, touches_nothing(), keeper.state());
     sd();
   } else if (i.sync_item_type() == SyncItemType::File) {
     std::error_code ec;
     const bool is_target_dir =
-        i.ssh_target() ? is_ssh_target_dir(i.target())
+        i.ssh_target() ? is_ssh_target_dir(i.target(), *run.memory)
                        : fs::is_directory(without_volume_spec(i.target()), ec);
-    SyncFile(i, count_files_, touches_nothing(), is_target_dir,
-             keeper.state())();
+    SyncFile(i, files, touches_nothing(), is_target_dir, keeper.state())();
   } else if (i.sync_item_type() == SyncItemType::Tree) {
-    SyncTree sync(i, count_files_, touches_nothing(), keeper.state());
+    SyncTree sync(i, files, touches_nothing(), keeper.state());
     sync();
   }
   if (!stopping() && !stop_requested())
     keeper.complete();
   if (keeper.state() != nullptr && !keeper.state()->pass_only())
-    known_files_[i.name()] = keeper.state()->files().size();
+    run.memory->known_files = keeper.state()->files().size();
 }
 
 void Synchronize::pass_aborted(
@@ -682,7 +997,7 @@ void Synchronize::pass_aborted(
 {
   const wstring message = translation::translate("sync_aborted") + reason;
   log_fatal(message);
-  notes_.push_back({LogLevel::Error, util::wstring_to_string(message)});
+  note(LogLevel::Error, message);
 }
 
 void Synchronize::operator()()
@@ -696,24 +1011,25 @@ void Synchronize::operator()()
 #ifdef _TEST
       ++loop_iterations_;
 #endif
-      if (!arbiter_.acquire(stop_request_))
-        break;
-      sync_items();
-      if (!touches_nothing())
-        bin_cleanup::run_if_due(); // [BinCleanup.md#run_if_due]
-      if (role_ == SyncRole::Background)
-        arbiter_.release();
-      if (sync_type_ == SyncType::Continuous && !stop_) {
-        std::unique_lock<std::mutex> lock(cv_mutex_);
-        cv_.wait_for(lock, std::chrono::seconds(1),
-                     [this] { return stop_request_.load() || stop_.load(); });
+      const unsigned workers =
+          parallel_sync::worker_count(Config::instance().settings());
+      if (in_rounds(workers)) { // [Synchronize.md#continuous-rounds]
+        if (!round(workers))
+          break;
+      } else {
+        if (!arbiter_.acquire(stop_request_))
+          break;
+        pass();
       }
+      if (sync_type_ == SyncType::Continuous && !stop_)
+        wait_for_round();
     } while (sync_type_ == SyncType::Continuous && !stop_);
   } catch (const std::exception &ex) {
     pass_aborted(string_to_wstring(ex.what()));
   } catch (...) {
     pass_aborted(translation::translate("unknown_error"));
   }
+  end_rounds(); // [Synchronize.md#rounds-end]
   arbiter_.release();
 
 #ifdef _WXWIDGETS

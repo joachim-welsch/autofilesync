@@ -28,6 +28,7 @@
 #include <iterator>
 #include <memory>
 #include <string>
+#include <thread>
 import afs_core.web_dav;
 import afs_core.config;
 import afs_core.ssh_unreachable;
@@ -446,3 +447,78 @@ TEST_F(
 }
 
 } // namespace
+
+TEST_F(
+    WebDavTest,
+    TheTransferLimitHoldsForAllUploadsTogether) // [WebDavTests.md#limit-in-sum]
+{
+  constexpr std::size_t FILE_SIZE = 30 * 1024;
+  write(local_ / "eins.bin", std::string(FILE_SIZE, 'a'));
+  write(local_ / "zwei.bin", std::string(FILE_SIZE, 'b'));
+  Config::instance().settings().transfer_limit_kb(100);
+  std::this_thread::sleep_for(std::chrono::milliseconds(300));
+  const auto upload = [this](const char *name) {
+    EXPECT_EQ(webdav::upload(local_ / name, account_, std::string("/") + name),
+              CopyResult::OK);
+  };
+  const auto start = std::chrono::steady_clock::now();
+
+  std::thread first(upload, "eins.bin");
+  std::thread second(upload, "zwei.bin");
+  first.join();
+  second.join();
+
+  EXPECT_GE(std::chrono::steady_clock::now() - start,
+            std::chrono::milliseconds(500))
+      << "60 kB from two threads at 100 kB/s take 0.6 s";
+  EXPECT_EQ(content_of(remote_ / "eins.bin"), std::string(FILE_SIZE, 'a'));
+  EXPECT_EQ(content_of(remote_ / "zwei.bin"), std::string(FILE_SIZE, 'b'));
+}
+
+TEST_F(
+    WebDavTest,
+    TheTransferLimitHoldsForAllDownloadsTogether) // [WebDavTests.md#limit-in-sum]
+{
+  constexpr std::size_t FILE_SIZE = 30 * 1024;
+  write(remote_ / "eins.bin", std::string(FILE_SIZE, 'a'));
+  write(remote_ / "zwei.bin", std::string(FILE_SIZE, 'b'));
+  Config::instance().settings().transfer_limit_kb(100);
+  std::this_thread::sleep_for(std::chrono::milliseconds(300));
+  const auto download = [this](const char *name) {
+    EXPECT_EQ(
+        webdav::download(account_, std::string("/") + name, local_ / name),
+        CopyResult::OK);
+  };
+  const auto start = std::chrono::steady_clock::now();
+
+  std::thread first(download, "eins.bin");
+  std::thread second(download, "zwei.bin");
+  first.join();
+  second.join();
+
+  EXPECT_GE(std::chrono::steady_clock::now() - start,
+            std::chrono::milliseconds(500))
+      << "60 kB to two threads at 100 kB/s take 0.6 s";
+  EXPECT_EQ(content_of(local_ / "eins.bin"), std::string(FILE_SIZE, 'a'));
+  EXPECT_EQ(content_of(local_ / "zwei.bin"), std::string(FILE_SIZE, 'b'));
+}
+
+TEST_F(WebDavTest,
+       AStopEndsALimitedTransferAtOnce) // [WebDavTests.md#limit-stop]
+{
+  write(local_ / "gross.bin", std::string(200 * 1024, 'x'));
+  Config::instance().settings().transfer_limit_kb(10);
+  std::thread stopper([] {
+    std::this_thread::sleep_for(std::chrono::milliseconds(400));
+    Synchronize::stop();
+  });
+  const auto start = std::chrono::steady_clock::now();
+
+  EXPECT_NE(webdav::upload(local_ / "gross.bin", account_, "/gross.bin"),
+            CopyResult::OK);
+
+  stopper.join();
+  EXPECT_LT(std::chrono::steady_clock::now() - start, std::chrono::seconds(5))
+      << "200 kB at 10 kB/s would take 20 s";
+  Synchronize::start();
+}

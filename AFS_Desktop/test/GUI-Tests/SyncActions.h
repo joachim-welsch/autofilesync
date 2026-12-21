@@ -45,6 +45,8 @@ bool sync_menu_item_enabled(MainWindow &window, int menu_item_id);
 ProgressDialog *progress_dialog(); // [SyncActions.md#progress_dialog]
 wxString current_file_shown(
     ProgressDialog &dialog); // [SyncActions.md#current_file_shown]
+std::vector<wxString>
+lines_shown(ProgressDialog &dialog); // [SyncActions.md#lines_shown]
 wxGauge *gauge_of(ProgressDialog &dialog);
 
 struct ProgressWatch { // [SyncActions.md#watch_progress_dialog]

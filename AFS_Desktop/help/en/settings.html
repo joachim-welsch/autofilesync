@@ -82,8 +82,16 @@ directory yourself are left alone.</p>
 <p><a name="transferlimit"></a>The field <b>Limit transfers over SSH and cloud, kB/s</b> throttles what AutoFileSync
 sends to servers and cloud stores and fetches from them, so that a large backup does not
 take up the line. 0 (the default) means unlimited. Copies between local and network
-drives are not slowed down. The limit applies to each transfer and takes effect with the
-next file.</p>
+drives are not slowed down. The limit holds for all transfers at the same
+time together and takes effect with the next file.</p>
+
+<p><a name="parallel"></a>With <b>Run several synchronisations at the same time</b> AutoFileSync works on
+several synchronisations side by side instead of one after the other, so that a large
+backup does not hold up the others. <b>At most at the same time</b> sets how many there
+may be; "Automatic" follows this computer. Synchronisations that touch the same folder
+still run one after the other, and at most two run at once per server or cloud account.
+The progress then shows a line for each running synchronisation. The default is off. The
+setting takes effect with the next pass and also applies to the background service.</p>
 
 <p>For targets over SSH, files are deleted permanently whatever this setting
 says, see <a href="ssh.html">Synchronising over SSH</a>.</p>

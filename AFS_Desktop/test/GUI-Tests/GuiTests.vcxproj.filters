@@ -482,6 +482,12 @@
     <ClCompile Include="..\..\..\Utilities\src\CpuTopology.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\src\WorkerPool.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\src\SegmentedTransfer.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncProposal.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
@@ -692,6 +698,12 @@
     <ClCompile Include="..\..\..\Utilities\modules\CpuTopology.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\WorkerPool.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\SegmentedTransfer.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\modules\StrUtil.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
@@ -755,7 +767,19 @@
     <ClCompile Include="..\..\..\AFS_Core\src\SyncArbiter.cpp">
       <Filter>AFS_Core</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\src\ParallelSync.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\src\SyncProgress.cpp">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\modules\SyncArbiter.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\modules\ParallelSync.cppm">
+      <Filter>AFS_Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\AFS_Core\modules\SyncProgress.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncBase.cpp">
@@ -804,12 +828,6 @@
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\modules\SyncItem.cppm">
-      <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\..\AFS_Core\src\SyncMessage.cpp">
-      <Filter>AFS_Core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\..\AFS_Core\modules\SyncMessage.cppm">
       <Filter>AFS_Core</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\AFS_Core\src\SyncPlan.cpp">

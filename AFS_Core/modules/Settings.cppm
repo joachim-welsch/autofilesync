@@ -40,6 +40,8 @@ class Settings {
   std::wstring backup_proof_path_;   // [Settings.md#backup_proof_path_]
   uint16_t recycle_bin_days_ = 0;    // [Settings.md#recycle_bin_days_]
   uint32_t transfer_limit_kb_ = 0;   // [Settings.md#transfer_limit_kb_]
+  bool parallel_sync_ = false;       // [Settings.md#parallel_sync_]
+  uint16_t worker_threads_ = 0;      // [Settings.md#worker_threads_]
   std::string language_;             // [Settings.md#language_]
   std::string encryption_recipient_; // [Settings.md#encryption_recipient_]
 public:
@@ -75,6 +77,10 @@ public:
   {
     transfer_limit_kb_ = kilobytes_per_second;
   }
+  bool parallel_sync() const { return parallel_sync_; }
+  void parallel_sync(bool parallel) { parallel_sync_ = parallel; }
+  uint16_t worker_threads() const { return worker_threads_; }
+  void worker_threads(uint16_t workers) { worker_threads_ = workers; }
   const std::string &encryption_recipient() const
   {
     return encryption_recipient_;

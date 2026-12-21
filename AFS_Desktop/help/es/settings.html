@@ -83,8 +83,17 @@ archivos que usted mismo haya puesto en la carpeta no se tocan.</p>
 <p><a name="transferlimit"></a>El campo <b>Limitar las transferencias por SSH y nube, kB/s</b> frena lo que
 AutoFileSync envía a servidores y almacenamientos en la nube y lo que descarga de ellos,
 para que una copia grande no ocupe la línea. 0 (el valor predeterminado) significa sin
-límite. Las copias entre unidades locales y de red no se frenan. El límite se aplica a
-cada transferencia y actúa a partir del siguiente archivo.</p>
+límite. Las copias entre unidades locales y de red no se frenan. El límite vale para
+todas las transferencias simultáneas en conjunto y actúa a partir del siguiente archivo.</p>
+
+<p><a name="parallel"></a>Con <b>Ejecutar varias sincronizaciones a la vez</b> AutoFileSync trabaja en
+varias sincronizaciones en paralelo en lugar de una tras otra, para que una copia grande
+no detenga a las demás. En <b>Como máximo a la vez</b> se fija cuántas pueden ser;
+«Automático» se ajusta a este equipo. Las sincronizaciones que tocan la misma carpeta
+siguen ejecutándose una tras otra, y por servidor o cuenta en la nube se ejecutan dos como
+máximo a la vez. El progreso muestra entonces una línea por cada sincronización en curso.
+El valor predeterminado es desactivado. El ajuste actúa a partir de la siguiente pasada y
+vale también para el servicio en segundo plano.</p>
 
 <p>En los destinos por SSH se elimina siempre definitivamente,
 independientemente de esta opción; consulte <a href="ssh.html">Sincronizar por

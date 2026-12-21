@@ -90,6 +90,17 @@ wxString current_file_shown(ProgressDialog &dialog)
   return wxString();
 }
 
+std::vector<wxString>
+lines_shown(ProgressDialog &dialog) // [SyncActions.md#lines_shown]
+{
+  std::vector<wxString> lines;
+  for (wxWindow *child : dialog.GetChildren())
+    if (auto *text = dynamic_cast<wxStaticText *>(child);
+        text != nullptr && text->IsShown())
+      lines.push_back(text->GetLabelText());
+  return lines;
+}
+
 wxGauge *gauge_of(ProgressDialog &dialog)
 {
   for (wxWindow *child : dialog.GetChildren()) {

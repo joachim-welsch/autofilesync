@@ -23,6 +23,7 @@
 #include <UtilitiesConfig.h>
 import afs_core.config;
 import afs_core.languages;
+import afs_core.parallel_sync;
 import utilities.recycle_bin;
 import utilities.translation;
 
@@ -33,6 +34,27 @@ constexpr int MAX_TRANSFER_LIMIT_KB =
     1000000; // [SettingsDialog.md#transfer_limit]
 constexpr int MAX_RECYCLE_BIN_DAYS =
     3650; // [SettingsDialog.md#recycle_bin_days]
+constexpr int WORKERS_INDENT = 20;
+constexpr unsigned FIRST_WORKER_ENTRY =
+    parallel_sync::MIN_WORKERS; // [SettingsDialog.md#worker_index]
+
+int worker_index(unsigned workers) // [SettingsDialog.md#worker_index]
+{
+  if (workers == 0)
+    return 0;
+  return static_cast<int>(std::clamp(workers, FIRST_WORKER_ENTRY,
+                                     parallel_sync::max_workers()) -
+                          FIRST_WORKER_ENTRY) +
+         1;
+}
+
+uint16_t workers_at(int index)
+{
+  return index <= 0 ? 0
+                    : static_cast<uint16_t>(static_cast<unsigned>(index - 1) +
+                                            FIRST_WORKER_ENTRY);
+}
+
 int language_index(
     const std::string &code) // [SettingsDialog.md#language_index]
 {
@@ -144,6 +166,7 @@ SettingsDialog::SettingsDialog(wxWindow *parent, wxWindowID id,
                   5);
   add_recycle_bin_days(main_sizer);
   add_transfer_limit(main_sizer);
+  add_parallel_sync(main_sizer);
 
   wxSizer *button_sizer = CreateButtonSizer(wxOK | wxCANCEL);
   main_sizer->Add(button_sizer, 0, wxALIGN_RIGHT | wxBOTTOM, 5);
@@ -184,6 +207,44 @@ void SettingsDialog::add_transfer_limit(
   sizer->Add(row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
 }
 
+void SettingsDialog::add_parallel_sync(
+    wxSizer *sizer) // [SettingsDialog.md#parallel_sync]
+{
+  parallel_sync_check_ =
+      new wxCheckBox(this, ID_PARALLEL_SYNC_CHECK,
+                     translation::translate("settings_parallel_sync"));
+  parallel_sync_check_->Bind(wxEVT_CHECKBOX,
+                             &SettingsDialog::on_parallel_sync_changed, this);
+  sizer->Add(parallel_sync_check_, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
+  wxBoxSizer *row = new wxBoxSizer(wxHORIZONTAL);
+  row->AddSpacer(FromDIP(WORKERS_INDENT));
+  worker_threads_label_ = new wxStaticText(
+      this, wxID_STATIC, translation::translate("settings_parallel_workers"));
+  row->Add(worker_threads_label_, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+  worker_threads_choice_ = new wxChoice(this, ID_WORKER_THREADS_CHOICE);
+  worker_threads_choice_->Append(translation::translate(
+      "settings_workers_automatic",
+      {std::to_wstring(parallel_sync::automatic_workers())}));
+  for (unsigned workers = FIRST_WORKER_ENTRY;
+       workers <= parallel_sync::max_workers(); ++workers)
+    worker_threads_choice_->Append(std::to_wstring(workers));
+  row->Add(worker_threads_choice_);
+  sizer->Add(row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
+}
+
+void SettingsDialog::on_parallel_sync_changed(wxCommandEvent &)
+{
+  enable_worker_threads();
+}
+
+void SettingsDialog::
+    enable_worker_threads() // [SettingsDialog.md#parallel_sync]
+{
+  const bool parallel = parallel_sync_check_->GetValue();
+  worker_threads_label_->Enable(parallel);
+  worker_threads_choice_->Enable(parallel);
+}
+
 void SettingsDialog::add_language_choice(wxSizer *sizer)
 {
   wxBoxSizer *language_sizer = new wxBoxSizer(wxHORIZONTAL);
@@ -215,7 +276,10 @@ bool SettingsDialog::TransferDataToWindow()
   recycle_bin_days_spin_->SetValue(s.recycle_bin_days());
   transfer_limit_spin_->SetValue(static_cast<int>(s.transfer_limit_kb()));
   language_choice_->SetSelection(language_index(s.language()));
+  parallel_sync_check_->SetValue(s.parallel_sync());
+  worker_threads_choice_->SetSelection(worker_index(s.worker_threads()));
   enable_recycle_bin_path();
+  enable_worker_threads();
   return true;
 }
 
@@ -295,6 +359,15 @@ bool SettingsDialog::TransferDataFromWindow()
   if (s.recycle_bin_days() != recycle_bin_days_spin_->GetValue()) {
     s.recycle_bin_days(
         static_cast<uint16_t>(recycle_bin_days_spin_->GetValue()));
+    changed = true;
+  }
+  if (s.parallel_sync() != parallel_sync_check_->GetValue()) {
+    s.parallel_sync(parallel_sync_check_->GetValue());
+    changed = true;
+  }
+  if (worker_threads_choice_->GetSelection() !=
+      worker_index(s.worker_threads())) { // [SettingsDialog.md#worker_index]
+    s.worker_threads(workers_at(worker_threads_choice_->GetSelection()));
     changed = true;
   }
   const std::wstring recycle_bin_path =

@@ -29,3 +29,20 @@ unlimited, which the label says. Ten years is the upper bound.
 
 The rate limit for SSH and cloud transfers (TransferLimit.md) in kB/s; 0 means unlimited, which
 the label says. The upper bound of about one gigabyte per second is no real limit.
+
+## parallel_sync
+
+Whether several synchronisations may run at the same time (ParallelSync.md#parallel_sync),
+and below it, indented, how many at most. The words are the user's - "at the same time" -
+and say nothing of threads or cores. The number only means something with the check box
+set, so label and choice are greyed out without it. The first entry of the choice is
+"automatic" and names the number this computer would use, so the user sees what the default
+does before choosing against it; the others run from two to what the computer allows
+(ParallelSync.md#max_workers). The setting takes effect with the next pass.
+
+## worker_index
+
+Entry 0 of the choice is "automatic" (stored as 0), entry 1 stands for two, and so on. A
+stored number the choice does not offer - from a larger computer, or written by hand - shows
+as the nearest entry and is kept unless the user picks another one: OK alone must not
+overwrite what the dialog merely cannot display (#language_index).

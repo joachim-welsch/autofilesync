@@ -36,7 +36,7 @@ if [ -f "$build_dir/build.ninja" ]; then
 fi
 
 # --- 2. License headers ---
-if [ -z "$PYTHON" ]; then
+if [ -z "${PYTHON:-}" ]; then
   for candidate in python3 python py; do # Windows: python3 may be the Microsoft Store stub, which fails to run
     "$candidate" -c '' >/dev/null 2>&1 && { PYTHON=$candidate; break; }
   done

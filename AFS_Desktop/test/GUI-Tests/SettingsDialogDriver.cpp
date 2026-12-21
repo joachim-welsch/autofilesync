@@ -41,6 +41,16 @@ bool enter_check_box(
   return false;
 }
 
+bool enter_workers(wxDialog &dialog,
+                   int workers) // [SettingsDialogDriver.md#worker_threads]
+{
+  auto *choice =
+      dynamic_cast<wxChoice *>(find(dialog, ID_WORKER_THREADS_CHOICE));
+  return choice != nullptr && choice->IsEnabled() &&
+         select_entry(choice, workers == 0 ? choice->GetString(0)
+                                           : wxString::Format("%d", workers));
+}
+
 bool enter_values(
     wxDialog &dialog,
     const SettingsInput &input) // [SettingsDialogDriver.md#enter_values]
@@ -63,6 +73,18 @@ bool enter_values(
       !set_spin_value(find(dialog, ID_TRANSFER_LIMIT_SPIN),
                       *input.transfer_limit_kb)) {
     ADD_FAILURE() << "Die Übertragungsgrenze konnte nicht eingegeben werden.";
+    return false;
+  }
+  if (input.parallel_sync &&
+      !set_check_box(find(dialog, ID_PARALLEL_SYNC_CHECK),
+                     *input.parallel_sync)) {
+    ADD_FAILURE() << "Der Haken für gleichzeitige Synchronisationen konnte "
+                     "nicht gesetzt werden.";
+    return false;
+  }
+  if (input.worker_threads && !enter_workers(dialog, *input.worker_threads)) {
+    ADD_FAILURE() << "Die Anzahl gleichzeitiger Synchronisationen konnte nicht "
+                     "ausgewählt werden.";
     return false;
   }
   if (input.language &&

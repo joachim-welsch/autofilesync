@@ -65,3 +65,9 @@ actions and their counts stay as they are, and the step only says that its entry
 The preview shows it, because "copy to target" for a link to a directory of a thousand files
 is one link and not a thousand files, and a deleted link deletes nothing it points to. A link
 moves no bytes.
+
+## append
+
+Adds the steps and the numbers of another plan behind this one's. A preview collects one plan
+per item (Synchronize.md#item-outcome) and puts them together in the order of the
+configuration; the limit of listed steps holds for the whole, the counts stay complete.

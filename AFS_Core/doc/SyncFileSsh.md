@@ -305,3 +305,65 @@ tells a link that leads somewhere from a dead one without that call.
 Every SFTP loop reports its progress through report_transferred(), which also paces the
 transfer (TransferLimit.md#pace). One place for both, so no loop can report without being
 limited.
+
+## target-kept
+
+Whether the last copy to a server on this thread wrote beside its target (#part-files)
+and so left the target as it was, whatever became of the copy. SyncFile
+clears away the half file of a failed or stopped copy (SyncFile.md#restore_backup); after a
+copy through a part file there is no half file under the final name - what stands there is
+the old, complete file, and clearing it away deleted exactly what the part file was meant to
+protect. That happened for phones since they got part files. Kept per thread, like the reason
+of a failure (#failure-reason), and reset by every copy.
+
+## segments
+
+A large file is moved in segments when it pays (ParallelSync.md#segment_policy) and the item
+runs on a worker that can call helpers (Synchronize.md#stream-helpers). The owner - the thread
+of the item - and each helper have a stream of their own: their own connection, their own
+handle on the remote file and their own handle on the local one, all positioned at the start
+of the segment they move (SegmentedTransfer.md#SegmentedTransfer). Within a segment the
+requests are pipelined as for a whole file (#pipelined-requests); the read pipeline gets the
+length of the segment and asks for no byte beyond it. Every stream pays the transfer limit
+for its own bytes (TransferLimit.md#spend), so the sum stays within the limit; the progress
+is reported by the owner alone, with the bytes of all streams, since only its thread belongs
+to the item. Uploads and downloads are done; a copy from server to server and the libssh2
+branch for Windows still go in one piece. The two counters are for the tests: how many files
+went in segments and how many segments helpers moved.
+
+## short-read
+
+A request of a segment that returns fewer bytes than were asked for fails the segment. The
+blocks are written one after the other, so a short block in the middle would shift
+everything behind it; the segments are cut within the size the server reported, so a short
+block means the file changed.
+
+## helper-stream
+
+What a helper holds for its segments: the log context of the item it helps
+(Logging.md#LogContext-handed-on), a connection of its own, and the two file handles. It is
+built on the helper's thread and ends there. A helper whose connection or file cannot be
+opened hands back no stream and the transfer goes on without it. The reason of a segment that
+fails on a helper is in the log, under the item's name; the item itself reports the copy as
+failed without that reason, since reasons are kept per thread (#failure-reason).
+
+## segmented-upload
+
+Written where a whole file would be written: in place on ordinary servers, so that ownership,
+ACLs and hard links of an existing target stay (#part-files), and under the part name for a
+phone. The owner opens the file as for any upload, which empties it; helpers open it without
+truncating and write at the positions of their segments. While the upload runs the file
+under the final name has holes, as it is short while a whole file is being written. When all
+segments are through the size on the server is compared with the source, then time and
+permissions are set. A failed or stopped upload in place leaves a half file, which SyncFile
+clears away as after any upload (SyncFile.md#restore_backup); the old content is gone then, as
+it is with a file that goes in one piece. An earlier version wrote every upload in segments
+through a part file; that kept the old content after a stop but replaced the target by a new
+file, and writing in place was chosen for these servers.
+
+## segmented-download
+
+Written to the final name plus PART_SUFFIX, made as large as the file at once so that every
+stream can write at its position, and renamed when all segments are through; otherwise the
+part file is removed. SyncFile has moved an existing target aside before the copy and puts it
+back when the copy fails.

@@ -7,14 +7,18 @@ Module comment for the module `afs_core.synchronize` (Synchronize.cppm / Synchro
 Defaults keep the test-only default constructor usable; the real constructor sets both from its
 role argument.
 
-## ssh_target_dir_cache_
+## item-memory
 
-Only touched by the worker thread (sync_item), so no lock is needed.
+What the engine remembers about an item from pass to pass, one entry per item name: whether
+it was reachable the last time, so an item that stays unreachable is reported once instead
+of once per pass (CheckPath's own lines are Info); how many files its state knows
+(#sync-state); when its earlier versions were last trimmed (#prune_generations); and whether
+its SSH target is a directory, asked of the server at most once a minute.
 
-## item_reachable_
-
-Last known reachability per item name, so an item that stays unreachable is reported once
-instead of once per pass. CheckPath's own lines are Info. Same thread as above.
+The entries are created by the thread of the pass before any item is started, and a std::map
+keeps its entries where they are. While the pass runs, an entry is only touched by the one
+thread that runs its item - an item never runs twice at a time (#parallel-pass) - so the
+entries need no lock although several threads work at once.
 
 ## unreachable_
 
@@ -93,12 +97,30 @@ instead. Thread-local, so a synchronisation running at the same time is not affe
 i is this pass's snapshot copy (see operator()()), not the item held by Config - update
 last_sync there so the next pass's snapshot sees it.
 
-## copied_bytes_
+## progress_
 
-Bytes of the file being copied, stored by the worker after every block and read by the
-progress dialog on its timer: one atomic in place of a message per block, which the message
-stack would have to keep and the dialog pop. set_progress_message() resets it, so the count
-always belongs to the file the latest message named.
+What the progress dialog shows (SyncProgress.md#SyncProgress). Every item opens a lane when
+its pass begins and closes it when the pass ends, whatever way it ends - the lane is held by
+an object on the stack of the pass. In between the sync classes report through the static
+calls report_file() - before a file is copied, with its size - and report_copied_bytes() -
+after every block; both find the lane through the run of their thread (#item-run) and do
+nothing on a thread that runs no item, such as a test that drives a sync class directly.
+The controller hands snapshots to the dialog.
+
+## worker-exceptions
+
+run_sync_item() catches what the sync classes throw. Should anything else leave the pass of
+an item on a worker, it is reported like a pass that broke off (#pass-aborted) and the item
+still counts as finished: the coordinator waits for every item it started, and an item that
+never reported back would hold the pass for ever. With one item at a time the exception
+reaches operator()() as it always did.
+
+## log-context
+
+Items that run side by side write their log lines in between each other. On a worker every
+line therefore carries the name of its item (Logging.md#LogContext), so the log, the summary
+after "synchronise once" and the assistant can tell them apart. With one item at a time the
+lines of an item stand together and stay as they were.
 
 ## unreachable-reason
 
@@ -217,6 +239,8 @@ well, but the box after "Einmal synchronisieren" shows log lines only through th
 Fehler/Warnung/Info filters, and a user who switched the errors off would never learn why
 nothing was deleted. The notes travel to the controller next to the plan and the unreachable
 items; note() is static like report_copied_bytes(), since the sync classes know no instance.
+A note from an item goes into that item's outcome (#item-outcome); one from anywhere else -
+the pass itself (#pass-aborted) - goes into the engine's list under a mutex.
 
 ## pass-aborted
 
@@ -235,6 +259,11 @@ closes it. One scope per pass rather than per item or per process: a pass is the
 user thinks in, and a session that is reopened every minute heals from a dropped line by
 itself. The scope sits next to the plan guard, so the check of the paths and the inspectors
 it uses share the session too.
+
+Every item opens a scope of its own on the thread that runs it (#parallel-pass). With one
+item at a time that scope is nested in the pass's and changes nothing; on a worker it is the
+outermost one, so an item there logs in once per account and pass. Sessions never travel
+between threads.
 
 ## watcher_
 
@@ -290,3 +319,134 @@ messages the link sends meanwhile.
 The rules for phones (#device-items) do not hold for a paired computer: it does not ask for a
 pass, it is simply there or not. Its items run on their own schedule and are reported as
 unreachable like an item on a server that does not answer.
+
+## item-run
+
+One item of one pass: the copy of the item the pass works with (#snapshot-vs-config), its
+memory (#item-memory) and what the pass of the item brings back (#item-outcome). The runs of
+a pass are put together by the thread of the pass and stay in one vector until every item
+has finished; each is handed to exactly one thread. While that thread works, a thread-local
+pointer names the run (CurrentRun), which is how the static calls of the sync classes -
+note(), set_progress_message() - find it without knowing an instance or a thread.
+
+## item-outcome
+
+What the pass of an item has to hand back: the files it counted, the steps of a preview, the
+"not reachable" entry and the notes. An item fills an outcome of its own instead of the
+lists of the engine, so items that run at the same time share nothing and need no lock. When
+all items have finished, the thread of the pass puts the outcomes together in the order of
+the configuration - not in the order the items finished - so a preview, the messages and the
+list of unreachable items read the same whether the items ran one after the other or side by
+side.
+
+## count_files_
+
+The files of the items that have finished. Each item counts into its outcome and adds the
+number when it is done. The progress keeps a count of its own (SyncProgress.md#files_done),
+which also knows the files of the items still under way.
+
+## wanted
+
+Whether an item takes part in this pass: enabled, allowed by its schedule (#schedule), served
+by its phone (#device-items) and due (#due, #preview-ignores-the-pause). With one item at a
+time this is asked right before the item is run, as it always was, so an item that became
+due while its predecessor was copying still runs in the same pass. With workers it is asked
+for all items when the pass begins: only then is it known which items compete for the
+workers, and a worker is not kept busy with finding out that nothing is due.
+
+## parallel-pass
+
+With the switch on (ParallelSync.md#worker_count) the items of a pass are run by a pool of
+workers. The thread of the pass stays the coordinator: it starts, in the order of the
+configuration, every waiting item that may run next to the ones under way
+(ParallelSync.md#admits) while a worker is free, waits until an item finishes, and tries
+again - until nothing runs and nothing can be started. An item that has to wait for another
+one keeps its place; items behind it that touch nothing may run first.
+
+A whole item runs on one worker, from the check of its paths to its proof. That is what
+keeps the per-thread designs intact that the sync classes rely on: the report
+(CopyLog.md#SyncReportGuard), the plan, the SSH sessions (#ssh-sessions) and curl's handle
+all belong to the thread that runs the item.
+
+A stop request starts nothing more; the items under way end at their next block, as with one
+item at a time, and the coordinator waits for all of them before the pass is over. The
+arbiter (SyncArbiter.md) is held by the coordinator for the whole pass, as before.
+
+Switched off, the same code runs the items in turn on the thread of the pass and no pool
+exists.
+
+## notify-under-the-lock
+
+A worker reports its item as finished and wakes the coordinator while it holds the mutex, so
+that the coordinator cannot run on - and in the end destroy what the worker still uses -
+between the two.
+
+## pool_
+
+The workers, created with the first pass that needs them and kept for the passes that follow:
+a continuous synchronisation does not start threads every second. The pool is replaced when
+the number of workers in the settings has changed - when no item is under way, since
+replacing it waits for its tasks.
+
+## continuous-rounds
+
+A continuous synchronisation with workers has no passes that end. A pass waits for all its
+items (#parallel-pass), so a backup of hours would keep a folder that is due every minute
+waiting just as long. Instead the coordinator goes round once a second, or as soon as an item
+has ended (#round-wait): it takes the outcomes of the items that have ended (#item-outcome),
+and starts every item that is due (#wanted), is not under way itself and may run next to the
+ones that are (ParallelSync.md#admits), while a worker is free. The runs live in a list of the
+coordinator, which only it changes; a worker knows its own run and reports its end under the
+lock of the pass. A pass that is asked for once - synchronise once, the preview, counting -
+keeps its end, and so does the continuous synchronisation with one item at a time. Switching
+the workers off in the settings takes effect when the items under way have ended; until then
+the rounds go on.
+
+## taking-turns
+
+Among the items that are due the one that was started longer ago goes first, in the order of
+the configuration among equals. In that order alone, an item that is always due would be
+started again in the very round it ended and keep an item that must not run beside it waiting
+for ever.
+
+## round-wait
+
+The wait between two rounds ends early with a stop request and when an item has ended: a
+worker counts the end and notifies under the lock of the wait (#notify-under-the-lock), so an
+item that waited for that one starts at once and not a second later. The count is compared
+with the one seen last, so an end that comes while the round is at work is not lost.
+
+## yield-to-the-program
+
+The service takes its turn (SyncArbiter.md#acquire) when it has something to start and gives
+it back when nothing is under way, each round as it did after each pass. With an item under
+way it cannot give the turn back, but it starts nothing new once the program has announced
+itself (SyncArbiter.md#yield_requested); the turn then runs out with the items under way. The
+program waits a limited time only, so an item that takes longer than that runs beside the
+program as it could before.
+
+## rounds-end
+
+Whatever ends the loop - a stop, an exception - the items under way hold references to their
+runs and to this object. operator()() therefore waits for them and takes their outcomes
+before it reports the end. They end at their next block, as the items of a pass do.
+
+## stream-helpers
+
+What a file that is transferred in segments needs to call helpers
+(SegmentedTransfer.md#Helpers): the pool of the workers and the number of further connections
+the account bears at the moment (ParallelSync.md#free_streams) - none while a task waits for
+a worker, because an item that is due goes before a helper. Only an item that runs on a worker
+gets helpers; with one item at a time there is no pool to take them from, which the thread
+knows by a mark of its own. The count is asked again after every segment, so a helper leaves
+when the coordinator has started another item on the account meanwhile; until its segment is
+through the account then carries one connection more than its bound. The function for the
+count holds this object, which is safe because it is only called while the item's own thread
+is inside the transfer.
+
+## test-hooks
+
+For ParallelSyncTests: a function that is called on the thread of an item before the item is
+run, so that a test can make items meet or hold one back, and the engine's own count of the
+items that were under way at once and of those that were started. The hook is set while no
+synchronisation runs.

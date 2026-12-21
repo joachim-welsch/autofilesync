@@ -1,5 +1,33 @@
 # Änderungen
 
+## 0.9.0 – in Arbeit
+
+- Neue Einstellung **Mehrere Synchronisationen gleichzeitig ausführen** mit
+  **Höchstens gleichzeitig** (Vorgabe: aus): Mehrere Synchronisationen laufen
+  nebeneinander, damit eine große Sicherung die übrigen nicht aufhält.
+  „Automatisch“ richtet die Anzahl nach dem Rechner. Synchronisationen, die
+  denselben Ordner berühren, laufen weiterhin nacheinander; je Server oder
+  Cloud-Konto laufen höchstens zwei zugleich, je Handy eine. Gilt auch für den
+  Hintergrunddienst.
+- Im fortlaufenden Betrieb und im Hintergrunddienst hält eine lange
+  Synchronisation die übrigen nicht mehr auf: Was fällig ist und nicht
+  denselben Ordner berührt, startet, während sie noch läuft.
+- Große Dateien (ab 64 MiB) werden bei gleichzeitigen Synchronisationen über
+  SFTP in Abschnitten übertragen, wenn ein zweiter Strom messbar schneller
+  ist (Linux und macOS).
+- Behoben: Ein abgebrochener oder fehlgeschlagener Upload auf ein Handy
+  löschte die alte, unversehrte Datei auf dem Handy.
+- Der **Fortschritt** zeigt bei gleichzeitigen Synchronisationen je laufender
+  Synchronisation eine Zeile mit ihrem Namen und der Datei; der Balken läuft
+  weiter über alle Dateien.
+- Die **Übertragungsgrenze** gilt für alle gleichzeitigen Übertragungen
+  zusammen, über SSH, zu Cloud-Speichern und zu verbundenen Rechnern.
+- Treffen gleichzeitige Synchronisationen auf unbekannte **Host-Schlüssel**,
+  erscheint eine Rückfrage nach der anderen; für denselben Server wird nur
+  einmal gefragt.
+- Im **Protokoll** steht bei gleichzeitigen Synchronisationen vor jeder Zeile
+  in eckigen Klammern, zu welcher Synchronisation sie gehört.
+
 ## 0.8.0 – 2026-12-21
 
 - Die **Baumansicht** ordnet die Ordner nach dem Ort, an dem sie liegen: zuerst

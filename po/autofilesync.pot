@@ -3675,3 +3675,19 @@ msgstr ""
 #: AFS_Desktop/src/ListCtrl.cpp
 msgid "context_move_down"
 msgstr ""
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_parallel_sync"
+msgstr ""
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_parallel_workers"
+msgstr ""
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_workers_automatic"
+msgstr ""
+
+#: AFS_Desktop/src/ProgressDialog.cpp
+msgid "progress_more_items"
+msgstr ""

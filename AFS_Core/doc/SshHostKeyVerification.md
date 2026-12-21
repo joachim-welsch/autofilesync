@@ -38,6 +38,24 @@ that asks meanwhile must not block the thread that shows the question.
 The libssh build of the other platforms still stores an unknown key on first use; the decision
 is registered there too but not asked yet.
 
+## HostKeyQuestions
+
+Puts the questions of several threads in a line. With items running side by side
+(Synchronize.md#parallel-pass) two workers can meet unknown keys at the same moment, and each
+question is a message box: two of them would lie on top of each other, the second perhaps for
+the very key the first one asks about. ask() therefore lets one decision run at a time. A
+thread that comes with the host and fingerprint of the question that is open waits for it and
+takes its answer over, a Yes as well as a No, without asking again; one with another key - even
+of the same host - waits its turn and is asked for itself. A decision that throws counts as
+refused for those who waited on it, and the line is free again: the question is closed by an
+object on the stack. Without a decision nothing is accepted.
+
+Who uses it must not call ask() from the thread that shows the question while another
+thread's question is open - it would wait for itself. The program therefore sends only the
+questions of its workers through the line (HostKeyPrompt.md#one-at-a-time); the registered
+decision itself is still called without any lock (#unknown-host-key). waiting() tells how many
+threads stand in the line; the tests use it to know that a second thread has arrived.
+
 ## fingerprint_of
 
 The form OpenSSH prints - "SHA256:" and the unpadded base64 of the hash - so that the user can

@@ -95,6 +95,21 @@ for the bytes the Content-Length header announces.
 
 ## transfer-limit
 
-Each request is given the configured rate as curl's send and receive limit
-(TransferLimit.md#bytes_per_second); 0 is curl's "no limit". The handle is reused, so the
-values are set on every request and a changed setting applies to the next one.
+The file transfers pay for every block out of the one reserve of the process
+(TransferLimit.md#spend): an upload before curl gets the block it asked for, a download after
+the block is written. The call waits until the block is paid off, and while it waits curl
+neither sends nor reads on, so the connection is held back. Several transfers at once thus
+share the configured rate with each other and with SSH. curl's own send and receive limits
+are not used any more: they hold per transfer, which gave every item of a parallel pass the
+whole rate. The setting is read with every block, so a change applies at once. Requests
+without a file - listings, metadata, tokens - are a few kilobytes and are not counted.
+
+## limited-block
+
+With a limit a block is at most what the limit lets through in a second, between one
+kilobyte and curl's usual 16: the upload hands out no more per call, and the download asks
+curl for a receive buffer of that size. A block is paid for as a whole, so its size is how
+long a transfer waits in one piece - short enough that a slow limit moves evenly and stays far
+from the stall timeout (#timeouts), even with several transfers queueing for the line. The
+wait itself ends with a stop request (TransferLimit.md#pace), and curl's next progress call
+then aborts (#stop). Without a limit nothing is changed.

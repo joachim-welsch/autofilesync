@@ -32,7 +32,7 @@ module;
 #include <wx/app.h>
 #endif
 export module afs_core.synchronize:controler;
-export import afs_core.sync_message;
+export import afs_core.sync_progress;
 export import afs_core.sync_plan;
 export import afs_core.global;
 export import utilities.logging;
@@ -69,8 +69,7 @@ public:
   bool sync_finished() const;
   void reset_state();
   void destroy_synchronize();
-  SyncMessage get_message() const;
-  uint64_t copied_bytes() const;
+  ProgressSnapshot progress() const; // [SyncProgress.md#SyncProgress]
   void count_files(std::size_t);
   std::size_t count_files() const;
   void plan(SyncPlan plan) { plan_ = std::move(plan); }

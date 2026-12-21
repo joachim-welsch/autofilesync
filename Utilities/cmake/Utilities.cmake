@@ -40,6 +40,8 @@ set(UTILITIES_SOURCES
     SystemInfo.cpp
     JsonText.cpp
     CpuTopology.cpp
+    WorkerPool.cpp
+    SegmentedTransfer.cpp
     Logging.cpp
     LogEmail.cpp
     SmtpMailer.cpp
@@ -61,6 +63,8 @@ list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 set(UTILITIES_MODULES
     Hex.cppm
     CpuTopology.cppm
+    WorkerPool.cppm
+    SegmentedTransfer.cppm
     StrUtil.cppm
     Base64.cppm
     PercentEncoding.cppm
@@ -97,6 +101,8 @@ set(UTILITIES_TEST_SOURCES
     SystemInfoTests.cpp
     JsonTextTests.cpp
     CpuTopologyTests.cpp
+    WorkerPoolTests.cpp
+    SegmentedTransferTests.cpp
     LoggingCollectTests.cpp
     LoggingConcurrencyTests.cpp
     SmtpMailerTests.cpp

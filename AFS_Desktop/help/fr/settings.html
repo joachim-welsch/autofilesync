@@ -87,8 +87,17 @@ touchés.</p>
 <p><a name="transferlimit"></a>Le champ <b>Limiter les transferts par SSH et nuage, ko/s</b> bride ce qu'AutoFileSync
 envoie aux serveurs et aux stockages en nuage et ce qu'il en récupère, afin qu'une
 grosse sauvegarde n'occupe pas la ligne. 0 (valeur par défaut) signifie sans limite. Les
-copies entre lecteurs locaux et réseau ne sont pas ralenties. La limite s'applique à
-chaque transfert et prend effet au fichier suivant.</p>
+copies entre lecteurs locaux et réseau ne sont pas ralenties. La limite vaut pour
+l'ensemble des transferts simultanés et prend effet au fichier suivant.</p>
+
+<p><a name="parallel"></a>Avec <b>Exécuter plusieurs synchronisations en même temps</b>, AutoFileSync
+traite plusieurs synchronisations côte à côte au lieu de l'une après l'autre, afin qu'une
+grosse sauvegarde ne retienne pas les autres. <b>Au maximum en même temps</b> fixe leur
+nombre ; « Automatique » s'adapte à cet ordinateur. Les synchronisations qui touchent le
+même dossier s'exécutent toujours l'une après l'autre, et deux au plus s'exécutent à la
+fois par serveur ou compte en nuage. La progression affiche alors une ligne par
+synchronisation en cours. Par défaut, l'option est désactivée. Le réglage prend effet au
+passage suivant et vaut aussi pour le service en arrière-plan.</p>
 
 <p>Pour les cibles SSH, la suppression est définitive quel que soit ce réglage,
 voir <a href="ssh.html">Synchroniser par SSH</a>.</p>

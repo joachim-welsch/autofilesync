@@ -23,6 +23,7 @@
 #include "SyncActions.h"
 #include "SyncItemDialogDriver.h"
 #include "UserActions.h"
+#include "RestoredSettings.h"
 #include "ProgressDialog.h"
 #include <wx/gauge.h>
 #include <wx/utils.h>
@@ -31,6 +32,7 @@
 import afs_desktop.id;
 import afs_desktop.utilwx;
 import utilities.translation;
+import afs_core.config;
 
 using namespace AFS_Core;
 
@@ -170,6 +172,68 @@ TEST_F(
   EXPECT_TRUE(sync_menu_item_enabled(main_window(), tul(id::SyncOnce)))
       << "Nach Abbrechen bleibt \"Einmal synchronisieren\" gesperrt.";
   EXPECT_TRUE(sync_menu_item_enabled(main_window(), tul(id::StartSync)));
+}
+
+TEST_F(
+    GuiTest,
+    FortschrittsdialogNenntBeiGleichzeitigenLaeufenJedesItem) // [ProgressDialogTest.md#parallel]
+{
+  const RestoredSettings restored;
+  Config::instance().settings().parallel_sync(true);
+  Config::instance().settings().worker_threads(2);
+  const SandboxTree fotos(GuiTestSandbox::root() / "fotos", many_files());
+  const SandboxTree musik(GuiTestSandbox::root() / "musik", many_files());
+  ASSERT_TRUE(add_sync_item(main_window(), dir_sync(fotos, "guitest-fotos")));
+  ASSERT_TRUE(add_sync_item(main_window(), dir_sync(musik, "guitest-musik")));
+
+  activate_menu_item(main_window(), tul(id::SyncOnce));
+  ASSERT_TRUE(wait_until([] { return progress_dialog() != nullptr; }))
+      << "Der Fortschrittsdialog erschien nicht.";
+  ProgressDialog &dialog = *progress_dialog();
+  EXPECT_EQ(lines_shown(dialog).size(), 2u)
+      << "Der Dialog hat nicht je Lauf eine Zeile.";
+  const auto names_both = [&dialog] {
+    const std::vector<wxString> lines = lines_shown(dialog);
+    const auto shows = [&lines](const wxString &item) {
+      return std::ranges::any_of(lines, [&item](const wxString &line) {
+        return line.StartsWith(item) && line.Contains("datei");
+      });
+    };
+    return shows("guitest-fotos") && shows("guitest-musik");
+  };
+  EXPECT_TRUE(wait_until(names_both))
+      << "Der Dialog nannte nicht beide Items zugleich, zuletzt: "
+      << lines_shown(dialog).front() << " | " << lines_shown(dialog).back();
+  const std::optional<ProgressWatch> watch = watch_progress_dialog();
+  ASSERT_TRUE(watch) << "Der Fortschrittsdialog blieb nach dem Lauf offen.";
+
+  ASSERT_TRUE(wait_until_sync_finished(main_window()));
+  EXPECT_TRUE(std::ranges::is_sorted(watch->bar_values))
+      << "Der Balken sprang zurück.";
+  EXPECT_EQ(watch->bar_values.back(), gauge_of(dialog)->GetRange())
+      << "Der Balken war am Ende nicht voll.";
+  EXPECT_EQ(copied_files(fotos), MANY_FILES);
+  EXPECT_EQ(copied_files(musik), MANY_FILES);
+}
+
+TEST_F(
+    GuiTest,
+    FortschrittsdialogHatOhneGleichzeitigeLaeufeEineZeile) // [ProgressDialogTest.md#one-line]
+{
+  const SandboxTree tree(GuiTestSandbox::root() / "einzeln", many_files());
+  ASSERT_TRUE(add_sync_item(main_window(), dir_sync(tree, "guitest-einzeln")));
+
+  activate_menu_item(main_window(), tul(id::SyncOnce));
+  ASSERT_TRUE(wait_until([] { return progress_dialog() != nullptr; }))
+      << "Der Fortschrittsdialog erschien nicht.";
+  ProgressDialog &dialog = *progress_dialog();
+  EXPECT_EQ(lines_shown(dialog).size(), 1u);
+  EXPECT_TRUE(wait_until(
+      [&dialog] { return current_file_shown(dialog).Contains("datei"); }));
+  EXPECT_FALSE(current_file_shown(dialog).StartsWith("guitest-einzeln"))
+      << "Mit einem Lauf nennt die Zeile nur die Datei.";
+
+  ASSERT_TRUE(wait_until_sync_finished(main_window()));
 }
 
 } // namespace guitest

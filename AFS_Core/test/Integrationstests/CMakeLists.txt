@@ -77,6 +77,8 @@ set(SOURCES
     WriteErrorTests.cpp
     SynchronizeTests.cpp
     SyncArbiterTests.cpp
+    ParallelSyncTests.cpp
+    SyncProgressTests.cpp
     CheckPathTests.cpp
     LogAnalysisTests.cpp
     ModelLocationTests.cpp
@@ -107,6 +109,7 @@ set(SOURCES
     SyncSshTreeTests.cpp
     SyncSshTwoWayTests.cpp
     SyncSshToSshTests.cpp
+    SegmentedSshTests.cpp
     SshPathEncodingTests.cpp
     SshHostKeyTests.cpp
     SshLoginTests.cpp

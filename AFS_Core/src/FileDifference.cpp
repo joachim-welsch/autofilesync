@@ -339,12 +339,8 @@ void FileDifference::compare_content(
     fs::file_time_type sourcetime,
     fs::file_time_type desttime) // [FileDifference.md#ssh-content-fallback]
 {
-  if (sourcesize_ > 1000000) {
-    std::wostringstream os;
-    os << translation::translate("comparing") << L'\n' << source_ << L'\n'
-       << translation::translate("comparing_with") << L'\n' << dest_ << L"...";
-    Synchronize::set_progress_message(os.str(), L"", sourcesize_);
-  }
+  if (sourcesize_ > 1000000)
+    Synchronize::report_file(L"", sourcesize_); // [SyncProgress.md#file]
   const fsu::ContentComparison comparison =
       fsu::compare_content(source_, dest_);
   if (comparison.equal)

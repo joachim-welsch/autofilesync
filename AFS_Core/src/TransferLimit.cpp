@@ -20,6 +20,7 @@ module;
 #include "AfsCommon.h"
 #include <algorithm>
 #include <thread>
+#include <mutex>
 #include <chrono>
 #include <cstdint>
 module afs_core.transfer_limit;
@@ -36,11 +37,17 @@ using std::chrono::milliseconds;
 constexpr milliseconds SLICE{100}; // [TransferLimit.md#pace]
 constexpr uint64_t MILLISECONDS_PER_SECOND = 1000;
 
-struct Transfer { // [TransferLimit.md#pace]
-  Clock::time_point paid_until = Clock::now();
-  uint64_t seen = 0;
-};
-thread_local Transfer transfer;
+std::mutex line_mutex; // [TransferLimit.md#pace]
+Clock::time_point line_paid_until = Clock::now();
+thread_local uint64_t seen = 0;
+
+Clock::time_point paid_off(uint64_t bytes, Clock::time_point now)
+{
+  const std::lock_guard<std::mutex> lock(line_mutex);
+  line_paid_until =
+      std::max(line_paid_until, now) + time_for(bytes, bytes_per_second());
+  return line_paid_until;
+}
 
 void wait(milliseconds time)
 {
@@ -66,13 +73,15 @@ milliseconds time_for(uint64_t bytes,
 
 void pace(uint64_t transferred) // [TransferLimit.md#pace]
 {
-  const uint64_t added =
-      transferred >= transfer.seen ? transferred - transfer.seen : transferred;
-  transfer.seen = transferred;
+  const uint64_t added = transferred >= seen ? transferred - seen : transferred;
+  seen = transferred;
+  spend(added);
+}
+
+void spend(uint64_t bytes) // [TransferLimit.md#spend]
+{
   const Clock::time_point now = Clock::now();
-  transfer.paid_until =
-      std::max(transfer.paid_until, now) + time_for(added, bytes_per_second());
-  wait(std::chrono::duration_cast<milliseconds>(transfer.paid_until - now));
+  wait(std::chrono::duration_cast<milliseconds>(paid_off(bytes, now) - now));
 }
 
 } // namespace transfer_limit

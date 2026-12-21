@@ -28,12 +28,34 @@ tests hit in about every second run. The event loop pumps the queue between time
 
 ## file-progress
 
-The bar runs over all files of the run with FILE_STEPS steps per file: the files done before
-the current one (the filenumber of the latest message, counted before that file) plus the share
-of the current file already copied (SyncControler::copied_bytes() against the size the message
-carried). One bar thus moves inside a huge file and across many small ones without switching
-scales. A file that produces no message, because it is unchanged and skipped, leaves the bar
-where it was until the next copy, and the end of the run fills it (can_be_closed).
+The bar runs over all files of the run with FILE_STEPS steps per file: the files that are
+done (SyncProgress.md#files_done) plus, for every item under way, the share of its current
+file already copied. One bar thus moves inside a huge file and across many small ones
+without switching scales, and it is one bar however many items run: what the user wants to
+know is how far the whole run is. A file that is unchanged and skipped is not reported and
+leaves the bar where it was until the next copy; the end of the run fills it (can_be_closed).
+
+## bar-never-goes-back
+
+The bar shows the furthest point it has reached. The count of files cannot go back
+(SyncProgress.md#files_done), but the bytes of a file are read apart from its name
+(SyncProgress.md#copied), and a bar that twitches backwards looks like lost work.
+
+## lines
+
+Below the bar stands what is being copied: one line per item that can be under way at the
+same time, at most four, and a lane of the progress keeps its line (SyncProgress.md#lanes),
+so a line does not jump when another item ends. A line names its item in front of the file -
+the path is shortened in the middle, so the name stays readable - and is empty while its
+lane is idle. With more than four workers a last line counts the items that have no line of
+their own. The lines are built for the number of workers in the settings and rebuilt by
+reset() when that number has changed, since the dialog is reused (#reuse).
+
+## one-line
+
+Without workers there is one line and it shows the file alone, as it always did: with a
+single item under way its name would only take room from the path. Between two items the
+line keeps the last file instead of going blank.
 
 ## reuse
 

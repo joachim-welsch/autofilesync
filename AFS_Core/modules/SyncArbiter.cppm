@@ -34,6 +34,8 @@ public:
   ~SyncArbiter();
   bool acquire(const std::atomic_bool &abort); // [SyncArbiter.md#acquire]
   void release();
+  bool held() const { return held_; }
+  bool yield_requested() const;    // [SyncArbiter.md#yield_requested]
   static void use_private_scope(); // [SyncArbiter.md#use_private_scope]
 private:
   bool other_side_active() const;

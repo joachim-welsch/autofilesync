@@ -29,6 +29,7 @@ module;
 #include <curl/curl.h>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <ctime>
 #include <fstream>
 #include <optional>
@@ -46,7 +47,16 @@ namespace http {
 
 namespace {
 constexpr long CONNECT_TIMEOUT_SECONDS = 15;
-constexpr long STALL_SECONDS = 60; // [HttpClient.md#timeouts]
+constexpr long STALL_SECONDS = 60;   // [HttpClient.md#timeouts]
+constexpr uint64_t MIN_BLOCK = 1024; // [HttpClient.md#limited-block]
+constexpr uint64_t MAX_BLOCK = CURL_MAX_WRITE_SIZE;
+
+uint64_t limited_block() // [HttpClient.md#limited-block]
+{
+  const uint64_t limit = transfer_limit::bytes_per_second();
+  return limit == 0 ? std::numeric_limits<uint64_t>::max()
+                    : std::clamp(limit, MIN_BLOCK, MAX_BLOCK);
+}
 
 struct ThreadHandle { // [HttpClient.md#connection-reuse]
   CURL *curl;
@@ -103,9 +113,10 @@ std::size_t write_file(char *data, std::size_t size, std::size_t count,
                        void *file)
 {
   auto *out = static_cast<std::ofstream *>(file);
-  return out->write(data, static_cast<std::streamsize>(size * count))
-             ? size * count
-             : 0;
+  if (!out->write(data, static_cast<std::streamsize>(size * count)))
+    return 0;
+  transfer_limit::spend(size * count); // [HttpClient.md#transfer-limit]
+  return size * count;
 }
 
 int transfer_progress(void *offset, curl_off_t, curl_off_t downloaded,
@@ -180,13 +191,16 @@ struct Request::UploadReader { // [HttpClient.md#transfers]
                           void *source)
   {
     auto *upload = static_cast<UploadSource *>(source);
-    const std::uintmax_t wanted =
-        std::min<std::uintmax_t>(size * count, upload->remaining);
+    const std::uintmax_t wanted = std::min<std::uintmax_t>(
+        {size * count, upload->remaining,
+         limited_block()}); // [HttpClient.md#limited-block]
     upload->file->read(buffer, static_cast<std::streamsize>(wanted));
     if (upload->file->bad())
       return CURL_READFUNC_ABORT;
-    upload->remaining -= static_cast<std::uintmax_t>(upload->file->gcount());
-    return static_cast<std::size_t>(upload->file->gcount());
+    const auto read = static_cast<std::size_t>(upload->file->gcount());
+    upload->remaining -= read;
+    transfer_limit::spend(read); // [HttpClient.md#transfer-limit]
+    return read;
   }
   static int seek(void *source, curl_off_t offset,
                   int origin) // [HttpClient.md#rewind]
@@ -223,10 +237,6 @@ Request::Request(const std::string &url, const char *method)
   curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, append_response);
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_);
-  const curl_off_t limit = static_cast<curl_off_t>(
-      transfer_limit::bytes_per_second()); // [HttpClient.md#transfer-limit]
-  curl_easy_setopt(curl, CURLOPT_MAX_SEND_SPEED_LARGE, limit);
-  curl_easy_setopt(curl, CURLOPT_MAX_RECV_SPEED_LARGE, limit);
 }
 
 Request::~Request()
@@ -269,6 +279,10 @@ void Request::download_to(std::ofstream &file)
   curl_easy_setopt(curl, CURLOPT_FILETIME, 1L);
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_file);
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, &file);
+  curl_easy_setopt(
+      curl, CURLOPT_BUFFERSIZE,
+      static_cast<long>(std::min(limited_block(),
+                                 MAX_BLOCK))); // [HttpClient.md#limited-block]
   watch_transfer(curl, &progress_offset_);
 }
 

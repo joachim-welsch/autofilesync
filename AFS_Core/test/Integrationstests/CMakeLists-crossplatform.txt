@@ -109,6 +109,8 @@ set(TEST_SOURCES
     S3Tests.cpp
     WebDavTestServer.cpp
     ${LIB_DIR}/../Utilities/test/CpuTopologyTests.cpp
+    ${LIB_DIR}/../Utilities/test/WorkerPoolTests.cpp
+    ${LIB_DIR}/../Utilities/test/SegmentedTransferTests.cpp
     SyncProposalTests.cpp
     SyncPlanTests.cpp
     ConfigSummaryTests.cpp
@@ -139,11 +141,15 @@ set(LIB_SOURCES
     ${LIB_DIR}/src/GoogleAuth.cpp
     ${LIB_DIR}/src/CloudStore.cpp
     ${LIB_DIR}/../Utilities/src/CpuTopology.cpp
+    ${LIB_DIR}/../Utilities/src/WorkerPool.cpp
+    ${LIB_DIR}/../Utilities/src/SegmentedTransfer.cpp
     ${LIB_DIR}/src/SyncProposal.cpp
     ${LIB_DIR}/src/ConfigSummary.cpp
     ${LIB_DIR}/src/ItemStatus.cpp
     ${LIB_DIR}/src/Schedule.cpp
     ${LIB_DIR}/src/TransferLimit.cpp
+    ${LIB_DIR}/src/ParallelSync.cpp
+    ${LIB_DIR}/src/SyncProgress.cpp
     ${LIB_DIR}/src/Age.cpp
     ${LIB_DIR}/src/EncryptionKey.cpp
     ${LIB_DIR}/src/TargetEncryption.cpp
@@ -181,7 +187,6 @@ set(LIB_SOURCES
     ${LIB_DIR}/src/FileDelete.cpp
     ${LIB_DIR}/src/Synchronize.cpp
     ${LIB_DIR}/src/SyncItem.cpp
-    ${LIB_DIR}/src/SyncMessage.cpp
     ${LIB_DIR}/src/SyncTree.cpp
 )
 

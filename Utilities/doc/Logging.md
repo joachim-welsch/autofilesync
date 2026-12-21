@@ -169,3 +169,20 @@ On Windows a narrow file name is read in the ANSI code page of the system, while
 wstring_to_string() yields UTF-8. A user profile with an umlaut in its name - the log lies
 below it - would therefore name a file that does not exist, and the program would run without a
 log. The wide call takes the name as it is.
+
+## LogContext
+
+Names what the thread is working on - for the synchronisation the item it runs
+(Synchronize.md#log-context) - in front of the text of every line the thread writes while the
+object lives: "[name] text". Kept per thread, so threads that work side by side each mark
+their own lines and a thread without a context writes as before. A context inside another
+replaces it and gives it back at its end. The name stands behind the tab that ends the head
+and so belongs to the text (#error_text): the collected messages show it, and the same warning
+from two contexts is not taken for a repetition (#report_again), which would hide that the
+second one is affected too. The readers of the file only parse the timestamp (#LogOrigin).
+
+## LogContext-handed-on
+
+A thread that works for another one - the helper of a segmented transfer
+(SegmentedTransfer.md#Helpers) - writes under the context of the thread it helps: that thread
+takes its context with of_thread() and the helper sets it up from the text.

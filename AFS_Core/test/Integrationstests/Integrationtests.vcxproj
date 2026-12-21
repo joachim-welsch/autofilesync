@@ -239,6 +239,8 @@
     <ClCompile Include="..\..\..\Utilities\test\SmtpMailerTests.cpp" />
     <ClCompile Include="SynchronizeTests.cpp" />
     <ClCompile Include="SyncArbiterTests.cpp" />
+    <ClCompile Include="ParallelSyncTests.cpp" />
+    <ClCompile Include="SyncProgressTests.cpp" />
     <ClCompile Include="CheckPathTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\LogCutTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\LoggingCollectTests.cpp" />
@@ -254,6 +256,8 @@
     <ClCompile Include="S3Tests.cpp" />
     <ClCompile Include="WebDavTestServer.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\CpuTopologyTests.cpp" />
+    <ClCompile Include="..\..\..\Utilities\test\WorkerPoolTests.cpp" />
+    <ClCompile Include="..\..\..\Utilities\test\SegmentedTransferTests.cpp" />
     <ClCompile Include="SyncProposalTests.cpp" />
     <ClCompile Include="SyncPlanTests.cpp" />
     <ClCompile Include="ConfigSummaryTests.cpp" />
@@ -269,6 +273,7 @@
     <ClCompile Include="SyncSshTreeTests.cpp" />
     <ClCompile Include="SyncSshTwoWayTests.cpp" />
     <ClCompile Include="SyncSshToSshTests.cpp" />
+    <ClCompile Include="SegmentedSshTests.cpp" />
     <ClCompile Include="SshPathEncodingTests.cpp" />
     <ClCompile Include="SshTest.cpp" />
     <ClCompile Include="TestMain.cpp" />
@@ -320,6 +325,8 @@
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\CpuTopology.cpp" />
+    <ClCompile Include="$(LibDir)\..\Utilities\src\WorkerPool.cpp" />
+    <ClCompile Include="$(LibDir)\..\Utilities\src\SegmentedTransfer.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncProposal.cpp" />
     <ClCompile Include="$(LibDir)\modules\SyncProposal.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
@@ -377,7 +384,15 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\Logging.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\SmtpMailer.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncArbiter.cpp" />
+    <ClCompile Include="$(LibDir)\src\ParallelSync.cpp" />
+    <ClCompile Include="$(LibDir)\src\SyncProgress.cpp" />
     <ClCompile Include="$(LibDir)\modules\SyncArbiter.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\ParallelSync.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\modules\SyncProgress.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\src\StrUtil.cpp" />
@@ -387,6 +402,12 @@
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\CpuTopology.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\WorkerPool.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\SegmentedTransfer.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\StrUtil.cppm">
@@ -614,10 +635,6 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\Translation.cpp" />
     <ClCompile Include="$(LibDir)\src\SyncItem.cpp" />
     <ClCompile Include="$(LibDir)\modules\SyncItem.cppm">
-      <CompileAs>CompileAsCppModule</CompileAs>
-    </ClCompile>
-    <ClCompile Include="$(LibDir)\src\SyncMessage.cpp" />
-    <ClCompile Include="$(LibDir)\modules\SyncMessage.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\src\SyncPlan.cpp" />

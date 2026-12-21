@@ -79,13 +79,19 @@ private:
   void on_cancel(wxCommandEvent &event);
   void on_timer_update(wxTimerEvent &);
   void on_update_cancel_button(wxUpdateUIEvent &event);
-  uint32_t file_steps_done() const; // [ProgressDialog.md#file-progress]
+  void build_lines(); // [ProgressDialog.md#lines]
+  void
+  show_bar(const ProgressSnapshot &now); // [ProgressDialog.md#file-progress]
+  void show_lines(const ProgressSnapshot &now); // [ProgressDialog.md#lines]
+  wxString line_text(const ActiveFile *active, const wxString &shown) const;
 
   wxGauge *gauge_ = nullptr;
-  wxStaticText *current_file_ = nullptr;
+  wxBoxSizer *lines_sizer_ = nullptr;
+  std::vector<wxStaticText *> lines_;
+  wxStaticText *more_ = nullptr; // [ProgressDialog.md#lines]
+  unsigned workers_ = 0;
   wxTimer timer_;
   uint32_t range_ = 0;
-  uint32_t files_done_ = 0;
-  uint64_t file_size_ = 0;
+  uint32_t steps_shown_ = 0; // [ProgressDialog.md#bar-never-goes-back]
   DECLARE_EVENT_TABLE()
 };

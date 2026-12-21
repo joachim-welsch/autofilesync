@@ -54,3 +54,10 @@ dialog showed "07:00:00.000000000" next to the file inspector's local "09:00:00"
 For an account with an address (SshAccount.md#url_) no SSH connection is opened and
 inspect_file() asks the WebDAV server instead. The comparison and the reachability check use
 this class for every remote file, so this is where they learn about WebDAV.
+
+## init_winsock
+
+Winsock is started once per process, by whichever thread comes first: std::call_once, because
+several items may open their first connection at the same moment
+(Synchronize.md#parallel-pass). A start that fails throws and is tried again by the next
+caller, as before.

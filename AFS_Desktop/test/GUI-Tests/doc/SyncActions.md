@@ -56,3 +56,9 @@ so no sample of the shown dialog can be relied on to see the full bar: the last 
 whatever the last timer tick left, a few files short on a fast machine. The hidden dialog is
 kept for the next run and still holds the value it was hidden with, which is taken as the last
 value of the course.
+
+## lines_shown
+
+Every line of text the progress dialog shows, top to bottom: one per item that can be under
+way at the same time, and below them the line that counts the items that have no line of
+their own (ProgressDialog.md#lines). current_file_shown() is the first of them.

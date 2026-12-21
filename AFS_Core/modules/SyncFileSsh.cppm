@@ -78,7 +78,8 @@ bool ssh_rmdir(const std::wstring &path);    // [SyncFileSsh.md#ssh_rmdir]
 bool ssh_read_only_filesystem(
     const std::wstring &path); // [SyncFileSsh.md#ssh_read_only_filesystem]
 fsu::FileInfoResult
-ssh_take_failure_reason(); // [SyncFileSsh.md#failure-reason]
+ssh_take_failure_reason();   // [SyncFileSsh.md#failure-reason]
+bool ssh_copy_kept_target(); // [SyncFileSsh.md#target-kept]
 std::optional<uint64_t>
 ssh_room_for(const std::wstring &file,
              bool old_file_stays); // [SyncFileSsh.md#ssh_room_for]
@@ -99,6 +100,8 @@ ssh_create_link(const std::wstring &text,
                 const std::wstring &at); // [SyncFileSsh.md#links]
 
 #ifdef _TEST
+extern std::atomic<int> ssh_segmented_files; // [SyncFileSsh.md#segments]
+extern std::atomic<int> ssh_helper_segments;
 extern std::atomic<int>
     ssh_is_directory_call_count; // [SyncFileSsh.md#ssh_is_directory_call_count]
 #endif

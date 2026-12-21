@@ -177,6 +177,11 @@ bool SyncArbiter::acquire(const std::atomic_bool &abort)
   return true;
 }
 
+bool SyncArbiter::yield_requested() const // [SyncArbiter.md#yield_requested]
+{
+  return held_ && role_ == SyncRole::Background && other_side_active();
+}
+
 void SyncArbiter::release()
 {
   if (!held_)

@@ -97,6 +97,7 @@ class SyncPlan { // [SyncPlan.md#SyncPlan]
 public:
   static constexpr std::size_t MAX_STEPS = 10000; // [SyncPlan.md#MAX_STEPS]
   void add(PlannedStep step);
+  void append(const SyncPlan &other); // [SyncPlan.md#append]
   const std::vector<PlannedStep> &steps() const { return steps_; }
   std::size_t count(PlannedAction action) const
   {

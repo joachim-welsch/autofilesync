@@ -257,3 +257,25 @@ TEST(TransferLimitTests,
   Config::instance().settings().transfer_limit_kb(0);
   EXPECT_LT(timed({5000}), milliseconds(50)) << "without a limit nothing waits";
 }
+
+TEST(TransferLimitTests,
+     TheLimitHoldsForAllThreadsTogether) // [ScheduleTests.md#pace-in-sum]
+{
+  const tu::ScopedConfig config; // [ScheduleTests.md#left-as-found]
+  Config::instance().settings().transfer_limit_kb(100);
+  Synchronize::start();
+  std::this_thread::sleep_for(milliseconds(300));
+  const auto transfer = [] {
+    for (uint64_t count : {10, 20, 30})
+      transfer_limit::pace(count * transfer_limit::BYTES_PER_KB);
+  };
+  const auto start = std::chrono::steady_clock::now();
+
+  std::thread first(transfer);
+  std::thread second(transfer);
+  first.join();
+  second.join();
+
+  EXPECT_GE(std::chrono::steady_clock::now() - start, milliseconds(560))
+      << "60 kB from two threads at 100 kB/s take 0.6 s";
+}

@@ -94,16 +94,10 @@ void SyncControler::stop_sync()
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
 }
 
-SyncMessage SyncControler::get_message() const
+ProgressSnapshot SyncControler::progress() const
 {
-  if (synchronize_ == nullptr)
-    return SyncMessage();
-  return synchronize_->get_message();
-}
-
-uint64_t SyncControler::copied_bytes() const
-{
-  return synchronize_ == nullptr ? 0 : synchronize_->copied_bytes();
+  return synchronize_ == nullptr ? ProgressSnapshot()
+                                 : synchronize_->progress();
 }
 
 } // namespace AFS_Core

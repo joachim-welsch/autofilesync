@@ -15,6 +15,14 @@ Blocks until this process may synchronise; calling it again while already held r
 immediately. Returns false when abort turns true first, so a stop request is never delayed by
 whatever the other process is doing.
 
+## yield_requested
+
+True for the daemon while it holds its turn and the GUI has announced that it wants to
+synchronise - the GUI announces itself first and then waits for the daemon (#acquire). A
+daemon whose pass does not end by itself, because items are started while others are still
+under way (Synchronize.md#continuous-rounds), asks this before it starts anything and so lets
+its turn run out. The GUI never yields: it has priority.
+
 ## active_event_
 
 A HANDLE to the event announcing that this side synchronises; it lives in the user's private

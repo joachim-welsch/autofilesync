@@ -29,6 +29,18 @@ count is larger is taken for more of the same and is short of the last file's si
 for the small files this can happen with is a few milliseconds.
 An earlier version measured the average since the start of "the transfer" and took a smaller
 count as its start; a file following a smaller one was then never recognised as new and went
-unlimited. The state is per thread, as each synchronising thread copies one file at a time.
+unlimited. Which bytes are new is told per thread, as each synchronising thread copies one
+file at a time; the time they are paid off at is one for the whole process, under a mutex.
+The limit is the user's line, and several threads transfer over it at once
+(Synchronize.md#parallel-pass): each waits until its own bytes are paid for after everything
+the others sent before, so the sum stays below the limit. With that time per thread, as it
+was at first, every thread would have had the whole limit to itself.
 The wait is taken in slices of a tenth of a second so that a stop request is not kept waiting.
-HTTP transfers are paced by curl instead (HttpClient.md#transfer-limit).
+
+## spend
+
+Pays for the given bytes and waits until they are paid off - what pace() does once it knows
+which bytes are new. HTTP transfers call it directly with every block curl hands over
+(HttpClient.md#transfer-limit), so they share the one line with SSH and with each other. An
+earlier version left HTTP to curl's own limit, which holds per transfer: several items at
+once then had the limit each.

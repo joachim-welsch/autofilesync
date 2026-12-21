@@ -41,6 +41,16 @@ void SyncPlan::add(PlannedStep step)
     steps_.push_back(std::move(step));
 }
 
+void SyncPlan::append(const SyncPlan &other) // [SyncPlan.md#append]
+{
+  for (std::size_t action = 0; action < PLANNED_ACTIONS; ++action)
+    counts_[action] += other.counts_[action];
+  bytes_ += other.bytes_;
+  for (const PlannedStep &step : other.steps_)
+    if (steps_.size() < MAX_STEPS) // [SyncPlan.md#MAX_STEPS]
+      steps_.push_back(step);
+}
+
 std::size_t SyncPlan::count() const
 {
   return std::accumulate(counts_.begin(), counts_.end(), std::size_t{0});

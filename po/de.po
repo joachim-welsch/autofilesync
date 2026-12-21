@@ -3709,3 +3709,19 @@ msgstr "Nach &oben"
 #: AFS_Desktop/src/ListCtrl.cpp
 msgid "context_move_down"
 msgstr "Nach &unten"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_parallel_sync"
+msgstr "Mehrere Synchronisationen gleichzeitig ausführen"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_parallel_workers"
+msgstr "Höchstens gleichzeitig:"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_workers_automatic"
+msgstr "Automatisch (%1)"
+
+#: AFS_Desktop/src/ProgressDialog.cpp
+msgid "progress_more_items"
+msgstr "und %1 weitere"

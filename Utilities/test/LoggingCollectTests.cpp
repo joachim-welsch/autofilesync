@@ -22,6 +22,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <thread>
 import utilities.logging;
 
 using namespace AFS_Core;
@@ -128,4 +129,67 @@ TEST(LoggingCollectTests, StopsAtTheCap) // [LoggingCollectTests.md#cap]
     log_info(L"Zeile " + std::to_wstring(i));
 
   EXPECT_EQ(Logging::instance().take_collected_messages().size(), 200u);
+}
+
+TEST(
+    LoggingContextTests,
+    TheContextStandsInFrontOfTheTextOfItsThread) // [LoggingCollectTests.md#context]
+{
+  const tu::ScopedLog log(std::filesystem::temp_directory_path() /
+                              "afs_context_test.log",
+                          LogLevel::Info);
+  const CollectingStopped stopped;
+  Logging::instance().collect_messages(true);
+
+  log_info(L"vorher");
+  {
+    const LogContext context(L"Fotos");
+    log_info(L"mit Namen");
+    std::thread([] { log_info(L"anderer Thread"); }).join();
+    {
+      const LogContext inner(L"Musik");
+      log_info(L"innen");
+    }
+    log_info(L"wieder aussen");
+  }
+  log_info(L"nachher");
+
+  const std::vector<LogMessage> messages =
+      Logging::instance().take_collected_messages();
+  ASSERT_EQ(messages.size(), 6u);
+  EXPECT_EQ(messages[0].text, "vorher");
+  EXPECT_EQ(messages[1].text, "[Fotos] mit Namen");
+  EXPECT_EQ(messages[2].text, "anderer Thread");
+  EXPECT_EQ(messages[3].text, "[Musik] innen");
+  EXPECT_EQ(messages[4].text, "[Fotos] wieder aussen");
+  EXPECT_EQ(messages[5].text, "nachher");
+  const std::string written = file_content(log.path());
+  EXPECT_NE(written.find("Info\t[Fotos] mit Namen\n"), std::string::npos)
+      << written;
+  EXPECT_NE(written.find("Info\tanderer Thread\n"), std::string::npos)
+      << written;
+}
+
+TEST(
+    LoggingContextTests,
+    TheSameWarningOfAnotherContextIsNoRepetition) // [LoggingCollectTests.md#context-repetition]
+{
+  const tu::ScopedLog log(std::filesystem::temp_directory_path() /
+                              "afs_context_repeat_test.log",
+                          LogLevel::Info);
+  for (const wchar_t *name : {L"Fotos", L"Musik", L"Fotos"}) {
+    const LogContext context(name);
+    log_warning(L"Ziel nicht erreichbar");
+  }
+
+  const std::string written = file_content(log.path());
+  const auto count = [&written](const std::string &text) {
+    std::size_t found = 0;
+    for (auto at = written.find(text); at != std::string::npos;
+         at = written.find(text, at + 1))
+      ++found;
+    return found;
+  };
+  EXPECT_EQ(count("[Fotos] Ziel nicht erreichbar"), 1u) << written;
+  EXPECT_EQ(count("[Musik] Ziel nicht erreichbar"), 1u) << written;
 }

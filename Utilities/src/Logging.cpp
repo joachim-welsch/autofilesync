@@ -62,7 +62,24 @@ std::wstring application() // [Logging.md#application]
 }
 
 std::wstring log_file() { return application() + L".log"; }
+
+thread_local std::string context_of_thread; // [Logging.md#LogContext]
 } // namespace
+
+LogContext::LogContext(const std::wstring &name)
+    : previous_(std::exchange(context_of_thread,
+                              "[" + wstring_to_string(name) + "] "))
+{
+}
+
+LogContext::LogContext(const Text &text)
+    : previous_(std::exchange(context_of_thread, text.formatted))
+{
+}
+
+LogContext::Text LogContext::of_thread() { return {context_of_thread}; }
+
+LogContext::~LogContext() { context_of_thread = std::move(previous_); }
 
 #ifdef WIN32
 namespace {
@@ -247,7 +264,8 @@ std::string timestamp()
 void Logging::write_head(std::ostream &os, LogLevel level)
 {
   os << timestamp() << " " << static_cast<char>(origin()) << " "
-     << Logging::log_level_str(level) << '\t';
+     << Logging::log_level_str(level) << '\t'
+     << context_of_thread; // [Logging.md#LogContext]
 }
 
 std::wstring Logging::get_log_file_path_name()

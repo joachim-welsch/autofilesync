@@ -30,3 +30,16 @@ gives up when the synchronisation is being stopped - the main thread may be wait
 very worker then and would never show the box - and after a generous time limit, so that a
 main thread that does not get round to the question for any other reason cannot hold a worker
 for ever. Giving up means no.
+
+## one-at-a-time
+
+The questions of the workers go through one line
+(SshHostKeyVerification.md#HostKeyQuestions), so only one of them is handed to the main
+thread at a time. Without it a second worker's question arrived while the box of the first
+was open - a message box keeps handling events - and a second box opened on top, for the
+same server even, since the first answer was not remembered yet (#answers-remembered). A
+worker that waits for the same key takes the answer over; the next one in line for that key
+finds it remembered. While the synchronisation is being stopped a worker hands no question
+over at all, so the line empties without leaving boxes behind for a pass that is over. The
+main thread asks directly: it cannot wait for a box it would have
+to show itself.

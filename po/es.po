@@ -3676,3 +3676,19 @@ msgstr "Su&bir"
 #: AFS_Desktop/src/ListCtrl.cpp
 msgid "context_move_down"
 msgstr "Ba&jar"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_parallel_sync"
+msgstr "Ejecutar varias sincronizaciones a la vez"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_parallel_workers"
+msgstr "Como máximo a la vez:"
+
+#: AFS_Desktop/src/SettingsDialog.cpp
+msgid "settings_workers_automatic"
+msgstr "Automático (%1)"
+
+#: AFS_Desktop/src/ProgressDialog.cpp
+msgid "progress_more_items"
+msgstr "y %1 más"

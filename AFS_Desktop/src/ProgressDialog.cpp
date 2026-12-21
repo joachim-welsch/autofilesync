@@ -19,13 +19,41 @@
 #include "ProgressDialog.h"
 #include "MainWindow.h"
 #include <algorithm>
+#include <UtilitiesConfig.h>
 import afs_core.synchronize;
+import afs_core.config;
+import afs_core.parallel_sync;
+import utilities.translation;
 
 using namespace AFS_Core;
 
 namespace {
 constexpr uint32_t FILE_STEPS = 100; // [ProgressDialog.md#file-progress]
+constexpr unsigned MAX_LINES = 4;    // [ProgressDialog.md#lines]
+
+uint64_t
+file_steps(const ActiveFile &active) // [ProgressDialog.md#file-progress]
+{
+  return active.size == 0
+             ? 0
+             : std::min<uint64_t>(FILE_STEPS,
+                                  FILE_STEPS * active.copied / active.size);
 }
+
+wxStaticText *new_line(wxWindow *parent)
+{
+  return new wxStaticText(
+      parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+      wxST_ELLIPSIZE_MIDDLE |
+          wxST_NO_AUTORESIZE); // long paths must not widen the dialog
+}
+
+void show(wxStaticText *line, const wxString &text)
+{
+  if (line->GetLabelText() != text) // an unchanged label must not flicker
+    line->SetLabelText(text);
+}
+} // namespace
 
 BEGIN_EVENT_TABLE(ProgressDialog, wxDialog)
 EVT_UPDATE_UI(wxID_CANCEL, ProgressDialog::on_update_cancel_button)
@@ -46,16 +74,13 @@ ProgressDialog::ProgressDialog(wxWindow *parent, wxWindowID id,
                        wxASCII_STR(wxGaugeNameStr));
   gauge_->SetValue(0);
   main_sizer->Add(gauge_, 1, wxEXPAND | wxALL, 10);
-  current_file_ = new wxStaticText(
-      this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
-      wxST_ELLIPSIZE_MIDDLE |
-          wxST_NO_AUTORESIZE); // long paths must not widen the dialog
-  main_sizer->Add(current_file_, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
+  lines_sizer_ = new wxBoxSizer(wxVERTICAL);
+  main_sizer->Add(lines_sizer_, 0, wxEXPAND | wxLEFT | wxRIGHT, 10);
   wxSizer *button_sizer = CreateButtonSizer(wxCANCEL);
   main_sizer->Add(button_sizer, 0, wxALIGN_CENTER_HORIZONTAL | wxBOTTOM, 5);
   SetSizer(main_sizer);
   SetMinSize(FromDIP(wxSize(500, 100)));
-  Fit();
+  build_lines();
   timer_.Bind(wxEVT_TIMER, &ProgressDialog::on_timer_update, this);
   timer_.Start(100);
 }
@@ -94,42 +119,95 @@ void ProgressDialog::on_cancel(wxCommandEvent &event)
   event.Skip();
 }
 
+void ProgressDialog::build_lines() // [ProgressDialog.md#lines]
+{
+  const unsigned workers =
+      parallel_sync::worker_count(Config::instance().settings());
+  if (workers == workers_)
+    return;
+  workers_ = workers;
+  lines_sizer_->Clear(true);
+  lines_.clear();
+  for (unsigned line = 0; line < std::min(workers, MAX_LINES); ++line)
+    lines_.push_back(new_line(this));
+  more_ = workers > MAX_LINES ? new_line(this) : nullptr;
+  for (wxStaticText *line : lines_)
+    lines_sizer_->Add(line, 0, wxEXPAND | wxBOTTOM, 10);
+  if (more_ != nullptr)
+    lines_sizer_->Add(more_, 0, wxEXPAND | wxBOTTOM, 10);
+  Fit();
+}
+
 void ProgressDialog::on_timer_update(wxTimerEvent &)
 {
   std::lock_guard<std::mutex> lock(
       mutex_); // [ProgressDialog.md#no-yield-under-lock]
-  const SyncMessage sm = sync_controler_.get_message();
-  if (!sm.msg().empty()) {
-    files_done_ = static_cast<uint32_t>(sm.filenumber());
-    file_size_ = sm.filesize();
-  }
-  if (!sm.file().empty())
-    current_file_->SetLabelText(sm.file());
-  const uint32_t steps = files_done_ * FILE_STEPS +
-                         file_steps_done(); // [ProgressDialog.md#file-progress]
-  gauge_->SetValue(static_cast<int>(
-      std::min(steps, range_))); // [ProgressDialog.md#gauge-never-overflows]
+  const ProgressSnapshot now = sync_controler_.progress();
+  show_bar(now);
+  show_lines(now);
 }
 
-uint32_t ProgressDialog::file_steps_done() const
+void ProgressDialog::show_bar(
+    const ProgressSnapshot &now) // [ProgressDialog.md#file-progress]
 {
-  if (file_size_ == 0)
-    return 0;
-  return static_cast<uint32_t>(std::min<uint64_t>(
-      FILE_STEPS, FILE_STEPS * sync_controler_.copied_bytes() / file_size_));
+  uint64_t steps = now.files_done * FILE_STEPS;
+  for (const ActiveFile &active : now.active)
+    steps += file_steps(active);
+  steps_shown_ = std::max(
+      steps_shown_,
+      static_cast<uint32_t>(std::min<uint64_t>(
+          steps, range_))); // [ProgressDialog.md#gauge-never-overflows]
+  gauge_->SetValue(static_cast<int>(steps_shown_));
+}
+
+wxString ProgressDialog::line_text(const ActiveFile *active,
+                                   const wxString &shown) const
+{
+  if (workers_ == 1) // [ProgressDialog.md#one-line]
+    return active == nullptr || active->file.empty() ? shown
+                                                     : wxString(active->file);
+  if (active == nullptr)
+    return wxEmptyString;
+  return active->file.empty() ? wxString(active->item)
+                              : wxString(active->item + L": " + active->file);
+}
+
+void ProgressDialog::show_lines(
+    const ProgressSnapshot &now) // [ProgressDialog.md#lines]
+{
+  for (std::size_t line = 0; line < lines_.size(); ++line) {
+    const auto active = std::ranges::find(now.active, line, &ActiveFile::lane);
+    show(lines_[line],
+         line_text(active == now.active.end() ? nullptr : &*active,
+                   lines_[line]->GetLabelText()));
+  }
+  if (more_ == nullptr)
+    return;
+  const auto without_line =
+      std::ranges::count_if(now.active, [this](const ActiveFile &active) {
+        return active.lane >= lines_.size();
+      });
+  show(more_,
+       without_line == 0
+           ? wxString()
+           : wxString(translation::translate("progress_more_items",
+                                             {std::to_wstring(without_line)})));
 }
 
 void ProgressDialog::reset(uint32_t n_files) // [ProgressDialog.md#reuse]
 {
   std::lock_guard<std::mutex> lock(mutex_);
   range_ = n_files * FILE_STEPS;
-  files_done_ = 0;
-  file_size_ = 0;
+  steps_shown_ = 0;
   can_be_closed_ = false;
   closed_ = false;
   gauge_->SetRange(range_);
   gauge_->SetValue(0);
-  current_file_->SetLabelText(wxEmptyString);
+  build_lines();
+  for (wxStaticText *line : lines_)
+    line->SetLabelText(wxEmptyString);
+  if (more_ != nullptr)
+    more_->SetLabelText(wxEmptyString);
   if (!timer_.IsRunning())
     timer_.Start(100);
 }

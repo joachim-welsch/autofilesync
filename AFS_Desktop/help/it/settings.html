@@ -84,8 +84,17 @@ file che avete messo voi stessi nella cartella non vengono toccati.</p>
 <p><a name="transferlimit"></a>Il campo <b>Limita i trasferimenti via SSH e cloud, kB/s</b> rallenta ciò che
 AutoFileSync invia a server e archivi cloud e ciò che ne scarica, perché un backup
 grande non occupi la linea. 0 (il valore predefinito) significa senza limite. Le copie
-tra unità locali e di rete non vengono rallentate. Il limite vale per ogni trasferimento
-e ha effetto dal file successivo.</p>
+tra unità locali e di rete non vengono rallentate. Il limite vale per tutti i
+trasferimenti contemporanei insieme e ha effetto dal file successivo.</p>
+
+<p><a name="parallel"></a>Con <b>Esegui più sincronizzazioni contemporaneamente</b> AutoFileSync lavora
+a più sincronizzazioni una accanto all'altra invece che una dopo l'altra, perché un backup
+grande non trattenga le altre. <b>Al massimo contemporaneamente</b> stabilisce quante
+possono essere; «Automatico» si regola su questo computer. Le sincronizzazioni che toccano
+la stessa cartella continuano a essere eseguite una dopo l'altra, e per server o account
+cloud ne vengono eseguite al massimo due alla volta. L'avanzamento mostra allora una riga
+per ogni sincronizzazione in corso. Il valore predefinito è disattivato. L'impostazione ha
+effetto dal passaggio successivo e vale anche per il servizio in background.</p>
 
 <p>Per le destinazioni tramite SSH l'eliminazione è sempre definitiva,
 indipendentemente da questa impostazione, vedere

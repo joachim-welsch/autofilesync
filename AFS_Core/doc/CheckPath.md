@@ -88,3 +88,13 @@ The reason the last check of a pair of paths failed for, where the server gave o
 (SftpConnection.md#RemoteFailure): kept with the cached answer, so that the caller who
 reports "not reachable" can say why (Synchronize.md#unreachable-reason). A local path that
 is not there has no reason beyond that.
+
+## check-outside-the-lock
+
+The mutex guards the cache and nothing else. The check itself - which may wait for a server's
+connect timeout - runs without it, so that an item on a worker thread
+(Synchronize.md#parallel-pass) does not keep every other item's check waiting. The reason of
+a failed check travels from ssh_path_reachable() to the cache entry in a thread-local
+variable for the same purpose: it belongs to the check of one thread. Two threads never check
+the same pair of paths at once, because the pair belongs to one item and an item runs on one
+thread at a time; if they ever did, the later answer would simply replace the earlier one.

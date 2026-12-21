@@ -42,3 +42,15 @@ permanent for the second half so the local deletion does not depend on a recycle
 A server laid out like a Nextcloud: the files are below `/remote.php/dav/files/anna`, and every
 other address, the front page included, answers 405. The tests enter what a user enters, the
 address of the server, and expect the address of the files.
+
+## limit-in-sum
+
+The transfer limit is one for the whole process (TransferLimit.md#spend), for HTTP as for
+SSH: two threads that each move 30 kB at 100 kB/s need 0.6 s together, not 0.3 s each beside
+the other. The pause before the start lets the time earlier tests paid for run out. The bound
+leaves a tenth of a second for the last block, which is on its way before it is paid for.
+
+## limit-stop
+
+A transfer that is held back must still end with a stop request: the wait is taken in slices
+and the next progress call of curl aborts (HttpClient.md#stop).

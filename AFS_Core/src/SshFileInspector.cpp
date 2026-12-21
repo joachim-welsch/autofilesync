@@ -18,6 +18,7 @@
  */
 module;
 #include "AfsCommon.h"
+#include <mutex>
 #include <string>
 #include <iostream>
 #include <stdexcept>
@@ -119,18 +120,15 @@ RemoteFileInfo SshFileInspector::inspect_file(const std::string &remote_path)
 #else
 #ifdef _WIN32
 
-static void init_winsock()
+static void init_winsock() // [SshFileInspector.md#init_winsock]
 {
-  static bool initialized = false;
-  if (!initialized) {
+  static std::once_flag initialized;
+  std::call_once(initialized, [] {
     WSADATA wsadata;
-    int err = WSAStartup(MAKEWORD(2, 2), &wsadata);
-    if (err != 0) {
+    if (WSAStartup(MAKEWORD(2, 2), &wsadata) != 0)
       throw std::runtime_error(
           translation::translate_utf8("wsastartup_failed"));
-    }
-    initialized = true;
-  }
+  });
 }
 
 SshFileInspector::SshFileInspector(

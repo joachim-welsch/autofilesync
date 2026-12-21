@@ -84,8 +84,17 @@ das Verzeichnis gelegt haben, bleiben unberührt.</p>
 <p><a name="transferlimit"></a>Das Feld <b>Übertragung über SSH und Cloud begrenzen, kB/s</b> drosselt, was
 AutoFileSync zu Servern und Cloud-Speichern sendet und von dort holt, damit eine große
 Sicherung die Leitung nicht belegt. 0 (die Vorgabe) heißt unbegrenzt. Kopien zwischen
-lokalen Laufwerken und Netzlaufwerken bleiben ungebremst. Die Grenze gilt je Übertragung
-und wirkt ab der nächsten Datei.</p>
+lokalen Laufwerken und Netzlaufwerken bleiben ungebremst. Die Grenze gilt für alle
+gleichzeitigen Übertragungen zusammen und wirkt ab der nächsten Datei.</p>
+
+<p><a name="parallel"></a>Mit <b>Mehrere Synchronisationen gleichzeitig ausführen</b> arbeitet AutoFileSync
+mehrere Synchronisationen nebeneinander ab statt nacheinander, damit eine große Sicherung
+die übrigen nicht aufhält. Unter <b>Höchstens gleichzeitig</b> legen Sie fest, wie viele
+es sein dürfen; „Automatisch“ richtet sich nach diesem Rechner. Synchronisationen, die
+denselben Ordner berühren, laufen weiterhin nacheinander, und je Server oder Cloud-Konto
+laufen höchstens zwei zugleich. Der Fortschritt zeigt dann je laufender Synchronisation
+eine Zeile. Die Vorgabe ist aus. Die Einstellung wirkt ab dem nächsten Durchlauf und gilt
+auch für den Hintergrunddienst.</p>
 
 <p>Bei Zielen über SSH wird unabhängig von dieser Einstellung endgültig
 gelöscht, siehe <a href="ssh.html">Über SSH synchronisieren</a>.</p>

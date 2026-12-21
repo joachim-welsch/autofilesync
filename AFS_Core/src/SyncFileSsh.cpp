@@ -24,6 +24,7 @@ module;
 #include <optional>
 #include <cstring>
 #include <deque>
+#include <limits>
 #include <memory>
 #include <vector>
 #include <fcntl.h>
@@ -62,7 +63,9 @@ import afs_core.google_auth;
 import afs_core.copy_log;
 import afs_core.transfer_limit;
 import afs_core.config;
+import afs_core.parallel_sync;
 import afs_core.synchronize;
+import utilities.segmented_transfer;
 import afs_core.ssh_connect_timeout;
 import utilities.translation;
 import utilities.filesystem_util;
@@ -100,6 +103,8 @@ bool listed(const std::string &name,
 
 #ifdef _TEST
 std::atomic<int> ssh_is_directory_call_count{0};
+std::atomic<int> ssh_segmented_files{0}; // [SyncFileSsh.md#segments]
+std::atomic<int> ssh_helper_segments{0};
 #endif
 
 std::string win_to_sftp_path(const std::string &win)
@@ -134,6 +139,8 @@ std::time_t local_time_of(const wstring &path)
 
 thread_local fsu::FileInfoResult failure_reason =
     fsu::FileInfoResult::OK; // [SyncFileSsh.md#failure-reason]
+
+thread_local bool target_kept = false; // [SyncFileSsh.md#target-kept]
 
 void note_reason(fsu::FileInfoResult reason) // [SyncFileSsh.md#failure-reason]
 {
@@ -440,19 +447,27 @@ class ReadPipeline { // [SyncFileSsh.md#pipelined-requests]
   sftp_file file_;
   std::deque<sftp_aio> pending_;
   bool eof_ = false;
+  uint64_t unrequested_; // [SyncFileSsh.md#segments]
   bool fill()
   {
-    while (!eof_ && pending_.size() < REQUESTS_IN_FLIGHT) {
+    while (!eof_ && unrequested_ > 0 && pending_.size() < REQUESTS_IN_FLIGHT) {
+      const size_t wanted = static_cast<size_t>(
+          std::min<uint64_t>(SFTP_BUFFER_SIZE, unrequested_));
       sftp_aio aio = nullptr;
-      if (sftp_aio_begin_read(file_, SFTP_BUFFER_SIZE, &aio) < 0)
+      if (sftp_aio_begin_read(file_, wanted, &aio) < 0)
         return false;
       pending_.push_back(aio);
+      unrequested_ -= wanted;
     }
     return true;
   }
 
 public:
-  explicit ReadPipeline(sftp_file file) : file_(file) {}
+  explicit ReadPipeline(sftp_file file,
+                        uint64_t bytes = std::numeric_limits<uint64_t>::max())
+      : file_(file), unrequested_(bytes)
+  {
+  }
   ~ReadPipeline()
   {
     for (sftp_aio aio : pending_)
@@ -586,6 +601,218 @@ CopyResult transfer(sftp_file src_file, sftp_file dest_file)
   return writes.finish()
              ? CopyResult::OK
              : copy_failed(translation::translate("target_file_write_error"));
+}
+
+using Progress = SegmentedTransfer::Progress;
+using Stream = SegmentedTransfer::Stream;
+
+bool upload_segment(std::istream &local_file, sftp_file remote_file,
+                    const Segment &segment,
+                    const Progress &progress) // [SyncFileSsh.md#segments]
+{
+  local_file.clear();
+  if (!local_file.seekg(static_cast<std::streamoff>(segment.offset)) ||
+      sftp_seek64(remote_file, segment.offset) != SSH_OK)
+    return false;
+  std::vector<char> buffer(SFTP_BUFFER_SIZE);
+  WritePipeline writes(remote_file);
+  for (uint64_t left = segment.size; left > 0;) {
+    if (Synchronize::stopping())
+      return false;
+    local_file.read(
+        buffer.data(),
+        static_cast<std::streamsize>(std::min<uint64_t>(buffer.size(), left)));
+    const auto read = static_cast<uint64_t>(local_file.gcount());
+    if (read == 0 ||
+        !writes.write(std::vector<char>(buffer.begin(), buffer.begin() + read)))
+      return false;
+    left -= read;
+    progress(read);
+    transfer_limit::spend(read); // [TransferLimit.md#spend]
+  }
+  return writes.finish();
+}
+
+bool download_segment(sftp_file remote_file, std::fstream &local_file,
+                      const Segment &segment,
+                      const Progress &progress) // [SyncFileSsh.md#segments]
+{
+  if (sftp_seek64(remote_file, segment.offset) != SSH_OK ||
+      !local_file.seekp(static_cast<std::streamoff>(segment.offset)))
+    return false;
+  std::vector<char> buffer(SFTP_BUFFER_SIZE);
+  ReadPipeline reads(remote_file, segment.size);
+  uint64_t left = segment.size;
+  for (ssize_t read; left > 0 && (read = reads.next(buffer)) > 0;) {
+    const auto wanted = std::min<uint64_t>(SFTP_BUFFER_SIZE, left);
+    if (Synchronize::stopping() || static_cast<uint64_t>(read) != wanted ||
+        !local_file.write(buffer.data(), read)) // [SyncFileSsh.md#short-read]
+      return false;
+    left -= wanted;
+    progress(wanted);
+    transfer_limit::spend(wanted); // [TransferLimit.md#spend]
+  }
+  return left == 0 && static_cast<bool>(local_file.flush());
+}
+
+struct HelperStream { // [SyncFileSsh.md#helper-stream]
+  LogContext context;
+  SftpConnection connection;
+  SftpFile remote{nullptr, sftp_close};
+  std::fstream local;
+  explicit HelperStream(const LogContext::Text &text) : context(text) {}
+  bool open(const wstring &remote_place, const std::string &remote_path,
+            int remote_flags, const wstring &local_path,
+            std::ios::openmode local_mode)
+  {
+    std::optional<std::string> reached = connect_to(remote_place, connection);
+    if (!reached)
+      return false;
+    remote = connection.open(remote_path, remote_flags, 0);
+    local.open(std::filesystem::path(local_path), local_mode);
+    return remote != nullptr && local.is_open();
+  }
+};
+
+std::function<Stream()> upload_helper(const wstring &src, const wstring &dest,
+                                      const std::string &remote_path)
+{
+  return [src, dest, remote_path, text = LogContext::of_thread()]() -> Stream {
+    auto stream = std::make_unique<HelperStream>(text);
+    if (!stream->open(dest, remote_path, O_WRONLY, src,
+                      std::ios::in | std::ios::binary))
+      return {};
+    return [stream = std::move(stream)](const Segment &segment,
+                                        const Progress &progress) {
+      return upload_segment(stream->local, stream->remote.get(), segment,
+                            progress);
+    };
+  };
+}
+
+std::function<Stream()> download_helper(const wstring &src,
+                                        const std::string &remote_path,
+                                        const wstring &part)
+{
+  return [src, remote_path, part, text = LogContext::of_thread()]() -> Stream {
+    auto stream = std::make_unique<HelperStream>(text);
+    if (!stream->open(src, remote_path, O_RDONLY, part,
+                      std::ios::in | std::ios::out | std::ios::binary))
+      return {};
+    return [stream = std::move(stream)](const Segment &segment,
+                                        const Progress &progress) {
+      return download_segment(stream->remote.get(), stream->local, segment,
+                              progress);
+    };
+  };
+}
+
+struct Segmenting { // [SyncFileSsh.md#segments]
+  SegmentPolicy policy;
+  SegmentedTransfer::Helpers helpers;
+  bool wanted(uint64_t size) const
+  {
+    return helpers.pool != nullptr && policy.segmented(size);
+  }
+};
+
+Segmenting segmenting_for(const wstring &remote_place)
+{
+  const auto account = get_account_from_path(remote_place);
+  return {parallel_sync::segment_policy(Config::instance().settings()),
+          account ? Synchronize::stream_helpers(account->name())
+                  : SegmentedTransfer::Helpers{}};
+}
+
+CopyResult
+in_segments(uint64_t size, const Segmenting &segmenting,
+            const std::function<bool(const Segment &, const Progress &)> &own,
+            const char *failure) // [SyncFileSsh.md#segments]
+{
+  SegmentedTransfer transfer(size, segmenting.policy);
+  const bool done = transfer.run(
+      [&own, &transfer](const Segment &segment, const Progress &progress) {
+        return own(segment, [&progress, &transfer](uint64_t added) {
+          progress(added);
+          Synchronize::report_copied_bytes(
+              transfer.transferred()); // [SegmentedTransfer.md#transferred]
+        });
+      },
+      segmenting.helpers, [] { return Synchronize::stopping(); });
+#ifdef _TEST
+  ++ssh_segmented_files;
+  ssh_helper_segments += static_cast<int>(transfer.stats().helper_segments);
+#endif
+  log_debug(L"segments: most streams " +
+            std::to_wstring(transfer.stats().most_streams));
+  if (done)
+    return CopyResult::OK;
+  return Synchronize::stopping() ? CopyResult::Stopped
+                                 : copy_failed(translation::translate(failure));
+}
+
+uint64_t local_size_of(const wstring &path)
+{
+  std::error_code ec;
+  const auto size = std::filesystem::file_size(std::filesystem::path(path), ec);
+  return ec ? 0 : static_cast<uint64_t>(size);
+}
+
+CopyResult
+download_in_segments(Segmenting segmenting, const wstring &src,
+                     const std::string &remote_path, sftp_file remote_file,
+                     uint64_t size,
+                     const wstring &dest) // [SyncFileSsh.md#segmented-download]
+{
+  namespace fs = std::filesystem;
+  const fs::path part = fs::path(dest + PART_SUFFIX);
+  std::error_code ec;
+  std::ofstream(part, std::ios::binary).close();
+  fs::resize_file(part, size, ec);
+  std::fstream local_file(part,
+                          std::ios::in | std::ios::out | std::ios::binary);
+  if (ec || !local_file.is_open()) {
+    fs::remove(part, ec);
+    return copy_failed(translation::translate("local_file_open_error") + dest);
+  }
+  segmenting.helpers.open = download_helper(src, remote_path, part.wstring());
+  CopyResult result = in_segments(
+      size, segmenting,
+      [&](const Segment &segment, const Progress &progress) {
+        return download_segment(remote_file, local_file, segment, progress);
+      },
+      "remote_file_read_error");
+  local_file.close();
+  if (result == CopyResult::OK) {
+    fs::rename(part, fs::path(dest), ec);
+    if (ec)
+      result = copy_failed(translation::translate("local_file_write_error"));
+  }
+  if (result != CopyResult::OK)
+    fs::remove(part, ec);
+  return result;
+}
+
+CopyResult
+upload_in_segments(Segmenting segmenting, const wstring &src,
+                   std::ifstream &local_file, const wstring &dest,
+                   const SftpConnection &connection,
+                   const std::string &remote_path, sftp_file remote_file,
+                   uint64_t size) // [SyncFileSsh.md#segmented-upload]
+{
+  segmenting.helpers.open = upload_helper(src, dest, remote_path);
+  const CopyResult result = in_segments(
+      size, segmenting,
+      [&](const Segment &segment, const Progress &progress) {
+        return upload_segment(local_file, remote_file, segment, progress);
+      },
+      "remote_file_write_error");
+  if (result != CopyResult::OK)
+    return result;
+  const SftpAttributes written = connection.stat(remote_path);
+  return written && written->size == size
+             ? CopyResult::OK
+             : copy_failed(translation::translate("remote_file_write_error"));
 }
 
 constexpr uint32_t PERMISSION_BITS =
@@ -725,8 +952,14 @@ CopyResult copy_ssh_to_fs(const wstring &src, const wstring &dest)
                              string_to_wstring(*remote_path)),
                  connection);
   const SftpAttributes attributes = connection.stat(*remote_path);
+  const Segmenting segmenting = segmenting_for(src);
   CopyResult result = CopyResult::Error;
-  {
+  if (attributes && segmenting.wanted(attributes->size)) {
+    result =
+        noted(download_in_segments(segmenting, src, *remote_path,
+                                   remote_file.get(), attributes->size, dest),
+              connection); // [SyncFileSsh.md#segmented-download]
+  } else {
     std::ofstream local_file(
         std::filesystem::path(dest),
         std::ios::binary); // [SyncFileSsh.md#wide-file-names]
@@ -760,6 +993,7 @@ CopyResult copy_ssh_to_ssh(const wstring &src, const wstring &dest)
                  source);
   const SftpAttributes attributes = source.stat(*src_path);
   const bool through_part = writes_through_part(dest);
+  target_kept = through_part; // [SyncFileSsh.md#target-kept]
   const std::string write_path =
       through_part ? *dest_path + wstring_to_string(PART_SUFFIX) : *dest_path;
   CopyResult result = CopyResult::Error;
@@ -801,7 +1035,11 @@ CopyResult copy_fs_to_ssh(const wstring &src, const wstring &dest)
   const auto final_path = connect_to(dest, connection);
   if (!final_path)
     return CopyResult::Error;
+  const Segmenting segmenting = segmenting_for(dest);
+  const uint64_t size = local_size_of(src);
+  const bool in_pieces = segmenting.wanted(size);
   const bool through_part = writes_through_part(dest);
+  target_kept = through_part; // [SyncFileSsh.md#target-kept]
   const std::string remote_path =
       through_part ? *final_path + wstring_to_string(PART_SUFFIX) : *final_path;
   CopyResult result = CopyResult::Error;
@@ -812,7 +1050,11 @@ CopyResult copy_fs_to_ssh(const wstring &src, const wstring &dest)
       return copy_failed(
           translation::translate("remote_file_open_write_error") +
           string_to_wstring(remote_path));
-    result = noted(upload(local_file, remote_file.get()), connection);
+    result = noted(in_pieces ? upload_in_segments(segmenting, src, local_file,
+                                                  dest, connection, remote_path,
+                                                  remote_file.get(), size)
+                             : upload(local_file, remote_file.get()),
+                   connection);
     if (result == CopyResult::Error && remote_full(connection, remote_path))
       note_reason(fsu::FileInfoResult::RemoteStorageFull);
   }
@@ -2403,6 +2645,11 @@ public:
 };
 } // namespace
 
+bool ssh_copy_kept_target() // [SyncFileSsh.md#target-kept]
+{
+  return target_kept;
+}
+
 CopyResult copy_ssh_to_fs(const wstring &src, const wstring &dest)
 {
   const auto account = webdav_account(src);
@@ -2416,6 +2663,7 @@ CopyResult copy_ssh_to_fs(const wstring &src, const wstring &dest)
 
 CopyResult copy_fs_to_ssh(const wstring &src, const wstring &dest)
 {
+  target_kept = false; // [SyncFileSsh.md#target-kept]
   const auto account = webdav_account(dest);
   if (!account)
     return sftp_backend::copy_fs_to_ssh(src, dest);
@@ -2429,6 +2677,7 @@ CopyResult copy_ssh_to_ssh(
     const wstring &src,
     const wstring &dest) // [SyncFileSsh.md#webdav-through-a-local-file]
 {
+  target_kept = false; // [SyncFileSsh.md#target-kept]
   if (!webdav_account(src) && !webdav_account(dest))
     return sftp_backend::copy_ssh_to_ssh(src, dest);
   const TemporaryFile local;

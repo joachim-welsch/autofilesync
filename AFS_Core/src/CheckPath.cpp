@@ -49,6 +49,8 @@ using std::wstring;
 namespace fs = std::filesystem;
 
 namespace {
+thread_local fsu::FileInfoResult last_refusal =
+    fsu::FileInfoResult::OK; // [CheckPath.md#check-outside-the-lock]
 constexpr uint16_t BASE_INTERVAL = 2;
 constexpr uint16_t MAX_INTERVAL_REACHABLE =
     3600; // re-checking rarely is cheap and does not change the outcome
@@ -158,7 +160,7 @@ bool CheckPath::ssh_path_reachable(const wstring &pathname,
       log_info(translation::translate("ssh_path_not_exist") + pathname);
     return info.exists;
   } catch (const RemoteFailure &e) { // [CheckPath.md#refusal]
-    refusal_ = e.reason;
+    last_refusal = e.reason;
     log_info(translation::translate("ssh_path_not_reachable") + pathname +
              L" - " + string_to_wstring(e.what()));
     return false;
@@ -192,7 +194,7 @@ bool CheckPath::both_sides_reachable(const std::wstring &source,
                                      const std::wstring &dest) const
 {
   bool result = true; // [CheckPath.md#reachability-rules]
-  refusal_ = fsu::FileInfoResult::OK;
+  last_refusal = fsu::FileInfoResult::OK;
   if (!side_reachable(source, true)) {
     log_info(translation::translate("source_dir_not_reachable") + source);
     result = false;
@@ -204,25 +206,35 @@ bool CheckPath::both_sides_reachable(const std::wstring &source,
   return result;
 }
 
+std::optional<CheckPath::DriveCheckCacheEntry> CheckPath::cached(
+    const std::wstring &key) const // [CheckPath.md#check-outside-the-lock]
+{
+  const std::lock_guard<std::mutex> lock(drive_check_cache_mutex_);
+  const auto entry = drive_check_cache_.find(key);
+  return entry == drive_check_cache_.end() ? std::nullopt
+                                           : std::optional(entry->second);
+}
+
 bool CheckPath::operator()(
     const std::wstring &source, const std::wstring &dest,
     [[maybe_unused]] bool ssh) // [CheckPath.md#operator-ignores-ssh-flag]
 {
   const std::wstring cache_key = source + L"|" + dest;
-  std::lock_guard<std::mutex> lock(drive_check_cache_mutex_);
-  const auto cached = drive_check_cache_.find(cache_key);
-  const bool have_previous = cached != drive_check_cache_.end();
-  if (have_previous && !expired(cached->second)) {
+  const std::optional<DriveCheckCacheEntry> previous = cached(cache_key);
+  if (previous && !expired(*previous)) {
     log_debug(L"CheckPath: cached result for " + cache_key);
-    return cached->second.result;
+    return previous->result;
   }
-  const bool result = both_sides_reachable(source, dest);
+  const bool result = both_sides_reachable(
+      source, dest); // [CheckPath.md#check-outside-the-lock]
   const uint16_t previous_interval =
-      have_previous ? cached->second.time_interval
-                    : BASE_INTERVAL; // [CheckPath.md#interval-growth]
-  const bool repeats = have_previous && cached->second.result == result;
+      previous ? previous->time_interval
+               : BASE_INTERVAL; // [CheckPath.md#interval-growth]
+  const bool repeats = previous && previous->result == result;
+  const std::lock_guard<std::mutex> lock(drive_check_cache_mutex_);
   drive_check_cache_[cache_key] = {
-      result, refusal_, next_check_interval(previous_interval, repeats, result),
+      result, last_refusal,
+      next_check_interval(previous_interval, repeats, result),
       std::chrono::steady_clock::now()};
   return result;
 }
