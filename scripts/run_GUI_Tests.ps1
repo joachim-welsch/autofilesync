@@ -186,10 +186,41 @@ function Test-ObjectOutdated([string]$source, [string]$flagsFile, [string]$depDi
     return Test-Outdated (Get-ObjectPath $source) (@($flagsFile, $fullSource) + @($inputs | Where-Object { $_ }))
 }
 
+# Liest Modulname und Importe einer Schnittstelle; ein Partitionsimport (import :teil)
+# gehoert zum Primaermodul der Schnittstelle.
+function Get-ModuleInfo([string]$source) {
+    $text = [IO.File]::ReadAllText((Join-Path $guiDir $source))
+    $name = [regex]::Match($text, '(?m)^\s*export\s+module\s+([\w.:]+)\s*;').Groups[1].Value
+    $primary = ($name -split ':')[0]
+    $imports = foreach ($m in [regex]::Matches($text, '(?m)^\s*(?:export\s+)?import\s+([\w.:]+)\s*;')) {
+        $i = $m.Groups[1].Value
+        if ($i.StartsWith(':')) { $primary + $i } else { $i }
+    }
+    return [pscustomobject]@{ Name = $name; Imports = @($imports) }
+}
+
+# Jede Schnittstelle kommt nach den Schnittstellen, die sie importiert; die
+# Reihenfolge im Projekt spielt dann keine Rolle.
+function Sort-ModuleInterfaces([string[]]$interfaces) {
+    $byName = @{}; $infos = @{}
+    foreach ($s in $interfaces) { $infos[$s] = Get-ModuleInfo $s; $byName[$infos[$s].Name] = $s }
+    $state = @{}; $sorted = [Collections.Generic.List[string]]::new()
+    function Visit([string]$s) {
+        if ($state[$s] -eq 'done') { return }
+        if ($state[$s] -eq 'busy') { throw "Zyklischer Modulimport bei $s" }
+        $state[$s] = 'busy'
+        foreach ($i in $infos[$s].Imports) { if ($byName.ContainsKey($i)) { Visit $byName[$i] } }
+        $state[$s] = 'done'
+        $sorted.Add($s)
+    }
+    foreach ($s in $interfaces) { Visit $s }
+    return $sorted.ToArray()
+}
+
 # Die Importeure brauchen die .ifc der Schnittstelle, bevor cl /MP sie parallel
-# uebersetzt; deshalb laufen die Schnittstellen vorab einzeln in Projektreihenfolge.
+# uebersetzt; deshalb laufen die Schnittstellen vorab einzeln nach ihren Importen sortiert.
 function Build-ModuleInterfaces([string[]]$interfaces, [string[]]$clArgs, [string]$flagsFile, [string]$depDir) {
-    foreach ($s in $interfaces) {
+    foreach ($s in (Sort-ModuleInterfaces $interfaces)) {
         if (-not (Test-ObjectOutdated $s $flagsFile $depDir)) { continue }
         $obj = Get-ObjectPath $s
         Remove-Item -LiteralPath $obj -ErrorAction SilentlyContinue
