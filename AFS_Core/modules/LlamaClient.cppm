@@ -26,12 +26,13 @@ module;
 #include <mutex>
 #include <string>
 #include <vector>
-
+export module afs_core.llama_client;
+export import afs_core.chat_types;
+extern "C++" {
 struct llama_model;
 struct llama_context;
 struct llama_vocab;
-export module afs_core.llama_client;
-export import afs_core.chat_types;
+}
 
 export namespace AFS_Core {
 
