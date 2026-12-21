@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
+#include <algorithm>
 #include "FileUtil.h"
 #include "SyncRunner.h"
 #include "TestPaths.h"
