@@ -10,8 +10,15 @@ if(CMAKE_GENERATOR STREQUAL "Xcode")
 endif()
 
 # Must be known before the first project() call to take effect.
+# The bundle embeds the Homebrew libraries, which are built for the macOS of the
+# Homebrew bottles; an older target only claims a compatibility the bundle does
+# not have. Build trees configured with an older target are raised as well.
+# Info.plist takes LSMinimumSystemVersion from this target.
 if(APPLE)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "13.3" CACHE STRING "Minimum macOS version")
+    set(AFS_MACOS_MINIMUM 26.0)
+    if(NOT CMAKE_OSX_DEPLOYMENT_TARGET OR CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS AFS_MACOS_MINIMUM)
+        set(CMAKE_OSX_DEPLOYMENT_TARGET ${AFS_MACOS_MINIMUM} CACHE STRING "Minimum macOS version" FORCE)
+    endif()
     include(AFS_Core/cmake/AppleLlvm.cmake)
 endif()
 

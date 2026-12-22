@@ -23,6 +23,6 @@
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>LSMinimumSystemVersion</key>
-    <string>13.3</string>
+    <string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string>
 </dict>
 </plist>

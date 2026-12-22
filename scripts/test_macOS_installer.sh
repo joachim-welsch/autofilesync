@@ -83,7 +83,7 @@ expect_equal "Programmdatei" "autofilesync" "$(plist_value CFBundleExecutable)"
 expect_equal "Angezeigter Name" "AutoFileSync" "$(plist_value CFBundleDisplayName)"
 expect_equal "Symboldatei" "afs" "$(plist_value CFBundleIconFile)"
 expect_equal "Version stammt aus Version.h" "$(afs_version)" "$(plist_value CFBundleShortVersionString)"
-expect_equal "Mindestsystem" "13.3" "$(plist_value LSMinimumSystemVersion)"
+expect_equal "Mindestsystem" "26.0" "$(plist_value LSMinimumSystemVersion)"
 
 section "Inhalt des Programmbündels"
 expect_file "Programmsymbol" "${MOUNTED_APP}/Contents/Resources/afs.icns"

@@ -147,6 +147,19 @@ afs_codesign_app() {
     codesign --force --timestamp=none --sign "$identity" "${app}"
 }
 
+# The macOS a binary needs at least: LC_BUILD_VERSION names it minos, the older
+# LC_VERSION_MIN_MACOSX names it version.
+afs_minimum_os() {
+    otool -l "$1" | awk '/LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX/ {found=1}
+        found && ($1 == "minos" || $1 == "version") {print $2; exit}'
+}
+
+afs_version_newer() {
+    awk -v a="$1" -v b="$2" 'BEGIN { split(a, x, "."); split(b, y, ".")
+        for (i = 1; i <= 3; i++) if (x[i] + 0 != y[i] + 0) exit !(x[i] + 0 > y[i] + 0)
+        exit 1 }'
+}
+
 afs_verify_bundle() {
     local app="$1" failures=0
     afs_info "=== Bündel prüfen ==="
@@ -154,8 +167,13 @@ afs_verify_bundle() {
     shopt -s nullglob; libraries=("${app}"/Contents/Frameworks/*.dylib); shopt -u nullglob
     [ ${#libraries[@]} -gt 0 ] || { afs_warn "  Keine Bibliothek eingebettet"; failures=1; }
     [ -x "${app}/Contents/MacOS/backgroundsync" ] || { afs_warn "  Hintergrunddienst backgroundsync fehlt"; failures=1; }
+    local minimum; minimum="$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "${app}/Contents/Info.plist" 2>/dev/null)"
+    [ -n "$minimum" ] || { afs_warn "  LSMinimumSystemVersion fehlt in Info.plist"; failures=1; }
     local binary
     for binary in $(afs_executables "${app}") "${libraries[@]}"; do
+        local needs; needs="$(afs_minimum_os "$binary")"
+        ! afs_version_newer "$needs" "$minimum" \
+            || { afs_warn "  $(basename "$binary") braucht macOS ${needs}, das Bündel gibt ${minimum} an"; failures=1; }
         local leaked; leaked="$(afs_external_deps "$binary")"
         [ -z "$leaked" ] || { afs_warn "  $(basename "$binary") verweist nach außen: ${leaked//$'\n'/ }"; failures=1; }
         local dep
