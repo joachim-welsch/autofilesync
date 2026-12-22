@@ -33,6 +33,7 @@ module;
 #include <unistd.h>
 #elif defined(_MACOS)
 #include <CoreServices/CoreServices.h>
+#include <dispatch/dispatch.h>
 #elif defined(_WIN32)
 #include <windows.h>
 #endif
@@ -329,11 +330,8 @@ struct ChangeWatcher::Backend { // [ChangeWatcher.md#Backend]
   };
   ChangeWatcher &owner;
   std::vector<std::unique_ptr<Stream>> streams;
-  CFRunLoopRef loop = nullptr;
-  std::thread thread;
-  std::mutex ready_mutex;
-  std::condition_variable ready_cv;
-  bool ready = false;
+  dispatch_queue_t queue = dispatch_queue_create("autofilesync.change_watcher",
+                                                 DISPATCH_QUEUE_SERIAL);
 
   static void callback(ConstFSEventStreamRef, void *info, size_t count,
                        void *paths, const FSEventStreamEventFlags flags[],
@@ -386,47 +384,26 @@ struct ChangeWatcher::Backend { // [ChangeWatcher.md#Backend]
                                             kFSEventStreamCreateFlagNoDefer);
       CFRelease(paths);
       CFRelease(path);
-      if (stream->ref == nullptr)
+      if (stream->ref == nullptr) {
         owner.lost(watched.item, watched.dir);
-      else
-        streams.push_back(std::move(stream));
+        continue;
+      }
+      FSEventStreamSetDispatchQueue(stream->ref, queue);
+      if (!FSEventStreamStart(stream->ref))
+        owner.lost(watched.item, watched.dir);
+      streams.push_back(std::move(stream));
     }
-    if (streams.empty())
-      return;
-    thread = std::thread([this] { run(); });
-    std::unique_lock<std::mutex> lock(ready_mutex);
-    ready_cv.wait(lock, [this] { return ready; });
   }
 
   ~Backend()
   {
-    if (thread.joinable()) {
-      CFRunLoopStop(loop);
-      thread.join();
-    }
-    for (const auto &stream :
-         streams) { // after the loop ended no callback runs any more
+    for (const auto &stream : streams) {
       FSEventStreamStop(stream->ref);
       FSEventStreamInvalidate(stream->ref);
       FSEventStreamRelease(stream->ref);
     }
-  }
-
-  void run()
-  {
-    loop = CFRunLoopGetCurrent();
-    for (const auto &stream : streams) {
-      FSEventStreamScheduleWithRunLoop(stream->ref, loop,
-                                       kCFRunLoopDefaultMode);
-      if (!FSEventStreamStart(stream->ref))
-        owner.lost(stream->watched.item, stream->watched.dir);
-    }
-    {
-      std::lock_guard<std::mutex> lock(ready_mutex);
-      ready = true;
-    }
-    ready_cv.notify_all();
-    CFRunLoopRun();
+    dispatch_sync_f(queue, nullptr, [](void *) {}); // [ChangeWatcher.md#fsevents-queue]
+    dispatch_release(queue);
   }
 };
 

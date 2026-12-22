@@ -56,7 +56,7 @@ what follows from it.
 
 The platform part behind the one interface: a thread that blocks on the system's handle and
 reports into the owner through changed() and lost(). Linux uses inotify, macOS FSEvents on a
-run loop thread, Windows ReadDirectoryChangesW with overlapped I/O; a platform without one of
+serial dispatch queue (the queue's thread takes the place of the backend's own), Windows ReadDirectoryChangesW with overlapped I/O; a platform without one of
 them gets a backend that declares every item unwatched.
 
 ## fsevents-paths
@@ -71,6 +71,13 @@ FSEventStreamCreate and FSEventStreamStart accept any path and would leave a mis
 "watched" with no event ever coming. Events from a few milliseconds before the start can
 still be delivered after it, because fseventsd numbers them when it reads the kernel's queue,
 not when they happen; the run does not mind, since its first pass clears the record anyway.
+
+## fsevents-queue
+
+All streams of a backend deliver on one serial dispatch queue, so their callbacks never run at
+the same time. Stopping and invalidating a stream keeps new callbacks away, but one already on
+the queue may still be running; the empty task the destructor waits for runs only after it, so
+no callback reaches a stream or the owner once the backend is gone.
 
 ## inotify-per-directory
 
