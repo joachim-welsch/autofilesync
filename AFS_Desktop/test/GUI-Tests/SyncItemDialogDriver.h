@@ -59,10 +59,10 @@ struct SyncItemInput {
   wxString name;
   wxString source;
   wxString target;
-  std::optional<SyncItemType> type;
-  std::optional<wxString> wildcard;
-  std::optional<wxString> exclusions;
-  SyncItemOptions options;
+  std::optional<SyncItemType> type{};
+  std::optional<wxString> wildcard{};
+  std::optional<wxString> exclusions{};
+  SyncItemOptions options{};
 };
 
 DialogAction fill_sync_item_dialog(

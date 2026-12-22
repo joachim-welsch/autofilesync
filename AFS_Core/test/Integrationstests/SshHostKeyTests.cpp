@@ -19,6 +19,7 @@
 #include "AfsCommon.h"
 #ifdef _UNIX
 #include "SshTest.h"
+#include "SshTestKey.h"
 #include "ScopedLog.h"
 #include "TestPaths.h"
 #include <libssh/libssh.h>
@@ -113,7 +114,7 @@ protected:
     const ssh_keytypes_e type = ssh_key_type(server_key);
     ssh_key_free(server_key);
     ssh_key other_key = nullptr;
-    EXPECT_EQ(ssh_pki_generate(type, key_parameter(type), &other_key), SSH_OK);
+    EXPECT_EQ(new_key(type, &other_key), SSH_OK);
     char *base64 = nullptr;
     EXPECT_EQ(ssh_pki_export_pubkey_base64(other_key, &base64), SSH_OK);
     const std::string entry = std::string(SSH_HOST) + " " +
@@ -123,21 +124,6 @@ protected:
     return entry;
   }
 
-  static int key_parameter(ssh_keytypes_e type)
-  {
-    switch (type) {
-    case SSH_KEYTYPE_RSA:
-      return 2048;
-    case SSH_KEYTYPE_ECDSA_P256:
-      return 256;
-    case SSH_KEYTYPE_ECDSA_P384:
-      return 384;
-    case SSH_KEYTYPE_ECDSA_P521:
-      return 521;
-    default:
-      return 0;
-    }
-  }
 };
 
 } // namespace

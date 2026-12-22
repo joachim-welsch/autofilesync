@@ -51,10 +51,6 @@ using std::nullopt;
 using std::vector;
 using std::wstring;
 
-namespace {
-constexpr int NO_IMAGE = -1;
-}
-
 TreeCtrl::TreeCtrl(Canvas *parent, const wxWindowID id, const wxPoint &pos,
                    const wxSize &size, long style)
     : wxTreeCtrl(parent, id, pos, size, style)

@@ -58,9 +58,6 @@ class TreeCtrl : public wxTreeCtrl {
     TreeCtrlIcon_FolderOpened
   };
 
-  bool alternate_images_ = false;
-  bool alternate_states_ = false;
-  bool reverse_sort_ = false;
   int image_size_ = 16;
   wxTreeItemId root_id_;
 

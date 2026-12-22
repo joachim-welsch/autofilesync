@@ -666,6 +666,7 @@
     <ClInclude Include="ScopedLoggingSetup.h" />
     <ClInclude Include="SmtpSink.h" />
     <ClInclude Include="SshTest.h" />
+    <ClInclude Include="SshTestKey.h" />
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="SyncDirTests.h" />
     <ClInclude Include="SyncFileTests.h" />

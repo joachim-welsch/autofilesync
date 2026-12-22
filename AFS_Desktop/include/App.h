@@ -32,7 +32,6 @@ class App : public wxApp {
   wxLocale locale_; // [App.md#wx-locale]
   wxSingleInstanceChecker single_instance_checker_;
   wxHtmlHelpController embedded_html_help_;
-  wxHtmlHelpWindow *embedded_help_window_;
 
 public:
   virtual bool OnInit() wxOVERRIDE;

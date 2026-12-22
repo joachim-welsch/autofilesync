@@ -541,19 +541,6 @@ removal_refusal(const wstring &path, int (*remove)(sftp_session, const char *),
                    : fsu::FileInfoResult::ErrorWriteFileInfo;
 }
 
-bool sftp_write_all(sftp_file file, const char *data,
-                    size_t length) // [SyncFileSsh.md#short-write]
-{
-  while (length > 0) {
-    ssize_t written = sftp_write(file, data, length);
-    if (written <= 0)
-      return false;
-    data += written;
-    length -= static_cast<size_t>(written);
-  }
-  return true;
-}
-
 constexpr size_t REQUESTS_IN_FLIGHT = 16; // [SyncFileSsh.md#pipelined-requests]
 
 class ReadPipeline { // [SyncFileSsh.md#pipelined-requests]

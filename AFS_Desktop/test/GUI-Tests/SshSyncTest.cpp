@@ -215,7 +215,7 @@ TEST_F(
         ASSERT_TRUE(click_when_enabled(find(dialog, wxID_OK)));
       });
   ModalDialogWatcher::instance().expect(
-      dir_dialog_title(), [this](wxDialog &dialog) {
+      dir_dialog_title(), [](wxDialog &dialog) {
         ASSERT_TRUE(list_shows_file(dialog, "[ziel]"))
             << "Der Verzeichnisdialog zeigt das Startverzeichnis nicht.";
         ASSERT_TRUE(click_on(*dir_list(dialog),

@@ -131,7 +131,7 @@ void App::OnInitCmdLine(wxCmdLineParser &parser)
        wxCMD_LINE_OPTION_HELP},
       {wxCMD_LINE_SWITCH, "c", "console", console.c_str(),
        wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL},
-      {wxCMD_LINE_NONE}};
+      wxCMD_LINE_DESC_END};
   parser.SetDesc(descriptions); // copies the texts, so the locals may go
   parser.SetSwitchChars(wxT(
       "-")); // must refuse '/' as a switch starter, or "/path" style paths break

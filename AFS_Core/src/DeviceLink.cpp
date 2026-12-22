@@ -708,7 +708,7 @@ void DeviceLink::handle(const std::string &line,
     pair_request.device.cert_fingerprint = peer_fingerprint;
     pair_request.sftp_port = port_of(*request, "device.sftpPort");
     pair_request.app_version = request->get<std::string>("appVersion", "");
-    send(pair(pair_request, peer_fingerprint, peer_address));
+    send(pair(pair_request, peer_address));
     return;
   }
   if (type == "pairComputer") {
@@ -735,7 +735,6 @@ void DeviceLink::handle(const std::string &line,
 
 std::string
 DeviceLink::pair(const PairRequest &request,
-                 const std::string &peer_fingerprint,
                  const std::string &peer_address) // [DeviceLink.md#pair]
 {
   if (!pairing_.open()) {

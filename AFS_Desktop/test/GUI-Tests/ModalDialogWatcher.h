@@ -63,7 +63,7 @@ private:
     wxString title;
     DialogAction action;
     int answer = wxID_NONE;
-    wxString path;
+    wxString path{};
   };
   std::deque<Expectation> expected_;
   std::vector<wxString> unexpected_;

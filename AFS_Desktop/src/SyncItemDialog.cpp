@@ -1021,12 +1021,12 @@ bool SyncItemDialog::Validate()
   return true;
 }
 
-void SyncItemDialog::on_ssh_source(wxCommandEvent &event)
+void SyncItemDialog::on_ssh_source(wxCommandEvent &)
 {
   handle_ssh_button(source_dir_box_);
 }
 
-void SyncItemDialog::on_ssh_target(wxCommandEvent &event)
+void SyncItemDialog::on_ssh_target(wxCommandEvent &)
 {
   handle_ssh_button(target_dir_box_);
 }

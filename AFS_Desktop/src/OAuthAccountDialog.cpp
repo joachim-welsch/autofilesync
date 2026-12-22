@@ -85,9 +85,9 @@ OAuthAccountDialog::OAuthAccountDialog(CloudProvider provider,
                                        const SshAccount &account,
                                        wxWindow *parent, wxWindowID id,
                                        const wxString &title)
-    : wxDialog(parent, id, title), provider_(provider),
+    : wxDialog(parent, id, title),
       original_name_(wxString::FromUTF8(account.name())),
-      refresh_token_(account.password()), poll_timer_(this)
+      refresh_token_(account.password()), provider_(provider), poll_timer_(this)
 {
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   main_sizer->AddStretchSpacer()->SetMinSize(FromDIP(wxSize(DIALOG_WIDTH, 10)));

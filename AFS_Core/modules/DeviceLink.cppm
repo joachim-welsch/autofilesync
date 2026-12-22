@@ -129,7 +129,6 @@ private:
   void handle(const std::string &line, const std::string &peer_fingerprint,
               const std::string &peer_address, const Send &send);
   std::string pair(const PairRequest &request,
-                   const std::string &peer_fingerprint,
                    const std::string &peer_address);
   void hello(const HelloRequest &request, const std::string &peer_fingerprint,
              const std::string &peer_address, const Send &send);

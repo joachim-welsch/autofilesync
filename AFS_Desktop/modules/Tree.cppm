@@ -33,7 +33,7 @@ public:
   TreeItem(wxTreeItemId id) : id_(id) {}
   virtual ~TreeItem();
   wxTreeItemId id() const { return id_; }
-  virtual void add(std::shared_ptr<TreeItem> item) {}
+  virtual void add(std::shared_ptr<TreeItem>) {}
   virtual bool is_leaf() const = 0;
 };
 

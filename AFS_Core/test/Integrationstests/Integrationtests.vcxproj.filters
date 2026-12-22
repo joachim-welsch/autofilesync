@@ -63,6 +63,9 @@
     <ClInclude Include="SshTest.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>
+    <ClInclude Include="SshTestKey.h">
+      <Filter>Integrationtests\include</Filter>
+    </ClInclude>
     <ClInclude Include="StdAfx.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>

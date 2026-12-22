@@ -34,7 +34,7 @@ struct Settings { // [GoogleAuth.md#settings]
   std::string auth_url;
   std::string token_url;
   std::string api_url;
-  std::string content_url; // [GoogleAuth.md#dropbox]
+  std::string content_url{}; // [GoogleAuth.md#dropbox]
 };
 
 struct Provider { // [GoogleAuth.md#Provider]

@@ -20,6 +20,7 @@
 #ifdef _UNIX
 #include "FileUtil.h"
 #include "SshTest.h"
+#include "SshTestKey.h"
 #include "SyncRunner.h"
 #include "TestPaths.h"
 #include <fcntl.h>
@@ -52,7 +53,7 @@ generate_key(const fs::path &file,
 {
   ssh_key key = nullptr;
   char *public_half = nullptr;
-  EXPECT_EQ(ssh_pki_generate(SSH_KEYTYPE_ED25519, 0, &key), SSH_OK);
+  EXPECT_EQ(SSHTest::new_key(SSH_KEYTYPE_ED25519, &key), SSH_OK);
   EXPECT_EQ(ssh_pki_export_privkey_file(key, passphrase, nullptr, nullptr,
                                         file.c_str()),
             SSH_OK);

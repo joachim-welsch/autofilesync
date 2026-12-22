@@ -28,6 +28,7 @@
 #include <fstream>
 #ifndef _WIN32
 #include <libssh/libssh.h>
+#include "SshTestKey.h"
 #endif
 #include <UtilitiesConfig.h>
 import afs_desktop.id;
@@ -198,7 +199,7 @@ void write_private_key(
                          "Schluessel\n-----END OPENSSH PRIVATE KEY-----\n";
 #else
   ssh_key key = nullptr;
-  ASSERT_EQ(ssh_pki_generate(SSH_KEYTYPE_ED25519, 0, &key), SSH_OK);
+  ASSERT_EQ(SSHTest::new_key(SSH_KEYTYPE_ED25519, &key), SSH_OK);
   EXPECT_EQ(
       ssh_pki_export_privkey_file(key, nullptr, nullptr, nullptr, file.c_str()),
       SSH_OK);
