@@ -30,6 +30,7 @@ module;
 #include <windows.h>
 #include <wincrypt.h>
 #else
+#include <arpa/inet.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -97,6 +98,25 @@ string local_host_name()
     return "localhost";
   name[sizeof name - 1] = '\0';
   return name[0] == '\0' ? "localhost" : name;
+}
+
+#if OPENSSL_VERSION_MAJOR >= 4
+bool is_ip_address(const string &host)
+{
+  unsigned char address[sizeof(in6_addr)];
+  return inet_pton(AF_INET, host.c_str(), address) == 1 ||
+         inet_pton(AF_INET6, host.c_str(), address) == 1;
+}
+#endif
+
+bool expect_certificate_for(SSL *ssl, const string &host) // [SmtpMailer.md#certificate-name]
+{
+#if OPENSSL_VERSION_MAJOR >= 4
+  return is_ip_address(host) ? SSL_set1_ipaddr(ssl, host.c_str()) == 1
+                             : SSL_set1_dnsname(ssl, host.c_str()) == 1;
+#else
+  return SSL_set1_host(ssl, host.c_str()) == 1;
+#endif
 }
 
 #ifdef WIN32
@@ -229,8 +249,10 @@ bool SmtpSession::enable_tls()
   }
   SSL_set_tlsext_host_name(
       ssl, host_.c_str()); // servers with several certificates need SNI
-  SSL_set1_host(
-      ssl, host_.c_str()); // makes the handshake check the certificate name
+  if (!expect_certificate_for(ssl, host_)) {
+    BIO_free(tls);
+    return fail(translation::translate_utf8("smtp_tls_layer_failed"));
+  }
   bio_ = BIO_push(tls, bio_);
   if (BIO_do_handshake(bio_) <= 0)
     return fail(

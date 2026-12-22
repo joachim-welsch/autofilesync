@@ -80,6 +80,12 @@ password arrive unchanged and only after the handshake.
 The same server without the trust: the handshake must fail and nothing may follow it. This is
 the test that keeps the certificate check from being switched off unnoticed.
 
+## CertificateForAnotherNameGetsNeitherPasswordNorMail
+
+A trusted certificate that names only 127.0.0.1, reached as localhost: the handshake must fail
+on the name. The other TLS tests connect by address and so check only the address branch of
+SmtpMailer.md#certificate-name; this one checks the name branch.
+
 ## RejectedLoginIsReportedAndSendsNoMail
 
 A wrong password is the most likely configuration mistake; the message must name it.

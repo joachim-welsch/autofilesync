@@ -251,6 +251,24 @@ TEST_F(
 
 TEST_F(
     SmtpTlsTest,
+    CertificateForAnotherNameGetsNeitherPasswordNorMail) // [SmtpMailerTests.md#CertificateForAnotherNameGetsNeitherPasswordNorMail]
+{
+  const ScopedEnv trusted("SSL_CERT_FILE", certificate_.c_str());
+  SmtpAccount by_name = account(login_.password);
+  by_name.server = L"localhost";
+
+  const MailResult result =
+      send_mail(by_name, L"admin@example.org", L"Betreff", "Text");
+
+  EXPECT_FALSE(result.error.empty());
+  ASSERT_TRUE(sink_.wait_for_connections(1, 2s));
+  EXPECT_TRUE(sink_.logins().empty())
+      << "ein Zertifikat fuer einen anderen Namen darf kein Passwort bekommen";
+  EXPECT_TRUE(sink_.mails().empty());
+}
+
+TEST_F(
+    SmtpTlsTest,
     RejectedLoginIsReportedAndSendsNoMail) // [SmtpMailerTests.md#RejectedLoginIsReportedAndSendsNoMail]
 {
   const ScopedEnv trusted("SSL_CERT_FILE", certificate_.c_str());

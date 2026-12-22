@@ -27,3 +27,12 @@ caller can say so in the log - the mailer itself must not log (see send_mail).
 The stored ciphertext of a password that could not be decrypted, kept so that a save does not
 replace it with an empty one; see SshAccount.md#sealed_password_. A dialog that builds a new
 account leaves it empty, so a password typed in again takes its place.
+
+## certificate-name
+
+The handshake accepts the server's certificate only if it names the host the account gives.
+OpenSSL 4 replaces SSL_set1_host, which took a name or an address, by SSL_set1_dnsname and
+SSL_set1_ipaddr, so the host is told apart with inet_pton first; trying SSL_set1_ipaddr and
+falling back would leave an error on OpenSSL's queue, which SSL_get_error expects empty.
+OpenSSL 3 (Linux distributions, vcpkg) keeps SSL_set1_host. If the name cannot be set, the
+connection is not made: the handshake would then accept a certificate for any name.
