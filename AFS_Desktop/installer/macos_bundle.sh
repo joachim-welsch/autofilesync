@@ -32,7 +32,7 @@ afs_check_dependencies() {
         command -v "$cmd" &>/dev/null || missing+=("$cmd")
     done
     local formula
-    for formula in libssh boost openssl@3 llvm; do
+    for formula in libssh boost openssl llvm; do
         brew list "$formula" &>/dev/null || missing+=("brew install $formula")
     done
     brew list wxwidgets@3.2 &>/dev/null || brew list wxwidgets &>/dev/null \
@@ -181,6 +181,11 @@ afs_verify_bundle() {
             [ -f "${app}/Contents/MacOS/${dep#@executable_path/}" ] \
                 || { afs_warn "  $(basename "$binary") braucht ${dep##*/}, das im Bündel fehlt"; failures=1; }
         done
+    done
+    local library
+    for library in libssl libcrypto; do
+        local versions; versions="$(printf '%s\n' "${libraries[@]}" | grep -c "/${library}\.[0-9]" || true)"
+        [ "$versions" -le 1 ] || { afs_warn "  ${library} ist in ${versions} Versionen eingebettet"; failures=1; }
     done
     local duplicates; duplicates="$(shasum "${libraries[@]}" 2>/dev/null | awk '{print $1}' | sort | uniq -d)"
     [ -z "$duplicates" ] || { afs_warn "  Bibliothek doppelt eingebettet"; failures=1; }

@@ -176,6 +176,17 @@ list(TRANSFORM AFS_CORE_MODULES PREPEND ${AFS_CORE_DIR}/modules/)
 if(NOT TARGET afs_core_deps)
     # Boost is used header-only (property_tree, algorithm).
     find_package(Boost 1.83 REQUIRED)
+    # Homebrew's libssh links the OpenSSL its formula alias "openssl" names; another
+    # OpenSSL found first (an older one linked with --force) would load two versions
+    # into one process. The opt path also survives an upgrade, a Cellar path does not.
+    if(APPLE AND NOT OPENSSL_ROOT_DIR)
+        foreach(prefix /opt/homebrew /usr/local)
+            if(EXISTS ${prefix}/opt/openssl/include/openssl/ssl.h)
+                set(OPENSSL_ROOT_DIR ${prefix}/opt/openssl)
+                break()
+            endif()
+        endforeach()
+    endif()
     find_package(OpenSSL REQUIRED)
     find_package(Threads REQUIRED)
     find_package(PkgConfig REQUIRED)
