@@ -20,6 +20,7 @@
 #include "FileUtil.h"
 #include "ScopedConfig.h"
 #include "SyncRunner.h"
+#include "SyncWait.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
@@ -300,7 +301,7 @@ TEST_F(
                       fs::last_write_time(source_dir_ / "a.txt"));
   Synchronize *sync = Synchronize::create(SyncType::Preview);
   ASSERT_NE(sync, nullptr);
-  std::this_thread::sleep_for(std::chrono::milliseconds(400));
+  ASSERT_TRUE(tu::wait_finished(sync)); // [SyncWait.md#wait_finished]
   const std::vector<UnreachableItem> unreachable = sync->unreachable();
   Synchronize::destroy();
   Config::instance().reset();
@@ -324,7 +325,7 @@ TEST_F(SyncPlanTest, UnreachableItemCarriesItsWarningChoice)
   Config::instance().add(backup);
   Synchronize *sync = Synchronize::create(SyncType::Single);
   ASSERT_NE(sync, nullptr);
-  std::this_thread::sleep_for(std::chrono::milliseconds(400));
+  ASSERT_TRUE(tu::wait_finished(sync)); // [SyncWait.md#wait_finished]
   const std::vector<UnreachableItem> unreachable = sync->unreachable();
   const std::optional<LastRun> run =
       Config::instance().syncitems().at(0).last_run();

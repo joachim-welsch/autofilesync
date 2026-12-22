@@ -666,6 +666,7 @@
     <ClInclude Include="SyncDirTests.h" />
     <ClInclude Include="SyncFileTests.h" />
     <ClInclude Include="SyncRunner.h" />
+    <ClInclude Include="SyncWait.h" />
     <ClInclude Include="SyncSshDirTests.h" />
     <ClInclude Include="SyncSshFileTests.h" />
     <ClInclude Include="SyncSshTreeTests.h" />

@@ -21,6 +21,7 @@
 #include "FileUtil.h"
 #include "SshTest.h"
 #include "SyncRunner.h"
+#include "SyncWait.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
@@ -494,7 +495,7 @@ TEST_F(
   Config::instance().add(si);
 
   Synchronize *sync = Synchronize::create(SyncType::Single);
-  std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+  ASSERT_TRUE(tu::wait_finished(sync)); // [SyncWait.md#wait_finished]
   const std::vector<UnreachableItem> unreachable = sync->unreachable();
   Synchronize::destroy();
   Config::instance().erase_by_name(L"fremder-schluessel");
@@ -556,7 +557,7 @@ TEST_F(
   Config::instance().add(si);
 
   Synchronize *sync = Synchronize::create(SyncType::Single);
-  std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+  ASSERT_TRUE(tu::wait_finished(sync)); // [SyncWait.md#wait_finished]
   const std::vector<UnreachableItem> unreachable = sync->unreachable();
   Synchronize::destroy();
   Config::instance().erase_by_name(L"ohne-namen");

@@ -11,7 +11,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 build="${AFS_TSAN_BUILD_DIR:-$root/build/tsan}"
 filter='WorkerPool*:SegmentedTransfer*:ParallelSync*:HostKeyQuestions*:SyncProgress*:TransferLimit*:SyncArbiter*:Synchronize*:CheckPath*:Logging*:Segmented*:WholeFilesServer*:WebDavTest.TheTransferLimit*:WebDavTest.AStopEnds*:S3Test.*'
 case "${1:-}" in
-    --all) filter='*' ;;
+    --all) filter='*-SyncStateTest.ALargeTreeLoadsInReasonableTime' ;;  # a time limit means nothing at the sanitizer's pace
     "") ;;
     *) filter="$1" ;;
 esac

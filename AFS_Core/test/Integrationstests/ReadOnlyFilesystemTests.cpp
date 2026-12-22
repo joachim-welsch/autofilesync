@@ -21,6 +21,7 @@
 #include "ScopedDeleteMode.h"
 #include "ScopedRecycleBin.h"
 #include "SyncRunner.h"
+#include "SyncWait.h"
 #include "TestPaths.h"
 #include <chrono>
 #include <filesystem>
@@ -124,7 +125,7 @@ protected:
     Config::instance().reset();
     Config::instance().add(si);
     Synchronize *sync = Synchronize::create(SyncType::Preview);
-    std::this_thread::sleep_for(milliseconds(500));
+    tu::wait_finished(sync); // [SyncWait.md#wait_finished]
     Preview seen{sync->plan(), sync->notes()};
     Synchronize::destroy();
     return seen;
@@ -429,7 +430,7 @@ TEST_F(
   Config::instance().add(item());
 
   Synchronize *sync = Synchronize::create(SyncType::Single);
-  std::this_thread::sleep_for(milliseconds(800));
+  ASSERT_TRUE(tu::wait_finished(sync)); // [SyncWait.md#wait_finished]
   const std::vector<LogMessage> notes = sync->notes();
   Synchronize::destroy();
   const std::optional<LastRun> run =

@@ -21,6 +21,7 @@
 #include "FileUtil.h"
 #include "DirUtil.h"
 #include "ScopedConfig.h"
+#include "SyncWait.h"
 #include "TestPaths.h"
 #include <thread>
 #include <chrono>
@@ -410,12 +411,13 @@ protected:
     Config::instance().add(si);
   }
 
-  static Synchronize *
-  pass(SyncType type,
-       std::chrono::milliseconds wait) // [SynchronizeTests.md#pass]
+  static Synchronize *pass(SyncType type) // [SynchronizeTests.md#pass]
   {
     Synchronize *sync = Synchronize::create(type);
-    std::this_thread::sleep_for(wait);
+    if (type == SyncType::Continuous)
+      std::this_thread::sleep_for(std::chrono::milliseconds(400));
+    else
+      tu::wait_finished(sync); // [SyncWait.md#wait_finished]
     return sync;
   }
 
@@ -433,7 +435,7 @@ TEST_F(
 {
   add_item(0, false);
 
-  pass(SyncType::Single, std::chrono::milliseconds(400));
+  pass(SyncType::Single);
 
   EXPECT_FALSE(in_target("a.txt"))
       << "ein deaktiviertes Item darf nichts kopieren";
@@ -448,7 +450,7 @@ TEST_F(SyncScheduleTest, DisabledItemIsSkippedByThePreviewToo)
 {
   add_item(0, false);
 
-  Synchronize *sync = pass(SyncType::Preview, std::chrono::milliseconds(400));
+  Synchronize *sync = pass(SyncType::Preview);
 
   EXPECT_TRUE(sync->plan().empty());
   EXPECT_FALSE(in_target("a.txt"));
@@ -459,8 +461,7 @@ TEST_F(
     ItemWaitsForItsCycleBeforeItRunsAgain) // [SynchronizeTests.md#cycle-timing]
 {
   add_item(30);
-  Synchronize *sync =
-      pass(SyncType::Continuous, std::chrono::milliseconds(400));
+  Synchronize *sync = pass(SyncType::Continuous);
   ASSERT_TRUE(in_target("a.txt")) << "der erste Durchlauf laeuft sofort";
   tu::write_text_file(source_ / "b.txt", "b");
 
@@ -477,7 +478,7 @@ TEST_F(
     ItemRunsAgainOnceItsCycleHasElapsed) // [SynchronizeTests.md#cycle-timing]
 {
   add_item(1);
-  pass(SyncType::Continuous, std::chrono::milliseconds(400));
+  pass(SyncType::Continuous);
   ASSERT_TRUE(in_target("a.txt"));
   tu::write_text_file(source_ / "b.txt", "b");
 
@@ -492,12 +493,12 @@ TEST_F(
     ASingleRunHonoursThePauseOfTheLastRun) // [SynchronizeTests.md#cycle-timing]
 {
   add_item(30);
-  pass(SyncType::Single, std::chrono::milliseconds(400));
+  pass(SyncType::Single);
   Synchronize::destroy();
   ASSERT_TRUE(in_target("a.txt"));
   tu::write_text_file(source_ / "b.txt", "b");
 
-  pass(SyncType::Single, std::chrono::milliseconds(400));
+  pass(SyncType::Single);
 
   EXPECT_FALSE(in_target("b.txt"))
       << "auch ein einzelner Lauf wartet die Pause seit dem letzten Lauf ab";
@@ -507,12 +508,12 @@ TEST_F(SyncScheduleTest,
        PreviewIgnoresThePause) // [SynchronizeTests.md#PreviewIgnoresThePause]
 {
   add_item(30);
-  pass(SyncType::Single, std::chrono::milliseconds(400));
+  pass(SyncType::Single);
   Synchronize::destroy();
   ASSERT_TRUE(in_target("a.txt"));
   tu::write_text_file(source_ / "b.txt", "b");
 
-  Synchronize *sync = pass(SyncType::Preview, std::chrono::milliseconds(400));
+  Synchronize *sync = pass(SyncType::Preview);
 
   const SyncPlan &plan = sync->plan();
   ASSERT_EQ(plan.steps().size(), 1u)

@@ -75,6 +75,9 @@
     <ClInclude Include="SyncRunner.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>
+    <ClInclude Include="SyncWait.h">
+      <Filter>Integrationtests\include</Filter>
+    </ClInclude>
     <ClInclude Include="SyncSshDirTests.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>

@@ -94,9 +94,10 @@ failed assertion must not leave the worker thread running into the next test.
 
 ## pass
 
-create() starts the worker thread; the sleep gives one pass time to finish before the test
-looks (400 ms, like the other tests here). The caller destroys the instance when it is done
-with it, or lets TearDown do it.
+create() starts the worker thread, and the test looks when the pass says it is finished
+(SyncWait.md#wait_finished). A continuous run never finishes; its first pass gets 400 ms,
+and those tests read only the file system and atomic counters. The caller destroys the instance when it is done with it, or
+lets TearDown do it.
 
 ## DisabledItemIsSkippedByARun
 
