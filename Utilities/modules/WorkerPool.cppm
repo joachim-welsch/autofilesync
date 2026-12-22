@@ -19,20 +19,26 @@
 module;
 #include <UtilitiesConfig.h>
 
+#include <concepts>
 #include <condition_variable>
+#include <cstddef>
 #include <deque>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <stop_token>
 #include <thread>
+#include <type_traits>
+#include <utility>
 #include <vector>
 export module utilities.worker_pool;
+export import utilities.move_only_function;
 
 export namespace Utilities {
 
 class WorkerPool { // [WorkerPool.md#WorkerPool]
 public:
-  using Task = std::move_only_function<void()>;
+  using Task = MoveOnlyFunction<void()>;
   explicit WorkerPool(unsigned workers);
   ~WorkerPool(); // [WorkerPool.md#destruction]
   WorkerPool(const WorkerPool &) = delete;

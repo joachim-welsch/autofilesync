@@ -197,6 +197,9 @@
     <ClCompile Include="..\..\..\Utilities\test\CpuTopologyTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\test\MoveOnlyFunctionTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\test\WorkerPoolTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
@@ -798,6 +801,9 @@
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\CpuTopology.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\MoveOnlyFunction.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\WorkerPool.cppm">

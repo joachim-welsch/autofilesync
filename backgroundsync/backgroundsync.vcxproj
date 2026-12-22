@@ -341,6 +341,9 @@
     <ClCompile Include="..\Utilities\modules\CpuTopology.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
+    <ClCompile Include="..\Utilities\modules\MoveOnlyFunction.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
     <ClCompile Include="..\Utilities\modules\WorkerPool.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>

@@ -698,6 +698,9 @@
     <ClCompile Include="..\..\..\Utilities\modules\CpuTopology.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\MoveOnlyFunction.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\modules\WorkerPool.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>

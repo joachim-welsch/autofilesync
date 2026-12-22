@@ -9,8 +9,8 @@ that takes seconds to hours - a synchronisation, a transfer - so the queue is a 
 under one mutex and deliberately nothing cleverer: it is never what holds the work up, and a
 mutex can be shown to be right. A pool has at least one worker, whatever number is asked for.
 
-A task is a std::move_only_function, so it may own what cannot be copied. Tasks are started
-in the order they were submitted.
+A task is a MoveOnlyFunction (std::move_only_function where the library has it), so it may
+own what cannot be copied. Tasks are started in the order they were submitted.
 
 The pool is general: it knows nothing about synchronisation and offers no results. Who
 submits a task and needs its outcome lets the task put it where the submitter waits for it.

@@ -63,6 +63,7 @@ list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 set(UTILITIES_MODULES
     Hex.cppm
     CpuTopology.cppm
+    MoveOnlyFunction.cppm
     WorkerPool.cppm
     SegmentedTransfer.cppm
     StrUtil.cppm
@@ -101,6 +102,7 @@ set(UTILITIES_TEST_SOURCES
     SystemInfoTests.cpp
     JsonTextTests.cpp
     CpuTopologyTests.cpp
+    MoveOnlyFunctionTests.cpp
     WorkerPoolTests.cpp
     SegmentedTransferTests.cpp
     LoggingCollectTests.cpp

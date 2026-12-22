@@ -56,7 +56,7 @@ class SegmentedTransfer { // [SegmentedTransfer.md#SegmentedTransfer]
 public:
   using Progress = std::function<void(uint64_t added)>;
   using Stream =
-      std::move_only_function<bool(const Segment &, const Progress &)>;
+      MoveOnlyFunction<bool(const Segment &, const Progress &)>;
   struct Helpers { // [SegmentedTransfer.md#Helpers]
     WorkerPool *pool = nullptr;
     std::function<Stream()> open;
