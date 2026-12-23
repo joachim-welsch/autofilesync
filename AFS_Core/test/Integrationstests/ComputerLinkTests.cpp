@@ -157,6 +157,15 @@ TEST_F(ComputerLinkTest,
   EXPECT_EQ(grouped_code("ABCDEFGH"), "ABCD-EFGH");
 }
 
+TEST_F(ComputerLinkTest,
+       ATokenThatIsNotHexadecimalHasNoCode) // [DevicePairing.md#pairing_code]
+{
+  EXPECT_EQ(pairing_code("00443214c"), "");
+  EXPECT_EQ(pairing_code("zz443214c74254b635cf84653a56d7c5"), "");
+  EXPECT_EQ(pairing_code("00443214cz4254b635cf84653a56d7c5"), "");
+  EXPECT_EQ(pairing_code("-0443214c74254b635cf84653a56d7c5"), "");
+}
+
 TEST_F(
     ComputerLinkTest,
     ProofIsBoundToCodeRoleAndBothCertificates) // [ComputerLinkTests.md#proof]

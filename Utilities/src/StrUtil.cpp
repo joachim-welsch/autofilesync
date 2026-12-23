@@ -21,11 +21,13 @@ module;
 #include <concepts>
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <ctime>
 #include <cwctype>
 #include <iomanip>
@@ -33,6 +35,7 @@ module;
 #include <regex>
 #include <sstream>
 #include <stdexcept>
+#include <system_error>
 #ifdef WIN32
 #include <windows.h>
 #endif
@@ -240,6 +243,25 @@ uint16_t to_uint16_t(const std::wstring &s)
   if (value < 0 || value > std::numeric_limits<uint16_t>::max())
     throw std::out_of_range("value outside 0..65535: " + wstring_to_string(s));
   return static_cast<uint16_t>(value);
+}
+
+std::optional<uint64_t> leading_number(std::string_view text)
+{
+  const auto first = text.find_first_not_of(" \t");
+  if (first == text.npos)
+    return std::nullopt;
+  uint64_t number = 0;
+  const auto parsed =
+      std::from_chars(text.data() + first, text.data() + text.size(), number);
+  return parsed.ec == std::errc() ? std::optional(number) : std::nullopt;
+}
+
+uint16_t leading_port(std::string_view text)
+{
+  const uint64_t port = leading_number(text).value_or(0);
+  return port <= std::numeric_limits<uint16_t>::max()
+             ? static_cast<uint16_t>(port)
+             : 0;
 }
 
 std::wstring to_string(bool b) { return b ? L"true" : L"false"; }

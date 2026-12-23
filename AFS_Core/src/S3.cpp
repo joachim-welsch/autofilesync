@@ -288,9 +288,10 @@ parse_iso_time(const std::string &text) // "2026-11-14T17:31:57.000Z"
 std::time_t modified_of(const Fields &headers) // [S3.md#modification-time]
 {
   const auto own = headers.find(MTIME_HEADER);
-  if (own != headers.end() && !own->second.empty() &&
-      std::isdigit(static_cast<unsigned char>(own->second.front())))
-    return static_cast<std::time_t>(std::strtod(own->second.c_str(), nullptr));
+  if (const auto seconds = own == headers.end()
+                               ? std::nullopt
+                               : util::leading_number(own->second))
+    return static_cast<std::time_t>(*seconds);
   const auto server = headers.find("last-modified");
   return server == headers.end()
              ? 0
@@ -494,7 +495,7 @@ std::optional<Entry> stat(const SshAccount &account, const std::string &path)
     return Entry{name_of(place.key), false,
                  length == headers->end()
                      ? 0
-                     : std::strtoull(length->second.c_str(), nullptr, 10),
+                     : util::leading_number(length->second).value_or(0),
                  modified_of(*headers)};
   }
   return has_entries_below(account, place)

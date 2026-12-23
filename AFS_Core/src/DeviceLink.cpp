@@ -363,7 +363,7 @@ bool DeviceLink::hosted_elsewhere() const // [DeviceLink.md#shared-files]
   if (running_ || dir_.empty())
     return false;
   const auto lines = read_lines(dir_ / PORT_FILE);
-  return !lines.empty() && std::atoi(lines.front().c_str()) > 0;
+  return !lines.empty() && util::leading_port(lines.front()) != 0;
 }
 
 bool DeviceLink::open_discovery(uint16_t port) // [DeviceLink.md#discovery]
@@ -391,10 +391,10 @@ namespace {
 uint16_t reply_port_in(const std::string &request,
                        size_t question_length) // [DeviceLink.md#reply-port]
 {
-  const int port = request.size() > question_length
-                       ? std::atoi(request.c_str() + question_length)
-                       : 0;
-  return port > 0 && port < 65536 ? static_cast<uint16_t>(port) : 0;
+  return request.size() > question_length
+             ? util::leading_port(
+                   std::string_view(request).substr(question_length))
+             : 0;
 }
 
 void send_reply(Socket s, const std::string &reply, sockaddr_in to,
@@ -529,8 +529,7 @@ uint16_t DeviceLink::reachable_port() const // [DeviceLink.md#shared-files]
   if (running_ || dir_.empty())
     return port_;
   const auto lines = read_lines(dir_ / PORT_FILE);
-  const int port = lines.empty() ? 0 : std::atoi(lines.front().c_str());
-  return port > 0 && port < 65536 ? static_cast<uint16_t>(port) : 0;
+  return lines.empty() ? 0 : util::leading_port(lines.front());
 }
 
 void DeviceLink::end_file_sessions(bool all) // [DeviceLink.md#files]
@@ -1078,8 +1077,8 @@ PairingOffer DeviceLink::offer() // [DeviceLink.md#offer]
   if (running_)
     offer.port = port_;
   else if (const auto lines = read_lines(dir_ / PORT_FILE); !lines.empty())
-    offer.port = static_cast<uint16_t>(
-        std::atoi(lines.front().c_str())); // [DeviceLink.md#shared-files]
+    offer.port =
+        util::leading_port(lines.front()); // [DeviceLink.md#shared-files]
   offer.fingerprint = fingerprint();
   offer.token = pairing_.token().empty() ? pairing_.begin() : pairing_.token();
   offer.expires = pairing_.expires();
@@ -1106,7 +1105,7 @@ std::optional<Device> DeviceLink::take_paired() // [DeviceLink.md#take_paired]
       lines[4] == COMPUTER_KIND) { // [DeviceLink.md#shared-files]
     device.kind = DeviceKind::Computer;
     device.address = lines[5];
-    device.port = static_cast<uint16_t>(std::atoi(lines[6].c_str()));
+    device.port = util::leading_port(lines[6]);
   }
   if (!valid_device_id(device.id))
     return std::nullopt;

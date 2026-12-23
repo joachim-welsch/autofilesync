@@ -156,6 +156,39 @@ TEST(StrUtilTests, ToUint16RejectsText)
   EXPECT_THROW(util::to_uint16_t(L"port"), std::invalid_argument);
 }
 
+TEST(
+    StrUtilTests,
+    LeadingNumberReadsTheDigitsATextBeginsWith) // [StrUtilTests.md#leading-number]
+{
+  EXPECT_EQ(util::leading_number("0"), 0u);
+  EXPECT_EQ(util::leading_number("51000 name"), 51000u);
+  EXPECT_EQ(util::leading_number(" \t42\r"), 42u);
+  EXPECT_EQ(util::leading_number("1700000000.25"), 1700000000u);
+  EXPECT_EQ(util::leading_number("18446744073709551615"),
+            std::numeric_limits<uint64_t>::max());
+}
+
+TEST(StrUtilTests, LeadingNumberReportsThatThereIsNone)
+{
+  EXPECT_FALSE(util::leading_number(""));
+  EXPECT_FALSE(util::leading_number("   "));
+  EXPECT_FALSE(util::leading_number("port 7"));
+  EXPECT_FALSE(util::leading_number("-1"));
+  EXPECT_FALSE(util::leading_number("+1"));
+  EXPECT_FALSE(util::leading_number("18446744073709551616"));
+}
+
+TEST(StrUtilTests, LeadingPortIsZeroOutsideTheRangeOfPorts)
+{
+  EXPECT_EQ(util::leading_port("65535"), 65535);
+  EXPECT_EQ(util::leading_port(" 51000 name"), 51000);
+  EXPECT_EQ(util::leading_port("65536"), 0);
+  EXPECT_EQ(util::leading_port("70000"), 0) << "not 4464, its lower 16 bits";
+  EXPECT_EQ(util::leading_port("99999999999999999999999"), 0);
+  EXPECT_EQ(util::leading_port("-1"), 0);
+  EXPECT_EQ(util::leading_port("name"), 0);
+}
+
 TEST(StrUtilTests, ToStringOfBoolAndNumbers)
 {
   EXPECT_EQ(util::to_string(true), L"true");

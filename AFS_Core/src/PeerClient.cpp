@@ -232,21 +232,15 @@ std::vector<Answer> broadcast(const std::string &question,
   return answers;
 }
 
-uint16_t port_in(const std::string &text)
-{
-  const int value = std::atoi(text.c_str());
-  return value > 0 && value < 65536 ? static_cast<uint16_t>(value) : 0;
-}
-
 std::optional<Place> searched(const Device &device) // [PeerClient.md#addresses]
 {
   const std::string expected = HERE + device.cert_fingerprint + " ";
   for (const Answer &answer :
        broadcast(DISCOVER + device.cert_fingerprint, true))
     if (answer.text.rfind(expected, 0) == 0 &&
-        port_in(answer.text.substr(expected.size())) != 0)
+        util::leading_port(answer.text.substr(expected.size())) != 0)
       return Place{answer.address,
-                   port_in(answer.text.substr(expected.size()))};
+                   util::leading_port(answer.text.substr(expected.size()))};
   return std::nullopt;
 }
 
@@ -721,7 +715,8 @@ find_pairing_computers() // [PeerClient.md#find_pairing_computers]
       continue;
     const size_t blank = answer.text.find(' ', prefix);
     const PairingComputer computer{
-        answer.address, port_in(answer.text.substr(prefix, blank - prefix)),
+        answer.address,
+        util::leading_port(answer.text.substr(prefix, blank - prefix)),
         blank == std::string::npos ? std::string()
                                    : answer.text.substr(blank + 1)};
     const bool known =
@@ -743,7 +738,9 @@ PairOutcome pair_with(const std::string &typed_code, const std::string &address,
   const size_t colon = address.rfind(
       ':'); // [PeerClient.md#pair_with] "host:port" as the other dialog shows it
   const uint16_t named_port =
-      colon == std::string::npos ? 0 : port_in(address.substr(colon + 1));
+      colon == std::string::npos
+          ? 0
+          : util::leading_port(address.substr(colon + 1));
   if (!address.empty())
     computers.push_back({address.substr(0, colon),
                          named_port ? named_port

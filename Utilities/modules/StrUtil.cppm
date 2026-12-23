@@ -21,6 +21,7 @@ module;
 #include <concepts>
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -34,6 +35,9 @@ std::string wstring_to_string(const std::wstring &ws);
 std::wstring string_to_wstring(const std::string &s);
 
 uint16_t to_uint16_t(const std::wstring &s); // [StrUtil.md#to_uint16_t]
+std::optional<uint64_t>
+leading_number(std::string_view text);        // [StrUtil.md#leading_number]
+uint16_t leading_port(std::string_view text); // [StrUtil.md#leading_port]
 std::wstring to_string(bool b);
 std::wstring to_string(uint16_t i);
 std::wstring to_string(int i);

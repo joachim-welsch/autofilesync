@@ -18,6 +18,20 @@ Decodes one code point starting at s[pos] and advances pos past it.
 Throws std::invalid_argument or std::out_of_range like std::stoi, so a configuration value
 outside 0..65535 is rejected instead of truncated.
 
+## leading_number
+
+The decimal number a text begins with, after blanks; what follows the digits is not looked at,
+because the callers read it from the front of a protocol line or a header value
+("51000 name", "1700000000.25"). No number at all - no digit, a sign, or more than 64 bits
+hold - is reported as such instead of as 0, which std::atoi and std::strtoull could not tell
+from a real 0, and an overflow of theirs was undefined or silently the largest value.
+
+## leading_port
+
+leading_number() for a TCP or UDP port: 0, the value no port has, when the text begins with
+no number or with one above 65535. A cast of the parsed number would instead have turned
+70000 into port 4464.
+
 ## to_string-file-time
 
 The time in UTC as "weekday, day month year hh:mm", for log lines. The conversion to a calendar

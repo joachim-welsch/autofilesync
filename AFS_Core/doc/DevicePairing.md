@@ -77,7 +77,8 @@ first forty bits of the token, from an alphabet without I, O, 0 and 1, which loo
 Eight characters are short enough to read across a desk; forty bits are enough because the
 code is never sent, an attacker gets five tries (FAILURE_LIMIT) and ten minutes, and the proof
 makes guessing offline slow (pairing_proof). The phone still gets the whole token through the
-QR code.
+QR code. A token whose first ten characters are not all hexadecimal digits has no code, like
+one that is too short: read as far as it goes it would give every such token the same code.
 
 ## normalized_code
 

@@ -36,9 +36,11 @@ module;
 #include <functional>
 #include <utility>
 #include <cstdint>
+#include <charconv>
 #include <ctime>
 #include <mutex>
 #include <string>
+#include <system_error>
 #include <vector>
 module afs_core.device_pairing;
 import utilities.percent_encoding;
@@ -173,8 +175,11 @@ pairing_code(const std::string &token) // [DevicePairing.md#pairing_code]
   constexpr int BITS_PER_CHARACTER = 5;
   if (token.size() < HEX_DIGITS)
     return {};
-  const unsigned long long bits =
-      std::strtoull(token.substr(0, HEX_DIGITS).c_str(), nullptr, 16);
+  uint64_t bits = 0;
+  const char *const end = token.data() + HEX_DIGITS;
+  if (const auto parsed = std::from_chars(token.data(), end, bits, 16);
+      parsed.ec != std::errc() || parsed.ptr != end)
+    return {}; // [DevicePairing.md#pairing_code]
   std::string code;
   for (size_t i = 0; i < CODE_LENGTH; ++i)
     code +=
