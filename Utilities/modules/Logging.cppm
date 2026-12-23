@@ -126,7 +126,7 @@ public:
   std::wstring get_log_file_path_name();
   std::wstring get_editor_path_name();
   std::string log_level_str(LogLevel);
-  LogLevel get_from_string(const std::wstring_view &ll);
+  LogLevel get_from_string(std::wstring_view ll);
   void set_log_file_path_name(const std::wstring &);
   void set_editor_path_name(const std::wstring &);
   void set_log_level(LogLevel level);

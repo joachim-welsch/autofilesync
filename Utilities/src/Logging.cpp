@@ -228,7 +228,7 @@ void Logging::erase_file()
   open_file();
 }
 
-LogLevel Logging::get_from_string(const wstring_view &ll)
+LogLevel Logging::get_from_string(wstring_view ll)
 {
   for (int i = 0; i < static_cast<int>(LogLevel::None);
        ++i) // [Logging.md#log-level-from-string]
