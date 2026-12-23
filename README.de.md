@@ -94,9 +94,8 @@ das Projekt (`doc/LICENSING.md`). Code-Stil und Ablauf stehen in `doc/CONTRIBUTI
 ## Unterstützung
 
 AutoFileSync ist und bleibt kostenlos. Wer die Entwicklung unterstützen möchte,
-kann per PayPal an `joachim.welsch@posteo.de` spenden. Eigene Erweiterungs- und
-Anpassungswünsche werden gerne gegen Bezahlung umgesetzt; Anfragen an
-`contact@welsch-software.com`.
+kann per PayPal einen freiwilligen Beitrag an `joachim.welsch@posteo.de`
+leisten.
 
 ## Lizenz
 

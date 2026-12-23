@@ -99,9 +99,8 @@ Styl kodu i sposób pracy opisuje `doc/CONTRIBUTING.md`.
 ## Wsparcie
 
 AutoFileSync jest i pozostanie bezpłatny. Kto chce wesprzeć jego rozwój, może
-przekazać darowiznę przez PayPal na adres `joachim.welsch@posteo.de`.
-Rozszerzenia i dostosowania na zamówienie chętnie wykonujemy odpłatnie;
-zapytania prosimy kierować na adres `contact@welsch-software.com`.
+przekazać dobrowolną wpłatę przez PayPal na adres
+`joachim.welsch@posteo.de`.
 
 ## Licencja
 
