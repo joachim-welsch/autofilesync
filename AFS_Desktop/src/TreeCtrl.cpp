@@ -72,7 +72,7 @@ void TreeCtrl::add_root_item_to_tree()
 void TreeCtrl::create_image_list(int size)
 {
   if (size == -1) {
-    SetImageList(NULL);
+    SetImageList(nullptr);
     return;
   }
   if (size == 0)

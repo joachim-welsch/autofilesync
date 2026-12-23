@@ -30,6 +30,7 @@ module afs_desktop.host_key_prompt;
 import afs_core.ssh_host_key_verification;
 import afs_core.synchronize;
 import utilities.translation;
+using namespace AFS_Core;
 
 using Utilities::translation::translate;
 

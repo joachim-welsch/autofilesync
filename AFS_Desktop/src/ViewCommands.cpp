@@ -34,6 +34,7 @@ import afs_desktop.id;
 import afs_desktop.local_presence;
 import afs_desktop.utilwx;
 import utilities.translation;
+using namespace AFS_Core;
 
 using AFS_Core::SyncItem;
 using std::wstring;

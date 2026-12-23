@@ -29,15 +29,13 @@
 #include <cstdint>
 import afs_core.ssh_account;
 
-using namespace AFS_Core;
-
 std::optional<wxString> validate_ssh_account_name(
     const wxString &name); // [SshAccountDialog.md#validate_ssh_account_name]
 
 class SshAccountDialog : public wxDialog {
 public:
-  SshAccountDialog(SshAccount *ssh_account, wxWindow *parent, wxWindowID id,
-                   const wxString &title,
+  SshAccountDialog(AFS_Core::SshAccount *ssh_account, wxWindow *parent,
+                   wxWindowID id, const wxString &title,
                    const wxPoint &pos = wxDefaultPosition,
                    const wxSize &size = wxDefaultSize,
                    long style = wxDEFAULT_DIALOG_STYLE,
@@ -49,7 +47,7 @@ public:
   wxString host() const { return host_; }
   wxString password() const { return password_; }
 
-  void save_data(SshAccount &account);
+  void save_data(AFS_Core::SshAccount &account);
 
 private:
   bool TransferDataToWindow() override;
@@ -63,7 +61,7 @@ private:
   on_key_file_changed(wxCommandEvent &event); // [SshAccountDialog.md#key-file]
   wxString key_file_dir() const;
   bool key_file_usable(); // [SshAccountDialog.md#key-file]
-  void set_data(const SshAccount &account);
+  void set_data(const AFS_Core::SshAccount &account);
   bool host_key_confirmed(); // [SshAccountDialog.md#host-key-confirmation]
 
   wxString name_;

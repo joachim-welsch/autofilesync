@@ -26,6 +26,7 @@
 import afs_core.languages;
 import utilities.logging;
 import utilities.translation;
+using namespace AFS_Core;
 
 namespace {
 std::unique_ptr<MyDaemon> my_daemon;

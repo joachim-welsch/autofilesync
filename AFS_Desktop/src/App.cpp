@@ -37,10 +37,9 @@ import afs_core.languages;
 import afs_core.global;
 import utilities.logging;
 import utilities.translation;
+using namespace AFS_Core;
 
 #ifdef _GUITEST // [App.md#guitest-entry-point]
-
-using namespace AFS_Core;
 
 IMPLEMENT_APP_NO_MAIN(App);
 #else
@@ -118,7 +117,7 @@ int App::OnExit()
 {
   Config::instance().unload();
   Logging::shutdown();
-  delete wxHelpProvider::Set(NULL);
+  delete wxHelpProvider::Set(nullptr);
   return 0;
 }
 

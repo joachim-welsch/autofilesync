@@ -36,13 +36,11 @@
 #include <optional>
 import afs_core.sync_item;
 
-using namespace AFS_Core;
-
 constexpr int HINT_WRAP_WIDTH = 640; // [SyncItemDialog.md#two-way-hint]
 
 class SyncItemDialog : public wxDialog {
 public:
-  SyncItemDialog(SyncItem *sync_item, wxWindow *parent, wxWindowID id,
+  SyncItemDialog(AFS_Core::SyncItem *sync_item, wxWindow *parent, wxWindowID id,
                  const wxString &title, const wxPoint &pos = wxDefaultPosition,
                  const wxSize &size = wxDefaultSize,
                  long style = wxDEFAULT_DIALOG_STYLE,
@@ -65,7 +63,7 @@ public:
   bool conflict_copies() const { return conflict_copies_; }
   bool watch_changes() const { return watch_changes_; }
   bool enabled() const { return enabled_; }
-  void save_data(SyncItem &si);
+  void save_data(AFS_Core::SyncItem &si);
 
 private:
   void event_bindings();
@@ -77,8 +75,8 @@ private:
   void update_symlink_lock();         // [SyncItemDialog.md#symlink-mode]
   void add_symlink_choice(wxPanel *page,
                           wxSizer *sizer); // [SyncItemDialog.md#symlink-mode]
-  SymlinkMode chosen_symlink_mode() const;
-  void choose_symlink_mode(SymlinkMode mode);
+  AFS_Core::SymlinkMode chosen_symlink_mode() const;
+  void choose_symlink_mode(AFS_Core::SymlinkMode mode);
   using ButtonHandler = void (SyncItemDialog::*)(wxCommandEvent &);
   void add_field_label(wxWindow *page, wxSizer *fields, const char *msgid);
   wxCheckBox *add_check(wxWindow *parent, wxSizer *sizer, wxWindowID id,
@@ -142,12 +140,12 @@ private:
   void handle_computer_button(wxTextCtrl *target_box);
   void
   on_cloud_target(wxCommandEvent &event); // [SyncItemDialog.md#cloud-button]
-  void set_data(const SyncItem &si);
-  SyncItemType act_sync_item_type(wxChoice *type_choice);
+  void set_data(const AFS_Core::SyncItem &si);
+  AFS_Core::SyncItemType act_sync_item_type(wxChoice *type_choice);
 
   wxString name_;
-  wxString type_ = sync_item_type_to_str(
-      SyncItemType::
+  wxString type_ = AFS_Core::sync_item_type_to_str(
+      AFS_Core::SyncItemType::
           File); // must match an entry of the type choice, which is translated
   wxString wildcard_ = "*.*";
   wxString
@@ -168,17 +166,17 @@ private:
   bool track_moves_ = false;
   bool conflict_copies_ = true;
   bool watch_changes_ = true; // [SyncItem.md#watch_changes_] on for a new item
-  SymlinkMode symlink_mode_ =
-      SymlinkMode::FileContent; // [SyncItem.md#symlink_mode_]
+  AFS_Core::SymlinkMode symlink_mode_ =
+      AFS_Core::SymlinkMode::FileContent; // [SyncItem.md#symlink_mode_]
   bool compare_date_ = true;
   bool compare_size_ = false;
   bool compare_content_ = false;
   uint16_t sync_cycle_ = 1;
   uint16_t max_generations_ = 0; // [SyncItemDialog.md#generations-limit]
   bool encrypt_target_ = false;  // [SyncItemDialog.md#encrypt-target]
-  Schedule schedule_;            // [SyncItemDialog.md#schedule]
+  AFS_Core::Schedule schedule_;  // [SyncItemDialog.md#schedule]
   uint32_t max_file_mb_ = 0;     // [SyncItemDialog.md#size-filter]
-  uint16_t time_tolerance_seconds_ = DEFAULT_TIME_TOLERANCE_SECONDS;
+  uint16_t time_tolerance_seconds_ = AFS_Core::DEFAULT_TIME_TOLERANCE_SECONDS;
 
   wxTextCtrl *name_box_ = nullptr;
   wxChoice *type_choice_ = nullptr;
@@ -213,7 +211,8 @@ private:
   wxSpinCtrl *schedule_from_minute_ = nullptr;
   wxSpinCtrl *schedule_until_hour_ = nullptr;
   wxSpinCtrl *schedule_until_minute_ = nullptr;
-  std::array<wxCheckBox *, Schedule::DAYS_PER_WEEK> schedule_day_checks_{};
+  std::array<wxCheckBox *, AFS_Core::Schedule::DAYS_PER_WEEK>
+      schedule_day_checks_{};
   wxStaticText *encrypt_hint_ = nullptr; // [SyncItemDialog.md#encrypt-target]
   wxChoice *symlink_mode_choice_ = nullptr; // [SyncItemDialog.md#symlink-mode]
   wxStaticText *symlink_hint_ = nullptr;

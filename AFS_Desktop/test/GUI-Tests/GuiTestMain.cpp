@@ -26,6 +26,7 @@
 #include <wx/init.h>
 #include <wx/stopwatch.h>
 import afs_core.ssh_host_key_verification;
+using namespace AFS_Core;
 
 namespace {
 

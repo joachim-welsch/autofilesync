@@ -53,17 +53,15 @@
 #include <boost/property_tree/ptree_fwd.hpp>
 import afs_core.synchronize;
 
-using namespace AFS_Core;
-
 class ProgressDialog : public wxDialog {
   bool closed_ = false;
   bool can_be_closed_ = false;
-  SyncControler &sync_controler_;
+  AFS_Core::SyncControler &sync_controler_;
   mutable std::mutex mutex_;
 
 public:
   ProgressDialog(wxWindow *parent, wxWindowID id, const wxString &title,
-                 SyncControler &, uint32_t n_files,
+                 AFS_Core::SyncControler &, uint32_t n_files,
                  const wxPoint &pos = wxDefaultPosition,
                  const wxSize &size = wxDefaultSize,
                  long style = wxDEFAULT_DIALOG_STYLE,
@@ -80,10 +78,12 @@ private:
   void on_timer_update(wxTimerEvent &);
   void on_update_cancel_button(wxUpdateUIEvent &event);
   void build_lines(); // [ProgressDialog.md#lines]
-  void
-  show_bar(const ProgressSnapshot &now); // [ProgressDialog.md#file-progress]
-  void show_lines(const ProgressSnapshot &now); // [ProgressDialog.md#lines]
-  wxString line_text(const ActiveFile *active, const wxString &shown) const;
+  void show_bar(const AFS_Core::ProgressSnapshot
+                    &now); // [ProgressDialog.md#file-progress]
+  void show_lines(
+      const AFS_Core::ProgressSnapshot &now); // [ProgressDialog.md#lines]
+  wxString line_text(const AFS_Core::ActiveFile *active,
+                     const wxString &shown) const;
 
   wxGauge *gauge_ = nullptr;
   wxBoxSizer *lines_sizer_ = nullptr;

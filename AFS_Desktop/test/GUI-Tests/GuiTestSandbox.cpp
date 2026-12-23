@@ -31,6 +31,7 @@
 #endif
 import afs_core.sync_arbiter;
 import afs_core.device_link;
+using namespace AFS_Core;
 
 namespace fs = std::filesystem;
 

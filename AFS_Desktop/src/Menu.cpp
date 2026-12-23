@@ -26,6 +26,7 @@ module afs_desktop.menu;
 import afs_desktop.id;
 import afs_desktop.utilwx;
 import utilities.translation;
+using namespace AFS_Core;
 
 using Utilities::translation::translate;
 using utilwx::tul;

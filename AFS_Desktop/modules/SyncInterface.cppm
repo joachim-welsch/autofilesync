@@ -56,27 +56,26 @@ class wxBusyCursor;
 class ProgressDialog;
 } // not the wx headers: g++ 15 rejects an interface that reaches wxColour
 
-using namespace AFS_Core;
-
 export class SyncInterface {
   wxWindow &parent_window_;
   Menu &menu_;
-  SyncControler &sync_controler_;
+  AFS_Core::SyncControler &sync_controler_;
   ProgressDialog *progress_dialog_ = nullptr;
   std::unique_ptr<wxBusyCursor>
       counting_cursor_; // [SyncInterface.md#counting_cursor_]
   bool console_mode_ = false;
-  SyncType act_sync_type_ = SyncType::None; // [SyncInterface.md#state_text]
+  AFS_Core::SyncType act_sync_type_ =
+      AFS_Core::SyncType::None; // [SyncInterface.md#state_text]
   std::size_t count_files_ = 0;
   bool deletions_approved_ =
       false; // [SyncInterface.md#preview-approves-deletions]
   std::chrono::high_resolution_clock::time_point start_time_;
   bool silent_mode() const;
-  std::vector<LogMessage>
+  std::vector<AFS_Core::LogMessage>
   take_run_messages(); // [SyncInterface.md#show_run_messages]
   void show_run_messages();
   void preview_finished(); // [SyncInterface.md#preview]
-  [[nodiscard]] bool start_pass(SyncType pass);
+  [[nodiscard]] bool start_pass(AFS_Core::SyncType pass);
   void hide_progress_dialog(); // [SyncInterface.md#reuse-progress-dialog]
   wxFrame *parent_frame();
 
@@ -101,11 +100,11 @@ public:
   void stop_continuous_sync();
   wxString state_text() const; // [SyncInterface.md#state_text]
   void show_state();           // [SyncInterface.md#show_state]
-  SyncControler &sync_controler() { return sync_controler_; }
-  SyncType act_sync_type() const { return act_sync_type_; }
-  void set_act_sync_type(SyncType type) { act_sync_type_ = type; }
+  AFS_Core::SyncControler &sync_controler() { return sync_controler_; }
+  AFS_Core::SyncType act_sync_type() const { return act_sync_type_; }
+  void set_act_sync_type(AFS_Core::SyncType type) { act_sync_type_ = type; }
   bool is_continuously_syncing() const
   {
-    return act_sync_type_ == SyncType::Continuous;
+    return act_sync_type_ == AFS_Core::SyncType::Continuous;
   }
 };

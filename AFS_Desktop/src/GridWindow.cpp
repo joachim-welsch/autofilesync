@@ -24,6 +24,7 @@
 import afs_desktop.utilwx;
 import afs_desktop.id;
 import utilities.translation;
+using namespace AFS_Core;
 
 using std::wstring;
 using utilwx::tul;

@@ -32,20 +32,19 @@
 #include <vector>
 import afs_core.sync_plan;
 
-using namespace AFS_Core;
-
 class PreviewDialog : public wxDialog { // [PreviewDialog.md#PreviewDialog]
   wxListCtrl *list_ = nullptr;
-  void fill(const SyncPlan &plan);
-  void add_step(const PlannedStep &step);
+  void fill(const AFS_Core::SyncPlan &plan);
+  void add_step(const AFS_Core::PlannedStep &step);
 
 public:
-  PreviewDialog(wxWindow *parent, const SyncPlan &plan,
+  PreviewDialog(wxWindow *parent, const AFS_Core::SyncPlan &plan,
                 const wxString &notes); // [PreviewDialog.md#notes]
-  static wxString action_label(PlannedAction action);
+  static wxString action_label(AFS_Core::PlannedAction action);
+  static wxString step_label(
+      const AFS_Core::PlannedStep &step); // [PreviewDialog.md#link-steps]
   static wxString
-  step_label(const PlannedStep &step); // [PreviewDialog.md#link-steps]
-  static wxString summary(const SyncPlan &plan); // [PreviewDialog.md#summary]
+  summary(const AFS_Core::SyncPlan &plan); // [PreviewDialog.md#summary]
   wxListCtrl &list() { return *list_; }
 };
 

@@ -76,8 +76,6 @@ class ChatDialog;
 class wxHelpControllerBase;
 class wxHtmlHelpController;
 
-using namespace AFS_Core;
-
 class MainWindow : public wxFrame {
 public:
   MainWindow(wxWindow *parent, wxWindowID id, const wxString &title,
@@ -102,8 +100,8 @@ public:
   SyncInterface &sync_interface() { return sync_interface_; }
   TaskBarIcon *task_bar_icon() { return task_bar_icon_.get(); }
   wxHelpControllerBase &get_help_controller() { return *html_help_controller_; }
-  void
-  add_sync_item_from(SyncItem preset); // [MainWindow.md#add_sync_item_from]
+  void add_sync_item_from(
+      AFS_Core::SyncItem preset); // [MainWindow.md#add_sync_item_from]
   void apply_proposal(const AFS_Core::sync_proposal::Proposal
                           &proposal); // [MainWindow.md#apply_proposal]
   void update();                      // [MainWindow.md#update]
@@ -112,12 +110,12 @@ private:
   void show_empty_hint();        // [MainWindow.md#empty_hint]
   void create_remembered_view(); // [MainWindow.md#remembered-view]
   void remember_view(const wxString &view);
-  void run_add_sync_item_dialog(SyncItem *preset);
-  void delete_sync_item(
-      const std::optional<SyncItem> &found); // [MainWindow.md#delete_sync_item]
-  void delete_sync_items(
-      const std::vector<SyncItem> &items); // [MainWindow.md#several-selected]
-  std::vector<SyncItem> selected_sync_items();
+  void run_add_sync_item_dialog(AFS_Core::SyncItem *preset);
+  void delete_sync_item(const std::optional<AFS_Core::SyncItem>
+                            &found); // [MainWindow.md#delete_sync_item]
+  void delete_sync_items(const std::vector<AFS_Core::SyncItem>
+                             &items); // [MainWindow.md#several-selected]
+  std::vector<AFS_Core::SyncItem> selected_sync_items();
   void create_tool_bar();
   void create_help();
   void rebuild_help();
@@ -201,7 +199,7 @@ private:
   void OnHelp(wxCommandEvent &event);
 
   template <class T> void delete_window(T *&);
-  std::optional<SyncItem> find_sync_item();
+  std::optional<AFS_Core::SyncItem> find_sync_item();
 
   Menu menu_;
   SyncInterface sync_interface_;

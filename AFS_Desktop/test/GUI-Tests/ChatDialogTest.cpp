@@ -38,6 +38,7 @@ import afs_desktop.utilwx;
 import afs_core.config;
 import afs_core.model_location;
 import utilities.translation;
+using namespace AFS_Core;
 
 using utilwx::tul;
 

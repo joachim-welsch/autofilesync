@@ -39,8 +39,6 @@ import afs_desktop.tree;
 
 class Canvas;
 
-using namespace AFS_Core;
-
 enum class TreeCtrlIcon {
   File,
   FileSelected,
@@ -74,7 +72,7 @@ public:
   prefixes(const std::wstring &l); // [TreeCtrl.md#prefixes]
   wxTreeItemId
   add_branch(wxTreeItemId parent, const std::wstring &l, Tree &tree,
-             SyncItemType,
+             AFS_Core::SyncItemType,
              const std::set<std::wstring> &kept); // [TreeCtrl.md#chains]
   wxString folder(wxTreeItemId node) const;       // [TreeCtrl.md#folder]
   std::vector<wxTreeItemId> parents() const;      // [TreeCtrl.md#parents]
@@ -83,7 +81,7 @@ private:
   void create_image_list(int size = 16);
   void add_root_item_to_tree();
   wxTreeItemId add_folder(wxTreeItemId parent, const std::wstring &label,
-                          std::optional<SyncItemType> end_of);
+                          std::optional<AFS_Core::SyncItemType> end_of);
   void collect_parents(wxTreeItemId node,
                        std::vector<wxTreeItemId> &found) const;
 };

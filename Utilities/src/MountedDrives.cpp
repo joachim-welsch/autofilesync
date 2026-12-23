@@ -217,7 +217,8 @@ wstring volume_name_from_driveletter(const wstring &driveletter)
   wstring volume_name(MAX_PATH, L'\0');
   DWORD volume_name_size = static_cast<DWORD>(volume_name.size());
   if (GetVolumeInformationW(driveletter.c_str(), &volume_name[0],
-                            volume_name_size, NULL, NULL, NULL, NULL, 0) == 0) {
+                            volume_name_size, nullptr, nullptr, nullptr,
+                            nullptr, 0) == 0) {
     log_debug(L"No volume information for " +
               driveletter); // [MountedDrives.md#drive-without-medium]
     return L"";

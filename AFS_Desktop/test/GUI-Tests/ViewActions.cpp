@@ -24,6 +24,7 @@
 #include "MainWindow.h"
 #include <wx/treectrl.h>
 import afs_desktop.utilwx;
+using namespace AFS_Core;
 
 using utilwx::tul;
 

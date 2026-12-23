@@ -58,19 +58,18 @@
 import afs_core.ssh_account;
 import afs_core.ssh_dir_inspector;
 
-using namespace AFS_Core;
-
 class SshDirDialog : public wxDialog {
 public:
   SshDirDialog(wxWindow *parent, const wxString &title,
-               const SshAccount &account, const wxString &default_path = "/",
+               const AFS_Core::SshAccount &account,
+               const wxString &default_path = "/",
                const wxPoint &pos = wxDefaultPosition,
                const wxSize &size = wxDefaultSize,
                long style = wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
   virtual ~SshDirDialog();
 
   wxString get_path() const { return selected_path_; }
-  const SshAccount &get_account() const { return account_; }
+  const AFS_Core::SshAccount &get_account() const { return account_; }
 
 private:
   void populate_list(const wxString &path);
@@ -81,10 +80,10 @@ private:
   void on_home_button(wxCommandEvent &event);
   void on_sort_by_name(wxCommandEvent &event);
 
-  SshAccount account_;
+  AFS_Core::SshAccount account_;
   wxString current_path_;
   wxString selected_path_;
-  std::vector<RemoteDirEntry> entries_;
+  std::vector<AFS_Core::RemoteDirEntry> entries_;
   bool sort_ascending_ = true;
 
   wxTextCtrl *path_box_ = nullptr;

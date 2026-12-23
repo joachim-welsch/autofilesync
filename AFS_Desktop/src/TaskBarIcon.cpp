@@ -21,6 +21,7 @@
 #include "../icons/smile.xpm"
 #include <UtilitiesConfig.h>
 import utilities.translation;
+using namespace AFS_Core;
 
 enum { PU_RESTORE = 10001, PU_EXIT, PU_CHECKMARK, PU_SUBMAIN };
 

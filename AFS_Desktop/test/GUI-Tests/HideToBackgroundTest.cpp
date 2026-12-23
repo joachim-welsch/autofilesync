@@ -23,6 +23,7 @@
 #include <wx/taskbar.h>
 import afs_desktop.id;
 import afs_desktop.utilwx;
+using namespace AFS_Core;
 
 using utilwx::tul;
 

@@ -32,6 +32,7 @@ import afs_desktop.background_service;
 import afs_desktop.id;
 import afs_desktop.utilwx;
 import utilities.translation;
+using namespace AFS_Core;
 
 using utilwx::tul;
 

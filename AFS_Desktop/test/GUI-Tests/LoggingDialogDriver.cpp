@@ -23,6 +23,7 @@
 #include "LoggingDialog.h"
 #include <UtilitiesConfig.h>
 import utilities.translation;
+using namespace AFS_Core;
 
 namespace guitest {
 namespace {

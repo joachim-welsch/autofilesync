@@ -19,7 +19,7 @@
 module;
 #include <UtilitiesConfig.h>
 #include <string>
-#include <type_traits>
+#include <utility>
 #include <wx/string.h>
 export module afs_desktop.utilwx;
 export import afs_core.ssh_account;
@@ -40,7 +40,7 @@ wxString field_label(const char *msgid); // [utilwx.md#field_label]
 
 template <typename E> constexpr auto tul(E e) noexcept
 {
-  return static_cast<std::underlying_type_t<E>>(e);
+  return std::to_underlying(e);
 }
 
 } // namespace utilwx

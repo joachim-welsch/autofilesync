@@ -23,6 +23,7 @@
 #include "SshAccountDialog.h"
 #include "SshAccountsDialog.h"
 #include <wx/listctrl.h>
+using namespace AFS_Core;
 
 namespace guitest {
 namespace {

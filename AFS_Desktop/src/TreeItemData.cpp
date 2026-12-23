@@ -26,6 +26,7 @@ module;
 #endif
 
 #include "wx/treectrl.h"
+using namespace AFS_Core;
 module afs_desktop.tree_item_data;
 
 static inline const wxString bool2_string(bool b) { return b ? "" : "not "; }

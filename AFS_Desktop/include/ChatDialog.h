@@ -38,12 +38,10 @@ import afs_core.llama_client;
 import afs_core.help_knowledge;
 import afs_core.sync_proposal;
 
-using namespace AFS_Core; // [ChatDialog.md#ChatDialog]
-
-class ChatDialog : public wxDialog {
+class ChatDialog : public wxDialog { // [ChatDialog.md#ChatDialog]
 public:
   using ApplyProposal =
-      std::function<void(const sync_proposal::Proposal
+      std::function<void(const AFS_Core::sync_proposal::Proposal
                              &proposal)>;      // [ChatDialog.md#ApplyProposal]
   using Situation = std::function<wxString()>; // [ChatDialog.md#Situation]
   ChatDialog(wxWindow *parent, wxWindowID id, const wxString &title,
@@ -70,11 +68,13 @@ private:
   void append_turn(const wxString &speaker, const wxString &text);
   void show_streamed(const wxString &piece);
   void replace_streamed_turn(const wxString &text);
-  void show_proposal(const std::optional<sync_proposal::Proposal> &proposal);
+  void show_proposal(
+      const std::optional<AFS_Core::sync_proposal::Proposal> &proposal);
   void set_waiting(bool waiting);
   void show_start();
-  void run_async(std::function<ChatReply(const ChatPieceSink &)>
-                     call); // [ChatDialog.md#run_async]
+  void
+  run_async(std::function<AFS_Core::ChatReply(const AFS_Core::ChatPieceSink &)>
+                call); // [ChatDialog.md#run_async]
 
   wxTextCtrl *transcript_ = nullptr;
   wxTextCtrl *input_ = nullptr;
@@ -82,17 +82,17 @@ private:
   wxButton *new_button_ = nullptr;
   wxButton *proposal_button_ = nullptr; // [ChatDialog.md#proposal-button]
   wxStaticText *status_ = nullptr;
-  ChatHistory history_;
-  std::vector<help_knowledge::Section> help_; // [ChatDialog.md#help_]
+  AFS_Core::ChatHistory history_;
+  std::vector<AFS_Core::help_knowledge::Section> help_; // [ChatDialog.md#help_]
   bool answer_streaming_ = false; // [ChatDialog.md#answer_streaming_]
   long turn_start_ = 0;
   wxString streamed_;
   std::size_t shown_ = 0; // [ChatDialog.md#block-held-back]
-  std::optional<sync_proposal::Proposal> proposal_;
+  std::optional<AFS_Core::sync_proposal::Proposal> proposal_;
   ApplyProposal apply_proposal_;
   Situation situation_;
-  std::shared_ptr<LlamaClient> client_ =
-      std::make_shared<LlamaClient>(); // [ChatDialog.md#client_]
+  std::shared_ptr<AFS_Core::LlamaClient> client_ =
+      std::make_shared<AFS_Core::LlamaClient>(); // [ChatDialog.md#client_]
   std::shared_ptr<Pending> pending_ = std::make_shared<Pending>();
 
   wxDECLARE_EVENT_TABLE();

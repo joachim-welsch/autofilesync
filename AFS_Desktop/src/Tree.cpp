@@ -24,6 +24,7 @@ module;
 #include <string>
 #include <optional>
 #include <wx/treebase.h>
+using namespace AFS_Core;
 module afs_desktop.tree;
 
 using std::make_pair;

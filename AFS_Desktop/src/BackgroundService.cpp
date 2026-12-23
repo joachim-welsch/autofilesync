@@ -39,6 +39,7 @@ module;
 #include <string>
 module afs_desktop.background_service;
 import utilities.translation;
+using namespace AFS_Core;
 
 using std::wstring;
 using Utilities::translation::translate;

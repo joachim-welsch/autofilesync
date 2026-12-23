@@ -27,6 +27,7 @@ module;
 #include <wx/msgdlg.h>
 module afs_desktop.utilwx;
 import utilities.translation;
+using namespace AFS_Core;
 
 using Utilities::translation::translate;
 

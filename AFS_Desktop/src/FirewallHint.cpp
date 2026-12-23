@@ -31,6 +31,7 @@ module;
 #include <filesystem>
 #include <string>
 #include <vector>
+using namespace AFS_Core;
 module afs_desktop.firewall_hint;
 
 namespace {

@@ -35,8 +35,6 @@
 import afs_desktop.text_resources;
 import afs_core.ssh_account;
 
-using namespace AFS_Core;
-
 class SshAccountSelectDialog
     : public wxDialog { // [SshAccountSelectDialog.md#SshAccountSelectDialog]
 public:
@@ -47,7 +45,7 @@ public:
                          long style = wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
   virtual ~SshAccountSelectDialog();
 
-  std::optional<SshAccount> get_selected_account() const;
+  std::optional<AFS_Core::SshAccount> get_selected_account() const;
 
 private:
   void populate_list();

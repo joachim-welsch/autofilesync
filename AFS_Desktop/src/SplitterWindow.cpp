@@ -30,6 +30,7 @@
 #include "SourceCanvas.h"
 #include "TargetCanvas.h"
 #include <algorithm>
+using namespace AFS_Core;
 
 wxBEGIN_EVENT_TABLE(SplitterWindow, wxSplitterWindow)
     EVT_SPLITTER_SASH_POS_CHANGED(wxID_ANY, SplitterWindow::on_position_changed)

@@ -53,6 +53,7 @@
 #include <string>
 #include <mutex>
 #include <map>
+#include <print>
 #include <utility>
 #include <fstream>
 #ifdef _WXWIDGETS
@@ -383,10 +384,10 @@ void enable_autostart(const std::string &exec_path)
     desktop_file << "Name=My Program\n";
     desktop_file << "Comment=Start My Program automatically after login\n";
     desktop_file.close();
-    std::cout << translation::translate_utf8("autostart_enabled") << "\n";
+    std::println("{}", translation::translate_utf8("autostart_enabled"));
   } else {
-    std::cerr << translation::translate_utf8("autostart_file_not_created")
-              << "\n";
+    std::println(stderr, "{}",
+                 translation::translate_utf8("autostart_file_not_created"));
   }
 }
 
@@ -394,14 +395,14 @@ void disable_autostart()
 { // [MainWindow.md#disable_autostart]
   if (access((AUTOSTART_DIR + DESKTOP_FILE_NAME).c_str(), F_OK) == 0) {
     if (remove((AUTOSTART_DIR + DESKTOP_FILE_NAME).c_str()) == 0) {
-      std::cout << translation::translate_utf8("autostart_disabled") << "\n";
+      std::println("{}", translation::translate_utf8("autostart_disabled"));
     } else {
-      std::cerr << translation::translate_utf8("autostart_file_delete_failed")
-                << "\n";
+      std::println(stderr, "{}",
+                   translation::translate_utf8("autostart_file_delete_failed"));
     }
   } else {
-    std::cout << translation::translate_utf8("autostart_already_disabled")
-              << "\n";
+    std::println("{}",
+                 translation::translate_utf8("autostart_already_disabled"));
   }
 }
 
@@ -413,8 +414,9 @@ std::string get_executable_path()
   if (count != -1) {
     return std::string(result, count);
   } else {
-    std::cerr << translation::translate_utf8("executable_path_error")
-              << strerror(errno) << std::endl;
+    std::println(stderr, "{}{}",
+                 translation::translate_utf8("executable_path_error"),
+                 strerror(errno));
     return std::string();
   }
 }

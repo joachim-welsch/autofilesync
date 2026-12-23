@@ -143,7 +143,7 @@ Logging &Logging::instance()
 
 constexpr int count_enum_elements() // [Logging.md#count_enum_elements]
 {
-  return static_cast<int>(LogLevel::None) + 1;
+  return std::to_underlying(LogLevel::None) + 1;
 }
 
 static constexpr std::array<std::string_view, count_enum_elements()>
@@ -230,7 +230,7 @@ void Logging::erase_file()
 
 LogLevel Logging::get_from_string(wstring_view ll)
 {
-  for (int i = 0; i < static_cast<int>(LogLevel::None);
+  for (int i = 0; i < std::to_underlying(LogLevel::None);
        ++i) // [Logging.md#log-level-from-string]
     if (ll == string_to_wstring(std::string(LOG_LEVEL_NAMES[i])))
       return static_cast<LogLevel>(i);
