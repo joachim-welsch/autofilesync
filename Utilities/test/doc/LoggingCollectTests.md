@@ -29,3 +29,9 @@ thread, and an inner context gives way to the outer one again.
 
 The same warning from two contexts is two warnings: each is written once. Only the third,
 from the first context again, is a repetition and held back (Logging.md#report_again).
+
+## parts
+
+The lines the two log functions build from their parts (Logging.md#log): joined directly
+after a narrow first text, with blanks after a wide one, a bool as a word and a point in time
+as seconds. The line with the text literals is the one the overloads before got wrong.

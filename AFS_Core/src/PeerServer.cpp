@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <boost/property_tree/ptree.hpp>
 #include <algorithm>
@@ -87,10 +88,10 @@ fs::path required(const std::string &remote)
 
 std::string entry_json(const Listed &entry)
 {
-  return "{\"name\":" + json_string(entry.name) +
-         ",\"dir\":" + (entry.is_directory ? "true" : "false") +
-         ",\"size\":" + std::to_string(entry.size) +
-         ",\"mtime\":" + std::to_string(entry.mtime) + "}\n";
+  return std::format(R"({{"name":{},"dir":{},"size":{},"mtime":{}}})"
+                     "\n",
+                     json_string(entry.name), entry.is_directory, entry.size,
+                     entry.mtime);
 }
 
 std::optional<Listed>
@@ -158,8 +159,9 @@ std::vector<Listed> listed(const std::string &remote)
 std::string list_reply(const std::string &remote) // [PeerServer.md#list]
 {
   const std::vector<Listed> entries = listed(remote);
-  std::string reply =
-      "{\"ok\":true,\"count\":" + std::to_string(entries.size()) + "}\n";
+  std::string reply = std::format(R"({{"ok":true,"count":{}}})"
+                                  "\n",
+                                  entries.size());
   for (const Listed &entry : entries)
     reply += entry_json(entry);
   return reply;
@@ -181,10 +183,10 @@ std::string stat_reply(const std::string &remote)
   const auto entry = described(path, utf8(path.filename()));
   if (!entry)
     return ABSENT;
-  return "{\"ok\":true,\"exists\":true,\"dir\":" +
-         std::string(entry->is_directory ? "true" : "false") +
-         ",\"size\":" + std::to_string(entry->size) +
-         ",\"mtime\":" + std::to_string(entry->mtime) + "}\n";
+  return std::format(
+      R"({{"ok":true,"exists":true,"dir":{},"size":{},"mtime":{}}})"
+      "\n",
+      entry->is_directory, entry->size, entry->mtime);
 }
 
 std::string mkdir_reply(const std::string &remote)
@@ -232,8 +234,9 @@ bool send_file(PeerChannel &channel,
                       ? fsu::reason_for_failure(fsu::last_stream_error())
                       : Reason::FileNotExist,
                   utf8(path)};
-  if (!channel.write("{\"ok\":true,\"size\":" + std::to_string(entry->size) +
-                     ",\"mtime\":" + std::to_string(entry->mtime) + "}\n"))
+  if (!channel.write(std::format(R"({{"ok":true,"size":{},"mtime":{}}})"
+                                 "\n",
+                                 entry->size, entry->mtime)))
     return false;
   std::vector<char> block(BLOCK);
   while (in.read(block.data(), static_cast<std::streamsize>(block.size())) ||

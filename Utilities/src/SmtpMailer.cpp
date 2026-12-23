@@ -23,9 +23,7 @@ module;
 #include <cstdint>
 #include <string>
 #include <cctype>
-#include <cstdio>
 #include <ctime>
-#include <sstream>
 #ifdef WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -292,17 +290,18 @@ bool SmtpSession::authenticate()
 string SmtpSession::message(const wstring &recipient, const wstring &subject,
                             const string &body) const
 {
-  std::ostringstream os;
-  os << "From: <" << wstring_to_string(account_.from) << ">\r\n"
-     << "To: <" << wstring_to_string(recipient) << ">\r\n"
-     << "Subject: " << encoded_word(subject) << "\r\n"
-     << "Date: " << rfc5322_date() << "\r\n"
-     << "MIME-Version: 1.0\r\n"
-     << "Content-Type: text/plain; charset=UTF-8\r\n"
-     << "Content-Transfer-Encoding: base64\r\n"
-     << "\r\n"
-     << base64_lines(body);
-  return os.str();
+  return std::format("From: <{}>\r\n"
+                     "To: <{}>\r\n"
+                     "Subject: {}\r\n"
+                     "Date: {}\r\n"
+                     "MIME-Version: 1.0\r\n"
+                     "Content-Type: text/plain; charset=UTF-8\r\n"
+                     "Content-Transfer-Encoding: base64\r\n"
+                     "\r\n"
+                     "{}",
+                     wstring_to_string(account_.from),
+                     wstring_to_string(recipient), encoded_word(subject),
+                     rfc5322_date(), base64_lines(body));
 }
 
 bool SmtpSession::deliver(const wstring &recipient, const wstring &subject,

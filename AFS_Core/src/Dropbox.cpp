@@ -24,7 +24,6 @@ module;
 #include <algorithm>
 #include <ctime>
 #include <fstream>
-#include <iomanip>
 #include <sstream>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
@@ -88,11 +87,7 @@ std::string content_url(const std::string &endpoint) // [Dropbox.md#two-hosts]
   return checked(dropbox_auth::settings().content_url) + endpoint;
 }
 
-void append_escape(std::ostringstream &text, unsigned unit)
-{
-  text << "\\u" << std::hex << std::setw(4) << std::setfill('0') << unit
-       << std::dec;
-}
+std::string escape(unsigned unit) { return std::format("\\u{:04x}", unit); }
 
 unsigned
 code_point(const std::string &text,
@@ -112,23 +107,20 @@ code_point(const std::string &text,
 
 std::string json_text(const std::string &text) // [Dropbox.md#header-safe-json]
 {
-  std::ostringstream quoted;
-  quoted << '"';
+  std::string quoted = "\"";
   for (std::size_t index = 0; index < text.size();) {
     const unsigned c = code_point(text, index);
     if (c == '"' || c == '\\')
-      quoted << '\\' << static_cast<char>(c);
-    else if (c >= 0x20 && c < ASCII_LIMIT)
-      quoted << static_cast<char>(c);
+      quoted += '\\';
+    if (c >= 0x20 && c < ASCII_LIMIT)
+      quoted += static_cast<char>(c);
     else if (c < FIRST_SUPPLEMENTARY)
-      append_escape(quoted, c);
-    else {
-      append_escape(quoted, 0xD800 + ((c - FIRST_SUPPLEMENTARY) >> 10));
-      append_escape(quoted, 0xDC00 + ((c - FIRST_SUPPLEMENTARY) & 0x3FF));
-    }
+      quoted += escape(c);
+    else
+      quoted += escape(0xD800 + ((c - FIRST_SUPPLEMENTARY) >> 10)) +
+                escape(0xDC00 + ((c - FIRST_SUPPLEMENTARY) & 0x3FF));
   }
-  quoted << '"';
-  return quoted.str();
+  return quoted + '"';
 }
 
 std::string api_path(const std::string &path) // [Dropbox.md#paths]
@@ -237,8 +229,8 @@ std::optional<pt::ptree> send_piece(const SshAccount &account,
 
 std::string cursor_json(const std::string &session, std::uintmax_t offset)
 {
-  return "{\"session_id\":" + json_text(session) +
-         ",\"offset\":" + std::to_string(offset) + "}";
+  return std::format(R"({{"session_id":{},"offset":{}}})", json_text(session),
+                     offset);
 }
 
 CopyResult upload_in_session(const SshAccount &account, const std::string &path,

@@ -383,8 +383,9 @@ void complete_upload(const SshAccount &account, const Place &place,
 {
   std::string parts = "<CompleteMultipartUpload>";
   for (std::size_t at = 0; at < etags.size(); ++at)
-    parts += "<Part><PartNumber>" + std::to_string(at + 1) +
-             "</PartNumber><ETag>" + etags[at] + "</ETag></Part>";
+    parts +=
+        std::format("<Part><PartNumber>{}</PartNumber><ETag>{}</ETag></Part>",
+                    at + 1, etags[at]);
   const auto request =
       request_for(account, {"POST", place, {{"uploadId", upload_id}}, {}});
   request->body(parts + "</CompleteMultipartUpload>");

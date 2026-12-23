@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <algorithm>
 #include <cstring>
@@ -894,15 +895,16 @@ std::string items_line(const std::vector<DeviceItem> &items)
 
 std::string progress_line(size_t done, size_t total)
 {
-  return "{\"type\":\"progress\",\"done\":" + std::to_string(done) +
-         ",\"total\":" + std::to_string(total) + "}\n";
+  return std::format(R"({{"type":"progress","done":{},"total":{}}})"
+                     "\n",
+                     done, total);
 }
 
 std::string done_line(bool completed, size_t errors)
 {
-  return std::string("{\"type\":\"done\",\"completed\":") +
-         (completed ? "true" : "false") +
-         ",\"errors\":" + std::to_string(errors) + "}\n";
+  return std::format(R"({{"type":"done","completed":{},"errors":{}}})"
+                     "\n",
+                     completed, errors);
 }
 
 size_t errors_of(const std::vector<DeviceItem> &items)

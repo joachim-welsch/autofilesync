@@ -19,6 +19,7 @@
 module;
 #include <UtilitiesConfig.h>
 #include <chrono>
+#include <concepts>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -149,19 +150,29 @@ public:
   LogEmail &email() { return email_; }
   void collect_messages(bool on); // [Logging.md#collected_]
   std::vector<LogMessage> take_collected_messages();
-  void log(LogLevel level, const std::wstring &msg);
-  void log(LogLevel level, const std::string &msg);
-  void log(LogLevel level, const std::string &msg, bool flag);
+  template <class... Values>
   void log(LogLevel level, const std::string &msg,
-           std::chrono::steady_clock::time_point tp);
-  void log(LogLevel level, const std::string &msg1, const std::string &msg2);
-  void log(LogLevel level, const std::wstring &msg,
-           const std::wstring &filename);
-  void log(LogLevel level, const std::wstring &msg1, const std::string &msg2);
-  void log(LogLevel level, const std::wstring &msg1, const std::wstring &msg2,
-           const std::wstring &msg3);
-  void log(LogLevel level, const std::wstring &msg1, const std::wstring &msg2,
-           const std::wstring &msg3, const std::wstring &msg4);
+           const Values &...values) // [Logging.md#log]
+  {
+    if (should_log(level))
+      write_line(level, (msg + ... + shown(values)));
+  }
+  template <class... Texts>
+  void log(LogLevel level, const std::wstring &msg, const Texts &...texts)
+  {
+    if (should_log(level))
+      write_line(level, (shown(msg) + ... + (' ' + shown(texts))));
+  }
+
+private:
+  static const std::string &shown(const std::string &text) { return text; }
+  static std::string shown(const std::wstring &text);
+  static std::string shown(std::same_as<bool> auto flag)
+  {
+    return flag ? "true" : "false";
+  }
+  static std::string shown(std::chrono::steady_clock::time_point time);
+  void write_line(LogLevel level, const std::string &text);
 };
 
 template <class... Args> void log_at(LogLevel level, Args &&...args)

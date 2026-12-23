@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <algorithm>
 #include <mutex>
@@ -321,8 +322,7 @@ void Request::download_range(std::fstream &file, std::uint64_t offset,
   file.clear();
   file.seekp(static_cast<std::streamoff>(offset));
   range_ = {&file, size, &progress_, curl_, false};
-  header("Range: bytes=" + std::to_string(offset) + "-" +
-         std::to_string(offset + size - 1));
+  header(std::format("Range: bytes={}-{}", offset, offset + size - 1));
   curl_easy_setopt(curl, CURLOPT_HTTPGET, 1L);
   curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, RangeWriter::write);

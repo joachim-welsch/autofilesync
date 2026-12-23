@@ -19,9 +19,11 @@
 #include <gtest/gtest.h>
 #include <UtilitiesConfig.h>
 #include "ScopedLog.h"
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <string>
 #include <thread>
 import utilities.logging;
 
@@ -192,4 +194,35 @@ TEST(
   };
   EXPECT_EQ(count("[Fotos] Ziel nicht erreichbar"), 1u) << written;
   EXPECT_EQ(count("[Musik] Ziel nicht erreichbar"), 1u) << written;
+}
+
+TEST(LoggingCollectTests,
+     ALineIsPutTogetherFromItsParts) // [LoggingCollectTests.md#parts]
+{
+  const tu::ScopedLog log(std::filesystem::temp_directory_path() /
+                              "afs_collect_test.log",
+                          LogLevel::Info);
+  const CollectingStopped stopped;
+  Logging::instance().collect_messages(true);
+  const std::chrono::steady_clock::time_point minute{std::chrono::seconds(60)};
+
+  log_info("allein");
+  log_info("fertig: ", true);
+  log_info("seit: ", minute);
+  log_info("Datei ", std::string("a.txt"), " und ", "b.txt");
+  log_info(L"Meldung", L"a.txt");
+  log_info(L"Meldung", std::string("schmal"));
+  log_info(L"eins", L"zwei", L"drei", L"vier");
+
+  const std::vector<LogMessage> messages =
+      Logging::instance().take_collected_messages();
+  ASSERT_EQ(messages.size(), 7u);
+  EXPECT_EQ(messages[0].text, "allein");
+  EXPECT_EQ(messages[1].text, "fertig: true");
+  EXPECT_EQ(messages[2].text, "seit: 60");
+  EXPECT_EQ(messages[3].text, "Datei a.txt und b.txt")
+      << "a text literal is a text, not a bool";
+  EXPECT_EQ(messages[4].text, "Meldung a.txt");
+  EXPECT_EQ(messages[5].text, "Meldung schmal");
+  EXPECT_EQ(messages[6].text, "eins zwei drei vier");
 }

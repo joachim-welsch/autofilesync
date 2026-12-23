@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #ifdef _WXWIDGETS
 #ifdef WIN32
@@ -290,10 +291,8 @@ bool Synchronize::pause_elapsed(const SyncItem &si)
 {
   bool retval = std::chrono::steady_clock::now() >=
                 (si.last_sync() + std::chrono::seconds(si.sync_cycle()));
-  std::wstringstream sout;
-  sout << L"Synchronize::pause_elapsed() for " << si.name() << L": "
-       << std::boolalpha << retval;
-  log_debug(sout.str());
+  log_debug(std::format(L"Synchronize::pause_elapsed() for {}: {}", si.name(),
+                        retval));
   if (!retval) {
     log_debug("now: ", std::chrono::steady_clock::now());
     log_debug("last_sync: ", si.last_sync());

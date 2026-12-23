@@ -17,10 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <algorithm>
 #include <array>
-#include <cstdio>
 #include <sstream>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
@@ -90,11 +90,9 @@ json_string(const std::string &text) // [PeerProtocol.md#json-output]
       out += "\\t";
       break;
     default:
-      if (c < 0x20) {
-        char escaped[8];
-        std::snprintf(escaped, sizeof escaped, "\\u%04x", c);
-        out += escaped;
-      } else
+      if (c < 0x20)
+        out += std::format("\\u{:04x}", static_cast<unsigned>(c));
+      else
         out += static_cast<char>(c);
     }
   }

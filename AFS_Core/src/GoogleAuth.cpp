@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <chrono>
 #include <map>
@@ -85,11 +86,12 @@ constexpr std::size_t RANDOM_BYTES = 32;
 constexpr std::size_t SHA256_BYTES = 32;
 constexpr std::size_t REQUEST_BYTES = 4096;
 constexpr std::chrono::seconds TOKEN_MARGIN{60}; // [GoogleAuth.md#access_token]
-constexpr char BROWSER_PAGE[] = "HTTP/1.1 200 OK\r\nContent-Type: text/html; "
-                                "charset=utf-8\r\nConnection: close\r\n\r\n"
-                                "<html><body "
-                                "style=\"font-family:sans-serif;margin:3em\"><"
-                                "h2>AutoFileSync</h2><p>%s</p></body></html>";
+constexpr std::string_view BROWSER_PAGE =
+    "HTTP/1.1 200 OK\r\nContent-Type: text/html; "
+    "charset=utf-8\r\nConnection: close\r\n\r\n"
+    "<html><body "
+    "style=\"font-family:sans-serif;margin:3em\"><"
+    "h2>AutoFileSync</h2><p>{}</p></body></html>";
 
 struct AccessToken {
   std::string token;
@@ -328,10 +330,8 @@ void Login::answer_browser(int connection) // [GoogleAuth.md#finished]
     code_ = parameter(query, "code");
   const std::string text = util::wstring_to_string(translation::translate(
       code_.empty() ? "google_login_page_failed" : "google_login_page_done"));
-  std::vector<char> page(sizeof(BROWSER_PAGE) + text.size());
-  const int length =
-      snprintf(page.data(), page.size(), BROWSER_PAGE, text.c_str());
-  send(connection, page.data(), length, 0);
+  const std::string page = std::format(BROWSER_PAGE, text);
+  send(connection, page.data(), static_cast<int>(page.size()), 0);
   close_socket(connection);
 }
 

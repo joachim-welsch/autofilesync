@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <chrono>
 #include <filesystem>
@@ -227,11 +228,10 @@ std::string pairing_proof(
 std::string
 qr_content(const PairingOffer &offer) // [DevicePairing.md#qr_content]
 {
-  return std::string(PAIRING_URL) +
-         "#v=1&n=" + percent::encoded(offer.pc_name) +
-         "&a=" + util::joined(offer.addresses, ",") +
-         "&p=" + std::to_string(offer.port) + "&f=" + offer.fingerprint +
-         "&t=" + offer.token + "&e=" + std::to_string(offer.expires);
+  return std::format("{}#v=1&n={}&a={}&p={}&f={}&t={}&e={}", PAIRING_URL,
+                     percent::encoded(offer.pc_name),
+                     util::joined(offer.addresses, ","), offer.port,
+                     offer.fingerprint, offer.token, offer.expires);
 }
 
 std::string pc_name()

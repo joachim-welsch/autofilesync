@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <boost/property_tree/ptree.hpp>
 #include <algorithm>
@@ -690,9 +691,10 @@ CopyResult upload(const fs::path &local_file, const SshAccount &account,
           util::wstring_to_string(
               translation::translate("local_file_open_error")) +
               local_file.string());
-    session.send("{\"op\":\"put\",\"path\":" + json_string(path) +
-                 ",\"size\":" + std::to_string(size) + ",\"mtime\":" +
-                 std::to_string(file_time::to_time_t(modified)) + "}\n");
+    session.send(std::format(R"({{"op":"put","path":{},"size":{},"mtime":{}}})"
+                             "\n",
+                             json_string(path), size,
+                             file_time::to_time_t(modified)));
     session.granted();
     return sent(session, in);
   });

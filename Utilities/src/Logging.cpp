@@ -27,6 +27,7 @@ module;
 #include <UtilitiesConfig.h>
 #include <array>
 #include <chrono>
+#include <concepts>
 #include <cwctype>
 #include <sstream>
 #include <filesystem>
@@ -345,11 +346,6 @@ void Logging::set_editor_path_name(const std::wstring &new_editor_pathname)
   editor_path_name_ = new_editor_pathname;
 }
 
-void Logging::log(LogLevel level, const std::wstring &msg)
-{
-  log(level, wstring_to_string(msg));
-}
-
 static string error_text(const string &log_line) // [Logging.md#error_text]
 {
   auto separator = log_line.find('\t');
@@ -463,97 +459,24 @@ bool Logging::notify_again(const string &message) // [Logging.md#notify_again]
   return true;
 }
 
-void Logging::log(LogLevel level, const std::string &msg)
+std::string Logging::shown(const std::wstring &text)
 {
-  if (should_log(level)) {
-    std::ostringstream os;
-    write_head(os, level);
-    os << msg << std::endl;
-    write(level, os);
-  }
+  return wstring_to_string(text);
 }
 
-void Logging::log(LogLevel level, const std::string &msg, bool flag)
+std::string Logging::shown(std::chrono::steady_clock::time_point time)
 {
-  if (should_log(level)) {
-    std::ostringstream os;
-    write_head(os, level);
-    os << msg << std::boolalpha << flag << std::endl;
-    write(level, os);
-  }
+  using namespace std::chrono;
+  return std::to_string(
+      duration_cast<seconds>(time.time_since_epoch()).count());
 }
 
-void Logging::log(LogLevel level, const std::string &msg,
-                  std::chrono::steady_clock::time_point tp)
+void Logging::write_line(LogLevel level, const std::string &text)
 {
-  if (should_log(level)) {
-    std::ostringstream os;
-    write_head(os, level);
-    using namespace std::chrono;
-    auto since_start = duration_cast<seconds>(tp.time_since_epoch()).count();
-    os << msg << since_start << std::endl;
-    write(level, os);
-  }
-}
-
-void Logging::log(LogLevel level, const std::string &msg1,
-                  const std::string &msg2)
-{
-  if (should_log(level)) {
-    std::ostringstream os;
-    write_head(os, level);
-    os << msg1 << msg2 << std::endl;
-    write(level, os);
-  }
-}
-
-void Logging::log(LogLevel level, const std::wstring &msg,
-                  const std::wstring &filename)
-{
-  if (should_log(level)) {
-    std::ostringstream os;
-    write_head(os, level);
-    os << wstring_to_string(msg) << " " << wstring_to_string(filename)
-       << std::endl;
-    write(level, os);
-  }
-}
-
-void Logging::log(LogLevel level, const std::wstring &msg,
-                  const std::string &filename)
-{
-  if (should_log(level)) {
-    std::ostringstream os;
-    write_head(os, level);
-    os << wstring_to_string(msg) << " " << filename << std::endl;
-    write(level, os);
-  }
-}
-
-void Logging::log(LogLevel level, const std::wstring &msg1,
-                  const std::wstring &msg2, const std::wstring &msg3)
-{
-  if (should_log(level)) {
-    std::ostringstream os;
-    write_head(os, level);
-    os << wstring_to_string(msg1) << " " << wstring_to_string(msg2) << " "
-       << wstring_to_string(msg3) << std::endl;
-    write(level, os);
-  }
-}
-
-void Logging::log(LogLevel level, const std::wstring &msg1,
-                  const std::wstring &msg2, const std::wstring &msg3,
-                  const std::wstring &msg4)
-{
-  if (should_log(level)) {
-    std::ostringstream os;
-    write_head(os, level);
-    os << wstring_to_string(msg1) << " " << wstring_to_string(msg2) << " "
-       << wstring_to_string(msg3) << " " << wstring_to_string(msg4)
-       << std::endl;
-    write(level, os);
-  }
+  std::ostringstream os;
+  write_head(os, level);
+  os << text << '\n';
+  write(level, os);
 }
 
 } // namespace Utilities

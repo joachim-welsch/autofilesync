@@ -26,7 +26,6 @@ module;
 #include <cctype>
 #include <ctime>
 #include <fstream>
-#include <iomanip>
 #include <map>
 #include <mutex>
 #include <sstream>
@@ -112,19 +111,16 @@ std::string files_url(const SshAccount &account, const std::string &rest = "",
 
 std::string json_text(const std::string &text) // [GoogleDrive.md#json]
 {
-  std::ostringstream quoted;
-  quoted << '"';
+  std::string quoted = "\"";
   for (const unsigned char c : text) {
     if (c == '"' || c == '\\')
-      quoted << '\\' << c;
-    else if (c < 0x20)
-      quoted << "\\u" << std::hex << std::setw(4) << std::setfill('0')
-             << static_cast<int>(c) << std::dec;
+      quoted += '\\';
+    if (c < 0x20)
+      quoted += std::format("\\u{:04x}", static_cast<unsigned>(c));
     else
-      quoted << c;
+      quoted += static_cast<char>(c);
   }
-  quoted << '"';
-  return quoted.str();
+  return quoted + '"';
 }
 
 std::string query_text(const std::string &text) // [GoogleDrive.md#queries]

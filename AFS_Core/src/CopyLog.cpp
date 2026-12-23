@@ -23,7 +23,6 @@ module;
 #include <boost/property_tree/ptree.hpp>
 #include <chrono>
 #include <fstream>
-#include <iomanip>
 #include <sstream>
 #include <filesystem>
 #include <optional>
@@ -180,10 +179,8 @@ namespace {
 wstring megabytes(uint64_t bytes) // [CopyLog.md#shortage]
 {
   constexpr double BYTES_PER_MEGABYTE = 1000000.0;
-  std::wostringstream text;
-  text << std::fixed << std::setprecision(1)
-       << static_cast<double>(bytes) / BYTES_PER_MEGABYTE << L" MB";
-  return text.str();
+  return std::format(L"{:.1f} MB",
+                     static_cast<double>(bytes) / BYTES_PER_MEGABYTE);
 }
 } // namespace
 

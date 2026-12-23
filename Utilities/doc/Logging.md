@@ -186,3 +186,18 @@ second one is affected too. The readers of the file only parse the timestamp (#L
 A thread that works for another one - the helper of a segmented transfer
 (SegmentedTransfer.md#Helpers) - writes under the context of the thread it helps: that thread
 takes its context with of_thread() and the helper sets it up from the text.
+
+## log
+
+One line from several parts. Two functions take any number of them and replaced nine
+overloads that spelled out the combinations in use. They keep what those did, since log lines
+are read by people and by LogCut: after a narrow first text the parts follow without anything
+between them ("now: " and a point in time), after a wide first text they are separated by a
+blank (a translated message and a file name). A bool is written as true or false, a point in
+time of the steady clock as its seconds. The parts are only put together when the level is
+logged.
+
+Which values a part may be decides shown(). The one for bool takes a bool and nothing that
+converts to it: a text literal as second part was a bool to the overloads before, which
+preferred the pointer's conversion to bool over the one to std::string, and "true" was logged
+in its place.

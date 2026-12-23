@@ -24,7 +24,6 @@ module;
 #include <algorithm>
 #include <ctime>
 #include <fstream>
-#include <iomanip>
 #include <sstream>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
@@ -115,19 +114,16 @@ std::string name_of(const std::string &path)
 
 std::string json_text(const std::string &text) // [GoogleDrive.md#json]
 {
-  std::ostringstream quoted;
-  quoted << '"';
+  std::string quoted = "\"";
   for (const unsigned char c : text) {
     if (c == '"' || c == '\\')
-      quoted << '\\' << c;
-    else if (c < 0x20)
-      quoted << "\\u" << std::hex << std::setw(4) << std::setfill('0')
-             << static_cast<int>(c) << std::dec;
+      quoted += '\\';
+    if (c < 0x20)
+      quoted += std::format("\\u{:04x}", static_cast<unsigned>(c));
     else
-      quoted << c;
+      quoted += static_cast<char>(c);
   }
-  quoted << '"';
-  return quoted.str();
+  return quoted + '"';
 }
 
 std::string time_json(std::time_t modified) // [OneDrive.md#modification-time]
@@ -223,9 +219,8 @@ CopyResult upload_chunks(const std::string &session, std::ifstream &in,
   for (std::uintmax_t sent = 0; sent < size;) {
     const std::uintmax_t length = std::min(CHUNK_BYTES, size - sent);
     http::Request request(session, "PUT");
-    request.header("Content-Range: bytes " + std::to_string(sent) + "-" +
-                   std::to_string(sent + length - 1) + "/" +
-                   std::to_string(size));
+    request.header(std::format("Content-Range: bytes {}-{}/{}", sent,
+                               sent + length - 1, size));
     request.upload_from(in, length, sent);
     const auto status = request.perform();
     if (!status)
