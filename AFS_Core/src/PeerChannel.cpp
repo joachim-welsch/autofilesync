@@ -19,6 +19,7 @@
 module;
 #include "AfsCommon.h"
 #include <array>
+#include <bit>
 #include <csignal>
 #include <openssl/pem.h>
 #include <openssl/ssl.h>
@@ -182,11 +183,17 @@ void set_socket_timeouts(Socket s, int seconds)
   setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, value, size);
 }
 
-std::array<char, LENGTH_BYTES> length_bytes(uint32_t length)
+constexpr uint32_t big_endian(uint32_t value) // [PeerChannel.md#frames]
 {
-  return {static_cast<char>(length >> 24), static_cast<char>(length >> 16),
-          static_cast<char>(length >> 8), static_cast<char>(length)};
+  return std::endian::native == std::endian::big ? value : std::byteswap(value);
 }
+
+constexpr std::array<char, LENGTH_BYTES> length_bytes(uint32_t length)
+{
+  return std::bit_cast<std::array<char, LENGTH_BYTES>>(big_endian(length));
+}
+static_assert(length_bytes(0x01020304) ==
+              std::array<char, LENGTH_BYTES>{1, 2, 3, 4});
 
 } // namespace
 
@@ -288,12 +295,10 @@ bool PeerChannel::end_frames(bool aborted)
 
 PeerFrame PeerChannel::read_frame(std::string &bytes) // [PeerChannel.md#frames]
 {
-  std::array<unsigned char, LENGTH_BYTES> raw{};
-  if (!read_exact(reinterpret_cast<char *>(raw.data()), raw.size()))
+  std::array<char, LENGTH_BYTES> raw{};
+  if (!read_exact(raw.data(), raw.size()))
     return PeerFrame::Broken;
-  const uint32_t length = static_cast<uint32_t>(raw[0]) << 24 |
-                          static_cast<uint32_t>(raw[1]) << 16 |
-                          static_cast<uint32_t>(raw[2]) << 8 | raw[3];
+  const uint32_t length = big_endian(std::bit_cast<uint32_t>(raw));
   if (length == 0)
     return PeerFrame::End;
   if (length == ABORT_MARK)

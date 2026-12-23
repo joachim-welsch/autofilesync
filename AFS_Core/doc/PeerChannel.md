@@ -37,7 +37,9 @@ The content of a file travels as blocks, each behind four bytes with its length 
 at most FRAME_LIMIT). Length zero ends the file, 0xffffffff ends it as abandoned: the sender
 could not go on reading, or the user stopped the pass. Blocks instead of one announced size,
 because a file may grow or shrink while it is read, and the receiver must be able to tell a
-complete file from one that broke off without closing the connection.
+complete file from one that broke off without closing the connection. `big_endian` turns a
+length into the order of the wire and back: the same swap on a little endian machine, nothing
+on a big endian one.
 
 ## wait_readable
 
