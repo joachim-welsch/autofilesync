@@ -195,13 +195,14 @@ void ChatDialog::set_waiting(bool waiting)
                             : translation::translate(SEND_HINT));
 }
 
-void ChatDialog::run_async(std::function<ChatReply(const ChatPieceSink &)> call)
+void ChatDialog::run_async(
+    MoveOnlyFunction<ChatReply(const ChatPieceSink &)> call)
 {
   set_waiting(true);
   if (pending_->worker.joinable())
     pending_->worker.join(); // [ChatDialog.md#worker-joined]
   pending_->worker =
-      std::jthread([call = std::move(call), pending = pending_]() {
+      std::jthread([call = std::move(call), pending = pending_]() mutable {
         const ChatReply reply = call([&pending](const std::wstring &piece) {
           std::lock_guard lock(pending->mutex);
           if (pending->dialog == nullptr)

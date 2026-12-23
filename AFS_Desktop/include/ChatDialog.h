@@ -34,9 +34,13 @@
 #include <chrono>
 #include <set>
 #include <variant>
+#include <concepts>
+#include <type_traits>
+#include <utility>
 import afs_core.llama_client;
 import afs_core.help_knowledge;
 import afs_core.sync_proposal;
+import utilities.move_only_function;
 
 class ChatDialog : public wxDialog { // [ChatDialog.md#ChatDialog]
 public:
@@ -72,9 +76,9 @@ private:
       const std::optional<AFS_Core::sync_proposal::Proposal> &proposal);
   void set_waiting(bool waiting);
   void show_start();
-  void
-  run_async(std::function<AFS_Core::ChatReply(const AFS_Core::ChatPieceSink &)>
-                call); // [ChatDialog.md#run_async]
+  void run_async(Utilities::MoveOnlyFunction<
+                 AFS_Core::ChatReply(const AFS_Core::ChatPieceSink &)>
+                     call); // [ChatDialog.md#run_async]
 
   wxTextCtrl *transcript_ = nullptr;
   wxTextCtrl *input_ = nullptr;
