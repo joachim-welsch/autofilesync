@@ -99,9 +99,7 @@ descritti in `doc/CONTRIBUTING.md`.
 ## Sostegno
 
 AutoFileSync è e resterà gratuito. Chi desidera sostenerne lo sviluppo può
-fare una donazione via PayPal a `joachim.welsch@posteo.de`. Estensioni e
-adattamenti su misura vengono realizzati volentieri a pagamento; le richieste
-vanno inviate a `contact@welsch-software.com`.
+fare una donazione via PayPal a `joachim.welsch@posteo.de`.
 
 ## Licenza
 
