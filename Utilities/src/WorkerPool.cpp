@@ -74,20 +74,20 @@ unsigned WorkerPool::busy() const
 
 unsigned WorkerPool::idle() const
 {
-  const std::lock_guard<std::mutex> lock(mutex_);
+  const std::lock_guard lock(mutex_);
   return size() - busy();
 }
 
 bool WorkerPool::queued() const // [WorkerPool.md#queued]
 {
-  const std::lock_guard<std::mutex> lock(mutex_);
+  const std::lock_guard lock(mutex_);
   return !waiting_.empty();
 }
 
 void WorkerPool::submit(Task task)
 {
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     waiting_.push_back(std::move(task));
   }
   wake_.notify_one();
@@ -96,7 +96,7 @@ void WorkerPool::submit(Task task)
 bool WorkerPool::try_submit(Task task) // [WorkerPool.md#try_submit]
 {
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     if (busy() == size())
       return false;
     waiting_.push_back(std::move(task));
@@ -107,13 +107,13 @@ bool WorkerPool::try_submit(Task task) // [WorkerPool.md#try_submit]
 
 void WorkerPool::wait_idle() // [WorkerPool.md#wait_idle]
 {
-  std::unique_lock<std::mutex> lock(mutex_);
+  std::unique_lock lock(mutex_);
   idle_.wait(lock, [this] { return waiting_.empty() && running_ == 0; });
 }
 
 bool WorkerPool::take(Task &task, std::stop_token stop)
 {
-  std::unique_lock<std::mutex> lock(mutex_);
+  std::unique_lock lock(mutex_);
   wake_.wait(lock, stop, [this] { return !waiting_.empty(); });
   if (stop.stop_requested()) // [WorkerPool.md#destruction]
     return false;
@@ -126,7 +126,7 @@ bool WorkerPool::take(Task &task, std::stop_token stop)
 void WorkerPool::finished()
 {
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     --running_;
   }
   idle_.notify_all();

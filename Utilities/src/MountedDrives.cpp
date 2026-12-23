@@ -305,7 +305,7 @@ bool MountedDrives::drive_mounted(const fs::path &path,
                                   const std::wstring &name)
 {
   log_debug(L"MountedDrives::drive_mounted");
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
 #if defined(_UNIX) && !defined(_MACOS)
   if (auto fstab_mountpoint = fstab_mountpoint_for(path))
     return mountpoint_active(*fstab_mountpoint);
@@ -319,13 +319,13 @@ bool MountedDrives::drive_mounted(const fs::path &path,
 #ifdef _TEST
 void MountedDrives::set_test_time(std::chrono::seconds duration)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   check_time_ = system_clock::now() + duration;
 }
 
 bool MountedDrives::time_elapsed_test() const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return time_elapsed();
 }
 #endif

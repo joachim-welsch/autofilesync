@@ -139,7 +139,7 @@ std::set<wstring> logged_conflicts; // [SyncLink.md#conflict]
 
 bool first_conflict(const wstring &link)
 {
-  std::lock_guard<std::mutex> lock(conflicts_mutex);
+  std::lock_guard lock(conflicts_mutex);
   return logged_conflicts.insert(link).second;
 }
 } // namespace

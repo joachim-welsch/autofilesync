@@ -132,22 +132,22 @@ public:
   void set_log_level(LogLevel level);
   LogOrigin origin() const
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     return origin_;
   }
   void origin(LogOrigin origin)
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     origin_ = origin;
   }
   uint16_t retention_days() const
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     return retention_days_;
   }
   void retention_days(uint16_t days)
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     retention_days_ = days;
   }
   const LogEmail &email() const { return email_; }

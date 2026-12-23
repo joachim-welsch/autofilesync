@@ -531,11 +531,11 @@ void Synchronize::run_on_worker(
 void Synchronize::item_finished(ItemRun &run)
 {
   {
-    const std::lock_guard<std::mutex> lock(pass_mutex_);
+    const std::lock_guard lock(pass_mutex_);
     std::erase(running_, &run);
     item_done_.notify_all(); // [Synchronize.md#notify-under-the-lock]
   }
-  const std::lock_guard<std::mutex> lock(cv_mutex_);
+  const std::lock_guard lock(cv_mutex_);
   ++ended_runs_;
   cv_.notify_all(); // [Synchronize.md#round-wait]
 }
@@ -544,7 +544,7 @@ unsigned Synchronize::free_streams(const std::string &account)
 {
   if (pool_->queued()) // [WorkerPool.md#queued]
     return 0;
-  const std::lock_guard<std::mutex> lock(pass_mutex_);
+  const std::lock_guard lock(pass_mutex_);
   return parallel_sync::free_streams(running_items(), account);
 }
 
@@ -580,7 +580,7 @@ void Synchronize::run_on_workers(
   use_pool(workers);
   std::deque<std::size_t> waiting(runs.size());
   std::iota(waiting.begin(), waiting.end(), std::size_t{0});
-  std::unique_lock<std::mutex> lock(pass_mutex_);
+  std::unique_lock lock(pass_mutex_);
   while (true) {
     if (!stop_requested())
       start_admitted(runs, waiting);
@@ -602,7 +602,7 @@ void Synchronize::collect_ended() // [Synchronize.md#continuous-rounds]
 {
   std::vector<ItemRun *> running;
   {
-    const std::lock_guard<std::mutex> lock(pass_mutex_);
+    const std::lock_guard lock(pass_mutex_);
     running = running_;
   }
   for (auto run = under_way_.begin(); run != under_way_.end();) {
@@ -635,7 +635,7 @@ void Synchronize::start_due(unsigned workers)
   if (under_way_.empty())
     use_pool(workers); // [Synchronize.md#pool_]
   const std::vector<SyncItem> items = due_items();
-  const std::lock_guard<std::mutex> lock(pass_mutex_);
+  const std::lock_guard lock(pass_mutex_);
   for (const SyncItem &i : items) {
     if (running_.size() >= pool_->size())
       break;
@@ -667,7 +667,7 @@ bool Synchronize::in_rounds(unsigned workers) const
 
 void Synchronize::wait_for_round() // [Synchronize.md#round-wait]
 {
-  std::unique_lock<std::mutex> lock(cv_mutex_);
+  std::unique_lock lock(cv_mutex_);
   cv_.wait_for(lock, stop_request_.get_token(), std::chrono::seconds(1),
                [this] { return ended_runs_.load() != seen_ended_runs_; });
   seen_ended_runs_ = ended_runs_.load();
@@ -676,7 +676,7 @@ void Synchronize::wait_for_round() // [Synchronize.md#round-wait]
 void Synchronize::end_rounds() // [Synchronize.md#rounds-end]
 {
   {
-    std::unique_lock<std::mutex> lock(pass_mutex_);
+    std::unique_lock lock(pass_mutex_);
     item_done_.wait(lock, [this] { return running_.empty(); });
   }
   collect_ended();
@@ -686,7 +686,7 @@ void Synchronize::collect(ItemOutcome &outcome) // [Synchronize.md#item-outcome]
 {
   plan_.append(outcome.plan);
   std::ranges::move(outcome.unreachable, std::back_inserter(unreachable_));
-  const std::lock_guard<std::mutex> lock(notes_mutex_);
+  const std::lock_guard lock(notes_mutex_);
   std::ranges::move(outcome.notes, std::back_inserter(notes_));
 }
 
@@ -749,7 +749,7 @@ void Synchronize::note(LogLevel level,
   if (ItemRun *run = CurrentRun::get())
     return run->outcome.notes.push_back(message);
   if (Synchronize *inst = this_.load()) {
-    const std::lock_guard<std::mutex> lock(inst->notes_mutex_);
+    const std::lock_guard lock(inst->notes_mutex_);
     inst->notes_.push_back(message);
   }
 }

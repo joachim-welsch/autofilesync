@@ -104,7 +104,7 @@ void ProgressDialog::on_update_cancel_button(wxUpdateUIEvent &event)
 void ProgressDialog::on_cancel(wxCommandEvent &event)
 {
   {
-    std::lock_guard<std::mutex> lock(
+    std::lock_guard lock(
         mutex_); // [ProgressDialog.md#lock-released-before-wait]
     can_be_closed_ = true;
     timer_.Stop();
@@ -140,8 +140,7 @@ void ProgressDialog::build_lines() // [ProgressDialog.md#lines]
 
 void ProgressDialog::on_timer_update(wxTimerEvent &)
 {
-  std::lock_guard<std::mutex> lock(
-      mutex_); // [ProgressDialog.md#no-yield-under-lock]
+  std::lock_guard lock(mutex_); // [ProgressDialog.md#no-yield-under-lock]
   const ProgressSnapshot now = sync_controler_.progress();
   show_bar(now);
   show_lines(now);
@@ -196,7 +195,7 @@ void ProgressDialog::show_lines(
 
 void ProgressDialog::reset(uint32_t n_files) // [ProgressDialog.md#reuse]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   range_ = n_files * FILE_STEPS;
   steps_shown_ = 0;
   can_be_closed_ = false;
@@ -218,7 +217,7 @@ void ProgressDialog::can_be_closed(bool yes_no)
     CallAfter(&ProgressDialog::can_be_closed, yes_no);
     return;
   }
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   can_be_closed_ = yes_no;
   if (can_be_closed_) {
     if (timer_.IsRunning())

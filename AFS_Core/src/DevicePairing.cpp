@@ -69,7 +69,7 @@ bool write_private(const std::filesystem::path &file,
 
 void DevicePairing::set_dir(const std::filesystem::path &dir)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   dir_ = dir;
 }
 
@@ -88,7 +88,7 @@ DevicePairing::read() const // [DevicePairing.md#files]
 
 std::string DevicePairing::begin() // [DevicePairing.md#begin]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   const std::string token = random_hex(16);
   if (token.empty())
     return token; // [DevicePairing.md#random_hex]
@@ -102,7 +102,7 @@ std::string DevicePairing::begin() // [DevicePairing.md#begin]
 
 void DevicePairing::end()
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   if (dir_.empty())
     return;
   std::error_code ec;
@@ -111,7 +111,7 @@ void DevicePairing::end()
 
 bool DevicePairing::open() const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return !read().first.empty();
 }
 
@@ -126,7 +126,7 @@ bool DevicePairing::redeem_if(
     const std::function<bool(const std::string &token)>
         &matches) // [DevicePairing.md#redeem_if]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   const auto [expected, expires] = read();
   if (expected.empty())
     return false;
@@ -142,13 +142,13 @@ bool DevicePairing::redeem_if(
 
 std::string DevicePairing::token() const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return read().first;
 }
 
 std::time_t DevicePairing::expires() const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return read().second;
 }
 

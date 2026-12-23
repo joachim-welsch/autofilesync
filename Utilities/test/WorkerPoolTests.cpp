@@ -43,7 +43,7 @@ class Meeting { // [WorkerPoolTests.md#Meeting]
 public:
   bool arrive_and_wait_for(int expected)
   {
-    std::unique_lock<std::mutex> lock(mutex_);
+    std::unique_lock lock(mutex_);
     ++present_;
     changed_.notify_all();
     return changed_.wait_for(lock, PATIENCE,
@@ -51,7 +51,7 @@ public:
   }
   bool wait_for(int expected)
   {
-    std::unique_lock<std::mutex> lock(mutex_);
+    std::unique_lock lock(mutex_);
     return changed_.wait_for(lock, PATIENCE,
                              [&] { return present_ >= expected; });
   }
@@ -65,13 +65,13 @@ class Gate {
 public:
   void open()
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     open_ = true;
     changed_.notify_all();
   }
   bool pass()
   {
-    std::unique_lock<std::mutex> lock(mutex_);
+    std::unique_lock lock(mutex_);
     return changed_.wait_for(lock, PATIENCE, [&] { return open_; });
   }
 };

@@ -68,7 +68,7 @@ class Meeting { // [ParallelSyncTests.md#Meeting]
 public:
   bool arrive_and_wait_for(int expected)
   {
-    std::unique_lock<std::mutex> lock(mutex_);
+    std::unique_lock lock(mutex_);
     ++present_;
     changed_.notify_all();
     return changed_.wait_for(lock, PATIENCE,
@@ -76,7 +76,7 @@ public:
   }
   bool wait_for(int expected)
   {
-    std::unique_lock<std::mutex> lock(mutex_);
+    std::unique_lock lock(mutex_);
     return changed_.wait_for(lock, PATIENCE,
                              [&] { return present_ >= expected; });
   }
@@ -100,19 +100,19 @@ public:
   }
   void add(const wstring &name)
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     ++count_[name];
     changed_.notify_all();
   }
   int of(const wstring &name) const
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     const auto found = count_.find(name);
     return found == count_.end() ? 0 : found->second;
   }
   bool reach(const wstring &name, int count) const
   {
-    std::unique_lock<std::mutex> lock(mutex_);
+    std::unique_lock lock(mutex_);
     return changed_.wait_for(lock, PATIENCE, [&] {
       const auto found = count_.find(name);
       return found != count_.end() && found->second >= count;
@@ -120,12 +120,12 @@ public:
   }
   void hold_until_released()
   {
-    std::unique_lock<std::mutex> lock(mutex_);
+    std::unique_lock lock(mutex_);
     changed_.wait_for(lock, 2 * PATIENCE, [&] { return open_; });
   }
   void release()
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     open_ = true;
     changed_.notify_all();
   }
@@ -138,12 +138,12 @@ class StartOrder {
 public:
   void add(const wstring &name)
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     names_.push_back(name);
   }
   std::vector<wstring> names() const
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     return names_;
   }
 };
@@ -632,7 +632,7 @@ TEST_F(ParallelSyncTests,
     if (!meeting.arrive_and_wait_for(2))
       return;
     const ProgressSnapshot snapshot = Synchronize::instance().progress();
-    const std::lock_guard<std::mutex> lock(mutex);
+    const std::lock_guard lock(mutex);
     for (const ActiveFile &active : snapshot.active)
       shown.insert(active.item);
   });
@@ -652,7 +652,7 @@ TEST_F(ParallelSyncTests,
   std::mutex mutex;
   std::vector<ProgressSnapshot> seen;
   Synchronize::on_item_start([&](const wstring &) {
-    const std::lock_guard<std::mutex> lock(mutex);
+    const std::lock_guard lock(mutex);
     seen.push_back(Synchronize::instance().progress());
   });
 

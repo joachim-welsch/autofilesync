@@ -161,13 +161,13 @@ RecycleBin::move(const fs::path &from,
 
 void RecycleBin::bin_path(const fs::path &path)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   path_ = path;
 }
 
 fs::path RecycleBin::bin_path() const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return path_;
 }
 
@@ -182,7 +182,7 @@ fsu::FileInfoResult
 RecycleBin::add_refusal(const fs::path &source,
                         const fs::path &item) // [RecycleBin.md#add_refusal]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   if (!check_relative(item))
     return fsu::FileInfoResult::ErrorWriteFileInfo;
   std::error_code ec;
@@ -215,7 +215,7 @@ RecycleBin::add_refusal(const fs::path &source,
 
 bool RecycleBin::has_item(const fs::path &item) const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return entry_exists(path_ / item.lexically_normal());
 }
 
@@ -227,7 +227,7 @@ bool RecycleBin::restore_item(const fs::path &item)
 bool RecycleBin::take_item(const fs::path &item,
                            const fs::path &target) // [RecycleBin.md#take_item]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   if (!check_relative(item))
     return false;
   const fs::path source = path_ / item.lexically_normal();
@@ -251,7 +251,7 @@ bool RecycleBin::take_item(const fs::path &item,
 bool RecycleBin::remove_item(
     const fs::path &item) // [RecycleBin.md#remove_item]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   if (!check_relative(item))
     return false;
   std::error_code ec;
@@ -267,7 +267,7 @@ bool RecycleBin::remove_item(
 RecycleBin::ItemList
 RecycleBin::list_items() const // [RecycleBin.md#list_items]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   ItemList items;
   std::error_code ec;
   if (!fs::exists(path_, ec))

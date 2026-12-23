@@ -77,7 +77,7 @@ class ReportedOnce { // [SyncFile.md#reported-once]
 public:
   bool first_report(const wstring &destination, bool applies)
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     if (applies)
       return reported_.insert(destination).second;
     reported_.erase(destination);
@@ -98,7 +98,7 @@ class OpenRights { // [SyncFile.md#rights-catch-up]
 public:
   void note(const wstring &target, bool open)
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     if (open)
       targets_.insert(target);
     else
@@ -106,7 +106,7 @@ public:
   }
   bool open(const wstring &target)
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     return targets_.contains(target);
   }
 };

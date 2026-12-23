@@ -55,7 +55,7 @@ using std::wstring;
 
 void ChangeWatcher::changed(const wstring &item)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   const auto found = items_.find(item);
   if (found != items_.end() && found->second.watching)
     found->second.last_change = std::chrono::steady_clock::now();
@@ -63,7 +63,7 @@ void ChangeWatcher::changed(const wstring &item)
 
 void ChangeWatcher::changed_everywhere() // [ChangeWatcher.md#overflow]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   for (auto &[item, entry] : items_)
     if (entry.watching)
       entry.last_change = std::chrono::steady_clock::now();
@@ -73,7 +73,7 @@ void ChangeWatcher::lost(const wstring &item,
                          const fs::path &dir) // [ChangeWatcher.md#watching]
 {
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     const auto found = items_.find(item);
     if (found == items_.end() || !found->second.watching)
       return;
@@ -85,7 +85,7 @@ void ChangeWatcher::lost(const wstring &item,
 
 bool ChangeWatcher::watching(const wstring &item) const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   const auto found = items_.find(item);
   return found != items_.end() && found->second.watching;
 }
@@ -93,7 +93,7 @@ bool ChangeWatcher::watching(const wstring &item) const
 std::optional<ChangeWatcher::TimePoint>
 ChangeWatcher::last_change(const wstring &item) const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   const auto found = items_.find(item);
   return found == items_.end() ? std::nullopt : found->second.last_change;
 }
@@ -101,7 +101,7 @@ ChangeWatcher::last_change(const wstring &item) const
 void ChangeWatcher::clear(const wstring &item,
                           TimePoint before) // [ChangeWatcher.md#clear]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   const auto found = items_.find(item);
   if (found != items_.end() && found->second.last_change < before)
     found->second.last_change.reset();

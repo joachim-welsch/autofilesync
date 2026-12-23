@@ -95,7 +95,7 @@ std::string cache_key(const SshAccount &account, const std::string &path)
 
 void forget_folders() // [GoogleDrive.md#folder-cache]
 {
-  std::lock_guard<std::mutex> lock(folder_mutex);
+  std::lock_guard lock(folder_mutex);
   folder_ids.clear();
 }
 
@@ -219,7 +219,7 @@ std::string joined(const std::vector<std::string> &segments, std::size_t count)
 std::optional<std::string> cached_folder(const SshAccount &account,
                                          const std::string &path)
 {
-  std::lock_guard<std::mutex> lock(folder_mutex);
+  std::lock_guard lock(folder_mutex);
   const auto found = folder_ids.find(cache_key(account, path));
   return found == folder_ids.end() ? std::nullopt
                                    : std::optional<std::string>(found->second);
@@ -228,7 +228,7 @@ std::optional<std::string> cached_folder(const SshAccount &account,
 void remember_folder(const SshAccount &account, const std::string &path,
                      const std::string &id)
 {
-  std::lock_guard<std::mutex> lock(folder_mutex);
+  std::lock_guard lock(folder_mutex);
   folder_ids[cache_key(account, path)] = id;
 }
 

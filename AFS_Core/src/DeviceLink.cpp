@@ -538,7 +538,7 @@ void DeviceLink::end_file_sessions(bool all) // [DeviceLink.md#files]
 {
   std::list<FileSession> ended;
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     for (auto it = file_sessions_.begin(); it != file_sessions_.end();) {
       const auto session = it++;
       if (all)
@@ -578,7 +578,7 @@ void DeviceLink::stop()
   }
   release_role();
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     pending_items_.clear();
     presence_
         .clear(); // presence describes this run of the link [Device.md#DevicePresence]
@@ -778,7 +778,7 @@ void DeviceLink::register_paired(const Device &device,
                  device.address + "\n" + std::to_string(device.port) +
                  "\n"); // [DeviceLink.md#shared-files]
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     presence_[device.id] = presence;
   }
   write_presence_file();
@@ -844,7 +844,7 @@ DeviceLink::FileSessionAnswer DeviceLink::file_session(
   const bool known = device && device->computer() &&
                      device->cert_fingerprint == peer_fingerprint;
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     if (!known || file_sessions_.size() >= FILE_SESSION_LIMIT) {
       write_all(ssl, error_line(known ? "busy" : "unknown_device"));
       if (!known)
@@ -874,7 +874,7 @@ DeviceLink::FileSessionAnswer DeviceLink::file_session(
     channel->interrupt();
     *done = true;
   });
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   file_sessions_.push_back({channel, done, std::move(thread)});
   return FileSessionAnswer::Taken;
 }
@@ -947,14 +947,14 @@ DeviceLink::items_of(const std::string &device_id) // [DeviceLink.md#items]
 bool DeviceLink::serving(
     const std::string &device_id) const // [Device.md#serving]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   const auto found = presence_.find(device_id);
   return found != presence_.end() && found->second.serving;
 }
 
 void DeviceLink::item_passed(const std::string &, const std::wstring &item_name)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   pending_items_.erase(item_name);
   passed_.notify_all();
 }
@@ -972,7 +972,7 @@ void DeviceLink::hello(const HelloRequest &request,
     return;
   }
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     presence_[device->id] = DevicePresence{peer_address,
                                            request.sftp_port,
                                            request.sftp_user,
@@ -1011,7 +1011,7 @@ void DeviceLink::serve(const Device &device, const HelloRequest &request,
   account.set_host_key(device.ssh_host_key);
   Config::instance().set_device_account(account); // [Config.md#device-accounts]
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     presence_[device.id].serving = true;
     pending_items_.clear();
     for (const auto &item : items)
@@ -1023,7 +1023,7 @@ void DeviceLink::serve(const Device &device, const HelloRequest &request,
   send("{\"type\":\"serve\"}\n");
   const bool completed = wait_for_pass(device.id, items, send);
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     presence_[device.id].serving = false;
     presence_[device.id].sftp_password.clear();
     pending_items_.clear();
@@ -1048,7 +1048,7 @@ bool DeviceLink::wait_for_pass(const std::string &device_id,
   else
     Synchronize::wake();
   size_t reported = 0;
-  std::unique_lock<std::mutex> lock(mutex_);
+  std::unique_lock lock(mutex_);
   while (!pending_items_.empty() && !stop_.stop_requested() &&
          std::chrono::steady_clock::now() < deadline) {
     const size_t pending = pending_items_.size();
@@ -1090,7 +1090,7 @@ PairingOffer DeviceLink::offer() // [DeviceLink.md#offer]
 
 std::optional<Device> DeviceLink::take_paired() // [DeviceLink.md#take_paired]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   if (dir_.empty())
     return std::nullopt;
   const auto lines = read_lines(dir_ / PAIRED_FILE);
@@ -1124,7 +1124,7 @@ void DeviceLink::write_presence_file() const // [DeviceLink.md#shared-files]
 {
   std::string text;
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     for (const auto &[id, presence] : presence_)
       text += id + " " + presence.address + " " +
               std::to_string(presence.sftp_port) + " " +
@@ -1138,7 +1138,7 @@ std::optional<DevicePresence>
 DeviceLink::presence(const std::string &device_id) const
 {
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     const auto found = presence_.find(device_id);
     if (found != presence_.end())
       return found->second;

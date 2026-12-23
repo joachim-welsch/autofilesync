@@ -132,7 +132,7 @@ void ChatDialog::show_start()
 ChatDialog::~ChatDialog()
 {
   {
-    std::lock_guard<std::mutex> lock(pending_->mutex);
+    std::lock_guard lock(pending_->mutex);
     pending_->dialog = nullptr;
   }
   client_->cancel(); // [ChatDialog.md#worker-joined]
@@ -203,7 +203,7 @@ void ChatDialog::run_async(std::function<ChatReply(const ChatPieceSink &)> call)
   pending_->worker =
       std::jthread([call = std::move(call), pending = pending_]() {
         const ChatReply reply = call([&pending](const std::wstring &piece) {
-          std::lock_guard<std::mutex> lock(pending->mutex);
+          std::lock_guard lock(pending->mutex);
           if (pending->dialog == nullptr)
             return;
           wxThreadEvent *event = new wxThreadEvent(wxEVT_THREAD, ID_CHAT_PIECE);
@@ -211,7 +211,7 @@ void ChatDialog::run_async(std::function<ChatReply(const ChatPieceSink &)> call)
           wxQueueEvent(pending->dialog,
                        event); // [ChatDialog.md#pieces-before-reply]
         });
-        std::lock_guard<std::mutex> lock(pending->mutex);
+        std::lock_guard lock(pending->mutex);
         if (pending->dialog == nullptr)
           return;
         wxThreadEvent *event = new wxThreadEvent(wxEVT_THREAD, ID_CHAT_REPLY);

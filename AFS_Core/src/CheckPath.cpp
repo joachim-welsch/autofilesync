@@ -209,7 +209,7 @@ bool CheckPath::both_sides_reachable(const std::wstring &source,
 std::optional<CheckPath::DriveCheckCacheEntry> CheckPath::cached(
     const std::wstring &key) const // [CheckPath.md#check-outside-the-lock]
 {
-  const std::lock_guard<std::mutex> lock(drive_check_cache_mutex_);
+  const std::lock_guard lock(drive_check_cache_mutex_);
   const auto entry = drive_check_cache_.find(key);
   return entry == drive_check_cache_.end() ? std::nullopt
                                            : std::optional(entry->second);
@@ -231,7 +231,7 @@ bool CheckPath::operator()(
       previous ? previous->time_interval
                : BASE_INTERVAL; // [CheckPath.md#interval-growth]
   const bool repeats = previous && previous->result == result;
-  const std::lock_guard<std::mutex> lock(drive_check_cache_mutex_);
+  const std::lock_guard lock(drive_check_cache_mutex_);
   drive_check_cache_[cache_key] = {
       result, last_refusal,
       next_check_interval(previous_interval, repeats, result),
@@ -243,7 +243,7 @@ fsu::FileInfoResult
 CheckPath::refusal(const std::wstring &source,
                    const std::wstring &dest) const // [CheckPath.md#refusal]
 {
-  std::lock_guard<std::mutex> lock(drive_check_cache_mutex_);
+  std::lock_guard lock(drive_check_cache_mutex_);
   const auto cached = drive_check_cache_.find(source + L"|" + dest);
   return cached == drive_check_cache_.end() ? fsu::FileInfoResult::OK
                                             : cached->second.refusal;

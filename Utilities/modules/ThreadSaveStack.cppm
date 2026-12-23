@@ -39,18 +39,18 @@ public:
   ThreadSaveStack() = default;
   ThreadSaveStack(const ThreadSaveStack &other)
   {
-    std::lock_guard<std::mutex> lock(other.m_);
+    std::lock_guard lock(other.m_);
     data_ = other.data_;
   }
   ThreadSaveStack &operator=(const ThreadSaveStack &) = delete;
   void push(T value)
   {
-    std::lock_guard<std::mutex> lock(m_);
+    std::lock_guard lock(m_);
     data_.push(std::move(value));
   }
   std::shared_ptr<T> pop()
   {
-    std::lock_guard<std::mutex> lock(m_);
+    std::lock_guard lock(m_);
     if (data_.empty())
       throw EmptyStack();
     std::shared_ptr<T> const res(std::make_shared<T>(data_.top()));
@@ -59,7 +59,7 @@ public:
   }
   void pop(T &value)
   {
-    std::lock_guard<std::mutex> lock(m_);
+    std::lock_guard lock(m_);
     if (data_.empty())
       throw EmptyStack();
     value = data_.top();
@@ -67,7 +67,7 @@ public:
   }
   bool empty() const
   {
-    std::lock_guard<std::mutex> lock(m_);
+    std::lock_guard lock(m_);
     return data_.empty();
   }
 };

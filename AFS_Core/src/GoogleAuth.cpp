@@ -401,7 +401,7 @@ bool forget_access_token(const SshAccount &account) // [GoogleAuth.md#expired]
 {
   if (!account.google_drive() && !account.one_drive() && !account.dropbox())
     return false;
-  std::lock_guard<std::mutex> lock(token_mutex);
+  std::lock_guard lock(token_mutex);
   return tokens.erase(account.name()) > 0;
 }
 
@@ -410,7 +410,7 @@ void set_access_token_for_test(
     const SshAccount &account,
     const std::string &token) // [GoogleAuth.md#expired]
 {
-  std::lock_guard<std::mutex> lock(token_mutex);
+  std::lock_guard lock(token_mutex);
   tokens[account.name()].token = token;
   tokens[account.name()].expires = steady_clock::now() + std::chrono::hours(1);
 }
@@ -418,7 +418,7 @@ void set_access_token_for_test(
 
 std::string access_token(const SshAccount &account)
 {
-  std::lock_guard<std::mutex> lock(token_mutex);
+  std::lock_guard lock(token_mutex);
   AccessToken &cached = tokens[account.name()];
   if (!cached.token.empty() &&
       steady_clock::now() + TOKEN_MARGIN < cached.expires)

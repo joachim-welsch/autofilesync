@@ -154,7 +154,7 @@ void report_missing(const char *msgid) // [Translation.md#missing-translation]
   if (reporting || !catalogue_bound())
     return;
   {
-    const std::lock_guard<std::mutex> lock(mutex);
+    const std::lock_guard lock(mutex);
     if (!reported.insert(msgid).second)
       return;
   }

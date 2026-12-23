@@ -43,7 +43,7 @@ thread_local uint64_t seen = 0;
 
 Clock::time_point paid_off(uint64_t bytes, Clock::time_point now)
 {
-  const std::lock_guard<std::mutex> lock(line_mutex);
+  const std::lock_guard lock(line_mutex);
   line_paid_until =
       std::max(line_paid_until, now) + time_for(bytes, bytes_per_second());
   return line_paid_until;

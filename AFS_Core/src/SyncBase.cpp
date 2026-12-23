@@ -57,7 +57,7 @@ std::set<wstring> refused_items; // [SyncBase.md#mass-deletion]
 
 bool first_refusal(const wstring &item, bool refused)
 {
-  std::lock_guard<std::mutex> lock(refused_mutex);
+  std::lock_guard lock(refused_mutex);
   if (refused)
     return refused_items.insert(item).second;
   refused_items.erase(item);

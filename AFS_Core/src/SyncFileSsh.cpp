@@ -3150,7 +3150,7 @@ class StreamMishap { // [SyncFileSsh.md#cloud-mishap]
 public:
   void note(const std::exception_ptr &failure)
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     if (!first_)
       first_ = failure;
   }
@@ -3158,7 +3158,7 @@ public:
   bool range_ignored() const { return range_ignored_; }
   [[noreturn]] void rethrow() const
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     if (first_)
       std::rethrow_exception(first_);
     throw http::Error("a part of the file was not transferred");

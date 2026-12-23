@@ -228,7 +228,7 @@ void warn_once_about_time(
 {
   static std::mutex mutex;
   static std::set<std::string> warned;
-  std::lock_guard<std::mutex> lock(mutex);
+  std::lock_guard lock(mutex);
   if (warned.insert(account.name()).second)
     log_warning(translation::translate("webdav_time_not_kept"),
                 util::string_to_wstring(account.name()));

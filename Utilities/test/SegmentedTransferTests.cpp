@@ -55,18 +55,18 @@ class Record { // [SegmentedTransferTests.md#Record]
 public:
   void add(const Segment &segment)
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     offsets_.insert(segment.offset);
     threads_.insert(std::this_thread::get_id());
   }
   std::multiset<uint64_t> offsets() const
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     return offsets_;
   }
   std::size_t threads() const
   {
-    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard lock(mutex_);
     return threads_.size();
   }
 };
@@ -292,7 +292,7 @@ TEST(SegmentedTransferTests,
   const auto narrow_stream = [&line] {
     return [&line](const Segment &segment,
                    const SegmentedTransfer::Progress &progress) {
-      const std::lock_guard<std::mutex> lock(line);
+      const std::lock_guard lock(line);
       std::this_thread::sleep_for(milliseconds(4));
       progress(segment.size);
       return true;

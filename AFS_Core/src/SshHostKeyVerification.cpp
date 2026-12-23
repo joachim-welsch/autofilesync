@@ -99,7 +99,7 @@ UnknownHostKeyDecision unknown_key_decision;
 {
   UnknownHostKeyDecision decision;
   {
-    std::lock_guard<std::mutex> lock(decision_mutex);
+    std::lock_guard lock(decision_mutex);
     decision = unknown_key_decision;
   }
   return decision && decision(host, fingerprint);
@@ -108,7 +108,7 @@ UnknownHostKeyDecision unknown_key_decision;
 
 void on_unknown_host_key(UnknownHostKeyDecision decision)
 {
-  std::lock_guard<std::mutex> lock(decision_mutex);
+  std::lock_guard lock(decision_mutex);
   unknown_key_decision = std::move(decision);
 }
 
@@ -123,7 +123,7 @@ public:
   }
   ~Open()
   {
-    const std::lock_guard<std::mutex> lock(questions_.mutex_);
+    const std::lock_guard lock(questions_.mutex_);
     question_->answered = true;
     questions_.open_.reset();
     questions_.changed_.notify_all(); // [Synchronize.md#notify-under-the-lock]
@@ -132,7 +132,7 @@ public:
   Open &operator=(const Open &) = delete;
   bool answer(bool accepted)
   {
-    const std::lock_guard<std::mutex> lock(questions_.mutex_);
+    const std::lock_guard lock(questions_.mutex_);
     return question_->accepted = accepted;
   }
 };
@@ -140,7 +140,7 @@ public:
 std::shared_ptr<HostKeyQuestions::Question>
 HostKeyQuestions::open_or_awaited(const std::string &key, bool &accepted)
 {
-  std::unique_lock<std::mutex> lock(mutex_);
+  std::unique_lock lock(mutex_);
   ++waiting_;
   while (open_ != nullptr && open_->key != key)
     changed_.wait(lock);
@@ -169,7 +169,7 @@ bool HostKeyQuestions::ask(const std::string &host,
 
 std::size_t HostKeyQuestions::waiting() const
 {
-  const std::lock_guard<std::mutex> lock(mutex_);
+  const std::lock_guard lock(mutex_);
   return waiting_;
 }
 

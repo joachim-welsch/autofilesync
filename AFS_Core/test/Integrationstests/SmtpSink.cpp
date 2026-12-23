@@ -152,31 +152,31 @@ Utilities::SmtpAccount SmtpSink::account() const
 
 void SmtpSink::accept_login(const Login &login)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   accepted_login_ = login;
 }
 
 std::vector<SmtpSink::Login> SmtpSink::logins() const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return logins_;
 }
 
 void SmtpSink::reply_to_rcpt(const std::string &reply)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   rcpt_reply_ = reply;
 }
 
 std::vector<SmtpSink::Mail> SmtpSink::mails() const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return mails_;
 }
 
 std::vector<std::string> SmtpSink::commands() const
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return commands_;
 }
 
@@ -210,7 +210,7 @@ void SmtpSink::serve() // [SmtpSink.md#serve]
 
 void SmtpSink::record(const std::string &command)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   commands_.push_back(command);
 }
 
@@ -253,7 +253,7 @@ void SmtpSink::login(int client, std::string &buffer)
   if (!read_line(client, buffer, line))
     return;
   login.password = base64_decode(line);
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   logins_.push_back(login);
   send(client,
        login == accepted_login_ ? "235 welcome" : "535 wrong user or password");
@@ -284,14 +284,14 @@ void SmtpSink::session(int client)
       send(client, "250 OK");
     } else if (command.rfind("RCPT TO:", 0) == 0) {
       mail.to = address_of(line);
-      std::lock_guard<std::mutex> lock(mutex_);
+      std::lock_guard lock(mutex_);
       send(client, rcpt_reply_);
     } else if (command == "DATA") {
       send(client, "354 go ahead");
       mail.data.clear();
       while (read_line(client, buffer, line) && line != ".")
         mail.data += line + "\r\n";
-      std::lock_guard<std::mutex> lock(mutex_);
+      std::lock_guard lock(mutex_);
       mails_.push_back(mail);
       send(client, "250 queued");
     } else if (command == "QUIT") {

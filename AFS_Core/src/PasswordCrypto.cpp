@@ -98,7 +98,7 @@ bool persist(const std::filesystem::path &key_file, const Key &key)
 
 std::optional<Key> load_or_create_key(const std::filesystem::path &key_file)
 {
-  std::lock_guard<std::mutex> cache_lock(key_cache_mutex);
+  std::lock_guard cache_lock(key_cache_mutex);
   if (auto cached = key_cache.find(key_file); cached != key_cache.end())
     return cached->second;
   Key key{};

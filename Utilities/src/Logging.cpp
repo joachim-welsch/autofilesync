@@ -163,7 +163,7 @@ Logging::~Logging() { close_file(); }
 
 void Logging::close_file()
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   fos_.reset();
 }
 
@@ -176,7 +176,7 @@ void create_dir(const wstring &file_path_name)
 
 void Logging::open_file()
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   open_file_locked();
 }
 
@@ -221,7 +221,7 @@ void Logging::erase_file()
 {
   close_file();
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     remove(wstring_to_string(file_path_name_).c_str());
     repetitions_.clear(); // [Logging.md#repetitions-follow-the-file]
   }
@@ -255,13 +255,13 @@ void Logging::write_head(std::ostream &os, LogLevel level)
 
 std::wstring Logging::get_log_file_path_name()
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return file_path_name_;
 }
 
 std::wstring Logging::get_editor_path_name()
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return editor_path_name_;
 }
 
@@ -274,14 +274,14 @@ static string error_text(const string &log_line);
 
 bool Logging::should_log(LogLevel level)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return level >= level_ ||
          (collecting_ && level >= LogLevel::Info); // [Logging.md#collected_]
 }
 
 void Logging::collect_messages(bool on)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   collecting_ = on;
   if (on)
     collected_.clear();
@@ -289,14 +289,14 @@ void Logging::collect_messages(bool on)
 
 std::vector<LogMessage> Logging::take_collected_messages()
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return std::exchange(collected_, {});
 }
 
 void Logging::collect(LogLevel level,
                       const string &line) // [Logging.md#collected_]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   if (!collecting_ || level < LogLevel::Info ||
       collected_.size() >= MAX_COLLECTED)
     return;
@@ -308,13 +308,13 @@ void Logging::collect(LogLevel level,
 
 LogLevel Logging::get_log_level()
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return level_;
 }
 
 void Logging::set_log_level(LogLevel plevel)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   if (level_ == plevel)
     return;
   level_ = plevel;
@@ -323,13 +323,13 @@ void Logging::set_log_level(LogLevel plevel)
 void Logging::set_log_file_path_name(const std::wstring &new_log_pathname)
 {
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     if (file_path_name_ == new_log_pathname)
       return;
   }
   close_file();
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard lock(mutex_);
     file_path_name_ = new_log_pathname;
     repetitions_.clear(); // [Logging.md#repetitions-follow-the-file]
   }
@@ -338,7 +338,7 @@ void Logging::set_log_file_path_name(const std::wstring &new_log_pathname)
 
 void Logging::set_editor_path_name(const std::wstring &new_editor_pathname)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   if (editor_path_name_ == new_editor_pathname)
     return;
   editor_path_name_ = new_editor_pathname;
@@ -388,9 +388,8 @@ bool Logging::report_again(string &line) // [Logging.md#report_again]
 
 void Logging::write_to_file(LogLevel level, string line)
 {
-  std::lock_guard<std::mutex> lock(
-      mutex_);        // [Logging.md#write_to_file-locking]
-  if (level < level_) // [Logging.md#collected_]
+  std::lock_guard lock(mutex_); // [Logging.md#write_to_file-locking]
+  if (level < level_)           // [Logging.md#collected_]
     return;
   if (level >= LogLevel::Warning && !report_again(line))
     return;
@@ -447,7 +446,7 @@ void Logging::notify_fatal(const string &log_line)
 
 bool Logging::notify_again(const string &message) // [Logging.md#notify_again]
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   const auto now = std::chrono::steady_clock::now();
   if (message == last_notified_ &&
       now - last_notify_time_ < NOTIFY_REPEAT_INTERVAL)

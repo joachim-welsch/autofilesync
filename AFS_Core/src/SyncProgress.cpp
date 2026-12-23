@@ -33,7 +33,7 @@ namespace AFS_Core {
 std::size_t
 SyncProgress::open(const std::wstring &item) // [SyncProgress.md#lanes]
 {
-  const std::lock_guard<std::mutex> lock(mutex_);
+  const std::lock_guard lock(mutex_);
   const auto free = std::ranges::find(lanes_, false, &Lane::open);
   if (free == lanes_.end())
     return NO_LANE;
@@ -52,7 +52,7 @@ void SyncProgress::file(std::size_t lane, const std::wstring &file,
 {
   if (lane == NO_LANE)
     return;
-  const std::lock_guard<std::mutex> lock(mutex_);
+  const std::lock_guard lock(mutex_);
   Lane &current = lanes_[lane];
   if (!file.empty())
     current.file = file;
@@ -71,7 +71,7 @@ void SyncProgress::copied(std::size_t lane,
 void SyncProgress::close(std::size_t lane,
                          uint64_t files) // [SyncProgress.md#files_done]
 {
-  const std::lock_guard<std::mutex> lock(mutex_);
+  const std::lock_guard lock(mutex_);
   files_done_ += files;
   if (lane != NO_LANE)
     lanes_[lane].open = false;
@@ -79,7 +79,7 @@ void SyncProgress::close(std::size_t lane,
 
 ProgressSnapshot SyncProgress::snapshot() const
 {
-  const std::lock_guard<std::mutex> lock(mutex_);
+  const std::lock_guard lock(mutex_);
   ProgressSnapshot snapshot{files_done_, {}};
   for (std::size_t lane = 0; lane < LANES; ++lane) {
     const Lane &current = lanes_[lane];

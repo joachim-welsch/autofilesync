@@ -153,7 +153,7 @@ wstring LlamaClient::build_prompt(const ChatHistory &history) const
   contents.reserve(history.size() + 1);
   wstring situation;
   {
-    std::lock_guard<std::mutex> lock(situation_mutex_);
+    std::lock_guard lock(situation_mutex_);
     situation = situation_;
   }
   contents.push_back(
@@ -292,7 +292,7 @@ void LlamaClient::cancel() { cancelled_ = true; }
 
 void LlamaClient::situation(const wstring &text)
 {
-  std::lock_guard<std::mutex> lock(situation_mutex_);
+  std::lock_guard lock(situation_mutex_);
   situation_ = text;
 }
 
@@ -377,7 +377,7 @@ ChatReply LlamaClient::reply_to(const ChatHistory &history,
 ChatReply LlamaClient::send(const ChatHistory &history,
                             const ChatPieceSink &on_piece)
 {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return with_proposal(history, reply_to(history, on_piece));
 }
 
@@ -394,7 +394,7 @@ ChatReply LlamaClient::analyze_log(const ChatHistory &history,
       translation::translate(LOG_ANALYSIS_INSTRUCTION) + L"\n\n" + log_excerpt +
       L"\n\n" + translation::translate("assistant_question_label") +
       with_excerpt.back().text;
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return reply_to(with_excerpt,
                   on_piece); // [LlamaClient.md#no-proposal-from-log]
 }
@@ -410,7 +410,7 @@ ChatReply LlamaClient::answer_from_help(const ChatHistory &history,
       translation::translate(HELP_INSTRUCTION) + L"\n\n" + help_excerpt +
       L"\n\n" + translation::translate("assistant_question_label") +
       with_excerpt.back().text;
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard lock(mutex_);
   return with_proposal(
       history,
       reply_to(with_excerpt, on_piece)); // [LlamaClient.md#answer_from_help]

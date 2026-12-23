@@ -210,14 +210,14 @@ void Config::reset()
 {
   settings_.reset();
   {
-    std::lock_guard<std::mutex> lock(syncitems_mutex_);
+    std::lock_guard lock(syncitems_mutex_);
     syncitems_.clear();
   }
   {
-    std::lock_guard<std::mutex> lock(ssh_accounts_mutex_);
+    std::lock_guard lock(ssh_accounts_mutex_);
     ssh_accounts_.clear();
   }
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   devices_.clear();
 }
 
@@ -614,7 +614,7 @@ void Config::write_logging_setup(boost::property_tree::wptree &root)
 void Config::write_ssh_accounts(boost::property_tree::wptree &root)
 {
   pt::wptree ssh_accounts_node;
-  std::lock_guard<std::mutex> lock(ssh_accounts_mutex_);
+  std::lock_guard lock(ssh_accounts_mutex_);
   for (const auto &account : ssh_accounts_) {
     pt::wptree account_node;
     account_node.put(wstring(L"name"), string_to_wstring(account.name()));
@@ -758,7 +758,7 @@ void Config::write_sync_item(const SyncItem &inode,
 void Config::write_sync_items(boost::property_tree::wptree &root)
 {
   pt::wptree syncitems_node;
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   for (const auto &inode : syncitems_) {
     pt::wptree syncitem_node;
     write_sync_item(inode, syncitem_node);
@@ -835,7 +835,7 @@ bool Config::read(std::wstring_view pathname)
 
 void Config::add(const SyncItem &si, bool loading)
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   syncitems_.push_back(si);
   if (!loading)
     changed_ = true;
@@ -843,7 +843,7 @@ void Config::add(const SyncItem &si, bool loading)
 
 void Config::add(const SshAccount &account, bool loading)
 {
-  std::lock_guard<std::mutex> lock(ssh_accounts_mutex_);
+  std::lock_guard lock(ssh_accounts_mutex_);
   ssh_accounts_.push_back(account);
   if (!loading)
     changed_ = true;
@@ -853,7 +853,7 @@ std::optional<SshAccount>
 Config::find_ssh_account_by_name(const std::string &name) const
 {
   {
-    std::lock_guard<std::mutex> lock(ssh_accounts_mutex_);
+    std::lock_guard lock(ssh_accounts_mutex_);
     for (const auto &acc : ssh_accounts_)
       if (acc.name() == name)
         return acc;
@@ -863,7 +863,7 @@ Config::find_ssh_account_by_name(const std::string &name) const
 
 std::optional<SshAccount> Config::ssh_account_at(std::size_t index) const
 {
-  std::lock_guard<std::mutex> lock(ssh_accounts_mutex_);
+  std::lock_guard lock(ssh_accounts_mutex_);
   if (index >= ssh_accounts_.size())
     return std::nullopt;
   return ssh_accounts_[index];
@@ -871,13 +871,13 @@ std::optional<SshAccount> Config::ssh_account_at(std::size_t index) const
 
 SshAccounts Config::ssh_accounts_snapshot() const
 {
-  std::lock_guard<std::mutex> lock(ssh_accounts_mutex_);
+  std::lock_guard lock(ssh_accounts_mutex_);
   return ssh_accounts_;
 }
 
 bool Config::remove_ssh_account(std::size_t index)
 {
-  std::lock_guard<std::mutex> lock(ssh_accounts_mutex_);
+  std::lock_guard lock(ssh_accounts_mutex_);
   if (index >= ssh_accounts_.size())
     return false;
   ssh_accounts_.erase(ssh_accounts_.begin() + index);
@@ -887,7 +887,7 @@ bool Config::remove_ssh_account(std::size_t index)
 
 bool Config::update_ssh_account(std::size_t index, const SshAccount &updated)
 {
-  std::lock_guard<std::mutex> lock(ssh_accounts_mutex_);
+  std::lock_guard lock(ssh_accounts_mutex_);
   if (index >= ssh_accounts_.size())
     return false;
   ssh_accounts_[index] = updated;
@@ -935,7 +935,7 @@ bool Config::read_devices(
 void Config::write_devices(boost::property_tree::wptree &root)
 {
   pt::wptree devices_node;
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   for (const auto &device : devices_) {
     pt::wptree node;
     node.put(wstring(L"id"), string_to_wstring(device.id));
@@ -955,7 +955,7 @@ void Config::write_devices(boost::property_tree::wptree &root)
 
 void Config::add(const Device &device, bool loading)
 {
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   devices_.push_back(device);
   if (!loading)
     changed_ = true;
@@ -963,14 +963,14 @@ void Config::add(const Device &device, bool loading)
 
 std::optional<Device> Config::find_device(const std::string &id) const
 {
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   const auto found = std::ranges::find(devices_, id, &Device::id);
   return found == devices_.end() ? std::nullopt : std::optional<Device>(*found);
 }
 
 Devices Config::devices_snapshot() const
 {
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   return devices_;
 }
 
@@ -984,7 +984,7 @@ Devices Config::devices_of(DeviceKind kind) const // [Config.md#device-kind]
 
 bool Config::update_device(const Device &updated)
 {
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   const auto found = std::ranges::find(devices_, updated.id, &Device::id);
   if (found == devices_.end())
     return false;
@@ -995,7 +995,7 @@ bool Config::update_device(const Device &updated)
 
 bool Config::remove_device(const std::string &id)
 {
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   const auto found = std::ranges::find(devices_, id, &Device::id);
   if (found == devices_.end())
     return false;
@@ -1007,19 +1007,19 @@ bool Config::remove_device(const std::string &id)
 void Config::set_device_account(
     const SshAccount &account) // [Config.md#device-accounts]
 {
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   device_accounts_[account.name()] = account;
 }
 
 void Config::clear_device_account(const std::string &id)
 {
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   device_accounts_.erase(id);
 }
 
 std::optional<SshAccount> Config::device_account(const std::string &id) const
 {
-  std::lock_guard<std::mutex> lock(devices_mutex_);
+  std::lock_guard lock(devices_mutex_);
   const auto live = device_accounts_.find(id);
   if (live != device_accounts_.end())
     return live->second;
@@ -1035,14 +1035,14 @@ std::optional<SshAccount> Config::device_account(const std::string &id) const
 
 void Config::set(unsigned i, const SyncItem &si)
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   syncitems_[i] = si;
   changed_ = true;
 }
 
 void Config::remove(unsigned i)
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   auto iter = syncitems_.begin();
   std::advance(iter, i);
   remove_sync_state(sync_state_file_path(
@@ -1054,7 +1054,7 @@ void Config::remove(unsigned i)
 
 bool Config::erase_by_name(const std::wstring &name)
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   const auto found = std::ranges::find_if(
       syncitems_, [&](const SyncItem &item) { return item.name() == name; });
   if (found == syncitems_.end())
@@ -1071,19 +1071,19 @@ void Config::pathname(std::wstring_view p) { pathname_ = p; }
 
 SyncItem Config::item(unsigned i) const
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   return syncitems_[i];
 }
 
 SyncItems Config::syncitems() const
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   return syncitems_;
 }
 
 void Config::refresh_last_sync(const std::wstring &name)
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   for (SyncItem &i : syncitems_) {
     if (i.name() == name) {
       i.set_last_sync();
@@ -1094,7 +1094,7 @@ void Config::refresh_last_sync(const std::wstring &name)
 
 void Config::record_last_run(const std::wstring &name, const LastRun &run)
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   for (SyncItem &i : syncitems_) {
     if (i.name() == name) {
       i.last_run(run);
@@ -1106,7 +1106,7 @@ void Config::record_last_run(const std::wstring &name, const LastRun &run)
 std::optional<SyncItem> Config::find(const std::wstring &path,
                                      bool source) const
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   for (const SyncItem &i : syncitems_) {
     if ((source && i.source() == path) || (!source && i.target() == path))
       return i;
@@ -1116,7 +1116,7 @@ std::optional<SyncItem> Config::find(const std::wstring &path,
 
 std::optional<SyncItem> Config::find_by_name(const std::wstring &name) const
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   for (const SyncItem &i : syncitems_) {
     if (i.name() == name)
       return i;
@@ -1127,7 +1127,7 @@ std::optional<SyncItem> Config::find_by_name(const std::wstring &name) const
 bool Config::move_by_name(const std::wstring &name,
                           int steps) // [Config.md#move_by_name]
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   const auto found =
       std::ranges::find_if(syncitems_, [&name](const SyncItem &item) {
         return item.name() == name;
@@ -1151,7 +1151,7 @@ bool Config::move_by_name(const std::wstring &name,
 
 bool Config::update_by_name(const std::wstring &name, const SyncItem &updated)
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   for (SyncItem &i : syncitems_) {
     if (i.name() == name) {
       i = updated;
@@ -1165,7 +1165,7 @@ bool Config::update_by_name(const std::wstring &name, const SyncItem &updated)
 bool Config::update_ssh_account_references(const std::string &old_name,
                                            const SshAccount &new_account)
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   bool any = false;
   for (SyncItem &i : syncitems_)
     if (i.rename_ssh_account_reference(old_name, new_account))
@@ -1177,7 +1177,7 @@ bool Config::update_ssh_account_references(const std::string &old_name,
 
 bool Config::ssh_account_referenced_by_any_item(const std::string &name) const
 {
-  std::lock_guard<std::mutex> lock(syncitems_mutex_);
+  std::lock_guard lock(syncitems_mutex_);
   for (const SyncItem &i : syncitems_)
     if (i.references_ssh_account(name))
       return true;

@@ -116,7 +116,7 @@ State &state()
 DeviceIdentity identity() // [PeerClient.md#identity]
 {
   State &s = state();
-  std::lock_guard<std::mutex> lock(s.mutex);
+  std::lock_guard lock(s.mutex);
   if (!s.identity)
     s.identity = DeviceIdentity::load_or_create(
         s.identity_dir.empty() ? DeviceLink::default_dir() : s.identity_dir);
@@ -129,7 +129,7 @@ DeviceIdentity identity() // [PeerClient.md#identity]
 Search search()
 {
   State &s = state();
-  std::lock_guard<std::mutex> lock(s.mutex);
+  std::lock_guard lock(s.mutex);
   Search current = s.search;
   if (current.port == 0)
     current = {DeviceLink::DEFAULT_PORT, local_ipv4_broadcasts()};
@@ -276,7 +276,7 @@ located(const Device &device) // [PeerClient.md#addresses]
   State &s = state();
   Place known{device.address, device.port};
   {
-    std::lock_guard<std::mutex> lock(s.mutex);
+    std::lock_guard lock(s.mutex);
     const auto away = s.away.find(device.id);
     if (away != s.away.end() &&
         std::chrono::steady_clock::now() - away->second < RETRY_AFTER)
@@ -291,7 +291,7 @@ located(const Device &device) // [PeerClient.md#addresses]
     if (const auto found = searched(device);
         found && (channel = reached(device, *found)))
       known = *found;
-  std::lock_guard<std::mutex> lock(s.mutex);
+  std::lock_guard lock(s.mutex);
   if (!channel) {
     s.away[device.id] = std::chrono::steady_clock::now();
     unreachable(device);
@@ -336,7 +336,7 @@ public:
   {
     State &s = state();
     if (pooled_allowed) {
-      std::lock_guard<std::mutex> lock(s.mutex);
+      std::lock_guard lock(s.mutex);
       auto &idle = s.idle[device_id_];
       if (!idle.empty()) {
         channel_ = std::move(idle.back());
@@ -349,7 +349,7 @@ public:
   ~Session()
   {
     State &s = state();
-    std::lock_guard<std::mutex> lock(s.mutex);
+    std::lock_guard lock(s.mutex);
     auto &idle = s.idle[device_id_];
     if (!broken_ && channel_ && idle.size() < IDLE_CHANNELS)
       idle.push_back(std::move(channel_));
@@ -573,7 +573,7 @@ void remember(const Device &device)
 void use_identity_dir(const fs::path &dir) // [PeerClient.md#identity]
 {
   State &s = state();
-  std::lock_guard<std::mutex> lock(s.mutex);
+  std::lock_guard lock(s.mutex);
   s.identity_dir = dir;
   s.identity.reset();
   s.idle.clear();
@@ -582,7 +582,7 @@ void use_identity_dir(const fs::path &dir) // [PeerClient.md#identity]
 void use_search(const Search &search)
 {
   State &s = state();
-  std::lock_guard<std::mutex> lock(s.mutex);
+  std::lock_guard lock(s.mutex);
   s.search = search;
 }
 
@@ -592,7 +592,7 @@ void note_address(const std::string &device_id, const std::string &address,
   if (address.empty() || port == 0)
     return;
   State &s = state();
-  std::lock_guard<std::mutex> lock(s.mutex);
+  std::lock_guard lock(s.mutex);
   s.places[device_id] = {address, port};
   s.away.erase(device_id);
 }
@@ -600,7 +600,7 @@ void note_address(const std::string &device_id, const std::string &address,
 void forget(const std::string &device_id) // [PeerClient.md#pool]
 {
   State &s = state();
-  std::lock_guard<std::mutex> lock(s.mutex);
+  std::lock_guard lock(s.mutex);
   s.idle.erase(device_id);
   s.places.erase(device_id);
   s.away.erase(device_id);

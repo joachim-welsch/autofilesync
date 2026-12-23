@@ -90,7 +90,7 @@ struct SegmentedTransfer::State { // [SegmentedTransfer.md#shared-state]
 
   std::optional<Segment> claim(bool helper)
   {
-    const std::lock_guard<std::mutex> lock(mutex);
+    const std::lock_guard lock(mutex);
     if (closed || failed || next >= segments.size() || (stopping && stopping()))
       return std::nullopt;
     stats.most_streams = std::max(stats.most_streams, ++under_way);
@@ -99,7 +99,7 @@ struct SegmentedTransfer::State { // [SegmentedTransfer.md#shared-state]
   }
   void finished(bool ok)
   {
-    const std::lock_guard<std::mutex> lock(mutex);
+    const std::lock_guard lock(mutex);
     --under_way;
     failed = failed || !ok;
     done += ok ? 1 : 0;
@@ -109,7 +109,7 @@ struct SegmentedTransfer::State { // [SegmentedTransfer.md#shared-state]
   bool leaves(const std::function<unsigned()>
                   &allowed) // [SegmentedTransfer.md#Helpers]
   {
-    const std::lock_guard<std::mutex> lock(mutex);
+    const std::lock_guard lock(mutex);
     if (!closed && !failed &&
         helpers <= std::min(wanted, allowed ? allowed() : wanted))
       return false;
@@ -118,12 +118,12 @@ struct SegmentedTransfer::State { // [SegmentedTransfer.md#shared-state]
   }
   void left()
   {
-    const std::lock_guard<std::mutex> lock(mutex);
+    const std::lock_guard lock(mutex);
     --helpers;
   }
   void dismiss_one()
   {
-    const std::lock_guard<std::mutex> lock(mutex);
+    const std::lock_guard lock(mutex);
     wanted -= wanted > 0 ? 1 : 0;
     ++stats.helpers_dismissed;
   }
@@ -148,7 +148,7 @@ public:
   explicit Closing(State &state) : state_(state) {}
   ~Closing()
   {
-    std::unique_lock<std::mutex> lock(state_.mutex);
+    std::unique_lock lock(state_.mutex);
     state_.closed = true;
     state_.changed.wait(lock, [this] { return state_.under_way == 0; });
     state_.stopping = nullptr;
@@ -170,13 +170,13 @@ uint64_t SegmentedTransfer::transferred() const
 
 SegmentedTransfer::Stats SegmentedTransfer::stats() const
 {
-  const std::lock_guard<std::mutex> lock(state_->mutex);
+  const std::lock_guard lock(state_->mutex);
   return state_->stats;
 }
 
 uint64_t SegmentedTransfer::remaining() const
 {
-  const std::lock_guard<std::mutex> lock(state_->mutex);
+  const std::lock_guard lock(state_->mutex);
   return state_->next < state_->segments.size()
              ? size_ - state_->segments[state_->next].offset
              : 0;
@@ -209,7 +209,7 @@ bool SegmentedTransfer::recruit(const Helpers &helpers)
 {
   State &state = *state_;
   {
-    const std::lock_guard<std::mutex> lock(state.mutex);
+    const std::lock_guard lock(state.mutex);
     if (state.helpers >= (helpers.allowed ? helpers.allowed() : 0u))
       return false;
     ++state.helpers;
@@ -220,7 +220,7 @@ bool SegmentedTransfer::recruit(const Helpers &helpers)
             help(state, open, allowed);
           })) // [WorkerPool.md#try_submit]
     return true;
-  const std::lock_guard<std::mutex> lock(state.mutex);
+  const std::lock_guard lock(state.mutex);
   --state.helpers;
   --state.wanted;
   return false;
@@ -264,7 +264,7 @@ bool SegmentedTransfer::run(Stream own, const Helpers &helpers,
 {
   State &state = *state_;
   {
-    const std::lock_guard<std::mutex> lock(state.mutex);
+    const std::lock_guard lock(state.mutex);
     state.stopping = stopping;
   }
   const Progress progress = [&state](uint64_t added) {
@@ -289,7 +289,7 @@ bool SegmentedTransfer::run(Stream own, const Helpers &helpers,
               : 0);
     }
   }
-  const std::lock_guard<std::mutex> lock(state.mutex);
+  const std::lock_guard lock(state.mutex);
   return !state.failed && state.done == state.segments.size();
 }
 
