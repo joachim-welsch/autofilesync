@@ -243,7 +243,7 @@ bool names_two_paths(const wstring &question)
 bool names_configured_item(const wstring &question, const SyncItems &items)
 {
   const wstring text = util::lowercase(question);
-  return std::any_of(items.begin(), items.end(), [&text](const SyncItem &item) {
+  return std::ranges::any_of(items, [&text](const SyncItem &item) {
     return text.contains(util::lowercase(item.name()));
   });
 }

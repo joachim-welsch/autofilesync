@@ -309,8 +309,7 @@ void SyncState::renamed(const wstring &key) { renamed_.insert(key); }
 std::optional<PendingDeletion> SyncState::claim(const wstring &key)
 {
   const auto found =
-      std::find_if(pending_deletions_.begin(), pending_deletions_.end(),
-                   [&](const PendingDeletion &d) { return d.key == key; });
+      std::ranges::find(pending_deletions_, key, &PendingDeletion::key);
   if (found == pending_deletions_.end())
     return std::nullopt;
   PendingDeletion deletion = std::move(*found);

@@ -515,36 +515,31 @@ bool Config::read_ssh_accounts(boost::property_tree::wptree &root)
   if (ssh_accounts_node == boost::none)
     return true;
   bool all_ok = true;
-  for (auto iter = ssh_accounts_node.value().begin();
-       iter != ssh_accounts_node.value().end(); iter++) {
+  for (const auto &[key, node] : ssh_accounts_node.value()) {
     try { // [Config.md#per-account-error-handling]
       SshAccount account;
-      account.set_name(
-          util::wstring_to_string(iter->second.get<wstring>(L"name")));
-      account.set_host(
-          util::wstring_to_string(iter->second.get<wstring>(L"host")));
-      account.set_user(
-          util::wstring_to_string(iter->second.get<wstring>(L"user")));
+      account.set_name(util::wstring_to_string(node.get<wstring>(L"name")));
+      account.set_host(util::wstring_to_string(node.get<wstring>(L"host")));
+      account.set_user(util::wstring_to_string(node.get<wstring>(L"user")));
       account.set_port(static_cast<uint16_t>(
-          iter->second.get<int>(L"port", 22))); // [Config.md#ssh-port]
-      account.set_host_key(util::wstring_to_string(iter->second.get<wstring>(
-          L"hostKey", L""))); // [Config.md#ssh-host-key]
-      account.set_key_file(util::wstring_to_string(iter->second.get<wstring>(
-          L"keyFile", L""))); // [Config.md#ssh-key-file]
+          node.get<int>(L"port", 22))); // [Config.md#ssh-port]
+      account.set_host_key(util::wstring_to_string(
+          node.get<wstring>(L"hostKey", L""))); // [Config.md#ssh-host-key]
+      account.set_key_file(util::wstring_to_string(
+          node.get<wstring>(L"keyFile", L""))); // [Config.md#ssh-key-file]
       account.set_url(util::wstring_to_string(
-          iter->second.get<wstring>(L"url", L""))); // [SshAccount.md#url_]
-      account.set_google_drive(iter->second.get<bool>(
+          node.get<wstring>(L"url", L""))); // [SshAccount.md#url_]
+      account.set_google_drive(node.get<bool>(
           L"googleDrive", false)); // [SshAccount.md#google_drive_]
-      account.set_one_drive(iter->second.get<bool>(
-          L"oneDrive", false)); // [SshAccount.md#one_drive_]
+      account.set_one_drive(
+          node.get<bool>(L"oneDrive", false)); // [SshAccount.md#one_drive_]
       account.set_dropbox(
-          iter->second.get<bool>(L"dropbox", false)); // [SshAccount.md#dropbox]
-      account.set_s3(
-          iter->second.get<bool>(L"s3", false)); // [SshAccount.md#s3]
+          node.get<bool>(L"dropbox", false));       // [SshAccount.md#dropbox]
+      account.set_s3(node.get<bool>(L"s3", false)); // [SshAccount.md#s3]
       account.set_region(
-          util::wstring_to_string(iter->second.get<wstring>(L"region", L"")));
+          util::wstring_to_string(node.get<wstring>(L"region", L"")));
       const std::string stored_password =
-          util::wstring_to_string(iter->second.get<wstring>(L"password"));
+          util::wstring_to_string(node.get<wstring>(L"password"));
       if (!passwordcrypto::is_encrypted(stored_password)) {
         account.set_password(
             stored_password); // genuine legacy plaintext, predates encryption
@@ -580,10 +575,9 @@ bool Config::interpret_json(boost::property_tree::wptree &&root)
   auto syncitems = root.get_child_optional(L"Syncitems");
   if (syncitems == boost::none)
     return true;
-  for (auto iter = syncitems.value().begin(); iter != syncitems.value().end();
-       iter++) {
+  for (const auto &[key, node] : syncitems.value()) {
     SyncItem si;
-    if (interpret_sync_item(iter->second, si))
+    if (interpret_sync_item(node, si))
       add(si, true);
     else
       log_error(translation::translate("sync_item_entry_skipped"));
@@ -1061,17 +1055,16 @@ void Config::remove(unsigned i)
 bool Config::erase_by_name(const std::wstring &name)
 {
   std::lock_guard<std::mutex> lock(syncitems_mutex_);
-  for (auto iter = syncitems_.begin(); iter != syncitems_.end(); ++iter) {
-    if (iter->name() == name) {
-      remove_sync_state(sync_state_file_path(
-          sync_state_dir(), name)); // [Config.md#state-leaves-with-item]
-      item_status::remove(name);    // [Config.md#state-leaves-with-item]
-      syncitems_.erase(iter);
-      changed_ = true;
-      return true;
-    }
-  }
-  return false;
+  const auto found = std::ranges::find_if(
+      syncitems_, [&](const SyncItem &item) { return item.name() == name; });
+  if (found == syncitems_.end())
+    return false;
+  remove_sync_state(sync_state_file_path(
+      sync_state_dir(), name)); // [Config.md#state-leaves-with-item]
+  item_status::remove(name);    // [Config.md#state-leaves-with-item]
+  syncitems_.erase(found);
+  changed_ = true;
+  return true;
 }
 
 void Config::pathname(std::wstring_view p) { pathname_ = p; }

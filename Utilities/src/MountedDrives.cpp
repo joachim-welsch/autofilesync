@@ -228,8 +228,7 @@ wstring volume_name_from_driveletter(const wstring &driveletter)
 
 bool MountedDrives::mount_info_exists(const MountInfo &mount_info) const
 {
-  return std::find(requested_drives_.begin(), requested_drives_.end(),
-                   mount_info) != requested_drives_.end();
+  return std::ranges::contains(requested_drives_, mount_info);
 }
 
 bool MountedDrives::refresh(const string &mount_point, const std::wstring &name)

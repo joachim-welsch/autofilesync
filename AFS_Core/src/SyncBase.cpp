@@ -110,7 +110,7 @@ wstring SyncBase::side_path(const wstring &key,
           ? L'/'
           : DIR_SEPARATOR;
   wstring relative = key;
-  std::replace(relative.begin(), relative.end(), L'/', separator);
+  std::ranges::replace(relative, L'/', separator);
   return with_trailing_char(in_target ? target_root_ : state_root_, separator) +
          relative;
 }
@@ -316,7 +316,7 @@ SyncBase::state_key(const wstring &source) const // [SyncBase.md#state_key]
   key = start == wstring::npos ? wstring() : key.substr(start);
   if (key.empty())
     key = source.substr(source.find_last_of(L"/\\") + 1);
-  std::replace(key.begin(), key.end(), L'\\', L'/');
+  std::ranges::replace(key, L'\\', L'/');
   return key;
 }
 
@@ -612,9 +612,9 @@ bool father_son_backup(const wstring &name) // [SyncBase.md#father_son_backup]
     return false;
   const wstring generation = name.substr(
       suffix + std::char_traits<wchar_t>::length(FATHER_SON_SUFFIX));
-  return !generation.empty() &&
-         std::all_of(generation.begin(), generation.end(),
-                     [](wchar_t c) { return c >= L'0' && c <= L'9'; });
+  return !generation.empty() && std::ranges::all_of(generation, [](wchar_t c) {
+    return c >= L'0' && c <= L'9';
+  });
 }
 
 bool SyncBase::stop_requested() const { return Synchronize::stopping(); }

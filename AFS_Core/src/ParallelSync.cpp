@@ -113,7 +113,7 @@ bool touch(const Place &one, const Place &other) // [ParallelSync.md#overlap]
   const Steps &shorter =
       one.steps.size() <= other.steps.size() ? one.steps : other.steps;
   const Steps &longer = &shorter == &one.steps ? other.steps : one.steps;
-  return std::equal(shorter.begin(), shorter.end(), longer.begin());
+  return std::ranges::mismatch(shorter, longer).in1 == shorter.end();
 }
 
 bool local(const Place &place) { return place.account.empty(); }

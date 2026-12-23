@@ -115,7 +115,7 @@ std::atomic<int> ssh_helper_segments{0};
 std::string win_to_sftp_path(const std::string &win)
 {
   std::string p = win;
-  std::replace(p.begin(), p.end(), '\\', '/');
+  std::ranges::replace(p, '\\', '/');
   if (p.size() >= 2 && std::isalpha(p[0]) &&
       p[1] == ':') // "C:/..." becomes "/C:/..."
     p = "/" + p;

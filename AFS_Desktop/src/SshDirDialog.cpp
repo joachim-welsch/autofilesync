@@ -245,12 +245,11 @@ void SshDirDialog::on_home_button(wxCommandEvent &)
 void SshDirDialog::on_sort_by_name(wxCommandEvent &)
 {
   bool ascending = sort_ascending_;
-  std::sort(entries_.begin(), entries_.end(),
-            [ascending](const RemoteDirEntry &a, const RemoteDirEntry &b) {
-              int cmp = wxString::FromUTF8(a.name).CmpNoCase(
-                  wxString::FromUTF8(b.name));
-              return ascending ? cmp < 0 : cmp > 0;
-            });
+  std::ranges::sort(entries_, [ascending](const RemoteDirEntry &a,
+                                          const RemoteDirEntry &b) {
+    int cmp = wxString::FromUTF8(a.name).CmpNoCase(wxString::FromUTF8(b.name));
+    return ascending ? cmp < 0 : cmp > 0;
+  });
   sort_ascending_ = !sort_ascending_;
   render_list();
 }

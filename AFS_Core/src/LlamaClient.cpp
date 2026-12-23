@@ -77,8 +77,7 @@ std::size_t complete_utf8_length(
 std::size_t common_prefix(const std::vector<llama_token> &a,
                           const std::vector<llama_token> &b)
 {
-  return static_cast<std::size_t>(
-      std::mismatch(a.begin(), a.end(), b.begin(), b.end()).first - a.begin());
+  return static_cast<std::size_t>(std::ranges::mismatch(a, b).in1 - a.begin());
 }
 } // namespace
 

@@ -606,7 +606,7 @@ void Synchronize::collect_ended() // [Synchronize.md#continuous-rounds]
     running = running_;
   }
   for (auto run = under_way_.begin(); run != under_way_.end();) {
-    if (std::ranges::find(running, &*run) != running.end()) {
+    if (std::ranges::contains(running, &*run)) {
       ++run;
       continue;
     }
