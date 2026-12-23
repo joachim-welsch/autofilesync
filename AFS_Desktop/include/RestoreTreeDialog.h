@@ -26,6 +26,7 @@
 
 #include <wx/filepicker.h>
 #include <atomic>
+#include <stop_token>
 #include <thread>
 #include <cstddef>
 #include <filesystem>
@@ -56,10 +57,9 @@ private:
   wxCheckBox *versions_check_ = nullptr;
   wxStaticText *state_ = nullptr;
   wxButton *start_button_ = nullptr;
-  std::atomic<bool> stop_{false};
   std::atomic<bool> closing_{false}; // [RestoreTreeDialog.md#worker]
   bool running_ = false;
-  std::thread worker_; // [RestoreTreeDialog.md#worker]
+  std::jthread worker_; // [RestoreTreeDialog.md#worker]
 };
 
 enum {

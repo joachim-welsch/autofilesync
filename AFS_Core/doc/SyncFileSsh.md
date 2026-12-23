@@ -322,6 +322,15 @@ Dropbox. Kept per thread, like the reason of a failure (#failure-reason); every 
 with "kept". The libssh2 branch for Windows says "not kept" from the start of an upload, as
 it always did.
 
+## helper-stop
+
+A helper runs on a thread of the pool that carries no item, so it has no stop scope of its
+own (Synchronize.md#StopScope) and would take every transfer for stopped. It is therefore
+handed the token of the thread that owns the transfer: opening its stream and moving each
+segment happen inside a scope with that token, and the question whether another segment is
+to be claimed is answered from the same token. An abandoned item ends the claiming through
+the owner alone, whose thread has the report.
+
 ## segments
 
 A large file is moved in segments when it pays (ParallelSync.md#segment_policy) and the item

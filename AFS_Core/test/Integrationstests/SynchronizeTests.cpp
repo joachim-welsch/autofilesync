@@ -29,6 +29,7 @@
 #include <fstream>
 #include <cstdlib>
 #include <optional>
+#include <stop_token>
 import afs_core.synchronize;
 import afs_core.sync_file_ssh;
 import afs_core.config;
@@ -649,4 +650,84 @@ TEST_F(SynchronizeTests,
 
   EXPECT_FALSE(run.appears("zweite.txt", 4000))
       << "without the option the 60 s pause applies as before";
+}
+
+namespace {
+bool stopping_on_another_thread(const auto &prepare)
+{
+  bool stopping = false;
+  std::jthread([&] {
+    prepare();
+    stopping = Synchronize::stopping();
+  }).join();
+  return stopping;
+}
+} // namespace
+
+TEST(StopScopeTests,
+     AThreadWithoutAScopeCountsAsStopped) // [SynchronizeTests.md#stop-scope]
+{
+  EXPECT_TRUE(stopping_on_another_thread([] {}));
+}
+
+TEST(StopScopeTests, AScopeAnswersFromItsToken)
+{
+  std::stop_source source;
+  const Synchronize::StopScope scope(source.get_token());
+  EXPECT_FALSE(Synchronize::stopping());
+
+  source.request_stop();
+
+  EXPECT_TRUE(Synchronize::stopping());
+}
+
+TEST(StopScopeTests, TheScopeOpenedLastAnswersUntilItEnds)
+{
+  std::stop_source outer_source;
+  std::stop_source inner_source;
+  inner_source.request_stop();
+  const Synchronize::StopScope outer(outer_source.get_token());
+  {
+    const Synchronize::StopScope inner(inner_source.get_token());
+    EXPECT_TRUE(Synchronize::stopping());
+  }
+  EXPECT_FALSE(Synchronize::stopping());
+}
+
+TEST(StopScopeTests, AScopeDoesNotReachOtherThreads)
+{
+  std::stop_source source;
+  const Synchronize::StopScope scope(source.get_token());
+
+  EXPECT_TRUE(stopping_on_another_thread([] {}));
+}
+
+TEST(StopScopeTests, TheCurrentTokenCarriesTheScopeToAnotherThread)
+{
+  std::stop_source source;
+  const Synchronize::StopScope scope(source.get_token());
+  const std::stop_token stop = Synchronize::current_stop();
+  bool before = true;
+  bool after = false;
+
+  std::jthread([&] {
+    const Synchronize::StopScope shared(stop);
+    before = Synchronize::stopping();
+    source.request_stop();
+    after = Synchronize::stopping();
+  }).join();
+
+  EXPECT_FALSE(before);
+  EXPECT_TRUE(after);
+}
+
+TEST(StopScopeTests, StartOpensAScopeThatStopEndsFromAnotherThread)
+{
+  Synchronize::start();
+  EXPECT_FALSE(Synchronize::stopping());
+
+  std::jthread([] { Synchronize::stop(); }).join();
+
+  EXPECT_TRUE(Synchronize::stopping());
+  Synchronize::start(); // the tests after this one find transfers allowed
 }

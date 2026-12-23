@@ -84,14 +84,30 @@ namespace fs = std::filesystem;
 using std::wstring;
 
 std::atomic<Synchronize *> Synchronize::this_ = nullptr;
-std::atomic_bool Synchronize::stop_ = true;
 
 bool Synchronize::has_instance() { return this_.load() != nullptr; }
 
 namespace {
-thread_local const std::atomic<bool> *own_stop =
-    nullptr; // [Synchronize.md#StopOverride]
+thread_local const std::stop_token *own_stop =
+    nullptr; // [Synchronize.md#StopScope]
+
+const std::stop_token &stopped_token() // [Synchronize.md#StopScope]
+{
+  static const std::stop_token token = [] {
+    std::stop_source source;
+    source.request_stop();
+    return source.get_token();
+  }();
+  return token;
 }
+#ifdef _TEST
+std::stop_source test_stop; // [Synchronize.md#test-hooks]
+thread_local std::optional<Synchronize::StopScope> test_scope;
+void stop_test_transfers() { test_stop.request_stop(); }
+#else
+void stop_test_transfers() {}
+#endif
+} // namespace
 
 class Synchronize::CurrentRun { // [Synchronize.md#item-run]
   static thread_local ItemRun *run_;
@@ -145,18 +161,22 @@ void Synchronize::on_item_start(ItemHook hook) // [Synchronize.md#test-hooks]
 }
 #endif
 
-Synchronize::StopOverride::StopOverride(const std::atomic<bool> &stop)
-    : previous_(std::exchange(own_stop, &stop))
+Synchronize::StopScope::StopScope(std::stop_token stop)
+    : stop_(std::move(stop)), previous_(std::exchange(own_stop, &stop_))
 {
 }
 
-Synchronize::StopOverride::~StopOverride() { own_stop = previous_; }
+Synchronize::StopScope::~StopScope() { own_stop = previous_; }
+
+std::stop_token Synchronize::current_stop()
+{
+  return own_stop != nullptr ? *own_stop : stopped_token();
+}
 
 bool Synchronize::stopping()
 {
-  if (own_stop != nullptr) // [Synchronize.md#StopOverride]
-    return own_stop->load();
-  return stop_ || sync_abandoned(); // [CopyLog.md#abandon]
+  return current_stop().stop_requested() ||
+         sync_abandoned(); // [CopyLog.md#abandon]
 }
 
 Synchronize &Synchronize::instance()
@@ -175,8 +195,7 @@ Synchronize::Synchronize(SyncType sync_type, SyncControler *sc, SyncRole role,
       mass_deletion_approved_(mass_deletion_approved), arbiter_(role),
       device_filter_(device_filter)
 {
-  stop_ = false;
-  thread_ = std::thread([this]() { (*this)(); });
+  thread_ = std::jthread([this] { (*this)(); });
 }
 
 void Synchronize::destroy()
@@ -194,9 +213,8 @@ Synchronize *Synchronize::create(SyncType sync_type, SyncControler *sc,
                                  const std::string &device_filter)
 {
   log_debug(L"Synchronize::create()");
-  Synchronize *retval = new Synchronize(
-      sync_type, sc, role, mass_deletion_approved,
-      device_filter); // [Synchronize.md#constructor-clears-stop]
+  Synchronize *retval = new Synchronize(sync_type, sc, role,
+                                        mass_deletion_approved, device_filter);
   this_.store(retval);
   return retval;
 }
@@ -206,8 +224,7 @@ bool Synchronize::has_controler() const { return sync_controler_ != nullptr; }
 Synchronize::~Synchronize()
 {
   log_debug(L"Synchronize::~Synchronize()");
-  stop_request_ = true;
-  stop_ = true;
+  stop_request_.request_stop();
   cv_.notify_all();
   if (thread_.joinable())
     thread_.join();
@@ -237,16 +254,18 @@ void Synchronize::stop()
 {
   log_debug(L"Synchronize::stop()");
   if (has_instance()) {
-    instance().stop_request_ = true;
+    instance().stop_request_.request_stop();
     instance().cv_.notify_all();
   }
-  stop_ = true;
+  stop_test_transfers();
 }
 #ifdef _TEST
 void Synchronize::start()
 {
   log_debug(L"Synchronize::start()");
-  stop_ = false;
+  test_scope.reset();
+  test_stop = std::stop_source();
+  test_scope.emplace(test_stop.get_token());
 }
 #endif
 void Synchronize::report_file(const std::wstring &file,
@@ -457,7 +476,7 @@ Synchronize::runs_of_this_pass() // [Synchronize.md#item-run]
 void Synchronize::run_in_turn(std::vector<ItemRun> &runs)
 {
   for (ItemRun &run : runs) {
-    if (stop_request_.load())
+    if (stop_requested())
       break;
     if (wanted(run.item)) // [Synchronize.md#wanted]
       run_item(run);
@@ -505,6 +524,8 @@ void Synchronize::run_on_worker(
 {
   const LogContext context(run.item.name()); // [Synchronize.md#log-context]
   const OnWorker on_worker;
+  const StopScope scope(
+      stop_request_.get_token()); // [Synchronize.md#StopScope]
   try {
     run_item(run);
   } catch (const std::exception &ex) {
@@ -569,7 +590,7 @@ void Synchronize::run_on_workers(
   std::iota(waiting.begin(), waiting.end(), std::size_t{0});
   std::unique_lock<std::mutex> lock(pass_mutex_);
   while (true) {
-    if (!stop_request_.load())
+    if (!stop_requested())
       start_admitted(runs, waiting);
     if (running_.empty())
       break;
@@ -640,10 +661,10 @@ bool Synchronize::round(unsigned workers) // [Synchronize.md#continuous-rounds]
   collect_ended();
   if (role_ == SyncRole::Background && under_way_.empty())
     arbiter_.release(); // [Synchronize.md#yield-to-the-program]
-  if (!arbiter_.acquire(stop_request_))
+  if (!arbiter_.acquire(stop_request_.get_token()))
     return false;
   bin_cleanup::run_if_due(); // [BinCleanup.md#run_if_due]
-  if (!stop_request_.load() && !arbiter_.yield_requested())
+  if (!stop_requested() && !arbiter_.yield_requested())
     start_due(workers);
   return true;
 }
@@ -657,10 +678,8 @@ bool Synchronize::in_rounds(unsigned workers) const
 void Synchronize::wait_for_round() // [Synchronize.md#round-wait]
 {
   std::unique_lock<std::mutex> lock(cv_mutex_);
-  cv_.wait_for(lock, std::chrono::seconds(1), [this] {
-    return stop_request_.load() || stop_.load() ||
-           ended_runs_.load() != seen_ended_runs_;
-  });
+  cv_.wait_for(lock, stop_request_.get_token(), std::chrono::seconds(1),
+               [this] { return ended_runs_.load() != seen_ended_runs_; });
   seen_ended_runs_ = ended_runs_.load();
 }
 
@@ -845,8 +864,8 @@ void Synchronize::report_sync_item(ItemRun &run)
   }
   const LastRun last_run = last_run_of(run, report);
   Config::instance().record_last_run(
-      i.name(), last_run);   // [Synchronize.md#record_last_run]
-  if (!stop_request_.load()) // [Synchronize.md#status-of-a-whole-pass]
+      i.name(), last_run); // [Synchronize.md#record_last_run]
+  if (!stop_requested())   // [Synchronize.md#status-of-a-whole-pass]
     item_status::record(i, last_run);
   if (!i.backup_proof() ||
       Config::instance().settings().backup_proof_path().empty() ||
@@ -942,7 +961,7 @@ void Synchronize::prune_generations(
 {
   const SyncItem &i = run.item;
   if (touches_nothing() || !i.father_son_principle() ||
-      i.max_generations() == 0 || stop_request_.load())
+      i.max_generations() == 0 || stop_requested())
     return;
   const auto now = std::chrono::steady_clock::now();
   const std::optional<GenerationsPruned> &last = run.memory->pruned;
@@ -950,7 +969,8 @@ void Synchronize::prune_generations(
       now - last->at < GENERATIONS_PRUNE_INTERVAL)
     return;
   run.memory->pruned = {i.max_generations(), now};
-  const std::size_t count = generations::prune_target(i, stop_request_);
+  const std::size_t count =
+      generations::prune_target(i, stop_request_.get_token());
   if (count > 0)
     log_info(translation::translate("generations_pruned",
                                     {std::to_wstring(count), i.name()}));
@@ -1004,6 +1024,8 @@ void Synchronize::operator()()
 {
   log_debug(L"Synchronize::operator()()");
   this_.store(this);
+  const StopScope scope(
+      stop_request_.get_token()); // [Synchronize.md#StopScope]
   try {
     if (sync_type_ == SyncType::Continuous)
       watch_items(); // [Synchronize.md#watcher_]
@@ -1017,13 +1039,13 @@ void Synchronize::operator()()
         if (!round(workers))
           break;
       } else {
-        if (!arbiter_.acquire(stop_request_))
+        if (!arbiter_.acquire(stop_request_.get_token()))
           break;
         pass();
       }
-      if (sync_type_ == SyncType::Continuous && !stop_)
+      if (sync_type_ == SyncType::Continuous && !stop_requested())
         wait_for_round();
-    } while (sync_type_ == SyncType::Continuous && !stop_);
+    } while (sync_type_ == SyncType::Continuous && !stop_requested());
   } catch (const std::exception &ex) {
     pass_aborted(string_to_wstring(ex.what()));
   } catch (...) {

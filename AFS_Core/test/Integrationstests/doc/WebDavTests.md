@@ -48,7 +48,9 @@ address of the server, and expect the address of the files.
 The transfer limit is one for the whole process (TransferLimit.md#spend), for HTTP as for
 SSH: two threads that each move 30 kB at 100 kB/s need 0.6 s together, not 0.3 s each beside
 the other. The pause before the start lets the time earlier tests paid for run out. The bound
-leaves a tenth of a second for the last block, which is on its way before it is paid for.
+leaves a tenth of a second for the last block, which is on its way before it is paid for. The
+two threads open a stop scope with the token of the test thread (Synchronize.md#StopScope);
+without one their transfers would count as stopped.
 
 ## limit-stop
 

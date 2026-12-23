@@ -7,6 +7,12 @@ Module comment for the partition `afs_core.synchronize:controler` (SyncControler
 GUI updates (ProgressDialog) must happen on the GUI thread; onTimer() polls sync_finished()
 there and closes/deletes the dialog itself.
 
+## stop_sync
+
+Blocking: asks the worker thread to stop and returns when it has reported its end. It waits on
+the state itself (set_sync_finished() notifies), so it returns with the end and not up to a
+polling interval later.
+
 ## request_stop
 
 Non-blocking half of stop_sync(): signals the worker thread to stop and returns immediately,

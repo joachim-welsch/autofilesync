@@ -98,9 +98,6 @@ RestoreTreeDialog::RestoreTreeDialog(wxWindow *parent, const wxString &title)
 RestoreTreeDialog::~RestoreTreeDialog() // [RestoreTreeDialog.md#worker]
 {
   closing_ = true;
-  stop_ = true;
-  if (worker_.joinable())
-    worker_.join();
 }
 
 void RestoreTreeDialog::
@@ -153,17 +150,14 @@ void RestoreTreeDialog::show_running(bool running)
 void RestoreTreeDialog::on_start(
     wxCommandEvent &) // [RestoreTreeDialog.md#worker]
 {
-  if (worker_.joinable())
-    worker_.join();
-  stop_ = false;
   show_running(true);
   state_->SetLabel(translate("restore_tree_starting"));
-  worker_ = std::thread(
+  worker_ = std::jthread(
       [this, from = encrypted_->GetValue().Strip(wxString::both).ToStdWstring(),
        to = std::filesystem::path(destination_->GetPath().ToStdWstring()),
-       with_versions = versions_check_->GetValue()] {
+       with_versions = versions_check_->GetValue()](std::stop_token stop) {
         const TreeRestoreResult result = restore_tree::run(
-            from, to, with_versions, stop_, [this](const std::wstring &file) {
+            from, to, with_versions, stop, [this](const std::wstring &file) {
               if (!closing_)
                 CallAfter([this, file] { state_->SetLabel(file); });
             });
@@ -203,6 +197,6 @@ void RestoreTreeDialog::on_close(
     event.Skip();
     return;
   }
-  stop_ = true;
+  worker_.request_stop();
   state_->SetLabel(translate("restore_tree_stopping"));
 }

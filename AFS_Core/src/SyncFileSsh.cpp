@@ -310,6 +310,27 @@ segmenting_between(const wstring &src,
   return segmenting;
 }
 
+SegmentedTransfer::Helpers in_stop_scope(
+    SegmentedTransfer::Helpers helpers) // [SyncFileSsh.md#helper-stop]
+{
+  if (!helpers.open)
+    return helpers;
+  helpers.open = [open = std::move(helpers.open),
+                  stop = Synchronize::current_stop()] {
+    const Synchronize::StopScope scope(stop);
+    Stream stream = open();
+    if (!stream)
+      return Stream();
+    return Stream(
+        [stream = std::move(stream), stop](const Segment &segment,
+                                           const Progress &progress) mutable {
+          const Synchronize::StopScope scope(stop);
+          return stream(segment, progress);
+        });
+  };
+  return helpers;
+}
+
 bool segments_done(uint64_t size, const Segmenting &segmenting,
                    const OwnStream &own) // [SyncFileSsh.md#segments]
 {
@@ -322,7 +343,10 @@ bool segments_done(uint64_t size, const Segmenting &segmenting,
               transfer.transferred()); // [SegmentedTransfer.md#transferred]
         });
       },
-      segmenting.helpers, [] { return Synchronize::stopping(); });
+      in_stop_scope(segmenting.helpers),
+      [stop = Synchronize::current_stop()] { // [SyncFileSsh.md#helper-stop]
+        return stop.stop_requested() || sync_abandoned();
+      });
 #ifdef _TEST
   ++ssh_segmented_files;
   ssh_helper_segments += static_cast<int>(transfer.stats().helper_segments);

@@ -692,7 +692,13 @@
     <ClCompile Include="..\..\..\Utilities\src\Hex.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\src\StopWait.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\modules\Hex.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\StopWait.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\Utilities\modules\CpuTopology.cppm">

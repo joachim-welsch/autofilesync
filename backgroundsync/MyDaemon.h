@@ -20,6 +20,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <stop_token>
 #include <thread>
 #include <UtilitiesConfig.h>
 #include <cstdint>
@@ -40,13 +41,12 @@ public:
   void stop();
 
 private:
-  void run();
+  void run(std::stop_token stop); // [MyDaemon.md#worker]
   void load_config();
   void reload_config();    // [MyDaemon.md#reload_config]
   void keep_device_link(); // [MyDaemon.md#device-link]
 
-  std::atomic<bool> running_ = false;
-  std::thread worker_thread_;
   Utilities::DailyLogCut cut_log_daily_;
   std::chrono::steady_clock::time_point next_link_try_{};
+  std::jthread worker_thread_; // [MyDaemon.md#worker]
 };

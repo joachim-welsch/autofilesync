@@ -22,6 +22,7 @@ import afs_core.config;
 import afs_core.device_link;
 import afs_core.synchronize;
 import utilities.logging;
+import utilities.stop_wait;
 import utilities.translation;
 
 using namespace AFS_Core;
@@ -30,25 +31,24 @@ MyDaemon::~MyDaemon() { stop(); }
 
 void MyDaemon::start()
 {
-  if (running_.load())
+  if (worker_thread_.joinable())
     return;
-  running_.store(true);
   Config::instance().pathname(
       Config::
           get_root_pathname()); // the GUI's file, so both sync the same items
   load_config();
-  worker_thread_ = std::thread(&MyDaemon::run, this);
+  worker_thread_ =
+      std::jthread([this](std::stop_token stop) { run(std::move(stop)); });
 }
 
 void MyDaemon::stop()
 {
-  if (!running_.load())
+  if (!worker_thread_.joinable())
     return;
   DeviceLink::instance()
       .stop(); // first: a pass it waits for needs the worker's run
-  running_.store(false);
-  if (worker_thread_.joinable())
-    worker_thread_.join();
+  worker_thread_.request_stop();
+  worker_thread_.join();
 }
 
 void MyDaemon::load_config()
@@ -75,16 +75,15 @@ void MyDaemon::reload_config()
   Synchronize::create(SyncType::Continuous, nullptr, SyncRole::Background);
 }
 
-void MyDaemon::run()
+void MyDaemon::run(std::stop_token stop)
 {
   Synchronize::create(SyncType::Continuous, nullptr, SyncRole::Background);
-  while (running_.load()) {
+  do {
     cut_log_daily_();
     if (Config::instance().file_changed_on_disk())
       reload_config();
     keep_device_link();
-    std::this_thread::sleep_for(std::chrono::seconds(1));
-  }
+  } while (stop_wait::passed(stop, std::chrono::seconds(1)));
   Synchronize::destroy();
 }
 

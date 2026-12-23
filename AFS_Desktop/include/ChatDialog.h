@@ -55,7 +55,7 @@ private:
   struct Pending { // [ChatDialog.md#Pending]
     std::mutex mutex;
     ChatDialog *dialog = nullptr;
-    std::thread worker; // [ChatDialog.md#worker-joined]
+    std::jthread worker; // [ChatDialog.md#worker-joined]
   };
 
   void on_send(wxCommandEvent &);

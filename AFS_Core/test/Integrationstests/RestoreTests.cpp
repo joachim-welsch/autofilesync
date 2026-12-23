@@ -22,6 +22,7 @@
 #include "ScopedRecycleBin.h"
 #include "TestPaths.h"
 #include <atomic>
+#include <stop_token>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -44,7 +45,7 @@ protected:
   fs::path root_;
   fs::path source_;
   fs::path target_;
-  std::atomic<bool> stop_{false};
+  std::stop_source stop_;
 
   void SetUp() override
   {
@@ -93,7 +94,7 @@ protected:
 
   Restorables find(const SyncItems &items = {}) const
   {
-    return restore::find(items, stop_);
+    return restore::find(items, stop_.get_token());
   }
 
   void delete_through_bin(const fs::path &file,
@@ -320,7 +321,7 @@ TEST_F(RestoreTest, NewestComesFirst)
 TEST_F(RestoreTest, StopEndsTheSearchForVersions)
 {
   write(target_ / "a.txt.bak.1", "alt");
-  stop_ = true;
+  stop_.request_stop();
   EXPECT_TRUE(find({item(SyncItemType::Tree, true)}).empty());
 }
 

@@ -12,8 +12,9 @@ is running.
 ## acquire
 
 Blocks until this process may synchronise; calling it again while already held returns
-immediately. Returns false when abort turns true first, so a stop request is never delayed by
-whatever the other process is doing.
+immediately. Returns false when abort is requested first, so a stop request is never delayed by
+whatever the other process is doing. The other process is polled, since nothing announces its
+release; the wait between two looks ends with the stop request (StopWait.md#passed).
 
 ## yield_requested
 

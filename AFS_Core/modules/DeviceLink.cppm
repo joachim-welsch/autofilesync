@@ -30,6 +30,7 @@ module;
 #include <mutex>
 #include <optional>
 #include <set>
+#include <stop_token>
 #include <string>
 #include <thread>
 #include <vector>
@@ -128,8 +129,7 @@ private:
   void session(std::intptr_t client, const std::string &peer_address);
   void handle(const std::string &line, const std::string &peer_fingerprint,
               const std::string &peer_address, const Send &send);
-  std::string pair(const PairRequest &request,
-                   const std::string &peer_address);
+  std::string pair(const PairRequest &request, const std::string &peer_address);
   void hello(const HelloRequest &request, const std::string &peer_fingerprint,
              const std::string &peer_address, const Send &send);
   void serve(const Device &device, const HelloRequest &request,
@@ -165,17 +165,17 @@ private:
   std::intptr_t role_handle_ = -1;
   uint16_t port_ = 0;
   std::atomic_bool running_{false};
-  std::atomic_bool stop_{false};
-  std::thread thread_;
+  std::stop_source stop_; // [DeviceLink.md#stop_]
+  std::jthread thread_;
   DevicePairing pairing_;
   mutable std::mutex mutex_;
-  std::condition_variable passed_; // [DeviceLink.md#serve]
+  std::condition_variable_any passed_; // [DeviceLink.md#serve]
   std::set<std::wstring> pending_items_;
   std::map<std::string, DevicePresence> presence_;
   struct FileSession { // [DeviceLink.md#files]
     std::shared_ptr<PeerChannel> channel;
     std::shared_ptr<std::atomic_bool> done;
-    std::thread thread;
+    std::jthread thread;
   };
   std::list<FileSession> file_sessions_;
 };

@@ -18,7 +18,7 @@
  */
 module;
 #include <UtilitiesConfig.h>
-#include <atomic>
+#include <stop_token>
 #include <cstddef>
 #include <filesystem>
 #include <functional>
@@ -46,7 +46,7 @@ inline constexpr std::size_t MAX_FAILURES_LISTED =
 using Progress = std::function<void(const std::wstring &)>;
 TreeRestoreResult run(const std::wstring &encrypted_dir,
                       const std::filesystem::path &destination,
-                      bool with_versions, const std::atomic<bool> &stop,
+                      bool with_versions, std::stop_token stop,
                       const Progress &progress = {}); // [RestoreTree.md#run]
 } // namespace restore_tree
 

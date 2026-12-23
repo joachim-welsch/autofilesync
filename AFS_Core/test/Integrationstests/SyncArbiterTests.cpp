@@ -23,6 +23,7 @@
 #include "TestPaths.h"
 #include <filesystem>
 #include <atomic>
+#include <stop_token>
 #include <chrono>
 #include <thread>
 import afs_core.sync_arbiter;
@@ -35,7 +36,7 @@ using namespace std::chrono_literals;
 
 namespace {
 std::chrono::milliseconds
-time_acquire(SyncArbiter &arbiter, const std::atomic_bool &abort,
+time_acquire(SyncArbiter &arbiter, std::stop_token abort,
              bool &acquired) // [SyncArbiterTests.md#time_acquire]
 {
   const auto start = std::chrono::steady_clock::now();
@@ -49,7 +50,7 @@ TEST(
     SyncArbiterTests,
     BackgroundWaitsWhileForegroundHolds) // [SyncArbiterTests.md#BackgroundWaitsWhileForegroundHolds]
 {
-  std::atomic_bool abort{false};
+  const std::stop_token abort;
   SyncArbiter foreground(SyncRole::Foreground);
   bool acquired = false;
   ASSERT_LT(time_acquire(foreground, abort, acquired).count(), 500);
@@ -58,7 +59,7 @@ TEST(
   std::atomic_bool background_entered{false};
   std::thread daemon([&]() {
     SyncArbiter background(SyncRole::Background);
-    std::atomic_bool no_abort{false};
+    const std::stop_token no_abort;
     background.acquire(no_abort);
     background_entered = true;
     background.release();
@@ -77,7 +78,7 @@ TEST(
     SyncArbiterTests,
     ForegroundWaitsForRunningBackgroundPass) // [SyncArbiterTests.md#ForegroundWaitsForRunningBackgroundPass]
 {
-  std::atomic_bool abort{false};
+  const std::stop_token abort;
   SyncArbiter background(SyncRole::Background);
   bool acquired = false;
   ASSERT_TRUE(background.acquire(abort));
@@ -100,19 +101,19 @@ TEST(
     SyncArbiterTests,
     AbortEndsTheWaitInsteadOfBlocking) // [SyncArbiterTests.md#AbortEndsTheWaitInsteadOfBlocking]
 {
-  std::atomic_bool abort{false};
+  const std::stop_token abort;
   SyncArbiter foreground(SyncRole::Foreground);
   ASSERT_TRUE(foreground.acquire(abort));
 
-  std::atomic_bool daemon_abort{false};
+  std::stop_source daemon_abort;
   bool acquired = true;
   std::chrono::milliseconds waited{0};
   std::thread daemon([&]() {
     SyncArbiter background(SyncRole::Background);
-    waited = time_acquire(background, daemon_abort, acquired);
+    waited = time_acquire(background, daemon_abort.get_token(), acquired);
   });
   std::this_thread::sleep_for(400ms);
-  daemon_abort = true;
+  daemon_abort.request_stop();
   daemon.join();
 
   EXPECT_FALSE(acquired) << "acquire() muss bei Abbruch false liefern.";
@@ -124,7 +125,7 @@ TEST(
     SyncArbiterTests,
     RepeatedAcquireOfTheSameHolderReturnsAtOnce) // [SyncArbiterTests.md#RepeatedAcquireOfTheSameHolderReturnsAtOnce]
 {
-  std::atomic_bool abort{false};
+  const std::stop_token abort;
   SyncArbiter foreground(SyncRole::Foreground);
   ASSERT_TRUE(foreground.acquire(abort));
   bool acquired = false;
@@ -148,7 +149,7 @@ TEST(
   const tu::ScopedLog log(root / "arbiter.log");
   fs::permissions(root / "gesperrt",
                   fs::perms::owner_read | fs::perms::owner_exec);
-  std::atomic_bool abort{false};
+  const std::stop_token abort;
   bool foreground_acquired = false;
   bool background_acquired = false;
   std::chrono::milliseconds waited{0};

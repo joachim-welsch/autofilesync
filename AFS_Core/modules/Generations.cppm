@@ -18,7 +18,7 @@
  */
 module;
 #include <UtilitiesConfig.h>
-#include <atomic>
+#include <stop_token>
 #include <cstddef>
 #include <cstdint>
 #include <set>
@@ -44,9 +44,8 @@ std::vector<std::wstring> surplus(const std::wstring &file,
                                   uint16_t keep); // [Generations.md#surplus]
 void prune(const std::wstring &file, bool remote,
            uint16_t keep); // [Generations.md#prune]
-std::size_t
-prune_target(const SyncItem &item,
-             const std::atomic<bool> &stop); // [Generations.md#prune_target]
+std::size_t prune_target(const SyncItem &item,
+                         std::stop_token stop); // [Generations.md#prune_target]
 } // namespace generations
 
 } // namespace AFS_Core

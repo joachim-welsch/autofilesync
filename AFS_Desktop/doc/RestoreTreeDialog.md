@@ -22,9 +22,10 @@ the way an item's target is ("account:/path").
 ## worker
 
 The restoring runs on a thread of its own so the window stays responsive and can stop it.
-Progress and result reach the window through CallAfter. The destructor asks the thread to stop
-and joins it; after that nothing is posted any more, and wxWidgets drops what was already
-queued for the destroyed window.
+Progress and result reach the window through CallAfter. The thread is the last member, so
+destroying the dialog first asks it to stop and joins it; the destructor only notes that the
+window is closing, so nothing is posted any more, and wxWidgets drops what was already queued
+for the destroyed window. Starting again replaces the thread, which joins the one that ended.
 
 ## close-while-running
 

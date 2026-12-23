@@ -7,6 +7,14 @@ Module comment for MyDaemon.h / MyDaemon.cpp.
 Runs the Synchronize engine in continuous mode over the configuration file of the user the
 daemon runs as - the same file the GUI edits, so both synchronise the same items.
 
+## worker
+
+The worker thread carries its own stop request: stop() asks for it and joins, and the pause
+between two looks at the configuration ends with the request (StopWait.md#passed), so the
+service stops without waiting out the second. A joinable thread is what "started" means, so
+start() and stop() may be called twice. The thread is the last member: it is the first to go
+and never outlives what it uses.
+
 ## reload_config
 
 The daemon only ever sees the configuration through its file: the GUI holds its edits in memory

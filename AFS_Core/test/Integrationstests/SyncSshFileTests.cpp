@@ -19,6 +19,7 @@
 #include "AfsCommon.h"
 #include <sstream>
 #include <atomic>
+#include <stop_token>
 #include "SyncSshFileTests.h"
 #include <fstream>
 #include <chrono>
@@ -746,7 +747,7 @@ TEST_F(
   ASSERT_EQ(tu::run_sync(si), 2u);
   const std::filesystem::path back =
       local_dir_.parent_path() / "zurueck-vom-server";
-  const std::atomic<bool> stop{false};
+  const std::stop_token stop;
 
   const TreeRestoreResult result =
       restore_tree::run(remote(shared_dir_), back, false, stop);
@@ -810,7 +811,7 @@ TEST_F(
   si.target(remote(shared_dir_));
   si.father_son_principle(true);
   si.max_generations(1);
-  const std::atomic<bool> stop{false};
+  const std::stop_token stop;
 
   EXPECT_EQ(generations::prune_target(si, stop), 3u);
 

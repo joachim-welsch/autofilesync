@@ -52,7 +52,8 @@ The limit is the user's line, not a thread's: two threads that each transfer 30 
 100 kB/s need 0.6 s together (TransferLimit.md#pace). With the state per thread that an
 earlier version kept they were done after 0.3 s, at twice the limit. The pause before the
 start lets the time the test before has paid for run out, so the measurement starts from
-now.
+now. The two threads open a stop scope with the token of the test thread
+(Synchronize.md#StopScope): without one a thread counts as stopped and pace() does not wait.
 
 ## left-as-found
 

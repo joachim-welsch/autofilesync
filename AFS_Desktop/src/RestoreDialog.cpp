@@ -118,22 +118,16 @@ RestoreDialog::RestoreDialog(wxWindow *parent, wxWindowID id,
   start_search();
 }
 
-RestoreDialog::~RestoreDialog() // [RestoreDialog.md#search-thread]
-{
-  stop_search_ = true;
-  if (search_.joinable())
-    search_.join();
-}
-
 void RestoreDialog::start_search() // [RestoreDialog.md#search-thread]
 {
-  search_ = std::thread([this, items = Config::instance().syncitems()] {
-    Restorables found = restore::find(items, stop_search_);
-    if (!stop_search_)
-      CallAfter([this, found = std::move(found)]() mutable {
-        show_found(std::move(found));
+  search_ = std::jthread(
+      [this, items = Config::instance().syncitems()](std::stop_token stop) {
+        Restorables found = restore::find(items, stop);
+        if (!stop.stop_requested())
+          CallAfter([this, found = std::move(found)]() mutable {
+            show_found(std::move(found));
+          });
       });
-  });
 }
 
 void RestoreDialog::show_found(Restorables found)

@@ -19,7 +19,7 @@
 module;
 #include <UtilitiesConfig.h>
 
-#include <atomic>
+#include <stop_token>
 export module afs_core.sync_arbiter;
 
 export namespace AFS_Core {
@@ -32,7 +32,7 @@ public:
   SyncArbiter(const SyncArbiter &) = delete;
   SyncArbiter &operator=(const SyncArbiter &) = delete;
   ~SyncArbiter();
-  bool acquire(const std::atomic_bool &abort); // [SyncArbiter.md#acquire]
+  bool acquire(std::stop_token abort); // [SyncArbiter.md#acquire]
   void release();
   bool held() const { return held_; }
   bool yield_requested() const;    // [SyncArbiter.md#yield_requested]

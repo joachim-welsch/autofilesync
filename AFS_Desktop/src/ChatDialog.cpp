@@ -201,7 +201,7 @@ void ChatDialog::run_async(std::function<ChatReply(const ChatPieceSink &)> call)
   if (pending_->worker.joinable())
     pending_->worker.join(); // [ChatDialog.md#worker-joined]
   pending_->worker =
-      std::thread([call = std::move(call), pending = pending_]() {
+      std::jthread([call = std::move(call), pending = pending_]() {
         const ChatReply reply = call([&pending](const std::wstring &piece) {
           std::lock_guard<std::mutex> lock(pending->mutex);
           if (pending->dialog == nullptr)

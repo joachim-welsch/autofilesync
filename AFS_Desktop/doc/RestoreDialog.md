@@ -14,9 +14,9 @@ happens at a place the user has not read.
 
 The search reads the bin and whole target trees, which takes seconds on a network drive, so it
 runs beside the dialog and hands its result over with CallAfter. The items are copied on the
-GUI thread before it starts. The destructor asks it to stop and waits for it; a result that is
-ready after that is not delivered, and wxWidgets drops a call already queued for a destroyed
-window.
+GUI thread before it starts. The thread is the last member, so destroying the dialog first
+asks it to stop and waits for it; a result that is ready after that is not delivered, and
+wxWidgets drops a call already queued for a destroyed window.
 
 ## virtual-list
 

@@ -19,7 +19,6 @@
 module;
 #include "AfsCommon.h"
 #include <chrono>
-#include <thread>
 #include <string>
 #include <filesystem>
 #ifdef WIN32
@@ -31,10 +30,12 @@ module;
 #include <cerrno>
 #endif
 #include <atomic>
+#include <stop_token>
 module afs_core.sync_arbiter;
 import afs_core.config;
 import afs_core.user_object;
 import utilities.logging;
+import utilities.stop_wait;
 import utilities.translation;
 
 namespace AFS_Core {
@@ -143,19 +144,19 @@ bool SyncArbiter::other_side_active() const
 
 void SyncArbiter::use_private_scope() { private_scope = true; }
 
-bool SyncArbiter::acquire(const std::atomic_bool &abort)
+bool SyncArbiter::acquire(std::stop_token abort)
 {
   if (held_)
     return true;
   if (role_ == SyncRole::Background) {
-    while (!abort.load()) {
+    while (!abort.stop_requested()) {
       publish_active();
       if (!other_side_active()) {
         held_ = true;
         return true;
       }
       withdraw_active();
-      std::this_thread::sleep_for(POLL_INTERVAL);
+      stop_wait::passed(abort, POLL_INTERVAL); // [SyncArbiter.md#acquire]
     }
     return false;
   }
@@ -163,7 +164,7 @@ bool SyncArbiter::acquire(const std::atomic_bool &abort)
   const auto deadline =
       std::chrono::steady_clock::now() + FOREGROUND_WAIT_LIMIT;
   while (other_side_active()) {
-    if (abort.load()) {
+    if (abort.stop_requested()) {
       withdraw_active();
       return false;
     }
@@ -171,7 +172,7 @@ bool SyncArbiter::acquire(const std::atomic_bool &abort)
       log_warning(translation::translate("arbiter_service_not_releasing"));
       break;
     }
-    std::this_thread::sleep_for(POLL_INTERVAL);
+    stop_wait::passed(abort, POLL_INTERVAL);
   }
   held_ = true;
   return true;

@@ -60,16 +60,15 @@ export namespace AFS_Core {
 
 class Synchronize {
   static std::atomic<Synchronize *> this_;
-  static std::atomic_bool stop_;
   std::atomic<SyncType> sync_type_;
   std::atomic<std::size_t> count_files_{0}; // [Synchronize.md#count_files_]
   SyncControler *sync_controler_ = nullptr;
-  std::thread thread_;
-  std::atomic_bool stop_request_{false};
-  SyncProgress progress_; // [Synchronize.md#progress_]
+  std::jthread thread_;
+  std::stop_source stop_request_; // [Synchronize.md#stop_request_]
+  SyncProgress progress_;         // [Synchronize.md#progress_]
   CheckPath check_path_;
   std::mutex cv_mutex_;
-  std::condition_variable cv_;
+  std::condition_variable_any cv_;       // [Synchronize.md#round-wait]
   SyncRole role_ = SyncRole::Foreground; // [Synchronize.md#role_]
   bool mass_deletion_approved_ =
       false; // [Synchronize.md#mass-deletion-approved]
@@ -245,19 +244,24 @@ public:
                    const std::wstring &text); // [Synchronize.md#notes]
   ProgressSnapshot progress() const { return progress_.snapshot(); }
   SyncControler &sync_controler() const;
-  static bool stopping();
-  class StopOverride { // [Synchronize.md#StopOverride]
-    const std::atomic<bool> *previous_;
+  static bool stopping();                // [Synchronize.md#StopScope]
+  static std::stop_token current_stop(); // [Synchronize.md#StopScope]
+  class StopScope {                      // [Synchronize.md#StopScope]
+    std::stop_token stop_;
+    const std::stop_token *previous_;
 
   public:
-    explicit StopOverride(const std::atomic<bool> &stop);
-    ~StopOverride();
-    StopOverride(const StopOverride &) = delete;
-    StopOverride &operator=(const StopOverride &) = delete;
+    explicit StopScope(std::stop_token stop);
+    ~StopScope();
+    StopScope(const StopScope &) = delete;
+    StopScope &operator=(const StopScope &) = delete;
   };
   friend class SyncControler;
 };
 
-inline bool Synchronize::stop_requested() const { return stop_request_.load(); }
+inline bool Synchronize::stop_requested() const
+{
+  return stop_request_.stop_requested();
+}
 
 } // namespace AFS_Core

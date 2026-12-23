@@ -22,6 +22,7 @@
 #include "SyncRunner.h"
 #include "TestPaths.h"
 #include <atomic>
+#include <stop_token>
 #include <chrono>
 #include <filesystem>
 #include <thread>
@@ -245,7 +246,7 @@ TEST_F(
   pile(fs::path("sub") / "tief" / "b.txt", 3);
   SyncItem si = keeping(1);
   si.sync_item_type(SyncItemType::Tree);
-  const std::atomic<bool> stop{false};
+  const std::stop_token stop;
 
   EXPECT_EQ(generations::prune_target(si, stop), 5u);
 
@@ -272,7 +273,7 @@ TEST_F(GenerationsTest,
   SyncItem tree = dir;
   tree.sync_item_type(SyncItemType::Tree);
   tree.add_exclusion(L"privat");
-  const std::atomic<bool> stop{false};
+  const std::stop_token stop;
 
   EXPECT_EQ(generations::prune_target(dir, stop), 2u);
   EXPECT_FALSE(kept("a.txt.bak.1"));
@@ -292,8 +293,10 @@ TEST_F(
   pile("a.txt", 3);
   SyncItem without_principle = keeping(1);
   without_principle.father_son_principle(false);
-  const std::atomic<bool> go{false};
-  const std::atomic<bool> stop{true};
+  const std::stop_token go;
+  std::stop_source stopped;
+  stopped.request_stop();
+  const std::stop_token stop = stopped.get_token();
 
   EXPECT_EQ(generations::prune_target(keeping(0), go), 0u);
   EXPECT_EQ(generations::prune_target(without_principle, go), 0u)
@@ -311,7 +314,7 @@ TEST_F(GenerationsTest,
   SyncItem si = keeping(1);
   si.sync_item_type(SyncItemType::File);
   si.source((source_dir_ / "a.txt").wstring());
-  const std::atomic<bool> stop{false};
+  const std::stop_token stop;
 
   EXPECT_EQ(generations::prune_target(si, stop), 2u)
       << "target names the directory";

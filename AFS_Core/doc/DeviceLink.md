@@ -113,6 +113,14 @@ phone receives a `progress` line per finished item, read off the pending set tha
 Synchronize::sync_item clears through item_passed(). `done` follows when every item ran, when
 the run ended early (a stop), or after PASS_LIMIT; the one-time password is forgotten with it.
 
+## stop_
+
+The stop request of one run of the link: start() takes a fresh source, stop() requests the
+stop and joins the accept loop and the file sessions, so nothing reads the old source when the
+next start() replaces it. It is not the source inside thread_, because the accept loop would
+read that one while start() is still assigning the thread. The wait for a pass (#serve) takes
+the token and ends with the request at once.
+
 ## offer
 
 Everything for the QR code (DevicePairing.md#PairingOffer), with the current token or a fresh

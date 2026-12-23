@@ -19,7 +19,7 @@
 module;
 #include "AfsCommon.h"
 #include <optional>
-#include <atomic>
+#include <stop_token>
 #include <cstddef>
 #include <filesystem>
 #include <functional>
@@ -60,7 +60,7 @@ class Walk { // [RestoreTree.md#Walk]
   const fs::path destination_;
   const bool remote_;
   const bool with_versions_;
-  const std::atomic<bool> &stop_;
+  std::stop_token stop_;
   const Progress &progress_;
   TreeRestoreResult result_;
 
@@ -189,7 +189,7 @@ class Walk { // [RestoreTree.md#Walk]
         !ssh_is_directory(source_of(relative))) // [RestoreTree.md#unlistable]
       return failed(relative, translate("restore_tree_download_failed"));
     for (const Entry &entry : entries) {
-      if (stop_)
+      if (stop_.stop_requested())
         return;
       restore_entry(relative, entry, pending);
     }
@@ -197,21 +197,21 @@ class Walk { // [RestoreTree.md#Walk]
 
 public:
   Walk(wstring root, fs::path destination, bool remote, bool with_versions,
-       const std::atomic<bool> &stop, const Progress &progress)
+       std::stop_token stop, const Progress &progress)
       : root_(std::move(root)), destination_(std::move(destination)),
-        remote_(remote), with_versions_(with_versions), stop_(stop),
+        remote_(remote), with_versions_(with_versions), stop_(std::move(stop)),
         progress_(progress)
   {
   }
   TreeRestoreResult operator()()
   {
     std::vector<wstring> pending{wstring()};
-    while (!pending.empty() && !stop_) {
+    while (!pending.empty() && !stop_.stop_requested()) {
       const wstring relative = std::move(pending.back());
       pending.pop_back();
       restore_directory(relative, pending);
     }
-    result_.stopped = stop_;
+    result_.stopped = stop_.stop_requested();
     return std::move(result_);
   }
 };
@@ -242,12 +242,11 @@ std::optional<wstring> refusal(const wstring &encrypted_dir,
 } // namespace
 
 TreeRestoreResult run(const wstring &encrypted_dir, const fs::path &destination,
-                      bool with_versions, const std::atomic<bool> &stop,
+                      bool with_versions, std::stop_token stop,
                       const Progress &progress) // [RestoreTree.md#run]
 {
   const bool remote = get_account_from_path(encrypted_dir).has_value();
-  const Synchronize::StopOverride own_stop(
-      stop); // [Synchronize.md#StopOverride]
+  const Synchronize::StopScope own_stop(stop); // [Synchronize.md#StopScope]
   [[maybe_unused]] const SshSessionScope ssh_sessions;
   const wstring source =
       remote ? encrypted_dir : without_volume_spec(encrypted_dir);

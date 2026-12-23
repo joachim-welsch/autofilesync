@@ -24,6 +24,7 @@
 #include "SyncRunner.h"
 #include "TestPaths.h"
 #include <atomic>
+#include <stop_token>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -327,7 +328,7 @@ TEST_F(
   ASSERT_EQ(tu::run_sync(si), 1u);
   EXPECT_EQ(opened(target_dir_ / "brief.txt"), "zweite Fassung, laenger");
   EXPECT_EQ(opened(target_dir_ / "brief.txt.bak.1"), "erste Fassung");
-  const std::atomic<bool> stop{false};
+  const std::stop_token stop;
 
   const Restorables found = restore::find({si}, stop);
   ASSERT_EQ(found.size(), 1u);
@@ -354,7 +355,7 @@ TEST_F(
   fs::remove(source_dir_ / "brief.txt");
   tu::run_sync(si);
   ASSERT_FALSE(fs::exists(target_dir_ / "brief.txt"));
-  const std::atomic<bool> stop{false};
+  const std::stop_token stop;
 
   const Restorables found = restore::find({si}, stop);
   ASSERT_EQ(found.size(), 1u);
@@ -379,7 +380,7 @@ TEST_F(
   tu::write_text_file(target_dir_ / "fremd.age.bak.1", box.str());
   SyncItem si = encrypted_dir();
   si.father_son_principle(true);
-  const std::atomic<bool> stop{false};
+  const std::stop_token stop;
 
   const Restorables found = restore::find({si}, stop);
   ASSERT_EQ(found.size(), 1u);

@@ -459,7 +459,9 @@ TEST_F(
   write(local_ / "zwei.bin", std::string(FILE_SIZE, 'b'));
   Config::instance().settings().transfer_limit_kb(100);
   std::this_thread::sleep_for(std::chrono::milliseconds(300));
-  const auto upload = [this](const char *name) {
+  const auto upload = [this,
+                       stop = Synchronize::current_stop()](const char *name) {
+    const Synchronize::StopScope scope(stop); // [WebDavTests.md#limit-in-sum]
     EXPECT_EQ(webdav::upload(local_ / name, account_, std::string("/") + name),
               CopyResult::OK);
   };
@@ -486,7 +488,9 @@ TEST_F(
   write(remote_ / "zwei.bin", std::string(FILE_SIZE, 'b'));
   Config::instance().settings().transfer_limit_kb(100);
   std::this_thread::sleep_for(std::chrono::milliseconds(300));
-  const auto download = [this](const char *name) {
+  const auto download = [this,
+                         stop = Synchronize::current_stop()](const char *name) {
+    const Synchronize::StopScope scope(stop); // [WebDavTests.md#limit-in-sum]
     EXPECT_EQ(
         webdav::download(account_, std::string("/") + name, local_ / name),
         CopyResult::OK);

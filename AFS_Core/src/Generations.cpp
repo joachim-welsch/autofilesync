@@ -23,7 +23,7 @@ module;
 #include <functional>
 #include <optional>
 #include <string_view>
-#include <atomic>
+#include <stop_token>
 #include <cstddef>
 #include <cstdint>
 #include <set>
@@ -172,13 +172,12 @@ struct Walk {
 };
 
 std::size_t prune_below(const wstring &root, const Walk &walk,
-                        const Exclusions &exclusions,
-                        const std::atomic<bool> &stop)
+                        const Exclusions &exclusions, std::stop_token stop)
 {
   const wchar_t separator = walk.remote ? L'/' : fs::path::preferred_separator;
   std::vector<wstring> pending{util::with_trailing_char(root, separator)};
   std::size_t count = 0;
-  while (!pending.empty() && !stop) {
+  while (!pending.empty() && !stop.stop_requested()) {
     const wstring path = std::move(pending.back());
     pending.pop_back();
     const Directory directory =
@@ -266,9 +265,8 @@ void prune(const wstring &file, bool remote,
   remove_all(surplus(file, siblings(file, remote), keep), remote);
 }
 
-std::size_t
-prune_target(const SyncItem &item,
-             const std::atomic<bool> &stop) // [Generations.md#prune_target]
+std::size_t prune_target(const SyncItem &item,
+                         std::stop_token stop) // [Generations.md#prune_target]
 {
   if (!item.father_son_principle() || item.max_generations() == 0 ||
       item.target().empty())

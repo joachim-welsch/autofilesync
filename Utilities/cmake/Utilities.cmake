@@ -34,6 +34,7 @@ set(UTILITIES_SOURCES
     StrUtil.cpp
     Base64.cpp
     Hex.cpp
+    StopWait.cpp
     PercentEncoding.cpp
     FileTime.cpp
     FileName.cpp
@@ -62,6 +63,7 @@ list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 # Needs the Ninja or a Visual Studio generator.
 set(UTILITIES_MODULES
     Hex.cppm
+    StopWait.cppm
     CpuTopology.cppm
     MoveOnlyFunction.cppm
     WorkerPool.cppm
@@ -96,6 +98,7 @@ set(UTILITIES_TEST_SOURCES
     StrUtilTests.cpp
     Base64Tests.cpp
     HexTests.cpp
+    StopWaitTests.cpp
     PercentEncodingTests.cpp
     FileTimeTests.cpp
     FileNameTests.cpp

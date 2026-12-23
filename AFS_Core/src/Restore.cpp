@@ -24,7 +24,7 @@ module;
 #include <regex>
 #include <sstream>
 #include <system_error>
-#include <atomic>
+#include <stop_token>
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -199,12 +199,12 @@ system_clock::time_point written(const fs::directory_entry &entry)
 template <typename Iterator>
 void add_versions(Restorables &found, const fs::path &target,
                   const std::optional<Place> &place,
-                  const std::atomic<bool> &stop) // [Restore.md#versions]
+                  std::stop_token stop) // [Restore.md#versions]
 {
   std::error_code ec;
   for (Iterator it(target, fs::directory_options::skip_permission_denied, ec),
        end;
-       !ec && it != end && !stop; it.increment(ec)) {
+       !ec && it != end && !stop.stop_requested(); it.increment(ec)) {
     if (!it->is_regular_file(ec) ||
         !father_son_backup(it->path().filename().wstring()))
       continue;
@@ -217,7 +217,7 @@ void add_versions(Restorables &found, const fs::path &target,
 }
 
 void add_versions(Restorables &found, const SyncItem &item,
-                  const std::atomic<bool> &stop)
+                  std::stop_token stop)
 {
   if (!item.father_son_principle() || item.ssh_target() ||
       item.target().empty())
@@ -316,7 +316,7 @@ deleted_at(const fs::path &bin_item) // [Restore.md#deleted_at]
   return stamp ? std::optional(stamp->time) : std::nullopt;
 }
 
-Restorables find(const SyncItems &items, const std::atomic<bool> &stop)
+Restorables find(const SyncItems &items, std::stop_token stop)
 {
   std::vector<Place> places;
   for (const SyncItem &item : items)

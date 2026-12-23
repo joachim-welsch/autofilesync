@@ -265,7 +265,8 @@ TEST(TransferLimitTests,
   Config::instance().settings().transfer_limit_kb(100);
   Synchronize::start();
   std::this_thread::sleep_for(milliseconds(300));
-  const auto transfer = [] {
+  const auto transfer = [stop = Synchronize::current_stop()] {
+    const Synchronize::StopScope scope(stop); // [ScheduleTests.md#pace-in-sum]
     for (uint64_t count : {10, 20, 30})
       transfer_limit::pace(count * transfer_limit::BYTES_PER_KB);
   };

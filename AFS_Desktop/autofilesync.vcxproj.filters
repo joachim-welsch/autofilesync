@@ -767,6 +767,9 @@
     <ClCompile Include="..\Utilities\modules\Hex.cppm">
       <Filter>Utilities\modules</Filter>
     </ClCompile>
+    <ClCompile Include="..\Utilities\modules\StopWait.cppm">
+      <Filter>Utilities\modules</Filter>
+    </ClCompile>
     <ClCompile Include="..\Utilities\modules\CpuTopology.cppm">
       <Filter>Utilities\modules</Filter>
     </ClCompile>
@@ -861,6 +864,9 @@
       <Filter>Utilities\src</Filter>
     </ClCompile>
     <ClCompile Include="..\Utilities\src\Hex.cpp">
+      <Filter>Utilities\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Utilities\src\StopWait.cpp">
       <Filter>Utilities\src</Filter>
     </ClCompile>
     <ClCompile Include="..\Utilities\src\LogEmail.cpp">

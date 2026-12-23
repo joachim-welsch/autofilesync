@@ -22,6 +22,7 @@
 #include "SyncRunner.h"
 #include "TestPaths.h"
 #include <atomic>
+#include <stop_token>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -52,7 +53,7 @@ protected:
   const fs::path source_dir_ = root_ / "source";
   const fs::path target_dir_ = root_ / "target";
   const fs::path back_dir_ = root_ / "zurueck";
-  const std::atomic<bool> go_{false};
+  const std::stop_token go_;
 
   void SetUp() override
   {
@@ -244,11 +245,11 @@ TEST_F(RestoreTreeTest, AStopRequestEndsTheRestoringAndSaysSo)
   for (const char *name : {"a.txt", "b.txt", "c.txt"})
     tu::write_text_file(source_dir_ / name, name, seconds(3600));
   ASSERT_EQ(tu::run_sync(encrypted_tree()), 3u);
-  std::atomic<bool> stop{false};
+  std::stop_source stop;
 
-  const TreeRestoreResult result =
-      restore_tree::run(target_dir_.wstring(), back_dir_, false, stop,
-                        [&](const std::wstring &) { stop = true; });
+  const TreeRestoreResult result = restore_tree::run(
+      target_dir_.wstring(), back_dir_, false, stop.get_token(),
+      [&](const std::wstring &) { stop.request_stop(); });
 
   EXPECT_TRUE(result.stopped);
   EXPECT_FALSE(result.complete());

@@ -18,7 +18,7 @@
  */
 module;
 #include <UtilitiesConfig.h>
-#include <atomic>
+#include <stop_token>
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -43,7 +43,7 @@ using Restorables = std::vector<Restorable>;
 
 namespace restore { // [Restore.md#restore]
 Restorables find(const SyncItems &items,
-                 const std::atomic<bool> &stop); // [Restore.md#find]
+                 std::stop_token stop); // [Restore.md#find]
 std::optional<std::chrono::system_clock::time_point>
 deleted_at(const std::filesystem::path &bin_item); // [Restore.md#deleted_at]
 bool place_known(const Restorable &file);          // [Restore.md#place_known]

@@ -17,8 +17,8 @@ instead when nothing was started. Complete means nothing failed and nobody stopp
 ## run
 
 The encrypted folder may be local or on a server ("account:/path", as an item's target is
-written). Runs on the caller's thread with a stop flag of its own
-(Synchronize.md#StopOverride), so it can run while a synchronisation is running or stopped.
+written). Runs on the caller's thread with a stop token of its own
+(Synchronize.md#StopScope), so it can run while a synchronisation is running or stopped.
 
 ## refusal
 

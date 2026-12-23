@@ -173,7 +173,7 @@ struct ChangeWatcher::Backend { // [ChangeWatcher.md#Backend]
   int stop_fd = -1;
   std::map<int, Watch>
       watches; // written by the constructor, then by the thread alone
-  std::thread thread;
+  std::jthread thread;
 
   Backend(ChangeWatcher &watcher, const std::vector<WatchedDir> &dirs)
       : owner(watcher)
@@ -188,7 +188,7 @@ struct ChangeWatcher::Backend { // [ChangeWatcher.md#Backend]
     for (const WatchedDir &watched : dirs)
       add(watched.item, watched.dir, watched.recursive, true,
           watched.follow_links);
-    thread = std::thread([this] { run(); });
+    thread = std::jthread([this] { run(); });
   }
 
   ~Backend()
@@ -402,7 +402,8 @@ struct ChangeWatcher::Backend { // [ChangeWatcher.md#Backend]
       FSEventStreamInvalidate(stream->ref);
       FSEventStreamRelease(stream->ref);
     }
-    dispatch_sync_f(queue, nullptr, [](void *) {}); // [ChangeWatcher.md#fsevents-queue]
+    dispatch_sync_f(queue, nullptr,
+                    [](void *) {}); // [ChangeWatcher.md#fsevents-queue]
     dispatch_release(queue);
   }
 };
@@ -428,7 +429,7 @@ struct ChangeWatcher::Backend { // [ChangeWatcher.md#Backend]
   ChangeWatcher &owner;
   std::vector<std::unique_ptr<Watch>> watches;
   HANDLE stop_event = nullptr;
-  std::thread thread;
+  std::jthread thread;
 
   Backend(ChangeWatcher &watcher, const std::vector<WatchedDir> &dirs)
       : owner(watcher)
@@ -457,7 +458,7 @@ struct ChangeWatcher::Backend { // [ChangeWatcher.md#Backend]
       watches.push_back(std::move(watch));
     }
     if (!watches.empty())
-      thread = std::thread([this] { run(); });
+      thread = std::jthread([this] { run(); });
   }
 
   ~Backend()

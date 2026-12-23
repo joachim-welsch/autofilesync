@@ -23,6 +23,7 @@
 #include "TestPaths.h"
 #include <algorithm>
 #include <atomic>
+#include <stop_token>
 #include <chrono>
 #include <condition_variable>
 #include <filesystem>
@@ -953,7 +954,7 @@ TEST_F(
   ASSERT_TRUE(starts.reach(L"long", 1));
   ASSERT_TRUE(starts.reach(L"short", 2));
 
-  std::atomic_bool abort{false};
+  const std::stop_token abort;
   std::atomic_bool program_runs{false};
   SyncArbiter program(SyncRole::Foreground);
   std::thread waiting([&] { program_runs = program.acquire(abort); });

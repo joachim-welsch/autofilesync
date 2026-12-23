@@ -67,6 +67,7 @@ void SyncControler::set_sync_finished() // called by Workerthread
   log_debug(
       L"SyncControler::set_sync_finished()"); // [SyncControler.md#set_sync_finished]
   state_ = SyncCtrlState::SyncFinished;
+  state_.notify_all(); // [SyncControler.md#stop_sync]
 }
 
 void SyncControler::destroy_synchronize()
@@ -90,8 +91,7 @@ void SyncControler::stop_sync()
   if (state_ != SyncCtrlState::SyncActive)
     return;
   Synchronize::stop();
-  while (!sync_finished())
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  state_.wait(SyncCtrlState::SyncActive); // [SyncControler.md#stop_sync]
 }
 
 ProgressSnapshot SyncControler::progress() const

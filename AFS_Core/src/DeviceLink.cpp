@@ -350,9 +350,9 @@ bool DeviceLink::start(const std::filesystem::path &dir, uint16_t port,
     log_warning(translation::translate("device_discovery_unavailable",
                                        {std::to_wstring(discovery_port)}));
   write_file(dir_ / PORT_FILE, std::to_string(port_) + "\n");
-  stop_ = false;
+  stop_ = std::stop_source(); // [DeviceLink.md#stop_]
   running_ = true;
-  thread_ = std::thread(&DeviceLink::accept_loop, this);
+  thread_ = std::jthread(&DeviceLink::accept_loop, this);
   log_info(translation::translate("device_link_listening",
                                   {std::to_wstring(port_)}));
   return true;
@@ -552,7 +552,7 @@ void DeviceLink::end_file_sessions(bool all) // [DeviceLink.md#files]
 
 void DeviceLink::stop()
 {
-  stop_ = true;
+  stop_.request_stop();
   if (thread_.joinable())
     thread_.join();
   end_file_sessions(true);
@@ -591,7 +591,7 @@ void DeviceLink::accept_loop()
 {
   const Socket listener = static_cast<Socket>(listener_);
   const Socket discovery = static_cast<Socket>(discovery_);
-  while (!stop_) {
+  while (!stop_.stop_requested()) {
     fd_set set;
     FD_ZERO(&set);
     FD_SET(listener, &set);
@@ -863,11 +863,11 @@ DeviceLink::FileSessionAnswer DeviceLink::file_session(
   const std::string id = device->id;
   const auto wanted = [this, id, peer_fingerprint] {
     const auto paired = Config::instance().find_device(id);
-    return !stop_ && paired &&
+    return !stop_.stop_requested() && paired &&
            paired->cert_fingerprint ==
                peer_fingerprint; // [DeviceLink.md#files] unpairing ends the session
   };
-  std::thread thread([channel, done, wanted] {
+  std::jthread thread([channel, done, wanted] {
     if (channel->write(peer_server::greeting()))
       peer_server::serve(*channel, wanted);
     channel->interrupt();
@@ -1047,9 +1047,11 @@ bool DeviceLink::wait_for_pass(const std::string &device_id,
     Synchronize::wake();
   size_t reported = 0;
   std::unique_lock<std::mutex> lock(mutex_);
-  while (!pending_items_.empty() && !stop_ &&
+  while (!pending_items_.empty() && !stop_.stop_requested() &&
          std::chrono::steady_clock::now() < deadline) {
-    passed_.wait_for(lock, std::chrono::seconds(1));
+    const size_t pending = pending_items_.size();
+    passed_.wait_for(lock, stop_.get_token(), std::chrono::seconds(1),
+                     [&] { return pending_items_.size() != pending; });
     const size_t done = items.size() - pending_items_.size();
     if (done != reported) {
       reported = done;

@@ -36,12 +36,18 @@ pass after pass.
 
 Public, not only for SyncControler: the cancel tests call it from a second thread while a
 SyncFile is copying, which is exactly what the GUI's Stop button does through the controller.
-It only raises the process-wide flag that every copy loop checks between two blocks; nothing
-waits here.
+It only requests the stop of the running instance (#stop_request_), which every copy loop
+checks between two blocks through the stop scope of its thread (#StopScope); nothing waits
+here.
 
-## constructor-clears-stop
+## stop_request_
 
-stop_ is already false by the time the constructor returns; see there.
+The stop request of this instance and the only one there is: its threads carry the token
+(#StopScope), and no process-wide flag stands next to it. It is a stop source of its own and not the one inside thread_: the pass, the workers of the pool and stop() on a
+foreign thread all read it, and the thread's own source would be read by the starting thread
+while the constructor is still assigning thread_. The destructor requests the stop and joins
+by hand, because the thread uses members that are declared after thread_ and would otherwise
+be gone before the thread has ended.
 
 ## no-proof-for-counting-passes
 
@@ -83,14 +89,21 @@ run the same loop. A pass the user starts by hand, a preview and a count are not
 they are what the user asked for just now. The check stands before everything else, so an item
 outside its schedule is neither probed for reachability nor reported.
 
-## StopOverride
+## StopScope
 
-stopping() answers for the synchronisation: it is true whenever none is running, and every
-transfer loop asks it. Work that transfers files outside a synchronisation - restoring an
-encrypted target (RestoreTree.md) - would therefore stop before its first block, and it must
-not borrow the synchronisation's flag, which a running synchronisation owns. While a
-StopOverride lives on a thread, stopping() answers on that thread from the flag it was given
-instead. Thread-local, so a synchronisation running at the same time is not affected.
+Every transfer loop asks stopping(), and stopping() answers for the thread that asks: from
+the stop token of the StopScope that lives on that thread, and with yes on a thread that has
+none. A synchronisation puts the token of its instance (#stop_request_) on its own thread and
+on each worker while it runs an item; a helper of a segmented transfer gets the token of the
+item it helps (SyncFileSsh.md#helper-stop). Work that transfers files outside a
+synchronisation - restoring an encrypted target (RestoreTree.md) - opens a scope with a token
+of its own, so it runs whether a synchronisation is running or not and is stopped by its own
+caller alone. Scopes nest; the one opened last answers until it ends. current_stop() hands
+the token of the calling thread on, for a thread that is to share it.
+
+There is no process-wide flag: one that says "stopped" while nothing runs has to be reset for
+each run, and a stop source cannot be reset, only replaced - which no thread may do while
+others read it. An abandoned item (CopyLog.md#abandon) counts as stopping as before.
 
 ## snapshot-vs-config
 
@@ -411,7 +424,8 @@ for ever.
 
 ## round-wait
 
-The wait between two rounds ends early with a stop request and when an item has ended: a
+The wait between two rounds ends early with a stop request - the wait takes the stop token,
+so the request needs no notification - and when an item has ended: a
 worker counts the end and notifies under the lock of the wait (#notify-under-the-lock), so an
 item that waited for that one starts at once and not a second later. The count is compared
 with the one seen last, so an end that comes while the round is at work is not lost.
@@ -450,3 +464,9 @@ For ParallelSyncTests: a function that is called on the thread of an item before
 run, so that a test can make items meet or hold one back, and the engine's own count of the
 items that were under way at once and of those that were started. The hook is set while no
 synchronisation runs.
+
+start() is for tests that run a sync class directly on their own thread, without a
+Synchronize: it opens a stop scope (#StopScope) on the calling thread with a fresh stop
+source, and stop() requests that source as well, so a test can stop such a run from a second
+thread. The scope belongs to the thread that called start() alone - a thread of the engine
+that lacked its scope would stop at once in the tests as it would in the program.

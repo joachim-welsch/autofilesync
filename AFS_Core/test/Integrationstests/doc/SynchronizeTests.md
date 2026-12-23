@@ -4,10 +4,11 @@ Module comment for SynchronizeTests.cpp.
 
 ## stop-flag-regression
 
-Regression test for Fehler 7: the worker thread used to start before stop_ was reset to false,
-so a thread that reached its "while (!stop_)" check before create() got to run could see the
-stale "true" left over from program start and silently exit after a single pass instead of
-looping.
+Regression test for Fehler 7: the worker thread used to start before a process-wide stop flag
+was reset, so a thread that reached its loop check before create() got to run could see the
+stale "stopped" left over from program start and silently exit after a single pass instead of
+looping. The flag is gone - the loop asks the stop request of its own instance
+(Synchronize.md#stop_request_) - and the test keeps watch over the same behaviour.
 
 ## second-pass-timing
 
@@ -149,3 +150,12 @@ that fails skips. The fixture holds the directory, the log and its level, and Co
 (ScopedConfig.md#ScopedConfig); its TearDown ends a pass that is still alive, gives the log
 back before the directory with the log file in it is removed, and makes the directory without
 rights accessible again so that it can be removed.
+
+## stop-scope
+
+What stopping() answers and for whom (Synchronize.md#StopScope): yes on a thread without a
+scope, from the token inside a scope, from the scope opened last when they nest, and never
+for another thread unless that thread is handed the token. The last test covers the hook the
+other tests rely on (Synchronize.md#test-hooks): start() allows transfers on the calling
+thread and stop() ends them from a second one; it calls start() again at its end because the
+tests that follow were written for a process in which an earlier test had done so.

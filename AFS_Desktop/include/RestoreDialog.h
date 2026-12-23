@@ -29,6 +29,7 @@
 #include <atomic>
 #include <filesystem>
 #include <optional>
+#include <stop_token>
 #include <thread>
 #include <vector>
 #include <cstdint>
@@ -43,7 +44,6 @@ class RestoreList;
 class RestoreDialog : public wxDialog { // [RestoreDialog.md#RestoreDialog]
 public:
   RestoreDialog(wxWindow *parent, wxWindowID id, const wxString &title);
-  ~RestoreDialog() override;
   wxString cell_text(long row, long column) const;
 
 private:
@@ -65,11 +65,10 @@ private:
   AFS_Core::Restorables found_;
   std::vector<std::size_t> shown_; // [RestoreDialog.md#filter]
   bool searching_ = true;
-  std::atomic<bool> stop_search_{false};
-  std::thread search_; // [RestoreDialog.md#search-thread]
   wxSearchCtrl *filter_box_ = nullptr;
   RestoreList *list_ = nullptr;
   wxStaticText *status_ = nullptr;
+  std::jthread search_; // [RestoreDialog.md#search-thread]
 };
 
 enum {
