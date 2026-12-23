@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <optional>
 #include <UtilitiesConfig.h>
 #include <fstream>
 #include <chrono>
@@ -100,17 +101,16 @@ void LogCut::operator()()
   close_files();
 }
 
-bool LogCut::get_time_from_line(const std::string &line, TimePoint &tp)
+std::optional<LogCut::TimePoint> LogCut::time_of_line(const std::string &line)
 {
   std::tm tm{};
   std::istringstream is(line);
   is >> std::get_time(&tm, "%Y-%m-%d %H:%M:%S");
   if (is.fail())
-    return false;
+    return std::nullopt;
   tm.tm_isdst =
       -1; // get_time leaves it unset; mktime then determines daylight saving itself
-  tp = system_clock::from_time_t(std::mktime(&tm));
-  return true;
+  return system_clock::from_time_t(std::mktime(&tm));
 }
 
 void LogCut::cut()
@@ -120,9 +120,8 @@ void LogCut::cut()
       now_ - std::chrono::hours(24) * Logging::instance().retention_days();
   bool line_too_old = false; // [LogCut.md#per-line-age-decision]
   while (std::getline(is_, line)) {
-    TimePoint line_time;
-    if (get_time_from_line(line, line_time))
-      line_too_old = line_time < now_minus_time_span;
+    if (const auto line_time = time_of_line(line))
+      line_too_old = *line_time < now_minus_time_span;
     if (!line_too_old)
       os_ << line << '\n';
   }

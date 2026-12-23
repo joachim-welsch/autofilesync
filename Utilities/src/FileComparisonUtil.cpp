@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <expected>
 #include <string>
 #include <cstdio>
 #include <cstring>
@@ -48,13 +49,14 @@ ContentComparison compare_content(
     const wstring &input1,
     const wstring &input2) // [FileComparisonUtil.md#compare_content]
 {
-  std::error_code ec1, ec2;
-  const FilePtr f1 = open_for_reading(input1, ec1);
-  const FilePtr f2 = open_for_reading(input2, ec2);
-  if (!f1)
-    return {false, reason_for_failure(ec1), input1};
-  if (!f2)
-    return {false, reason_for_failure(ec2), input2};
+  const auto opened1 = open_for_reading(input1);
+  const auto opened2 = open_for_reading(input2);
+  if (!opened1)
+    return {false, reason_for_failure(opened1.error()), input1};
+  if (!opened2)
+    return {false, reason_for_failure(opened2.error()), input2};
+  const FilePtr &f1 = *opened1;
+  const FilePtr &f2 = *opened2;
   bool same = true;
   while (same && !(std::feof(f1.get()) && std::feof(f2.get())))
     same = same_block(f1.get(), f2.get());

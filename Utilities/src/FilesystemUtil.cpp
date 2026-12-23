@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <expected>
 #include <UtilitiesConfig.h>
 #include <system_error>
 #include <filesystem>
@@ -756,9 +757,8 @@ void handle_last_error(std::filesystem::filesystem_error const &ex)
 FileInfoResult
 read_refusal(const wstring &file) // [FilesystemUtil.md#read_refusal]
 {
-  std::error_code ec;
-  return open_for_reading(file, ec) ? FileInfoResult::OK
-                                    : reason_for_failure(ec);
+  const auto opened = open_for_reading(file);
+  return opened ? FileInfoResult::OK : reason_for_failure(opened.error());
 }
 
 #ifdef _TEST

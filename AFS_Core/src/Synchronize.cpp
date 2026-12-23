@@ -397,9 +397,8 @@ bool Synchronize::wanted(const SyncItem &i) // [Synchronize.md#wanted]
       !i.schedule().allows(
           std::chrono::system_clock::now())) // [Synchronize.md#schedule]
     return false;
-  std::string device_id;
-  if (device_item(i, device_id)) // [Synchronize.md#device-items]
-    return DeviceLink::instance().serving(device_id);
+  if (const auto device_id = device_item(i)) // [Synchronize.md#device-items]
+    return DeviceLink::instance().serving(*device_id);
   return sync_type_ == SyncType::Preview ||
          due(i); // [Synchronize.md#preview-ignores-the-pause]
 }
@@ -429,25 +428,22 @@ void Synchronize::pass_item(ItemRun &run)
     watcher_->clear(
         i.name(),
         pass_start); // [Synchronize.md#due] a change during the pass leads to one more pass
-  std::string device_id;
-  if (!touches_nothing() && device_item(i, device_id))
-    DeviceLink::instance().item_passed(device_id, i.name());
+  if (const auto device_id = touches_nothing() ? std::nullopt : device_item(i))
+    DeviceLink::instance().item_passed(*device_id, i.name());
 }
 
-bool Synchronize::device_item(const SyncItem &i, std::string &device_id)
-    const // [Synchronize.md#device-items]
+std::optional<std::string> Synchronize::device_item(
+    const SyncItem &i) const // [Synchronize.md#device-items]
 {
   for (const SyncPath *side : {i.source_path(), i.target_path()}) {
     const auto *ssh = dynamic_cast<const SshPath *>(side);
     const auto device =
         ssh ? Config::instance().find_device(ssh->account().name())
             : std::nullopt;
-    if (device && !device->computer()) { // [Synchronize.md#computer-items]
-      device_id = device->id;
-      return true;
-    }
+    if (device && !device->computer()) // [Synchronize.md#computer-items]
+      return device->id;
   }
-  return false;
+  return std::nullopt;
 }
 
 void Synchronize::wake()
@@ -461,9 +457,7 @@ Synchronize::runs_of_this_pass() // [Synchronize.md#item-run]
 {
   std::vector<ItemRun> runs;
   for (const SyncItem &i : Config::instance().syncitems()) {
-    std::string device_id;
-    if (!device_filter_.empty() &&
-        (!device_item(i, device_id) || device_id != device_filter_))
+    if (!device_filter_.empty() && device_item(i) != device_filter_)
       continue;                  // [Synchronize.md#device-filter]
     if (parallel_ && !wanted(i)) // [Synchronize.md#wanted]
       continue;
@@ -626,9 +620,7 @@ std::vector<SyncItem> Synchronize::due_items() // [Synchronize.md#taking-turns]
 {
   std::vector<SyncItem> items;
   for (const SyncItem &i : Config::instance().syncitems()) {
-    std::string device_id;
-    if (!device_filter_.empty() &&
-        (!device_item(i, device_id) || device_id != device_filter_))
+    if (!device_filter_.empty() && device_item(i) != device_filter_)
       continue; // [Synchronize.md#device-filter]
     if (!under_way(i.name()) && wanted(i))
       items.push_back(i);

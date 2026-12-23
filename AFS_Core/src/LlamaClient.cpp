@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <expected>
 #include "AfsCommon.h"
 #include <algorithm>
 #include <cstdlib>
@@ -105,15 +106,13 @@ wstring LlamaClient::missing_model_hint()
        string_to_wstring(model_location::PATH_VARIABLE)});
 }
 
-bool LlamaClient::ensure_loaded(wstring &error)
+std::expected<void, wstring> LlamaClient::ensure_loaded()
 {
   if (context_)
-    return true;
+    return {};
   const std::filesystem::path path = model_location::find();
-  if (path.empty()) {
-    error = missing_model_hint();
-    return false;
-  }
+  if (path.empty())
+    return std::unexpected(missing_model_hint());
   static const bool BACKEND_READY =
       (llama_backend_init(), true); // [LlamaClient.md#backend-init]
   (void)BACKEND_READY;
@@ -123,11 +122,10 @@ bool LlamaClient::ensure_loaded(wstring &error)
   const std::u8string utf8_path = path.u8string(); // [LlamaClient.md#utf8-path]
   llama_model *model = llama_model_load_from_file(
       reinterpret_cast<const char *>(utf8_path.c_str()), model_params);
-  if (model == nullptr) {
-    error =
-        translation::translate("assistant_model_not_loadable") + path.wstring();
-    return false;
-  }
+  if (model == nullptr)
+    return std::unexpected(
+        translation::translate("assistant_model_not_loadable") +
+        path.wstring());
   llama_context_params ctx_params =
       llama_context_default_params(); // [LlamaClient.md#batch-size]
   ctx_params.n_ctx = 8192;
@@ -140,13 +138,13 @@ bool LlamaClient::ensure_loaded(wstring &error)
   llama_context *ctx = llama_init_from_model(model, ctx_params);
   if (ctx == nullptr) {
     llama_model_free(model);
-    error = translation::translate("assistant_model_context_failed");
-    return false;
+    return std::unexpected(
+        translation::translate("assistant_model_context_failed"));
   }
   model_.reset(model);
   context_.reset(ctx);
   vocab_ = llama_model_get_vocab(model);
-  return true;
+  return {};
 }
 
 wstring LlamaClient::build_prompt(const ChatHistory &history) const
@@ -370,9 +368,8 @@ ChatReply LlamaClient::with_proposal(const ChatHistory &history,
 ChatReply LlamaClient::reply_to(const ChatHistory &history,
                                 const ChatPieceSink &on_piece)
 {
-  wstring error;
-  if (!ensure_loaded(error))
-    return {false, error};
+  if (const auto loaded = ensure_loaded(); !loaded)
+    return {false, loaded.error()};
   if (history.empty())
     return {false, translation::translate("assistant_nothing_to_send")};
   return complete(history, on_piece, {});

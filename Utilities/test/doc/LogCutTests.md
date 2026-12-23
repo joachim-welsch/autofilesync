@@ -4,7 +4,7 @@ Module comment for LogCutTests.cpp.
 
 ## local_timestamp
 
-get_time_from_line() parses via mktime (local time), so the fixture timestamp must be formatted
+time_of_line() parses via mktime (local time), so the fixture timestamp must be formatted
 in local time as well.
 
 ## KeepsRecentLinesAfterExpiredOnes

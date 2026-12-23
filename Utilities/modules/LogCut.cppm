@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <optional>
 #include <UtilitiesConfig.h>
 #include <fstream>
 #include <chrono>
@@ -36,7 +37,7 @@ class LogCut {
   bool open_files();
   void close_files();
   void cut();
-  bool get_time_from_line(const std::string &line, TimePoint &tp);
+  std::optional<TimePoint> time_of_line(const std::string &line);
 
 public:
   LogCut();

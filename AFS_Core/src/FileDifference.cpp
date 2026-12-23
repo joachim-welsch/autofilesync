@@ -156,16 +156,26 @@ static bool read_ssh_file_info(const std::wstring &fname, bool &drive_mounted,
 
 using Side = FileDifference::Side;
 
-static Side read_ssh_side(const std::wstring &fname, uint64_t &filesize,
-                          fs::file_time_type &last_write_time)
+namespace {
+struct SideRead { // [FileDifference.md#SideRead]
+  Side side = Side::Absent;
+  ObservedFile file;
+  wstring error;
+};
+} // namespace
+
+static SideRead read_ssh_side(const std::wstring &fname)
 {
+  SideRead read;
   bool drive_mounted = true, absent = false;
-  if (read_ssh_file_info(fname, drive_mounted, absent, filesize,
-                         last_write_time))
-    return Side::Readable;
-  return absent
-             ? Side::Absent
-             : Side::Unmounted; // [FileDifference.md#ssh-error-is-not-absence]
+  read.side =
+      read_ssh_file_info(fname, drive_mounted, absent, read.file.size,
+                         read.file.time)
+          ? Side::Readable
+      : absent
+          ? Side::Absent
+          : Side::Unmounted; // [FileDifference.md#ssh-error-is-not-absence]
+  return read;
 }
 
 static Side side_of(fsu::FileInfoResult result) // [FileDifference.md#absent]
@@ -183,33 +193,28 @@ static Side side_of(fsu::FileInfoResult result) // [FileDifference.md#absent]
   }
 }
 
-static Side read_file_info(const std::wstring &fname, uint64_t &filesize,
-                           fs::file_time_type &last_write_time, bool ssh,
-                           wstring &read_error)
+static SideRead read_file_info(const std::wstring &fname, bool ssh)
 {
   if (ssh)
-    return read_ssh_side(fname, filesize, last_write_time);
+    return read_ssh_side(fname);
+  SideRead read;
   const fsu::FileInfoResult result =
-      fsu::fileinfo(fname, filesize, last_write_time);
-  const Side side = side_of(result);
-  if (side == Side::Readable)
-    return side;
+      fsu::fileinfo(fname, read.file.size, read.file.time);
+  read.side = side_of(result);
+  if (read.side == Side::Readable)
+    return read;
   const wstring message = fsu::make_error_message(result) + L": " + fname;
   log_info(message);
-  if (side == Side::NotReadable && read_error.empty())
-    read_error = message;
-  return side;
+  if (read.side == Side::NotReadable)
+    read.error = message;
+  return read;
 }
 
 std::optional<ObservedFile>
 observe_file(const wstring &path, bool ssh) // [FileDifference.md#observe_file]
 {
-  ObservedFile observed;
-  wstring read_error;
-  if (read_file_info(path, observed.size, observed.time, ssh, read_error) !=
-      Side::Readable)
-    return std::nullopt;
-  return observed;
+  const SideRead read = read_file_info(path, ssh);
+  return read.side == Side::Readable ? std::optional(read.file) : std::nullopt;
 }
 
 FileDifference::Result
@@ -233,13 +238,17 @@ FileDifference::result_of(Side source,
 
 uint64_t FileDifference::operator()()
 {
-  const Side source = read_file_info(
-      source_, sourcesize_, sourcetime_,
-      ssh_ == SSHPATH::source || ssh_ == SSHPATH::both, read_error_);
-  const Side dest = read_file_info(
-      dest_, destsize_, desttime_,
-      ssh_ == SSHPATH::dest || ssh_ == SSHPATH::both, read_error_);
-  result_ = result_of(source, dest);
+  const SideRead source =
+      read_file_info(source_, ssh_ == SSHPATH::source || ssh_ == SSHPATH::both);
+  const SideRead dest =
+      read_file_info(dest_, ssh_ == SSHPATH::dest || ssh_ == SSHPATH::both);
+  sourcesize_ = source.file.size;
+  sourcetime_ = source.file.time;
+  destsize_ = dest.file.size;
+  desttime_ = dest.file.time;
+  if (read_error_.empty())
+    read_error_ = source.error.empty() ? dest.error : source.error;
+  result_ = result_of(source.side, dest.side);
   if (result_ == Result::Equal && ci_.content())
     compare_content(sourcetime_, desttime_);
   log_debug(wstring(L"FileDifference result: ") + to_wstring(result_));

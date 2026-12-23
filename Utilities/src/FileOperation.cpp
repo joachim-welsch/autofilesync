@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <expected>
 #include <string>
 #include <cstdio>
 #include <memory>
@@ -39,7 +40,7 @@ std::error_code last_stream_error() // [FilesystemUtil.md#last_stream_error]
 #endif
 }
 
-FilePtr open_for_reading(const wstring &name, std::error_code &ec)
+std::expected<FilePtr, std::error_code> open_for_reading(const wstring &name)
 {
   FILE *file = nullptr;
 #ifdef WIN32
@@ -48,7 +49,7 @@ FilePtr open_for_reading(const wstring &name, std::error_code &ec)
   file = std::fopen(wstring_to_string(name).c_str(), "rb");
 #endif
   if (file == nullptr)
-    ec = last_stream_error();
+    return std::unexpected(last_stream_error());
   return FilePtr(file, std::fclose);
 }
 

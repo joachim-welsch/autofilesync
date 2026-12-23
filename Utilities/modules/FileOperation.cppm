@@ -19,6 +19,7 @@
 module;
 #include <string>
 #include <cstdio>
+#include <expected>
 #include <memory>
 #include <system_error>
 export module utilities.file_operation;
@@ -29,6 +30,7 @@ namespace FilesystemUtil {
 using FilePtr = std::unique_ptr<FILE, int (*)(FILE *)>;
 
 std::error_code last_stream_error(); // [FilesystemUtil.md#last_stream_error]
-FilePtr open_for_reading(const std::wstring &name, std::error_code &ec);
+std::expected<FilePtr, std::error_code> open_for_reading(
+    const std::wstring &name); // [FileOperation.md#open_for_reading]
 } // namespace FilesystemUtil
 } // namespace Utilities

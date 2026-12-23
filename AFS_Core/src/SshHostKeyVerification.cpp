@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <expected>
 #include "AfsCommon.h"
 #include <string_view>
 #include <openssl/evp.h>
@@ -434,19 +435,17 @@ const char *host_key_type_name(
   }
 }
 
-SOCKET connected_socket(const SshAccount &account, std::string &error)
+std::expected<SOCKET, std::string> connected_socket(const SshAccount &account)
 {
   addrinfo hints{};
   hints.ai_family = AF_UNSPEC;
   hints.ai_socktype = SOCK_STREAM;
   addrinfo *result = nullptr;
   if (getaddrinfo(account.host().c_str(),
-                  std::to_string(account.port()).c_str(), &hints,
-                  &result) != 0) {
-    error = translation::translate_utf8("host_name_not_resolvable") +
-            account.host();
-    return INVALID_SOCKET;
-  }
+                  std::to_string(account.port()).c_str(), &hints, &result) != 0)
+    return std::unexpected(
+        translation::translate_utf8("host_name_not_resolvable") +
+        account.host());
   SOCKET sock =
       socket(result->ai_family, result->ai_socktype, result->ai_protocol);
   if (sock != INVALID_SOCKET &&
@@ -457,7 +456,8 @@ SOCKET connected_socket(const SshAccount &account, std::string &error)
   }
   freeaddrinfo(result);
   if (sock == INVALID_SOCKET)
-    error = translation::translate_utf8("server_connect_failed");
+    return std::unexpected(
+        translation::translate_utf8("server_connect_failed"));
   return sock;
 }
 } // namespace
@@ -472,9 +472,12 @@ std::optional<std::string> fetch_ssh_host_key(
     return std::nullopt;
   }
   ensure_libssh2_initialized();
-  const SOCKET sock = connected_socket(account, error);
-  if (sock == INVALID_SOCKET)
+  const auto connected = connected_socket(account);
+  if (!connected) {
+    error = connected.error();
     return std::nullopt;
+  }
+  const SOCKET sock = *connected;
   std::optional<std::string> line;
   LIBSSH2_SESSION *session = libssh2_session_init();
   if (session) {

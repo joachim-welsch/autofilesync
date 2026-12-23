@@ -106,3 +106,11 @@ position among the other errors. The entry begins with the reason - the local di
 server (SyncFile.md#disk-full-on-a-server) - and keeps the first one's. Megabytes are
 decimal, as file managers show them. Past the
 error limit no entry is kept, and successful() asks the count as well, so the run still fails.
+
+## read_copy_log_file
+
+The entries a proof file holds so far. A file that does not exist yet is an empty tree, the
+start of a new proof; a file that is there but cannot be read is no tree at all. The caller
+must tell the two apart - appending to an empty tree and writing it back would replace a
+proof that is merely damaged or locked -, and with a tree as result and a flag beside it
+nothing kept a caller from using the tree without looking at the flag.

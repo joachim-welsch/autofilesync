@@ -150,3 +150,10 @@ the size of an encrypted copy of the source, and locally also starts like an age
 replaced by the plain file. Otherwise it would be "larger than the source" and stay - an
 encrypted file in a target the user now takes for plain. On a server only the size is looked
 at, since reading the start of every candidate would cost a download.
+
+## SideRead
+
+What reading one side gave: whether the file is there, its size and time when it is, and the
+message when the system refused the question (#not-readable). The three used to leave
+read_file_info() through reference parameters bound to members of FileDifference, which hid
+that observe_file() needs the first two only; now the caller takes what it needs.

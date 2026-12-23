@@ -108,10 +108,10 @@ pt::wptree build_entry(const SyncItem &item, std::size_t files,
   return entry;
 }
 
-pt::wptree read_copy_log_file(const fs::path &file, bool &read)
+std::optional<pt::wptree>
+read_copy_log_file(const fs::path &file) // [CopyLog.md#read_copy_log_file]
 {
   pt::wptree root;
-  read = true;
   std::error_code ec;
   if (!fs::exists(file, ec))
     return root;
@@ -122,7 +122,7 @@ pt::wptree read_copy_log_file(const fs::path &file, bool &read)
   } catch (const std::exception &ex) {
     log_error(translation::translate("backup_proof_not_readable"),
               file.wstring(), util::string_to_wstring(ex.what()));
-    read = false;
+    return std::nullopt;
   }
   return root;
 }
@@ -304,13 +304,12 @@ bool write_copy_log(const fs::path &directory, const SyncItem &item,
     return false;
   }
   const fs::path file = copy_log_file_path(directory, item.name());
-  bool readable = false;
-  pt::wptree root = read_copy_log_file(file, readable);
-  if (!readable)
+  std::optional<pt::wptree> root = read_copy_log_file(file);
+  if (!root)
     return false;
-  entries_of(root).push_back(
+  entries_of(*root).push_back(
       std::make_pair(wstring(L""), build_entry(item, files, report)));
-  return write_copy_log_file(file, root);
+  return write_copy_log_file(file, *root);
 }
 
 } // namespace AFS_Core

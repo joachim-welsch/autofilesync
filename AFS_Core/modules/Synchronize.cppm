@@ -194,9 +194,8 @@ public:
               SyncRole role = SyncRole::Foreground,
               bool mass_deletion_approved = false,
               const std::string &device_filter = {});
-  bool
-  device_item(const SyncItem &i,
-              std::string &device_id) const; // [Synchronize.md#device-items]
+  std::optional<std::string>
+  device_item(const SyncItem &i) const; // [Synchronize.md#device-items]
   bool stop_requested() const;
   static void stop(); // [Synchronize.md#stop]
 protected:

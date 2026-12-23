@@ -20,6 +20,7 @@ module;
 #include <UtilitiesConfig.h>
 
 #include <cstdint>
+#include <expected>
 #include <functional>
 #include <memory>
 #include <atomic>
@@ -58,7 +59,7 @@ class LlamaClient { // [LlamaClient.md#LlamaClient]
 
   static bool abort_requested(void *client);
 
-  bool ensure_loaded(std::wstring &error);
+  std::expected<void, std::wstring> ensure_loaded();
   std::wstring build_prompt(
       const ChatHistory &history) const; // [LlamaClient.md#build_prompt]
   std::vector<std::int32_t> tokenize(const std::wstring &prompt) const;
