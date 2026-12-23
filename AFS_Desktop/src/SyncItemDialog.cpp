@@ -62,9 +62,10 @@ constexpr int MIN_PAGE_WIDTH = 720;
 constexpr int MAX_TIME_TOLERANCE_SECONDS =
     3600; // [SyncItemDialog.md#tolerance-beside-time]
 
-BEGIN_EVENT_TABLE(SyncItemDialog, wxDialog)
-EVT_UPDATE_UI(wxID_OK, SyncItemDialog::on_update_ok_button)
-END_EVENT_TABLE()
+void SyncItemDialog::bind_events()
+{
+  Bind(wxEVT_UPDATE_UI, &SyncItemDialog::on_update_ok_button, this, wxID_OK);
+}
 
 SyncItemDialog::SyncItemDialog(SyncItem *sync_item, wxWindow *parent,
                                wxWindowID id, const wxString &title,
@@ -72,6 +73,7 @@ SyncItemDialog::SyncItemDialog(SyncItem *sync_item, wxWindow *parent,
                                long style, const wxString &name)
     : wxDialog(parent, id, title, pos, size, style, name)
 {
+  bind_events();
   notebook_ = new wxNotebook(this, wxID_ANY); // [SyncItemDialog.md#pages]
   notebook_->AddPage(create_general_page(notebook_),
                      translation::translate("tab_general"));

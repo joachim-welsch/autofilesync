@@ -99,10 +99,12 @@ std::optional<SyncItem> phone_template_item(
   return item;
 }
 
-BEGIN_EVENT_TABLE(PhoneTemplatesDialog, wxDialog)
-EVT_RADIOBOX(ID_TEMPLATES_RADIO, PhoneTemplatesDialog::on_template)
-EVT_BUTTON(wxID_OK, PhoneTemplatesDialog::on_ok)
-END_EVENT_TABLE()
+void PhoneTemplatesDialog::bind_events()
+{
+  Bind(wxEVT_RADIOBOX, &PhoneTemplatesDialog::on_template, this,
+       ID_TEMPLATES_RADIO);
+  Bind(wxEVT_BUTTON, &PhoneTemplatesDialog::on_ok, this, wxID_OK);
+}
 
 PhoneTemplatesDialog::PhoneTemplatesDialog(wxWindow *parent, wxWindowID id,
                                            const wxString &title,
@@ -111,6 +113,7 @@ PhoneTemplatesDialog::PhoneTemplatesDialog(wxWindow *parent, wxWindowID id,
                wxDEFAULT_DIALOG_STYLE),
       device_(device)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   const wxString choices[] = {
       translate("template_photos"), translate("template_folder"),

@@ -32,16 +32,21 @@ import utilities.translation;
 using namespace AFS_Core;
 using translation::translate;
 
-BEGIN_EVENT_TABLE(DevicesDialog, wxDialog)
-EVT_BUTTON(ID_DEVICES_CONNECT, DevicesDialog::on_connect)
-EVT_BUTTON(ID_DEVICES_CONNECT_COMPUTER, DevicesDialog::on_connect_computer)
-EVT_BUTTON(ID_DEVICES_UNPAIR, DevicesDialog::on_unpair)
-EVT_BUTTON(ID_DEVICES_SETUP, DevicesDialog::on_setup)
-EVT_BUTTON(wxID_CLOSE, DevicesDialog::on_close_button)
-EVT_LIST_ITEM_SELECTED(ID_DEVICES_LIST, DevicesDialog::on_list_select)
-EVT_LIST_ITEM_DESELECTED(ID_DEVICES_LIST, DevicesDialog::on_list_deselect)
-EVT_LIST_END_LABEL_EDIT(ID_DEVICES_LIST, DevicesDialog::on_end_label_edit)
-END_EVENT_TABLE()
+void DevicesDialog::bind_events()
+{
+  Bind(wxEVT_BUTTON, &DevicesDialog::on_connect, this, ID_DEVICES_CONNECT);
+  Bind(wxEVT_BUTTON, &DevicesDialog::on_connect_computer, this,
+       ID_DEVICES_CONNECT_COMPUTER);
+  Bind(wxEVT_BUTTON, &DevicesDialog::on_unpair, this, ID_DEVICES_UNPAIR);
+  Bind(wxEVT_BUTTON, &DevicesDialog::on_setup, this, ID_DEVICES_SETUP);
+  Bind(wxEVT_BUTTON, &DevicesDialog::on_close_button, this, wxID_CLOSE);
+  Bind(wxEVT_LIST_ITEM_SELECTED, &DevicesDialog::on_list_select, this,
+       ID_DEVICES_LIST);
+  Bind(wxEVT_LIST_ITEM_DESELECTED, &DevicesDialog::on_list_deselect, this,
+       ID_DEVICES_LIST);
+  Bind(wxEVT_LIST_END_LABEL_EDIT, &DevicesDialog::on_end_label_edit, this,
+       ID_DEVICES_LIST);
+}
 
 namespace {
 
@@ -66,6 +71,7 @@ DevicesDialog::DevicesDialog(wxWindow *parent, wxWindowID id,
     : wxDialog(parent, id, title, wxDefaultPosition, wxDefaultSize,
                wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   list_ctrl_ = new wxListCtrl(this, ID_DEVICES_LIST, wxDefaultPosition,
                               FromDIP(wxSize(590, 200)),

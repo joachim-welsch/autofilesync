@@ -66,5 +66,5 @@ private:
   void on_item_activated(wxListEvent &);   // [ListCtrl.md#activated]
   void on_item_right_click(wxListEvent &); // [ListCtrl.md#right-click]
   void on_context_menu(wxContextMenuEvent &);
-  wxDECLARE_EVENT_TABLE();
+  void bind_events();
 };

@@ -55,7 +55,7 @@ private:
   wxButton *edit_button_ = nullptr;
   wxButton *delete_button_ = nullptr;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum {

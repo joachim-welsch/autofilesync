@@ -217,7 +217,7 @@ private:
   std::unique_ptr<wxHtmlHelpController> html_help_controller_;
 
 private:
-  wxDECLARE_EVENT_TABLE();
+  void bind_events();
 };
 
 template <class T> void MainWindow::delete_window(T *&window)

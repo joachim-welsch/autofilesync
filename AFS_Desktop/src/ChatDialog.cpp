@@ -30,48 +30,49 @@ import utilities.translation;
 
 using namespace AFS_Core;
 
-wxBEGIN_EVENT_TABLE(ChatDialog, wxDialog)
-    EVT_BUTTON(ID_CHAT_SEND, ChatDialog::on_send)
-        EVT_BUTTON(ID_CHAT_PROPOSAL, ChatDialog::on_proposal)
-            EVT_BUTTON(ID_CHAT_NEW, ChatDialog::on_new_conversation)
-                EVT_THREAD(ID_CHAT_PIECE, ChatDialog::on_piece)
-                    EVT_THREAD(ID_CHAT_REPLY, ChatDialog::on_reply)
-                        EVT_CLOSE(ChatDialog::on_close) wxEND_EVENT_TABLE()
-
-                            namespace
+void ChatDialog::bind_events()
 {
-#ifdef __WXOSX__
-  constexpr const char *SEND_HINT =
-      "chat_cmd_enter"; // [ChatDialog.md#ctrl-enter-sends]
-#else
-  constexpr const char *SEND_HINT = "chat_ctrl_enter";
-#endif
-  constexpr std::size_t MAX_LOG_EXCERPT_CHARS =
-      500; // [ChatDialog.md#MAX_LOG_EXCERPT_CHARS]
-  constexpr std::size_t MAX_HELP_EXCERPT_CHARS =
-      2500; // [ChatDialog.md#MAX_HELP_EXCERPT_CHARS]
-
-  wxString button_label(const sync_proposal::Proposal
-                            &proposal) // [ChatDialog.md#proposal-button]
-  {
-    if (const auto *command = std::get_if<sync_proposal::Command>(&proposal))
-      return sync_proposal::label(*command);
-    return translation::translate(
-        std::holds_alternative<sync_proposal::Deletion>(proposal)
-            ? "chat_delete_sync"
-            : "chat_create_sync");
-  }
-
-  wxString answer_with_proposal(
-      const std::wstring &answer,
-      const sync_proposal::Proposal
-          &proposal) // [ChatDialog.md#proposal-described]
-  {
-    const std::wstring prose = sync_proposal::without_block(answer);
-    return prose.empty() ? sync_proposal::describe(proposal)
-                         : prose + L"\n" + sync_proposal::describe(proposal);
-  }
+  Bind(wxEVT_BUTTON, &ChatDialog::on_send, this, ID_CHAT_SEND);
+  Bind(wxEVT_BUTTON, &ChatDialog::on_proposal, this, ID_CHAT_PROPOSAL);
+  Bind(wxEVT_BUTTON, &ChatDialog::on_new_conversation, this, ID_CHAT_NEW);
+  Bind(wxEVT_THREAD, &ChatDialog::on_piece, this, ID_CHAT_PIECE);
+  Bind(wxEVT_THREAD, &ChatDialog::on_reply, this, ID_CHAT_REPLY);
+  Bind(wxEVT_CLOSE_WINDOW, &ChatDialog::on_close, this);
 }
+
+namespace {
+#ifdef __WXOSX__
+constexpr const char *SEND_HINT =
+    "chat_cmd_enter"; // [ChatDialog.md#ctrl-enter-sends]
+#else
+constexpr const char *SEND_HINT = "chat_ctrl_enter";
+#endif
+constexpr std::size_t MAX_LOG_EXCERPT_CHARS =
+    500; // [ChatDialog.md#MAX_LOG_EXCERPT_CHARS]
+constexpr std::size_t MAX_HELP_EXCERPT_CHARS =
+    2500; // [ChatDialog.md#MAX_HELP_EXCERPT_CHARS]
+
+wxString button_label(
+    const sync_proposal::Proposal &proposal) // [ChatDialog.md#proposal-button]
+{
+  if (const auto *command = std::get_if<sync_proposal::Command>(&proposal))
+    return sync_proposal::label(*command);
+  return translation::translate(
+      std::holds_alternative<sync_proposal::Deletion>(proposal)
+          ? "chat_delete_sync"
+          : "chat_create_sync");
+}
+
+wxString
+answer_with_proposal(const std::wstring &answer,
+                     const sync_proposal::Proposal
+                         &proposal) // [ChatDialog.md#proposal-described]
+{
+  const std::wstring prose = sync_proposal::without_block(answer);
+  return prose.empty() ? sync_proposal::describe(proposal)
+                       : prose + L"\n" + sync_proposal::describe(proposal);
+}
+} // namespace
 
 ChatDialog::ChatDialog(wxWindow *parent, wxWindowID id, const wxString &title,
                        ApplyProposal apply_proposal, const wxString &help_book,
@@ -83,6 +84,7 @@ ChatDialog::ChatDialog(wxWindow *parent, wxWindowID id, const wxString &title,
       apply_proposal_(std::move(apply_proposal)),
       situation_(std::move(situation))
 {
+  bind_events();
   pending_->dialog = this;
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   transcript_ = new wxTextCtrl(

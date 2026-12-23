@@ -30,11 +30,14 @@ import utilities.str_util;
 
 using namespace AFS_Core;
 
-BEGIN_EVENT_TABLE(SshAccountDialog, wxDialog)
-EVT_UPDATE_UI(wxID_OK, SshAccountDialog::on_update_ok_button)
-EVT_BUTTON(ID_SSH_KEY_FILE_BUTTON, SshAccountDialog::on_choose_key_file)
-EVT_TEXT(ID_SSH_KEY_FILE_BOX, SshAccountDialog::on_key_file_changed)
-END_EVENT_TABLE()
+void SshAccountDialog::bind_events()
+{
+  Bind(wxEVT_UPDATE_UI, &SshAccountDialog::on_update_ok_button, this, wxID_OK);
+  Bind(wxEVT_BUTTON, &SshAccountDialog::on_choose_key_file, this,
+       ID_SSH_KEY_FILE_BUTTON);
+  Bind(wxEVT_TEXT, &SshAccountDialog::on_key_file_changed, this,
+       ID_SSH_KEY_FILE_BOX);
+}
 
 constexpr int LABEL_WIDTH =
     120; // [SshAccountDialog.md#key-file] wide enough for the longest label in every language
@@ -46,6 +49,7 @@ SshAccountDialog::SshAccountDialog(SshAccount *ssh_account, wxWindow *parent,
                                    long style, const wxString &name)
     : wxDialog(parent, id, title, pos, size, style, name)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   main_sizer->AddStretchSpacer()->SetMinSize(FromDIP(wxSize(400, 10)));
 

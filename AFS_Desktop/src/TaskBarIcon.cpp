@@ -25,16 +25,17 @@ using namespace AFS_Core;
 
 enum { PU_RESTORE = 10001, PU_EXIT, PU_CHECKMARK, PU_SUBMAIN };
 
-wxBEGIN_EVENT_TABLE(TaskBarIcon, wxTaskBarIcon)
-    EVT_MENU(PU_RESTORE, TaskBarIcon::on_menu_restore)
-        EVT_MENU(PU_EXIT, TaskBarIcon::on_menu_exit)
-            EVT_MENU(PU_CHECKMARK, TaskBarIcon::on_menu_checkmark)
-                EVT_UPDATE_UI(PU_CHECKMARK, TaskBarIcon::on_menu_ui_checkmark)
-                    EVT_TASKBAR_LEFT_DCLICK(
-                        TaskBarIcon::on_left_button_double_click)
-                        wxEND_EVENT_TABLE()
+void TaskBarIcon::bind_events()
+{
+  Bind(wxEVT_MENU, &TaskBarIcon::on_menu_restore, this, PU_RESTORE);
+  Bind(wxEVT_MENU, &TaskBarIcon::on_menu_exit, this, PU_EXIT);
+  Bind(wxEVT_MENU, &TaskBarIcon::on_menu_checkmark, this, PU_CHECKMARK);
+  Bind(wxEVT_UPDATE_UI, &TaskBarIcon::on_menu_ui_checkmark, this, PU_CHECKMARK);
+  Bind(wxEVT_TASKBAR_LEFT_DCLICK, &TaskBarIcon::on_left_button_double_click,
+       this);
+}
 
-                            void TaskBarIcon::on_menu_restore(wxCommandEvent &)
+void TaskBarIcon::on_menu_restore(wxCommandEvent &)
 {
   if (main_window_ != nullptr)
     main_window_->Show(true);

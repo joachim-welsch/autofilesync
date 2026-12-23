@@ -53,11 +53,13 @@ pair_result_text(peer::PairResult result) // [PairComputerDialog.md#results]
   return translate("pair_computer_failed");
 }
 
-BEGIN_EVENT_TABLE(PairComputerDialog, wxDialog)
-EVT_TIMER(ID_PAIRCOMPUTER_TIMER, PairComputerDialog::on_timer)
-EVT_BUTTON(ID_PAIRCOMPUTER_CONNECT, PairComputerDialog::on_connect)
-EVT_BUTTON(wxID_CLOSE, PairComputerDialog::on_close_button)
-END_EVENT_TABLE()
+void PairComputerDialog::bind_events()
+{
+  Bind(wxEVT_TIMER, &PairComputerDialog::on_timer, this, ID_PAIRCOMPUTER_TIMER);
+  Bind(wxEVT_BUTTON, &PairComputerDialog::on_connect, this,
+       ID_PAIRCOMPUTER_CONNECT);
+  Bind(wxEVT_BUTTON, &PairComputerDialog::on_close_button, this, wxID_CLOSE);
+}
 
 PairComputerDialog::PairComputerDialog(wxWindow *parent, wxWindowID id,
                                        const wxString &title)
@@ -65,6 +67,7 @@ PairComputerDialog::PairComputerDialog(wxWindow *parent, wxWindowID id,
                wxDEFAULT_DIALOG_STYLE),
       timer_(this, ID_PAIRCOMPUTER_TIMER)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   wxStaticText *intro =
       new wxStaticText(this, wxID_STATIC, translate("pair_computer_intro"));

@@ -92,7 +92,7 @@ private:
   wxButton *sort_button_ = nullptr;
   wxStaticText *status_text_ = nullptr;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum {

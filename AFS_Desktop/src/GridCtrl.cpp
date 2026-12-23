@@ -137,32 +137,29 @@ bool before(const SyncItem &left, const SyncItem &right, int column)
 }
 } // namespace
 
-wxBEGIN_EVENT_TABLE(GridCtrl, wxGrid)
-    EVT_GRID_LABEL_LEFT_CLICK(GridCtrl::on_label_click)
-        EVT_GRID_LABEL_LEFT_DCLICK(
-            GridCtrl::on_label_click) // [GridCtrl.md#sorting]
-    EVT_GRID_CELL_LEFT_DCLICK(GridCtrl::on_double_click)
-        EVT_GRID_CELL_RIGHT_CLICK(GridCtrl::on_right_click)
-            EVT_GRID_CELL_CHANGED(GridCtrl::on_cell_value_changed)
-                EVT_GRID_COL_SIZE(GridCtrl::on_column_sized)
-                    EVT_GRID_LABEL_RIGHT_CLICK(GridCtrl::on_label_right_click)
-                        EVT_MENU(tul(id::ResetColumnWidths),
-                                 GridCtrl::on_reset_column_widths)
-                            EVT_KEY_DOWN(GridCtrl::on_key_down)
-                                EVT_CONTEXT_MENU(GridCtrl::on_context_menu)
-                                    EVT_MENU(tul(id::OpenSourceFolder),
-                                             GridCtrl::on_open_folder)
-                                        EVT_MENU(tul(id::OpenTargetFolder),
-                                                 GridCtrl::on_open_folder)
-                                            wxEND_EVENT_TABLE()
+void GridCtrl::bind_events()
+{
+  Bind(wxEVT_GRID_LABEL_LEFT_CLICK, &GridCtrl::on_label_click, this);
+  Bind(wxEVT_GRID_LABEL_LEFT_DCLICK, &GridCtrl::on_label_click,
+       this); // [GridCtrl.md#sorting]
+  Bind(wxEVT_GRID_CELL_LEFT_DCLICK, &GridCtrl::on_double_click, this);
+  Bind(wxEVT_GRID_CELL_RIGHT_CLICK, &GridCtrl::on_right_click, this);
+  Bind(wxEVT_GRID_CELL_CHANGED, &GridCtrl::on_cell_value_changed, this);
+  Bind(wxEVT_GRID_COL_SIZE, &GridCtrl::on_column_sized, this);
+  Bind(wxEVT_GRID_LABEL_RIGHT_CLICK, &GridCtrl::on_label_right_click, this);
+  Bind(wxEVT_MENU, &GridCtrl::on_reset_column_widths, this,
+       tul(id::ResetColumnWidths));
+  Bind(wxEVT_KEY_DOWN, &GridCtrl::on_key_down, this);
+  Bind(wxEVT_CONTEXT_MENU, &GridCtrl::on_context_menu, this);
+  Bind(wxEVT_MENU, &GridCtrl::on_open_folder, this, tul(id::OpenSourceFolder));
+  Bind(wxEVT_MENU, &GridCtrl::on_open_folder, this, tul(id::OpenTargetFolder));
+}
 
-                                                GridCtrl::GridCtrl(
-                                                    wxWindow *parent,
-                                                    const wxWindowID id,
-                                                    const wxPoint &pos,
-                                                    const wxSize &size)
+GridCtrl::GridCtrl(wxWindow *parent, const wxWindowID id, const wxPoint &pos,
+                   const wxSize &size)
     : wxGrid(parent, id, pos, size)
 {
+  bind_events();
   CreateGrid(0, COUNT, wxGridSelectRows);
   HideRowLabels(); // [GridCtrl.md#columns]
   restore_layout();

@@ -74,9 +74,6 @@ std::string language_code(int index)
 }
 } // namespace
 
-BEGIN_EVENT_TABLE(SettingsDialog, wxDialog)
-END_EVENT_TABLE()
-
 SettingsDialog::SettingsDialog(wxWindow *parent, wxWindowID id,
                                const wxString &title, const wxPoint &pos,
                                const wxSize &size, long style,

@@ -26,12 +26,17 @@ import utilities.translation;
 
 using namespace AFS_Core;
 
-BEGIN_EVENT_TABLE(SshDirDialog, wxDialog)
-EVT_BUTTON(ID_SSH_DIR_HOME_BUTTON, SshDirDialog::on_home_button)
-EVT_BUTTON(ID_SSH_DIR_SORT_BUTTON, SshDirDialog::on_sort_by_name)
-EVT_TEXT_ENTER(ID_SSH_DIR_PATH_BOX, SshDirDialog::on_path_enter)
-EVT_LIST_ITEM_SELECTED(ID_SSH_DIR_LIST, SshDirDialog::on_list_select)
-END_EVENT_TABLE()
+void SshDirDialog::bind_events()
+{
+  Bind(wxEVT_BUTTON, &SshDirDialog::on_home_button, this,
+       ID_SSH_DIR_HOME_BUTTON);
+  Bind(wxEVT_BUTTON, &SshDirDialog::on_sort_by_name, this,
+       ID_SSH_DIR_SORT_BUTTON);
+  Bind(wxEVT_TEXT_ENTER, &SshDirDialog::on_path_enter, this,
+       ID_SSH_DIR_PATH_BOX);
+  Bind(wxEVT_LIST_ITEM_SELECTED, &SshDirDialog::on_list_select, this,
+       ID_SSH_DIR_LIST);
+}
 
 SshDirDialog::SshDirDialog(wxWindow *parent, const wxString &title,
                            const SshAccount &account,
@@ -40,6 +45,7 @@ SshDirDialog::SshDirDialog(wxWindow *parent, const wxString &title,
     : wxDialog(parent, wxID_ANY, title, pos, size, style), account_(account),
       current_path_(default_path), selected_path_(default_path)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
 
   const auto computer = account_.computer()

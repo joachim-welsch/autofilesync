@@ -47,11 +47,13 @@ bool start_device_link() // [PairDeviceDialog.md#start_device_link]
   return DeviceLink::instance().start(device_identity_dir());
 }
 
-BEGIN_EVENT_TABLE(PairDeviceDialog, wxDialog)
-EVT_TIMER(ID_PAIRDEVICE_TIMER, PairDeviceDialog::on_timer)
-EVT_BUTTON(wxID_CLOSE, PairDeviceDialog::on_close_button)
-EVT_BUTTON(ID_PAIRDEVICE_COPY_COMMAND, PairDeviceDialog::on_copy_command)
-END_EVENT_TABLE()
+void PairDeviceDialog::bind_events()
+{
+  Bind(wxEVT_TIMER, &PairDeviceDialog::on_timer, this, ID_PAIRDEVICE_TIMER);
+  Bind(wxEVT_BUTTON, &PairDeviceDialog::on_close_button, this, wxID_CLOSE);
+  Bind(wxEVT_BUTTON, &PairDeviceDialog::on_copy_command, this,
+       ID_PAIRDEVICE_COPY_COMMAND);
+}
 
 PairDeviceDialog::PairDeviceDialog(wxWindow *parent, wxWindowID id,
                                    const wxString &title)
@@ -59,6 +61,7 @@ PairDeviceDialog::PairDeviceDialog(wxWindow *parent, wxWindowID id,
                wxDEFAULT_DIALOG_STYLE),
       timer_(this, ID_PAIRDEVICE_TIMER)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   code_ = new wxStaticBitmap(
       this, wxID_ANY, wxBitmap(FromDIP(CODE_PIXELS), FromDIP(CODE_PIXELS)));

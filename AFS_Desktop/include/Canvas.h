@@ -110,7 +110,7 @@ private:
   void on_size(wxSizeEvent &event); // [Canvas.md#on_size]
 
   wxDECLARE_NO_COPY_CLASS(Canvas);
-  wxDECLARE_EVENT_TABLE();
+  void bind_events();
 };
 
 enum { ID_SCROLLED_WIN = wxID_HIGHEST + 1, ID_SRC_TREE_CTRL };

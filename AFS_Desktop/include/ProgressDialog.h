@@ -93,5 +93,5 @@ private:
   wxTimer timer_;
   uint32_t range_ = 0;
   uint32_t steps_shown_ = 0; // [ProgressDialog.md#bar-never-goes-back]
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };

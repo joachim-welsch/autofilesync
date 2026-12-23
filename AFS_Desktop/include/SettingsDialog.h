@@ -65,7 +65,6 @@ private:
   wxCheckBox *message_box_error_check_ = nullptr;
   wxCheckBox *message_box_warning_check_ = nullptr;
   wxCheckBox *message_box_info_check_ = nullptr;
-  DECLARE_EVENT_TABLE()
 };
 
 enum {

@@ -29,16 +29,20 @@ using namespace AFS_Core;
 using std::wstring;
 using utilwx::tul;
 
-wxBEGIN_EVENT_TABLE(GridWindow, wxScrolledWindow) EVT_SIZE(GridWindow::on_size)
-    EVT_TEXT(tul(id::GridFilter), GridWindow::on_filter)
-        EVT_SEARCHCTRL_CANCEL_BTN(tul(id::GridFilter),
-                                  GridWindow::on_filter_cancelled)
-            EVT_MENU(wxID_FIND, GridWindow::on_find) wxEND_EVENT_TABLE()
+void GridWindow::bind_events()
+{
+  Bind(wxEVT_SIZE, &GridWindow::on_size, this);
+  Bind(wxEVT_TEXT, &GridWindow::on_filter, this, tul(id::GridFilter));
+  Bind(wxEVT_SEARCHCTRL_CANCEL_BTN, &GridWindow::on_filter_cancelled, this,
+       tul(id::GridFilter));
+  Bind(wxEVT_MENU, &GridWindow::on_find, this, wxID_FIND);
+}
 
-                GridWindow::GridWindow(wxWindow *parent)
+GridWindow::GridWindow(wxWindow *parent)
     : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
                        wxHSCROLL | wxVSCROLL)
 {
+  bind_events();
   grid_ctrl_ =
       new GridCtrl(this, tul(id::GridCtrl), wxDefaultPosition, wxDefaultSize);
   filter_ =

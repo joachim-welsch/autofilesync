@@ -96,5 +96,5 @@ private:
   void on_cell_value_changed(wxGridEvent &);
   void on_double_click(wxGridEvent &); // [GridCtrl.md#double-click]
   void on_right_click(wxGridEvent &);  // [GridCtrl.md#right-click]
-  wxDECLARE_EVENT_TABLE();
+  void bind_events();
 };

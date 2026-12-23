@@ -45,9 +45,10 @@ wxString display_path(const wxString &path) // [PhoneDirDialog.md#display_path]
   return icon + wxString::FromUTF8(device->name) + path.Mid(path.Find(':'));
 }
 
-BEGIN_EVENT_TABLE(PhoneDirDialog, wxDialog)
-EVT_BUTTON(wxID_OK, PhoneDirDialog::on_ok)
-END_EVENT_TABLE()
+void PhoneDirDialog::bind_events()
+{
+  Bind(wxEVT_BUTTON, &PhoneDirDialog::on_ok, this, wxID_OK);
+}
 
 PhoneDirDialog::PhoneDirDialog(wxWindow *parent, wxWindowID id,
                                const wxString &title,
@@ -56,6 +57,7 @@ PhoneDirDialog::PhoneDirDialog(wxWindow *parent, wxWindowID id,
                wxDEFAULT_DIALOG_STYLE),
       devices_(Config::instance().devices_of(DeviceKind::Phone))
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   wxFlexGridSizer *grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(8));
   grid->AddGrowableCol(1);

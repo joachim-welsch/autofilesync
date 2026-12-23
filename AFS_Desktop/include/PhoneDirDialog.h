@@ -53,7 +53,7 @@ private:
   wxComboBox *folder_box_ = nullptr;
   AFS_Core::Devices devices_;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum { ID_PHONEDIR_PHONE = wxID_HIGHEST + 320, ID_PHONEDIR_FOLDER };

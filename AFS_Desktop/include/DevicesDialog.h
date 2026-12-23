@@ -49,7 +49,7 @@ private:
   wxButton *unpair_button_ = nullptr;
   bool changed_ = false;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum {

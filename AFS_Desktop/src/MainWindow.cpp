@@ -157,119 +157,84 @@ const wxString VIEW_TREE = "tree";
 const wxString VIEW_GRID = "grid";
 } // namespace
 
-wxBEGIN_EVENT_TABLE(MainWindow, wxFrame) EVT_SIZE(MainWindow::on_size) EVT_CLOSE(
-    MainWindow::
-        on_close) EVT_MENU(tul(id::Quit),
-                           MainWindow::
-                               on_quit) EVT_MENU(tul(id::About),
-                                                 MainWindow::
-                                                     on_about) EVT_MENU(tul(id::SyncOnce),
-                                                                        MainWindow::
-                                                                            on_start_single_sync)
-    EVT_MENU(tul(id::Preview), MainWindow::on_preview) EVT_MENU(
-        tul(id::StartSync),
-        MainWindow::
-            on_start_continuous_sync) EVT_MENU(tul(id::StopSync),
-                                               MainWindow::
-                                                   on_stop_continuous_sync)
-        EVT_MENU(tul(id::EditSync), MainWindow::on_edit_sync) EVT_UPDATE_UI(
-            tul(id::EditSync),
-            MainWindow::on_update_edit_sync) EVT_MENU(tul(id::EditSettings),
-                                                      MainWindow::
-                                                          on_edit_settings)
-            EVT_MENU(tul(id::EditSshAccounts), MainWindow::on_edit_ssh_accounts) EVT_MENU(
-                tul(id::EditLogging),
-                MainWindow::
-                    on_edit_logging) EVT_MENU(tul(id::EditEncryptionKey),
-                                              MainWindow::
-                                                  on_edit_encryption_key)
-                EVT_MENU(tul(id::DeleteSync), MainWindow::on_delete_sync) EVT_UPDATE_UI(
-                    tul(id::DeleteSync),
-                    MainWindow::
-                        on_update_sync_item_selected) EVT_MENU(tul(id::ToggleSyncEnabled),
-                                                               MainWindow::
-                                                                   on_toggle_sync_enabled)
-                    EVT_MENU(tul(id::NewSyncHere), MainWindow::on_new_sync_here) EVT_MENU(
-                        tul(id::File_new_Synchronization),
-                        MainWindow::
-                            on_add_sync_item) EVT_MENU(tul(id::File_new_from_template),
-                                                       MainWindow::
-                                                           on_add_from_template)
-                        EVT_MENU(tul(id::File_new_SshConnection), MainWindow::on_add_ssh_connection) EVT_MENU(
-                            tul(id::File_connect_phone),
-                            MainWindow::
-                                on_connect_phone) EVT_MENU(tul(id::File_connect_computer),
-                                                           MainWindow::
-                                                               on_connect_computer)
-                            EVT_MENU(tul(id::EditDevices), MainWindow::on_edit_devices) EVT_MENU(
-                                tul(id::RestoreFiles),
-                                MainWindow::
-                                    on_restore_files) EVT_MENU(tul(id::RestoreEncryptedTarget),
-                                                               MainWindow::
-                                                                   on_restore_encrypted_target)
-                                EVT_MENU(tul(id::File_new_WebDavConnection), MainWindow::on_add_webdav_connection) EVT_MENU(
-                                    tul(id::File_new_GoogleDriveConnection),
-                                    MainWindow::
-                                        on_add_google_drive_connection) EVT_MENU(tul(id::File_new_OneDriveConnection), MainWindow::on_add_one_drive_connection)
-                                    EVT_MENU(tul(id::File_new_DropboxConnection), MainWindow::on_add_dropbox_connection) EVT_MENU(
-                                        tul(id::File_new_S3Connection),
-                                        MainWindow::
-                                            on_add_s3_connection) EVT_MENU(tul(id::File_open),
-                                                                           MainWindow::
-                                                                               on_file_open)
-                                        EVT_MENU(tul(id::File_save), MainWindow::on_file_save) EVT_UPDATE_UI(
-                                            tul(id::File_save),
-                                            MainWindow::
-                                                on_update_file_save) EVT_MENU(tul(id::File_save_as),
-                                                                              MainWindow::
-                                                                                  on_file_save_as)
-                                            EVT_MENU(tul(id::View_Tree), MainWindow::on_view_tree) EVT_MENU(
-                                                tul(id::View_List),
-                                                MainWindow::
-                                                    on_view_list) EVT_MENU(tul(id::View_Grid),
-                                                                           MainWindow::
-                                                                               on_view_grid)
-                                                EVT_MENU(tul(id::View_Log), MainWindow::on_view_log) EVT_MENU(
-                                                    tul(id::View_Background),
-                                                    MainWindow::
-                                                        on_view_background)
-                                                    EVT_MENU(
-                                                        tul(id::BackgroundServiceStart),
-                                                        MainWindow::
-                                                            on_start_background_service)
-                                                        EVT_MENU(
-                                                            tul(id::BackgroundServiceStop),
-                                                            MainWindow::
-                                                                on_stop_background_service)
-                                                            EVT_MENU(
-                                                                tul(id::Chat),
-                                                                MainWindow::
-                                                                    on_chat) EVT_MENU_OPEN(MainWindow::
-                                                                                               on_menu_open)
-                                                                EVT_MENU(
-                                                                    wxID_HELP,
-                                                                    MainWindow::
-                                                                        OnHelp) wxEND_EVENT_TABLE()
+void MainWindow::bind_events()
+{
+  Bind(wxEVT_SIZE, &MainWindow::on_size, this);
+  Bind(wxEVT_CLOSE_WINDOW, &MainWindow::on_close, this);
+  Bind(wxEVT_MENU, &MainWindow::on_quit, this, tul(id::Quit));
+  Bind(wxEVT_MENU, &MainWindow::on_about, this, tul(id::About));
+  Bind(wxEVT_MENU, &MainWindow::on_start_single_sync, this, tul(id::SyncOnce));
+  Bind(wxEVT_MENU, &MainWindow::on_preview, this, tul(id::Preview));
+  Bind(wxEVT_MENU, &MainWindow::on_start_continuous_sync, this,
+       tul(id::StartSync));
+  Bind(wxEVT_MENU, &MainWindow::on_stop_continuous_sync, this,
+       tul(id::StopSync));
+  Bind(wxEVT_MENU, &MainWindow::on_edit_sync, this, tul(id::EditSync));
+  Bind(wxEVT_UPDATE_UI, &MainWindow::on_update_edit_sync, this,
+       tul(id::EditSync));
+  Bind(wxEVT_MENU, &MainWindow::on_edit_settings, this, tul(id::EditSettings));
+  Bind(wxEVT_MENU, &MainWindow::on_edit_ssh_accounts, this,
+       tul(id::EditSshAccounts));
+  Bind(wxEVT_MENU, &MainWindow::on_edit_logging, this, tul(id::EditLogging));
+  Bind(wxEVT_MENU, &MainWindow::on_edit_encryption_key, this,
+       tul(id::EditEncryptionKey));
+  Bind(wxEVT_MENU, &MainWindow::on_delete_sync, this, tul(id::DeleteSync));
+  Bind(wxEVT_UPDATE_UI, &MainWindow::on_update_sync_item_selected, this,
+       tul(id::DeleteSync));
+  Bind(wxEVT_MENU, &MainWindow::on_toggle_sync_enabled, this,
+       tul(id::ToggleSyncEnabled));
+  Bind(wxEVT_MENU, &MainWindow::on_new_sync_here, this, tul(id::NewSyncHere));
+  Bind(wxEVT_MENU, &MainWindow::on_add_sync_item, this,
+       tul(id::File_new_Synchronization));
+  Bind(wxEVT_MENU, &MainWindow::on_add_from_template, this,
+       tul(id::File_new_from_template));
+  Bind(wxEVT_MENU, &MainWindow::on_add_ssh_connection, this,
+       tul(id::File_new_SshConnection));
+  Bind(wxEVT_MENU, &MainWindow::on_connect_phone, this,
+       tul(id::File_connect_phone));
+  Bind(wxEVT_MENU, &MainWindow::on_connect_computer, this,
+       tul(id::File_connect_computer));
+  Bind(wxEVT_MENU, &MainWindow::on_edit_devices, this, tul(id::EditDevices));
+  Bind(wxEVT_MENU, &MainWindow::on_restore_files, this, tul(id::RestoreFiles));
+  Bind(wxEVT_MENU, &MainWindow::on_restore_encrypted_target, this,
+       tul(id::RestoreEncryptedTarget));
+  Bind(wxEVT_MENU, &MainWindow::on_add_webdav_connection, this,
+       tul(id::File_new_WebDavConnection));
+  Bind(wxEVT_MENU, &MainWindow::on_add_google_drive_connection, this,
+       tul(id::File_new_GoogleDriveConnection));
+  Bind(wxEVT_MENU, &MainWindow::on_add_one_drive_connection, this,
+       tul(id::File_new_OneDriveConnection));
+  Bind(wxEVT_MENU, &MainWindow::on_add_dropbox_connection, this,
+       tul(id::File_new_DropboxConnection));
+  Bind(wxEVT_MENU, &MainWindow::on_add_s3_connection, this,
+       tul(id::File_new_S3Connection));
+  Bind(wxEVT_MENU, &MainWindow::on_file_open, this, tul(id::File_open));
+  Bind(wxEVT_MENU, &MainWindow::on_file_save, this, tul(id::File_save));
+  Bind(wxEVT_UPDATE_UI, &MainWindow::on_update_file_save, this,
+       tul(id::File_save));
+  Bind(wxEVT_MENU, &MainWindow::on_file_save_as, this, tul(id::File_save_as));
+  Bind(wxEVT_MENU, &MainWindow::on_view_tree, this, tul(id::View_Tree));
+  Bind(wxEVT_MENU, &MainWindow::on_view_list, this, tul(id::View_List));
+  Bind(wxEVT_MENU, &MainWindow::on_view_grid, this, tul(id::View_Grid));
+  Bind(wxEVT_MENU, &MainWindow::on_view_log, this, tul(id::View_Log));
+  Bind(wxEVT_MENU, &MainWindow::on_view_background, this,
+       tul(id::View_Background));
+  Bind(wxEVT_MENU, &MainWindow::on_start_background_service, this,
+       tul(id::BackgroundServiceStart));
+  Bind(wxEVT_MENU, &MainWindow::on_stop_background_service, this,
+       tul(id::BackgroundServiceStop));
+  Bind(wxEVT_MENU, &MainWindow::on_chat, this, tul(id::Chat));
+  Bind(wxEVT_MENU_OPEN, &MainWindow::on_menu_open, this);
+  Bind(wxEVT_MENU, &MainWindow::OnHelp, this, wxID_HELP);
+}
 
-                                                                    MainWindow::
-                                                                        MainWindow(
-                                                                            wxWindow
-                                                                                *parent,
-                                                                            wxWindowID
-                                                                                id,
-                                                                            const wxString
-                                                                                &title,
-                                                                            const wxPoint
-                                                                                &pos,
-                                                                            const wxSize
-                                                                                &size,
-                                                                            long
-                                                                                style,
-                                                                            const wxString
-                                                                                &name)
+MainWindow::MainWindow(wxWindow *parent, wxWindowID id, const wxString &title,
+                       const wxPoint &pos, const wxSize &size, long style,
+                       const wxString &name)
     : wxFrame(parent, id, title, pos, size, style, name),
       sync_interface_(*this, menu_)
 {
+  bind_events();
 
   SetIcon(wxICON(sample));
   const std::wstring path_name = Config::get_root_pathname();

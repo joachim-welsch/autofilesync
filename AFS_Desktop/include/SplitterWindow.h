@@ -60,6 +60,6 @@ private:
   LocalPresence presence_; // [SplitterWindow.md#presence_]
   Canvas *left_ = nullptr;
   Canvas *right_ = nullptr;
-  wxDECLARE_EVENT_TABLE();
+  void bind_events();
   wxDECLARE_NO_COPY_CLASS(SplitterWindow);
 };

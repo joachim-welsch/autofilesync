@@ -44,39 +44,35 @@ using namespace AFS_Core;
 using std::wstring;
 using utilwx::tul;
 
-wxBEGIN_EVENT_TABLE(ListCtrl, wxListCtrl)
-    EVT_LIST_ITEM_ACTIVATED(wxID_ANY, ListCtrl::on_item_activated)
-        EVT_LIST_ITEM_RIGHT_CLICK(wxID_ANY, ListCtrl::on_item_right_click)
-            EVT_LIST_KEY_DOWN(wxID_ANY, ListCtrl::on_key_down)
-                EVT_KEY_DOWN(ListCtrl::on_raw_key_down)
-                    EVT_LIST_ITEM_CHECKED(wxID_ANY, ListCtrl::on_item_checked)
-                        EVT_LIST_ITEM_UNCHECKED(wxID_ANY,
-                                                ListCtrl::on_item_checked)
-                            EVT_CONTEXT_MENU(ListCtrl::on_context_menu)
-                                EVT_MENU(tul(id::OpenSourceFolder),
-                                         ListCtrl::on_open_folder)
-                                    EVT_MENU(tul(id::OpenTargetFolder),
-                                             ListCtrl::on_open_folder)
-                                        EVT_MENU(tul(id::MoveSyncUp),
-                                                 ListCtrl::on_move)
-                                            EVT_MENU(tul(id::MoveSyncDown),
-                                                     ListCtrl::on_move)
-                                                wxEND_EVENT_TABLE()
-
-                                                    namespace
+void ListCtrl::bind_events()
 {
-  constexpr int MIN_NAME_WIDTH = 150;
-  constexpr int MIN_STATUS_WIDTH = 200;
-  constexpr int MIN_SIDES_WIDTH = 200;
-  const wxString SIDES_ARROW = L" \u2192 ";
-  const wxString MISSING_SYMBOL = L"\u26A0 "; // [ListCtrl.md#sides]
-  constexpr int CELL_PADDING = 24;            // [ListCtrl.md#fit_columns]
+  Bind(wxEVT_LIST_ITEM_ACTIVATED, &ListCtrl::on_item_activated, this);
+  Bind(wxEVT_LIST_ITEM_RIGHT_CLICK, &ListCtrl::on_item_right_click, this);
+  Bind(wxEVT_LIST_KEY_DOWN, &ListCtrl::on_key_down, this);
+  Bind(wxEVT_KEY_DOWN, &ListCtrl::on_raw_key_down, this);
+  Bind(wxEVT_LIST_ITEM_CHECKED, &ListCtrl::on_item_checked, this);
+  Bind(wxEVT_LIST_ITEM_UNCHECKED, &ListCtrl::on_item_checked, this);
+  Bind(wxEVT_CONTEXT_MENU, &ListCtrl::on_context_menu, this);
+  Bind(wxEVT_MENU, &ListCtrl::on_open_folder, this, tul(id::OpenSourceFolder));
+  Bind(wxEVT_MENU, &ListCtrl::on_open_folder, this, tul(id::OpenTargetFolder));
+  Bind(wxEVT_MENU, &ListCtrl::on_move, this, tul(id::MoveSyncUp));
+  Bind(wxEVT_MENU, &ListCtrl::on_move, this, tul(id::MoveSyncDown));
 }
+
+namespace {
+constexpr int MIN_NAME_WIDTH = 150;
+constexpr int MIN_STATUS_WIDTH = 200;
+constexpr int MIN_SIDES_WIDTH = 200;
+const wxString SIDES_ARROW = L" \u2192 ";
+const wxString MISSING_SYMBOL = L"\u26A0 "; // [ListCtrl.md#sides]
+constexpr int CELL_PADDING = 24;            // [ListCtrl.md#fit_columns]
+} // namespace
 
 ListCtrl::ListCtrl(wxWindow *parent, const wxWindowID id, const wxPoint &pos,
                    const wxSize &size, long style)
     : wxListCtrl(parent, id, pos, size, style)
 {
+  bind_events();
   InsertColumn(NAME_COLUMN, translation::translate("name"));
   InsertColumn(STATUS_COLUMN, translation::translate("column_status"));
   InsertColumn(SIDES_COLUMN, translation::translate("column_sides"));

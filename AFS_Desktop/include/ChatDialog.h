@@ -99,7 +99,7 @@ private:
       std::make_shared<AFS_Core::LlamaClient>(); // [ChatDialog.md#client_]
   std::shared_ptr<Pending> pending_ = std::make_shared<Pending>();
 
-  wxDECLARE_EVENT_TABLE();
+  void bind_events();
 };
 
 enum {

@@ -92,8 +92,8 @@ not just slower but disproportionately slower.
 
 ## key-handler-on-control
 
-A key handler on the control, not in the event table: the table belongs to the dialog and never
-sees the keys the text field consumes.
+A key handler on the control, not among the handlers bind_events gives the dialog: the dialog
+never sees the keys the text field consumes.
 
 ## deferred-focus
 

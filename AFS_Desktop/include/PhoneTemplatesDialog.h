@@ -68,7 +68,7 @@ private:
   wxComboBox *phone_folder_ = nullptr;
   bool created_ = false;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum {

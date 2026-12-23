@@ -30,16 +30,19 @@ import utilities.translation;
 
 using namespace AFS_Core;
 
-BEGIN_EVENT_TABLE(SshAccountsDialog, wxDialog)
-EVT_BUTTON(ID_SSHACCOUNTS_ADD, SshAccountsDialog::on_add)
-EVT_BUTTON(ID_SSHACCOUNTS_EDIT, SshAccountsDialog::on_edit)
-EVT_BUTTON(ID_SSHACCOUNTS_DELETE, SshAccountsDialog::on_delete)
-EVT_LIST_ITEM_SELECTED(ID_SSHACCOUNTS_LIST, SshAccountsDialog::on_list_select)
-EVT_LIST_ITEM_DESELECTED(ID_SSHACCOUNTS_LIST,
-                         SshAccountsDialog::on_list_deselect)
-EVT_LIST_END_LABEL_EDIT(ID_SSHACCOUNTS_LIST,
-                        SshAccountsDialog::on_end_label_edit)
-END_EVENT_TABLE()
+void SshAccountsDialog::bind_events()
+{
+  Bind(wxEVT_BUTTON, &SshAccountsDialog::on_add, this, ID_SSHACCOUNTS_ADD);
+  Bind(wxEVT_BUTTON, &SshAccountsDialog::on_edit, this, ID_SSHACCOUNTS_EDIT);
+  Bind(wxEVT_BUTTON, &SshAccountsDialog::on_delete, this,
+       ID_SSHACCOUNTS_DELETE);
+  Bind(wxEVT_LIST_ITEM_SELECTED, &SshAccountsDialog::on_list_select, this,
+       ID_SSHACCOUNTS_LIST);
+  Bind(wxEVT_LIST_ITEM_DESELECTED, &SshAccountsDialog::on_list_deselect, this,
+       ID_SSHACCOUNTS_LIST);
+  Bind(wxEVT_LIST_END_LABEL_EDIT, &SshAccountsDialog::on_end_label_edit, this,
+       ID_SSHACCOUNTS_LIST);
+}
 
 SshAccountsDialog::SshAccountsDialog(wxWindow *parent, wxWindowID id,
                                      const wxString &title, const wxPoint &pos,
@@ -47,6 +50,7 @@ SshAccountsDialog::SshAccountsDialog(wxWindow *parent, wxWindowID id,
                                      const wxString &name)
     : wxDialog(parent, id, title, pos, size, style, name)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
 
   list_ctrl_ = new wxListCtrl(this, ID_SSHACCOUNTS_LIST, wxDefaultPosition,

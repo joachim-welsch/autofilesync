@@ -50,5 +50,5 @@ private:
   GridCtrl *grid_ctrl_ = nullptr;
   wxSearchCtrl *filter_ = nullptr;
   wxDECLARE_NO_COPY_CLASS(GridWindow);
-  wxDECLARE_EVENT_TABLE();
+  void bind_events();
 };

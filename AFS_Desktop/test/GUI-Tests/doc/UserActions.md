@@ -191,7 +191,7 @@ exactly what pumping inside wait_until() provides.
 ## activate_menu_item
 
 wxUIActionSimulator cannot drive a menu bar reliably - the menus are native popup windows whose
-position wx does not expose on either platform - so the command takes the same event table entry
+position wx does not expose on either platform - so the command takes the same handler
 that a real click would reach.
 
 ## UserActions

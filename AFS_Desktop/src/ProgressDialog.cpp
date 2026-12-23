@@ -55,10 +55,12 @@ void show(wxStaticText *line, const wxString &text)
 }
 } // namespace
 
-BEGIN_EVENT_TABLE(ProgressDialog, wxDialog)
-EVT_UPDATE_UI(wxID_CANCEL, ProgressDialog::on_update_cancel_button)
-EVT_BUTTON(wxID_CANCEL, ProgressDialog::on_cancel)
-END_EVENT_TABLE()
+void ProgressDialog::bind_events()
+{
+  Bind(wxEVT_UPDATE_UI, &ProgressDialog::on_update_cancel_button, this,
+       wxID_CANCEL);
+  Bind(wxEVT_BUTTON, &ProgressDialog::on_cancel, this, wxID_CANCEL);
+}
 
 ProgressDialog::ProgressDialog(wxWindow *parent, wxWindowID id,
                                const wxString &title, SyncControler &sc,
@@ -68,6 +70,7 @@ ProgressDialog::ProgressDialog(wxWindow *parent, wxWindowID id,
     : wxDialog(parent, id, title, pos, size, style, name), sync_controler_(sc),
       range_(n_files * FILE_STEPS)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   gauge_ = new wxGauge(this, wxID_ANY, range_, wxDefaultPosition, wxDefaultSize,
                        wxGA_HORIZONTAL, wxDefaultValidator,

@@ -221,7 +221,7 @@ private:
   wxSpinCtrl *max_generations_spin_ = nullptr;
   wxSpinCtrl *time_tolerance_spin_ = nullptr;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum {

@@ -56,7 +56,7 @@ private:
   wxListCtrl *list_ctrl_ = nullptr;
   int selected_index_ = -1;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum { ID_SSH_SELECT_LIST = wxID_HIGHEST + 350 };

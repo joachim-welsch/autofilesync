@@ -24,10 +24,11 @@ import utilities.translation;
 
 using namespace AFS_Core;
 
-BEGIN_EVENT_TABLE(SshAccountSelectDialog, wxDialog)
-EVT_LIST_ITEM_SELECTED(ID_SSH_SELECT_LIST,
-                       SshAccountSelectDialog::on_list_select)
-END_EVENT_TABLE()
+void SshAccountSelectDialog::bind_events()
+{
+  Bind(wxEVT_LIST_ITEM_SELECTED, &SshAccountSelectDialog::on_list_select, this,
+       ID_SSH_SELECT_LIST);
+}
 
 SshAccountSelectDialog::SshAccountSelectDialog(wxWindow *parent,
                                                const wxString &title,
@@ -35,6 +36,7 @@ SshAccountSelectDialog::SshAccountSelectDialog(wxWindow *parent,
                                                const wxSize &size, long style)
     : wxDialog(parent, wxID_ANY, title, pos, size, style)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
 
   wxStaticText *info_text = new wxStaticText(

@@ -73,21 +73,25 @@ wxString location_label(const SshAccount &account) // [Canvas.md#locations]
 }
 } // namespace
 
-wxBEGIN_EVENT_TABLE(Canvas, wxScrolledWindow)
-    EVT_CONTEXT_MENU(Canvas::on_context_menu)
-        EVT_TREE_SEL_CHANGED(ID_SRC_TREE_CTRL, Canvas::on_selection_changed)
-            EVT_TREE_ITEM_ACTIVATED(ID_SRC_TREE_CTRL, Canvas::on_item_activated)
-                EVT_TREE_KEY_DOWN(ID_SRC_TREE_CTRL, Canvas::on_key_down)
-                    EVT_MENU(tul(id::OpenFolder), Canvas::on_open_folder)
-                        EVT_MENU(tul(id::NewSyncHere), Canvas::on_new_sync_here)
-                            EVT_SIZE(Canvas::on_size) wxEND_EVENT_TABLE()
+void Canvas::bind_events()
+{
+  Bind(wxEVT_CONTEXT_MENU, &Canvas::on_context_menu, this);
+  Bind(wxEVT_TREE_SEL_CHANGED, &Canvas::on_selection_changed, this,
+       ID_SRC_TREE_CTRL);
+  Bind(wxEVT_TREE_ITEM_ACTIVATED, &Canvas::on_item_activated, this,
+       ID_SRC_TREE_CTRL);
+  Bind(wxEVT_TREE_KEY_DOWN, &Canvas::on_key_down, this, ID_SRC_TREE_CTRL);
+  Bind(wxEVT_MENU, &Canvas::on_open_folder, this, tul(id::OpenFolder));
+  Bind(wxEVT_MENU, &Canvas::on_new_sync_here, this, tul(id::NewSyncHere));
+  Bind(wxEVT_SIZE, &Canvas::on_size, this);
+}
 
-                                Canvas::Canvas(wxWindow *parent,
-                                               const wxString &heading)
+Canvas::Canvas(wxWindow *parent, const wxString &heading)
     : wxScrolledWindow(parent, ID_SCROLLED_WIN, wxDefaultPosition,
                        wxDefaultSize, wxHSCROLL | wxVSCROLL),
       other_(nullptr)
 {
+  bind_events();
   heading_ = new wxStaticText(this, wxID_ANY, heading, wxDefaultPosition,
                               wxDefaultSize,
                               wxALIGN_CENTRE_HORIZONTAL | wxST_NO_AUTORESIZE);

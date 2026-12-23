@@ -30,11 +30,13 @@ using namespace AFS_Core;
 
 using util::wstring_to_string;
 
-BEGIN_EVENT_TABLE(LoggingDialog, wxDialog)
-EVT_CHECKBOX(ID_EMAIL_ACTIVE_CHECK, LoggingDialog::on_notify_active_changed)
-EVT_BUTTON(ID_BTN_PICK_BACKUP_PROOF_PATH,
-           LoggingDialog::on_pick_backup_proof_path)
-END_EVENT_TABLE()
+void LoggingDialog::bind_events()
+{
+  Bind(wxEVT_CHECKBOX, &LoggingDialog::on_notify_active_changed, this,
+       ID_EMAIL_ACTIVE_CHECK);
+  Bind(wxEVT_BUTTON, &LoggingDialog::on_pick_backup_proof_path, this,
+       ID_BTN_PICK_BACKUP_PROOF_PATH);
+}
 
 const wxString CHOICES[] = {"Debug", "Info", "Warning", "Error",
                             "FatalError"}; // [LoggingDialog.md#CHOICES]
@@ -45,6 +47,7 @@ LoggingDialog::LoggingDialog(wxWindow *parent, wxWindowID id,
                              const wxString &name)
     : wxDialog(parent, id, title, pos, size, style, name)
 {
+  bind_events();
   wxBoxSizer *main_sizer = new wxBoxSizer(wxVERTICAL);
   wxNotebook *notebook = new wxNotebook(this, wxID_ANY);
   notebook->AddPage(create_logging_page(notebook),

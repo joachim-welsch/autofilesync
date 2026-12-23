@@ -32,21 +32,22 @@
 #include <algorithm>
 using namespace AFS_Core;
 
-wxBEGIN_EVENT_TABLE(SplitterWindow, wxSplitterWindow)
-    EVT_SPLITTER_SASH_POS_CHANGED(wxID_ANY, SplitterWindow::on_position_changed)
-        EVT_SPLITTER_SASH_POS_CHANGING(wxID_ANY,
-                                       SplitterWindow::on_position_changing)
+void SplitterWindow::bind_events()
+{
+  Bind(wxEVT_SPLITTER_SASH_POS_CHANGED, &SplitterWindow::on_position_changed,
+       this);
+  Bind(wxEVT_SPLITTER_SASH_POS_CHANGING, &SplitterWindow::on_position_changing,
+       this);
+  Bind(wxEVT_SPLITTER_DOUBLECLICKED, &SplitterWindow::on_double_click, this);
+  Bind(wxEVT_SPLITTER_UNSPLIT, &SplitterWindow::on_unsplit_event, this);
+}
 
-            EVT_SPLITTER_DCLICK(wxID_ANY, SplitterWindow::on_double_click)
-
-                EVT_SPLITTER_UNSPLIT(wxID_ANY, SplitterWindow::on_unsplit_event)
-                    wxEND_EVENT_TABLE()
-
-                        SplitterWindow::SplitterWindow(wxFrame *parent)
+SplitterWindow::SplitterWindow(wxFrame *parent)
     : wxSplitterWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
                        wxSP_3D | wxSP_LIVE_UPDATE |
                            wxCLIP_CHILDREN /* | wxSP_NO_XP_THEME */)
 {
+  bind_events();
   parent_ = parent;
   left_ = new SourceCanvas(this);
   right_ = new TargetCanvas(this);

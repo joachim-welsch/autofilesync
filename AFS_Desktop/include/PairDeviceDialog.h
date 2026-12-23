@@ -62,7 +62,7 @@ private:
   int closed_ticks_ = 0;
   std::optional<AFS_Core::Device> paired_;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum {

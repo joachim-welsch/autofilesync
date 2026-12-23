@@ -29,7 +29,7 @@ class MainWindow;
 
 class TaskBarIcon : public wxTaskBarIcon {
 public:
-  TaskBarIcon(MainWindow *mwd) : main_window_(mwd) {}
+  TaskBarIcon(MainWindow *mwd) : main_window_(mwd) { bind_events(); }
   void on_left_button_double_click(wxTaskBarIconEvent &);
   void on_menu_restore(wxCommandEvent &);
   void on_menu_exit(wxCommandEvent &);
@@ -41,5 +41,5 @@ public:
 
 private:
   MainWindow *main_window_ = nullptr;
-  wxDECLARE_EVENT_TABLE();
+  void bind_events();
 };

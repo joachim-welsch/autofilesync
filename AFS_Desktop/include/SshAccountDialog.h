@@ -80,7 +80,7 @@ private:
   wxStaticText *password_label_ = nullptr;
   wxTextCtrl *key_file_box_ = nullptr;
 
-  DECLARE_EVENT_TABLE()
+  void bind_events();
 };
 
 enum {
