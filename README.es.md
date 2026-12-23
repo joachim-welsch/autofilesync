@@ -100,7 +100,8 @@ describen en `doc/CONTRIBUTING.md`.
 ## Apoyo
 
 AutoFileSync es y seguirá siendo gratuito. Quien quiera apoyar su desarrollo
-puede donar por PayPal a `joachim.welsch@posteo.de`.
+puede hacer una aportación voluntaria por PayPal a
+`joachim.welsch@posteo.de`.
 
 ## Licencia
 

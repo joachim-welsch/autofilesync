@@ -96,7 +96,8 @@ requests. Contributions are licensed under the same licence as the project
 ## Support
 
 AutoFileSync is and remains free of charge. If you would like to support its
-development, you can donate via PayPal to `joachim.welsch@posteo.de`.
+development, you can make a voluntary contribution via PayPal to
+`joachim.welsch@posteo.de`.
 
 ## License
 
