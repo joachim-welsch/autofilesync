@@ -39,6 +39,7 @@ import utilities.logging;
 import utilities.cpu_topology;
 import utilities.translation;
 import utilities.str_util;
+import utilities.c_handle;
 
 namespace AFS_Core {
 
@@ -242,9 +243,8 @@ bool LlamaClient::decode_prompt(std::vector<llama_token> &tokens)
 string LlamaClient::generate(const ChatPieceSink &on_piece,
                              const string &grammar)
 {
-  std::unique_ptr<llama_sampler, void (*)(llama_sampler *)> sampler(
-      llama_sampler_chain_init(llama_sampler_chain_default_params()),
-      llama_sampler_free);
+  CHandle<llama_sampler, llama_sampler_free> sampler(
+      llama_sampler_chain_init(llama_sampler_chain_default_params()));
   if (!grammar.empty())
     llama_sampler_chain_add(
         sampler.get(),

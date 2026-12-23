@@ -83,7 +83,10 @@ class Logging {
   uint16_t retention_days_ = 7;
   std::string last_notified_;
   std::chrono::steady_clock::time_point last_notify_time_{};
-  FILE *fos_ = nullptr;
+  struct FileClose {
+    void operator()(FILE *file) const { std::fclose(file); }
+  };
+  std::unique_ptr<FILE, FileClose> fos_; // [Logging.md#fos_]
 
   std::map<std::string, Repetition> repetitions_; // [Logging.md#repetitions_]
   bool collecting_ = false;                       // [Logging.md#collected_]

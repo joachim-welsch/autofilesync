@@ -201,22 +201,22 @@ std::string SftpConnection::error() const
 SftpFile SftpConnection::open(const std::string &path, int flags,
                               mode_t mode) const
 {
-  return SftpFile(sftp_open(sftp(), path.c_str(), flags, mode), sftp_close);
+  return SftpFile(sftp_open(sftp(), path.c_str(), flags, mode));
 }
 
 SftpDir SftpConnection::open_dir(const std::string &path) const
 {
-  return SftpDir(sftp_opendir(sftp(), path.c_str()), sftp_closedir);
+  return SftpDir(sftp_opendir(sftp(), path.c_str()));
 }
 
 SftpAttributes SftpConnection::stat(const std::string &path) const
 {
-  return SftpAttributes(sftp_stat(sftp(), path.c_str()), sftp_attributes_free);
+  return SftpAttributes(sftp_stat(sftp(), path.c_str()));
 }
 
 SftpAttributes SftpConnection::read_dir(sftp_dir dir) const
 {
-  return SftpAttributes(sftp_readdir(sftp(), dir), sftp_attributes_free);
+  return SftpAttributes(sftp_readdir(sftp(), dir));
 }
 
 } // namespace AFS_Core

@@ -50,7 +50,7 @@ std::expected<FilePtr, std::error_code> open_for_reading(const wstring &name)
 #endif
   if (file == nullptr)
     return std::unexpected(last_stream_error());
-  return FilePtr(file, std::fclose);
+  return FilePtr(file);
 }
 
 } // namespace FilesystemUtil

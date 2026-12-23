@@ -201,3 +201,14 @@ Which values a part may be decides shown(). The one for bool takes a bool and no
 converts to it: a text literal as second part was a bool to the overloads before, which
 preferred the pointer's conversion to bool over the one to std::string, and "true" was logged
 in its place.
+
+## fos_
+
+The log file is a FILE and stays one: after every line it is flushed and handed to fsync (or
+_commit), so that the last lines before a crash or a power cut are on the disk, and the
+descriptor of the open file is compared with the path to notice a replaced file
+(#follow_replaced_file). A std::ofstream gives access to neither. What changed is who closes
+it: fos_ is a unique_ptr with a deleter type as in FileOperation.md#FilePtr, and the line is
+written with fwrite in its whole length instead of through the format of fprintf. The deleter
+is declared in the class and FilePtr is not imported, because g++ 15 crashes on the defaulted
+constructor of a class in a module interface that has such a member of an imported type.

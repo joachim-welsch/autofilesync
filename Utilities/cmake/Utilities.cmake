@@ -68,6 +68,7 @@ set(UTILITIES_MODULES
     CalendarTime.cppm
     CpuTopology.cppm
     MoveOnlyFunction.cppm
+    CHandle.cppm
     WorkerPool.cppm
     SegmentedTransfer.cppm
     StrUtil.cppm
@@ -109,6 +110,7 @@ set(UTILITIES_TEST_SOURCES
     JsonTextTests.cpp
     CpuTopologyTests.cpp
     MoveOnlyFunctionTests.cpp
+    CHandleTests.cpp
     WorkerPoolTests.cpp
     SegmentedTransferTests.cpp
     LoggingCollectTests.cpp

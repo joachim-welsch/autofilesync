@@ -164,9 +164,7 @@ Logging::~Logging() { close_file(); }
 void Logging::close_file()
 {
   std::lock_guard<std::mutex> lock(mutex_);
-  if (fos_ != nullptr)
-    std::fclose(fos_);
-  fos_ = nullptr;
+  fos_.reset();
 }
 
 void create_dir(const wstring &file_path_name)
@@ -188,10 +186,11 @@ void Logging::open_file_locked()
     return;
   create_dir(file_path_name_);
 #ifdef WIN32
-  fos_ = _wfopen(file_path_name_.c_str(), L"a"); // [Logging.md#wide-file-names]
+  fos_.reset(
+      _wfopen(file_path_name_.c_str(), L"a")); // [Logging.md#wide-file-names]
 #else
-  fos_ = std::fopen(wstring_to_string(file_path_name_).c_str(),
-                    "a"); // [Logging.md#open_file-never-throws]
+  fos_.reset(std::fopen(wstring_to_string(file_path_name_).c_str(),
+                        "a")); // [Logging.md#open_file-never-throws]
 #endif
 }
 
@@ -201,7 +200,7 @@ bool Logging::file_replaced() const // [Logging.md#follow_replaced_file]
   return false;
 #else
   struct stat open_file_stat{}, path_stat{};
-  if (fstat(fileno(fos_), &open_file_stat) != 0)
+  if (fstat(fileno(fos_.get()), &open_file_stat) != 0)
     return false;
   if (stat(wstring_to_string(file_path_name_).c_str(), &path_stat) != 0)
     return true;
@@ -214,8 +213,7 @@ void Logging::follow_replaced_file()
 {
   if (!file_open() || !file_replaced())
     return;
-  std::fclose(fos_);
-  fos_ = nullptr;
+  fos_.reset();
   open_file_locked();
 }
 
@@ -399,15 +397,15 @@ void Logging::write_to_file(LogLevel level, string line)
   follow_replaced_file();
   if (!file_open())
     return;
-  if (fprintf(fos_, "%s", line.c_str()) <
-      1) // [Logging.md#write-failures-dropped]
+  if (std::fwrite(line.data(), 1, line.size(), fos_.get()) !=
+      line.size()) // [Logging.md#write-failures-dropped]
     return;
-  if (std::fflush(fos_) != 0)
+  if (std::fflush(fos_.get()) != 0)
     return;
 #ifdef WIN32
-  _commit(_fileno(fos_));
+  _commit(_fileno(fos_.get()));
 #else
-  fsync(fileno(fos_));
+  fsync(fileno(fos_.get()));
 #endif
 }
 

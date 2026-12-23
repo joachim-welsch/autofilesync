@@ -17,10 +17,12 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <span>
+#include <array>
+#include <algorithm>
 #include <expected>
 #include <string>
 #include <cstdio>
-#include <cstring>
 #include <system_error>
 module utilities.filesystem_util;
 import utilities.logging;
@@ -37,11 +39,11 @@ namespace {
 bool same_block(FILE *file1, FILE *file2)
 {
   constexpr size_t BLOCK_BYTES = 4096;
-  char block1[BLOCK_BYTES];
-  char block2[BLOCK_BYTES];
-  const size_t read1 = std::fread(block1, 1, BLOCK_BYTES, file1);
-  const size_t read2 = std::fread(block2, 1, BLOCK_BYTES, file2);
-  return read1 == read2 && std::memcmp(block1, block2, read1) == 0;
+  std::array<char, BLOCK_BYTES> block1, block2;
+  const size_t read1 = std::fread(block1.data(), 1, block1.size(), file1);
+  const size_t read2 = std::fread(block2.data(), 1, block2.size(), file2);
+  return std::ranges::equal(std::span(block1).first(read1),
+                            std::span(block2).first(read2));
 }
 } // namespace
 

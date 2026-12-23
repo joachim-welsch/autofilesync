@@ -27,7 +27,10 @@ export module utilities.file_operation;
 export namespace Utilities {
 
 namespace FilesystemUtil {
-using FilePtr = std::unique_ptr<FILE, int (*)(FILE *)>;
+struct FileClose { // [FileOperation.md#FilePtr]
+  void operator()(FILE *file) const { std::fclose(file); }
+};
+using FilePtr = std::unique_ptr<FILE, FileClose>;
 
 std::error_code last_stream_error(); // [FilesystemUtil.md#last_stream_error]
 [[nodiscard]] std::expected<FilePtr, std::error_code> open_for_reading(

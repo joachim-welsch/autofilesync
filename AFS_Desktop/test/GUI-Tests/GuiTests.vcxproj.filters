@@ -713,6 +713,9 @@
     <ClCompile Include="..\..\..\Utilities\modules\MoveOnlyFunction.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\modules\CHandle.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\modules\WorkerPool.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>

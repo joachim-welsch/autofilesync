@@ -29,15 +29,15 @@ export module afs_core.sftp_connection;
 #ifdef _UNIX
 export import afs_core.ssh_account;
 export import afs_core.ssh_unreachable;
+export import utilities.c_handle;
 #endif
 
 export namespace AFS_Core {
 
 #ifdef _UNIX
-using SftpFile = std::unique_ptr<sftp_file_struct, int (*)(sftp_file)>;
-using SftpDir = std::unique_ptr<sftp_dir_struct, int (*)(sftp_dir)>;
-using SftpAttributes =
-    std::unique_ptr<sftp_attributes_struct, void (*)(sftp_attributes)>;
+using SftpFile = CHandle<sftp_file_struct, sftp_close>;
+using SftpDir = CHandle<sftp_dir_struct, sftp_closedir>;
+using SftpAttributes = CHandle<sftp_attributes_struct, sftp_attributes_free>;
 
 class SftpConnection { // [SftpConnection.md#SftpConnection]
 public:

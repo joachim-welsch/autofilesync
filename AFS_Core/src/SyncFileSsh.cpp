@@ -779,7 +779,7 @@ bool download_segment(sftp_file remote_file, std::fstream &local_file,
 struct HelperStream { // [SyncFileSsh.md#helper-stream]
   LogContext context;
   SftpConnection connection;
-  SftpFile remote{nullptr, sftp_close};
+  SftpFile remote;
   std::fstream local;
   explicit HelperStream(const LogContext::Text &text) : context(text) {}
   bool open(const wstring &remote_place, const std::string &remote_path,
@@ -874,7 +874,7 @@ bool relay_segment(sftp_file src_file, sftp_file dest_file,
 struct RelayStream { // [SyncFileSsh.md#relay]
   LogContext context;
   SftpConnection source, target;
-  SftpFile from{nullptr, sftp_close}, to{nullptr, sftp_close};
+  SftpFile from, to;
   explicit RelayStream(const LogContext::Text &text) : context(text) {}
   bool open(const wstring &src, const wstring &dest,
             const std::string &write_path)
@@ -1328,10 +1328,9 @@ ssh_room_for(const std::wstring &file,
   sftp_statvfs_free(volume);
   if (size == 0)
     return std::nullopt;
-  const SftpAttributes old_file =
-      old_file_stays || writes_through_part(file)
-          ? SftpAttributes(nullptr, sftp_attributes_free)
-          : connection.stat(*remote_path);
+  const SftpAttributes old_file = old_file_stays || writes_through_part(file)
+                                      ? SftpAttributes()
+                                      : connection.stat(*remote_path);
   return available + (old_file ? old_file->size : 0);
 }
 
@@ -1439,8 +1438,7 @@ ssh_link_info(const std::wstring &path) // [SyncFileSsh.md#links]
   if (!remote_path)
     return std::nullopt;
   const SftpAttributes entry(
-      sftp_lstat(connection.sftp(), remote_path->c_str()),
-      sftp_attributes_free);
+      sftp_lstat(connection.sftp(), remote_path->c_str()));
   if (entry)
     return link_of(connection, *remote_path, *entry);
   return sftp_get_error(connection.sftp()) == SSH_FX_NO_SUCH_FILE

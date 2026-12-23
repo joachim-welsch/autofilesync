@@ -33,6 +33,7 @@ module;
 #endif
 module afs_core.ssh_login;
 import utilities.str_util;
+import utilities.c_handle;
 
 namespace AFS_Core {
 
@@ -65,7 +66,7 @@ format_refusal(const std::string &content) // [SshLogin.md#key_file_refusal]
 }
 
 #ifdef _UNIX
-using PrivateKey = std::unique_ptr<ssh_key_struct, void (*)(ssh_key)>;
+using PrivateKey = CHandle<ssh_key_struct, ssh_key_free>;
 
 PrivateKey private_key_of(const SshAccount &account) // [SshLogin.md#passphrase]
 {
@@ -74,7 +75,7 @@ PrivateKey private_key_of(const SshAccount &account) // [SshLogin.md#passphrase]
       ssh_pki_import_privkey_file(account.key_file().c_str(),
                                   account.password().c_str(), nullptr, nullptr,
                                   &key) == SSH_OK;
-  return PrivateKey(opened ? key : nullptr, ssh_key_free);
+  return PrivateKey(opened ? key : nullptr);
 }
 #endif
 } // namespace

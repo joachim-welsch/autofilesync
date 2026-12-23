@@ -259,6 +259,7 @@
     <ClCompile Include="WebDavTestServer.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\CpuTopologyTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\MoveOnlyFunctionTests.cpp" />
+    <ClCompile Include="..\..\..\Utilities\test\CHandleTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\WorkerPoolTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\SegmentedTransferTests.cpp" />
     <ClCompile Include="SyncProposalTests.cpp" />
@@ -417,6 +418,9 @@
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\MoveOnlyFunction.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\CHandle.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\WorkerPool.cppm">
