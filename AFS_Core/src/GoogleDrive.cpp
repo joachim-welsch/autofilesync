@@ -17,6 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <chrono>
+#include <format>
 #include "AfsCommon.h"
 #include <filesystem>
 #include <string_view>
@@ -41,6 +43,7 @@ import utilities.percent_encoding;
 import utilities.translation;
 import utilities.str_util;
 import utilities.file_time;
+import utilities.calendar_time;
 
 namespace AFS_Core {
 
@@ -135,33 +138,6 @@ std::string query_text(const std::string &text) // [GoogleDrive.md#queries]
   return quoted + "'";
 }
 
-std::time_t parse_time(const std::string &rfc3339) // "2026-11-14T17:31:57.000Z"
-{
-  std::tm utc{};
-  std::istringstream text(rfc3339);
-  text >> std::get_time(&utc, "%Y-%m-%dT%H:%M:%S");
-  if (text.fail())
-    return 0;
-#ifdef _WIN32
-  return _mkgmtime(&utc);
-#else
-  return timegm(&utc);
-#endif
-}
-
-std::string format_time(std::time_t time)
-{
-  std::tm utc{};
-#ifdef _WIN32
-  gmtime_s(&utc, &time);
-#else
-  gmtime_r(&time, &utc);
-#endif
-  std::ostringstream text;
-  text << std::put_time(&utc, "%Y-%m-%dT%H:%M:%SZ");
-  return text.str();
-}
-
 pt::ptree answer_of(const http::Request &request, std::optional<long> status)
 {
   request.expect_success(status);
@@ -183,7 +159,8 @@ Node node_of(const pt::ptree &file)
   node.entry.name = file.get<std::string>("name", "");
   node.entry.is_directory = node.type == FOLDER_TYPE;
   node.entry.size = file.get<uint64_t>("size", 0);
-  node.entry.mtime = parse_time(file.get<std::string>("modifiedTime", ""));
+  node.entry.mtime =
+      calendar_time::from_iso_utc(file.get<std::string>("modifiedTime", ""));
   return node;
 }
 
@@ -348,7 +325,7 @@ std::string upload_session(const SshAccount &account, const Place &place,
   const std::string target =
       place.node ? "/" + percent::encoded(place.node->id) : "";
   std::string metadata =
-      "{\"modifiedTime\":" + json_text(format_time(modified));
+      "{\"modifiedTime\":" + json_text(calendar_time::iso_utc(modified));
   if (!place.node)
     metadata += ",\"name\":" + json_text(place.name) + ",\"parents\":[" +
                 json_text(place.parent_id) + "]";

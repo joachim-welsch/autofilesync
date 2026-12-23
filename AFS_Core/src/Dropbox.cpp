@@ -17,6 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <chrono>
+#include <format>
 #include "AfsCommon.h"
 #include <filesystem>
 #include <algorithm>
@@ -36,6 +38,7 @@ import utilities.filesystem_util;
 import utilities.translation;
 import utilities.str_util;
 import utilities.file_time;
+import utilities.calendar_time;
 
 namespace AFS_Core {
 
@@ -138,33 +141,6 @@ std::string api_path(const std::string &path) // [Dropbox.md#paths]
   return normal;
 }
 
-std::time_t parse_time(const std::string &rfc3339)
-{
-  std::tm utc{};
-  std::istringstream text(rfc3339);
-  text >> std::get_time(&utc, "%Y-%m-%dT%H:%M:%S");
-  if (text.fail())
-    return 0;
-#ifdef _WIN32
-  return _mkgmtime(&utc);
-#else
-  return timegm(&utc);
-#endif
-}
-
-std::string format_time(std::time_t time)
-{
-  std::tm utc{};
-#ifdef _WIN32
-  gmtime_s(&utc, &time);
-#else
-  gmtime_r(&time, &utc);
-#endif
-  std::ostringstream text;
-  text << std::put_time(&utc, "%Y-%m-%dT%H:%M:%SZ");
-  return text.str();
-}
-
 pt::ptree parsed(const http::Request &request)
 {
   pt::ptree answer;
@@ -189,7 +165,8 @@ Entry entry_of(const pt::ptree &metadata)
   entry.name = value_of(metadata, "name");
   entry.is_directory = value_of(metadata, ".tag") == "folder";
   entry.size = metadata.get<uint64_t>("size", 0);
-  entry.mtime = parse_time(value_of(metadata, "client_modified"));
+  entry.mtime =
+      calendar_time::from_iso_utc(value_of(metadata, "client_modified"));
   return entry;
 }
 
@@ -234,7 +211,7 @@ std::string commit_json(const std::string &path,
 {
   return "{\"path\":" + json_text(api_path(path)) +
          ",\"mode\":\"overwrite\",\"mute\":true,\"client_modified\":" +
-         json_text(format_time(modified)) + "}";
+         json_text(calendar_time::iso_utc(modified)) + "}";
 }
 
 std::optional<pt::ptree> send_piece(const SshAccount &account,

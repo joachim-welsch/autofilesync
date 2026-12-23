@@ -17,6 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <chrono>
+#include <format>
 #include <UtilitiesConfig.h>
 #include <cstdint>
 #include <string>
@@ -43,6 +45,7 @@ module utilities.smtp_mailer;
 import utilities.base64;
 import utilities.str_util;
 import utilities.translation;
+import utilities.calendar_time;
 
 namespace Utilities {
 
@@ -72,23 +75,8 @@ string encoded_word(const wstring &text)
 
 string rfc5322_date()
 {
-  static const char *const DAYS[] = {"Sun", "Mon", "Tue", "Wed",
-                                     "Thu", "Fri", "Sat"};
-  static const char *const MONTHS[] = {"Jan", "Feb", "Mar", "Apr",
-                                       "May", "Jun", "Jul", "Aug",
-                                       "Sep", "Oct", "Nov", "Dec"};
-  const std::time_t now = std::time(nullptr);
-  std::tm utc{};
-#ifdef WIN32
-  gmtime_s(&utc, &now);
-#else
-  gmtime_r(&now, &utc);
-#endif
-  char date[64];
-  std::snprintf(date, sizeof date, "%s, %02d %s %04d %02d:%02d:%02d +0000",
-                DAYS[utc.tm_wday], utc.tm_mday, MONTHS[utc.tm_mon],
-                utc.tm_year + 1900, utc.tm_hour, utc.tm_min, utc.tm_sec);
-  return date;
+  return std::format("{:%a, %d %b %Y %T} +0000",
+                     calendar_time::utc(std::time(nullptr)));
 }
 
 string local_host_name()
@@ -109,7 +97,8 @@ bool is_ip_address(const string &host)
 }
 #endif
 
-bool expect_certificate_for(SSL *ssl, const string &host) // [SmtpMailer.md#certificate-name]
+bool expect_certificate_for(
+    SSL *ssl, const string &host) // [SmtpMailer.md#certificate-name]
 {
 #if OPENSSL_VERSION_MAJOR >= 4
   return is_ip_address(host) ? SSL_set1_ipaddr(ssl, host.c_str()) == 1

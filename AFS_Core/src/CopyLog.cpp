@@ -17,11 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <chrono>
-#include <ctime>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -46,6 +46,7 @@ import utilities.translation;
 import utilities.str_util;
 import utilities.file_name;
 import utilities.filesystem_util;
+import utilities.calendar_time;
 
 namespace AFS_Core {
 
@@ -59,17 +60,8 @@ thread_local SyncReport *current_report = nullptr;
 
 wstring local_timestamp()
 {
-  const auto now = std::chrono::system_clock::now();
-  const auto time = std::chrono::system_clock::to_time_t(now);
-  std::tm parts{};
-#ifdef WIN32
-  localtime_s(&parts, &time);
-#else
-  localtime_r(&time, &parts);
-#endif
-  std::wostringstream os;
-  os << std::put_time(&parts, L"%Y-%m-%d %H:%M:%S");
-  return os.str();
+  return std::format(L"{:%F %T}",
+                     calendar_time::local(std::chrono::system_clock::now()));
 }
 
 wstring as_file_name(const wstring &item_name)

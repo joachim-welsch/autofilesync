@@ -17,6 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <chrono>
+#include <format>
 #include "AfsCommon.h"
 #include <filesystem>
 #include <string_view>
@@ -24,7 +26,6 @@ module;
 #include <cctype>
 #include <ctime>
 #include <fstream>
-#include <iomanip>
 #include <map>
 #include <memory>
 #include <sstream>
@@ -43,6 +44,7 @@ import utilities.translation;
 import utilities.str_util;
 import utilities.file_time;
 import utilities.hex;
+import utilities.calendar_time;
 
 namespace AFS_Core {
 
@@ -101,20 +103,6 @@ std::string hmac(const std::string &key, const std::string &text)
        reinterpret_cast<const unsigned char *>(text.data()), text.size(),
        digest, &length);
   return std::string(reinterpret_cast<const char *>(digest), length);
-}
-
-std::string utc(const char *format)
-{
-  const std::time_t now = std::time(nullptr);
-  std::tm parts{};
-#ifdef _WIN32
-  gmtime_s(&parts, &now);
-#else
-  gmtime_r(&now, &parts);
-#endif
-  std::ostringstream text;
-  text << std::put_time(&parts, format);
-  return text.str();
 }
 
 std::string encoded_key(const std::string &key)
@@ -197,7 +185,8 @@ std::unique_ptr<http::Request>
 request_for(const SshAccount &account, const Call &call) // [S3.md#signature]
 {
   const Address address = address_of(account, call.place);
-  const std::string amz_date = utc("%Y%m%dT%H%M%SZ");
+  const std::string amz_date =
+      std::format("{:%Y%m%dT%H%M%SZ}", calendar_time::utc(std::time(nullptr)));
   Fields headers = call.amz_headers;
   headers["host"] = address.host;
   headers["x-amz-content-sha256"] = UNSIGNED_PAYLOAD;
@@ -270,21 +259,6 @@ void send(const SshAccount &account, const Call &call)
     fail(*request, http::OK);
 }
 
-std::time_t
-parse_iso_time(const std::string &text) // "2026-11-14T17:31:57.000Z"
-{
-  std::tm utc_time{};
-  std::istringstream in(text);
-  in >> std::get_time(&utc_time, "%Y-%m-%dT%H:%M:%S");
-  if (in.fail())
-    return 0;
-#ifdef _WIN32
-  return _mkgmtime(&utc_time);
-#else
-  return timegm(&utc_time);
-#endif
-}
-
 std::time_t modified_of(const Fields &headers) // [S3.md#modification-time]
 {
   const auto own = headers.find(MTIME_HEADER);
@@ -342,10 +316,10 @@ Page list_page(const SshAccount &account, const std::string &bucket,
   const auto result = document.get_child_optional("ListBucketResult");
   for (const auto &[name, node] : result ? *result : pt::ptree()) {
     if (name == "Contents" && node.get<std::string>("Key", "") != prefix)
-      page.entries.push_back(
-          {name_of(node.get<std::string>("Key", "")), false,
-           node.get<uint64_t>("Size", 0),
-           parse_iso_time(node.get<std::string>("LastModified", ""))});
+      page.entries.push_back({name_of(node.get<std::string>("Key", "")), false,
+                              node.get<uint64_t>("Size", 0),
+                              calendar_time::from_iso_utc(
+                                  node.get<std::string>("LastModified", ""))});
     if (name == "CommonPrefixes")
       page.entries.push_back(
           {name_of(node.get<std::string>("Prefix", "")), true, 0, 0});

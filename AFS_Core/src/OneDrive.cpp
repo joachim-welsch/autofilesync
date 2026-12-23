@@ -17,6 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <chrono>
+#include <format>
 #include "AfsCommon.h"
 #include <filesystem>
 #include <algorithm>
@@ -37,6 +39,7 @@ import utilities.percent_encoding;
 import utilities.translation;
 import utilities.str_util;
 import utilities.file_time;
+import utilities.calendar_time;
 
 namespace AFS_Core {
 
@@ -127,37 +130,10 @@ std::string json_text(const std::string &text) // [GoogleDrive.md#json]
   return quoted.str();
 }
 
-std::time_t parse_time(const std::string &rfc3339)
-{
-  std::tm utc{};
-  std::istringstream text(rfc3339);
-  text >> std::get_time(&utc, "%Y-%m-%dT%H:%M:%S");
-  if (text.fail())
-    return 0;
-#ifdef _WIN32
-  return _mkgmtime(&utc);
-#else
-  return timegm(&utc);
-#endif
-}
-
-std::string format_time(std::time_t time)
-{
-  std::tm utc{};
-#ifdef _WIN32
-  gmtime_s(&utc, &time);
-#else
-  gmtime_r(&time, &utc);
-#endif
-  std::ostringstream text;
-  text << std::put_time(&utc, "%Y-%m-%dT%H:%M:%SZ");
-  return text.str();
-}
-
 std::string time_json(std::time_t modified) // [OneDrive.md#modification-time]
 {
   return "\"fileSystemInfo\":{\"lastModifiedDateTime\":" +
-         json_text(format_time(modified)) + "}";
+         json_text(calendar_time::iso_utc(modified)) + "}";
 }
 
 pt::ptree parsed(const http::Request &request)
@@ -186,7 +162,7 @@ Entry entry_of(const pt::ptree &item)
   entry.size = entry.is_directory ? 0 : item.get<uint64_t>("size", 0);
   const std::string own_time =
       value_of(item, "fileSystemInfo|lastModifiedDateTime");
-  entry.mtime = parse_time(
+  entry.mtime = calendar_time::from_iso_utc(
       own_time.empty() ? value_of(item, "lastModifiedDateTime") : own_time);
   return entry;
 }

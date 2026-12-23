@@ -17,6 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <chrono>
+#include <format>
 #include <UtilitiesConfig.h>
 #include <concepts>
 #include <cstdint>
@@ -30,7 +32,6 @@ module;
 #include <charconv>
 #include <ctime>
 #include <cwctype>
-#include <iomanip>
 #include <limits>
 #include <regex>
 #include <sstream>
@@ -41,6 +42,7 @@ module;
 #endif
 module utilities.str_util;
 import utilities.file_time;
+import utilities.calendar_time;
 
 namespace Utilities {
 
@@ -164,17 +166,6 @@ std::wstring string_to_wstring(const std::string &s)
 #endif
 
 namespace {
-std::tm utc_time(std::time_t tt)
-{
-  std::tm tm{};
-#ifdef _WIN32
-  gmtime_s(&tm, &tt);
-#else
-  gmtime_r(&tt, &tm);
-#endif
-  return tm;
-}
-
 std::wregex wildcard_to_regex(const std::wstring &wildcard,
                               bool case_sensitive = true)
 {
@@ -272,10 +263,8 @@ std::wstring to_string(int i) { return std::to_wstring(i); }
 
 std::string to_string(const std::filesystem::file_time_type &ft)
 {
-  const std::tm tm = utc_time(file_time::to_time_t(ft));
-  std::stringstream buffer;
-  buffer << std::put_time(&tm, "%A, %d %B %Y %H:%M");
-  return buffer.str();
+  return std::format("{:%A, %d %B %Y %H:%M}",
+                     calendar_time::utc(file_time::to_time_t(ft)));
 }
 
 std::string trimmed(std::string_view text)

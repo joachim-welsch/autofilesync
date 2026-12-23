@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -26,10 +27,8 @@ module;
 #include <UtilitiesConfig.h>
 #include <array>
 #include <chrono>
-#include <ctime>
 #include <cwctype>
 #include <sstream>
-#include <iomanip>
 #include <filesystem>
 #include <vector>
 #ifdef WIN32
@@ -42,6 +41,7 @@ module;
 module utilities.logging;
 import utilities.str_util;
 import utilities.translation;
+import utilities.calendar_time;
 
 namespace Utilities {
 
@@ -241,24 +241,10 @@ LogLevel Logging::get_from_string(const wstring_view &ll)
 std::string timestamp()
 {
   using namespace std::chrono;
-  using Clock = system_clock;
-
-  const auto current_time_point{Clock::now()};
-  const auto current_time{Clock::to_time_t(current_time_point)};
-  std::tm current_localtime{};
-#ifdef WIN32
-  localtime_s(&current_localtime, &current_time);
-#else
-  localtime_r(&current_time, &current_localtime);
-#endif
-  const auto current_time_since_epoch{current_time_point.time_since_epoch()};
-  const auto current_milliseconds{
-      duration_cast<milliseconds>(current_time_since_epoch).count() % 1000};
-
-  std::ostringstream stream;
-  stream << std::put_time(&current_localtime, "%Y-%m-%d %H:%M:%S") << "."
-         << std::setw(3) << std::setfill('0') << current_milliseconds;
-  return stream.str();
+  const auto now = floor<milliseconds>(system_clock::now());
+  const auto second = floor<seconds>(now);
+  return std::format("{:%F %T}", calendar_time::local(second) +
+                                     (now - second)); // [CalendarTime.md#local]
 }
 
 void Logging::write_head(std::ostream &os, LogLevel level)

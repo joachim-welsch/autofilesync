@@ -17,14 +17,13 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include <UtilitiesConfig.h>
 #include <chrono>
 #include <filesystem>
 #include <string>
-#include <ctime>
-#include <iomanip>
-#include <sstream>
 module utilities.file_name;
+import utilities.calendar_time;
 
 namespace Utilities {
 
@@ -34,28 +33,13 @@ namespace fs = std::filesystem;
 
 namespace file_name {
 
-static std::tm local_time(std::time_t tt)
-{
-  std::tm tm{};
-#ifdef _WIN32
-  localtime_s(&tm, &tt);
-#else
-  localtime_r(&tt, &tm);
-#endif
-  return tm;
-}
-
 static std::wstring
 timestamp(std::chrono::system_clock::time_point time) // [FileName.md#timestamp]
 {
   using namespace std::chrono;
-  const auto second = floor<seconds>(time);
-  const auto millis = duration_cast<milliseconds>(time - second).count();
-  const std::tm tm = local_time(system_clock::to_time_t(second));
-  std::wostringstream os;
-  os << std::put_time(&tm, L"%Y-%m-%d_%H-%M-%S") << L'-' << std::setw(3)
-     << std::setfill(L'0') << millis;
-  return os.str();
+  const auto millis = floor<milliseconds>(time - floor<seconds>(time));
+  return std::format(L"{:%Y-%m-%d_%H-%M-%S}-{:03}", calendar_time::local(time),
+                     millis.count());
 }
 
 fs::path with_timestamp_prefix(const fs::path &pathname,
@@ -69,10 +53,8 @@ fs::path with_timestamp_prefix(const fs::path &pathname,
 
 wstring local_date()
 {
-  const std::tm tm = local_time(std::time(nullptr));
-  std::wstringstream out;
-  out << std::put_time(&tm, L"%Y-%m-%d");
-  return out.str();
+  return std::format(L"{:%F}",
+                     calendar_time::local(std::chrono::system_clock::now()));
 }
 
 wstring sanitized(const wstring &name) // [FileName.md#sanitized]

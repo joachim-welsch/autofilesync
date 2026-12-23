@@ -17,12 +17,11 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
 #include <algorithm>
 #include <ctime>
-#include <iomanip>
 #include <regex>
-#include <sstream>
 #include <system_error>
 #include <stop_token>
 #include <chrono>
@@ -39,6 +38,7 @@ import utilities.logging;
 import utilities.recycle_bin;
 import utilities.str_util;
 import utilities.translation;
+import utilities.calendar_time;
 
 namespace AFS_Core {
 
@@ -233,16 +233,7 @@ void add_versions(Restorables &found, const SyncItem &item,
 
 std::wstring minute_of(system_clock::time_point time)
 {
-  const std::time_t seconds = system_clock::to_time_t(time);
-  std::tm local{};
-#ifdef _WIN32
-  localtime_s(&local, &seconds);
-#else
-  localtime_r(&seconds, &local);
-#endif
-  std::wostringstream text;
-  text << std::put_time(&local, L"%Y-%m-%d %H-%M");
-  return text.str();
+  return std::format(L"{:%Y-%m-%d %H-%M}", calendar_time::local(time));
 }
 
 bool taken(const fs::path &path)

@@ -181,6 +181,7 @@
     <ClCompile Include="..\..\..\Utilities\test\Base64Tests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\HexTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\StopWaitTests.cpp" />
+    <ClCompile Include="..\..\..\Utilities\test\CalendarTimeTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\PercentEncodingTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\TranslationTests.cpp" />
     <ClCompile Include="..\..\..\Utilities\test\JsonTextTests.cpp" />
@@ -402,10 +403,14 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\Base64.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\Hex.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\src\StopWait.cpp" />
+    <ClCompile Include="$(LibDir)\..\Utilities\src\CalendarTime.cpp" />
     <ClCompile Include="$(LibDir)\..\Utilities\modules\Hex.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\StopWait.cppm">
+      <CompileAs>CompileAsCppModule</CompileAs>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\CalendarTime.cppm">
       <CompileAs>CompileAsCppModule</CompileAs>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\CpuTopology.cppm">

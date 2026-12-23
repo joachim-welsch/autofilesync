@@ -35,6 +35,7 @@ set(UTILITIES_SOURCES
     Base64.cpp
     Hex.cpp
     StopWait.cpp
+    CalendarTime.cpp
     PercentEncoding.cpp
     FileTime.cpp
     FileName.cpp
@@ -64,6 +65,7 @@ list(TRANSFORM UTILITIES_SOURCES PREPEND ${UTILITIES_DIR}/src/)
 set(UTILITIES_MODULES
     Hex.cppm
     StopWait.cppm
+    CalendarTime.cppm
     CpuTopology.cppm
     MoveOnlyFunction.cppm
     WorkerPool.cppm
@@ -99,6 +101,7 @@ set(UTILITIES_TEST_SOURCES
     Base64Tests.cpp
     HexTests.cpp
     StopWaitTests.cpp
+    CalendarTimeTests.cpp
     PercentEncodingTests.cpp
     FileTimeTests.cpp
     FileNameTests.cpp

@@ -17,28 +17,18 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <format>
 #include "AfsCommon.h"
-#include <ctime>
 #include <chrono>
 #include <cstdint>
 module afs_core.schedule;
+import utilities.calendar_time;
 
 namespace AFS_Core {
 
 namespace {
 constexpr int SUNDAY_FIRST_TO_MONDAY_FIRST = 6;
 
-std::tm local_time(std::chrono::system_clock::time_point time)
-{
-  const std::time_t seconds = std::chrono::system_clock::to_time_t(time);
-  std::tm local{};
-#ifdef _WIN32
-  localtime_s(&local, &seconds);
-#else
-  localtime_r(&seconds, &local);
-#endif
-  return local;
-}
 } // namespace
 
 void Schedule::on(int weekday, bool chosen)
@@ -63,9 +53,11 @@ bool Schedule::allows(int weekday, int minute) const // [Schedule.md#allows]
 bool Schedule::allows(std::chrono::system_clock::time_point time)
     const // [Schedule.md#local-time]
 {
-  const std::tm local = local_time(time);
-  return allows((local.tm_wday + SUNDAY_FIRST_TO_MONDAY_FIRST) % DAYS_PER_WEEK,
-                local.tm_hour * 60 + local.tm_min);
+  using namespace std::chrono;
+  const local_seconds local = calendar_time::local(time);
+  const local_days day = floor<days>(local);
+  return allows(static_cast<int>(weekday(day).iso_encoding()) - 1,
+                static_cast<int>(floor<minutes>(local - day).count()));
 }
 
 Schedule Schedule::normalized() const // [Schedule.md#normalized]

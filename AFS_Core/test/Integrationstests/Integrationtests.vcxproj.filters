@@ -299,6 +299,9 @@
     <ClCompile Include="..\..\..\Utilities\test\StopWaitTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\Utilities\test\CalendarTimeTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\test\PercentEncodingTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
@@ -806,10 +809,16 @@
     <ClCompile Include="$(LibDir)\..\Utilities\src\StopWait.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\src\CalendarTime.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\Hex.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\StopWait.cppm">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="$(LibDir)\..\Utilities\modules\CalendarTime.cppm">
       <Filter>Utilities</Filter>
     </ClCompile>
     <ClCompile Include="$(LibDir)\..\Utilities\modules\CpuTopology.cppm">

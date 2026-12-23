@@ -17,13 +17,14 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <chrono>
+#include <format>
 #include "AfsCommon.h"
 #include <mutex>
 #include <string>
 #include <iostream>
 #include <stdexcept>
 #include <sstream>
-#include <iomanip>
 #include <ctime>
 
 #ifdef _UNIX
@@ -50,21 +51,15 @@ import afs_core.libssh2_init;
 import afs_core.cloud_store;
 import afs_core.ssh_connect_timeout;
 import utilities.translation;
+import utilities.calendar_time;
 
 namespace AFS_Core {
 
 std::string time_to_iso(time_t t) // [SshFileInspector.md#time_to_iso]
 {
-  struct tm timeinfo;
-#ifdef _WIN32
-  localtime_s(&timeinfo, &t);
-#else
-  localtime_r(&t, &timeinfo);
-#endif
-
-  std::ostringstream oss;
-  oss << std::put_time(&timeinfo, "%Y-%m-%d %H:%M:%S");
-  return oss.str();
+  return std::format(
+      "{:%F %T}",
+      calendar_time::local(std::chrono::system_clock::from_time_t(t)));
 }
 
 static RemoteFileInfo
