@@ -1178,7 +1178,7 @@ void SyncItemDialog::handle_ssh_button(wxTextCtrl *target_box)
     wxString ssh_name = current_value.Left(colon_pos);
     auto found = Config::instance().find_ssh_account_by_name(std::string(
         ssh_name.ToUTF8())); // is this name a configured SSH account?
-    if (found.has_value())
+    if (found)
       account = found.value();
   }
 
@@ -1186,7 +1186,7 @@ void SyncItemDialog::handle_ssh_button(wxTextCtrl *target_box)
     SshAccountSelectDialog select_dlg(this);
     if (select_dlg.ShowModal() == wxID_OK) {
       auto selected_account = select_dlg.get_selected_account();
-      if (selected_account.has_value()) {
+      if (selected_account) {
         account = selected_account.value();
       } else {
         return;

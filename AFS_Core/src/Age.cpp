@@ -517,9 +517,9 @@ std::optional<string> generate_identity() // [Age.md#identity]
 
 std::optional<string> recipient_of(const string &identity)
 {
-  const std::optional<Key> secret = bech32_key(identity, IDENTITY_HRP);
-  const std::optional<Key> shown = secret ? public_key(*secret) : std::nullopt;
-  return shown ? std::optional(bech32(RECIPIENT_HRP, *shown)) : std::nullopt;
+  return bech32_key(identity, IDENTITY_HRP)
+      .and_then(public_key)
+      .transform([](const Key &shown) { return bech32(RECIPIENT_HRP, shown); });
 }
 
 bool valid_recipient(const string &recipient)

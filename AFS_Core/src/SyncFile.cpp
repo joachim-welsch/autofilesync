@@ -412,7 +412,7 @@ static CopyResult
 copy_encrypted_file(const wstring &src, const wstring &dest,
                     CopyFailure &failure) // [SyncFile.md#encrypted-copy]
 {
-  if (!get_account_from_path(dest).has_value())
+  if (!get_account_from_path(dest))
     return encrypt_local_file(src, dest, failure);
   const fs::path scratch = target_encryption::scratch_file();
   CopyResult result = encrypt_local_file(src, scratch.wstring(), failure);
@@ -439,8 +439,7 @@ CopyResult SyncFile::core_copy_function(const wstring &src, const wstring &dest)
   if (told != fsu::FileInfoResult::OK &&
       told != fsu::FileInfoResult::UnknownError)
     copy_failure_ = {told, fsu::make_error_message(told)};
-  else if (get_account_from_path(dest).has_value() &&
-           ssh_read_only_filesystem(dest))
+  else if (get_account_from_path(dest) && ssh_read_only_filesystem(dest))
     copy_failure_ = {
         fsu::FileInfoResult::ReadOnlyFilesystem,
         fsu::make_error_message(fsu::FileInfoResult::ReadOnlyFilesystem) +
@@ -451,7 +450,7 @@ CopyResult SyncFile::core_copy_function(const wstring &src, const wstring &dest)
 static void
 remove_partial_target(const wstring &dest) // [SyncFile.md#restore_backup]
 {
-  if (!get_account_from_path(dest).has_value())
+  if (!get_account_from_path(dest))
     fsu::remove_file(dest);
   else if (!ssh_copy_kept_target() &&
            ssh_exists(dest)) // [SyncFileSsh.md#target-kept]
@@ -754,7 +753,7 @@ bool SyncFile::save_copy_file(const wstring &src, const wstring &dest)
 
 void SyncFile::pre_copy(const wstring &dest) // [SyncFile.md#pre_copy]
 {
-  if (get_account_from_path(dest).has_value()) {
+  if (get_account_from_path(dest)) {
     if (sync_item_.father_son_principle())
       move_remote_file_to_backup(dest, sync_item_.max_generations());
     return;

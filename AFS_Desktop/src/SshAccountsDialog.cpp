@@ -191,7 +191,7 @@ void SshAccountsDialog::on_delete(wxCommandEvent &)
     return;
 
   auto account = Config::instance().ssh_account_at(static_cast<size_t>(sel));
-  if (!account.has_value())
+  if (!account)
     return;
 
   wxString message = translation::translate(
@@ -226,7 +226,7 @@ void SshAccountsDialog::on_end_label_edit(wxListEvent &event)
 
   long sel = event.GetIndex();
   auto account = Config::instance().ssh_account_at(static_cast<size_t>(sel));
-  if (!account.has_value())
+  if (!account)
     return;
 
   if (auto err = validate_ssh_account_name(event.GetLabel())) {
@@ -260,7 +260,7 @@ void SshAccountsDialog::edit_selected_item()
     return;
 
   auto account = Config::instance().ssh_account_at(static_cast<size_t>(sel));
-  if (!account.has_value())
+  if (!account)
     return;
 
   const std::string old_name = account->name();

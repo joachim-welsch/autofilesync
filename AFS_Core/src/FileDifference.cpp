@@ -119,7 +119,7 @@ static bool read_ssh_file_info(const std::wstring &fname, bool &drive_mounted,
   const std::optional<SshAccount> account =
       Config::instance().find_ssh_account_by_name(
           util::wstring_to_string(ssh_name));
-  if (!account.has_value()) {
+  if (!account) {
     log_error(translation::translate("ssh_account_not_found") + ssh_name);
     drive_mounted = false;
     return false;

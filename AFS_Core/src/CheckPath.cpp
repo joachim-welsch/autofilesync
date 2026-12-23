@@ -67,7 +67,7 @@ ssh_account_of_path(const wstring &path,
   const wstring account_name = path.substr(0, colon_pos);
   auto account = Config::instance().find_ssh_account_by_name(
       wstring_to_string(account_name));
-  if (!account.has_value())
+  if (!account)
     return std::nullopt;
   remote_path = path.substr(colon_pos + 1);
   return account;
@@ -177,7 +177,7 @@ bool CheckPath::ssh_path_reachable(const wstring &pathname,
 bool CheckPath::side_reachable(const wstring &pathname, bool must_exist) const
 {
   wstring remote_path;
-  if (ssh_account_of_path(pathname, remote_path).has_value())
+  if (ssh_account_of_path(pathname, remote_path))
     return ssh_path_reachable(pathname, must_exist);
   return path_exists(pathname, must_exist);
 }

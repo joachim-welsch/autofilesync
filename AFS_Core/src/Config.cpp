@@ -386,15 +386,15 @@ bool interpret_sync_item(boost::property_tree::wptree syncitem_node,
 {
   try {
     auto compareitems = syncitem_node.get_child_optional(L"compareitems");
-    if (compareitems != boost::none) {
+    if (compareitems) {
       si.compare_items(get_compare_items(compareitems.get()));
     }
     auto exclusions = syncitem_node.get_child_optional(L"exclusions");
-    if (exclusions != boost::none) {
+    if (exclusions) {
       si.exclusions(get_exclusions(exclusions.get()));
     }
     auto syncflags = syncitem_node.get_child_optional(L"syncflags");
-    if (syncflags != boost::none) {
+    if (syncflags) {
       auto flags = get_sync_flags(syncflags.get());
       si.flags(flags);
     }
@@ -463,7 +463,7 @@ bool Config::read_logging_setup(boost::property_tree::wptree &root)
 {
   try {
     auto logging = root.get_child_optional(L"Logging");
-    if (logging != boost::none) {
+    if (logging) {
       wstring log_level = logging->get<wstring>(L"LogLevel");
       Logging &log = Logging::instance();
       log.set_log_level(log.get_from_string(log_level));
@@ -489,7 +489,7 @@ bool Config::read_settings(boost::property_tree::wptree &root)
 {
   try {
     auto settings = root.get_child_optional(L"Settings");
-    if (settings != boost::none) {
+    if (settings) {
       Settings s = get_settings(settings.value());
       settings_ = s;
       const wstring recycle_bin_path = settings->get<wstring>(
@@ -512,7 +512,7 @@ bool Config::read_settings(boost::property_tree::wptree &root)
 bool Config::read_ssh_accounts(boost::property_tree::wptree &root)
 {
   auto ssh_accounts_node = root.get_child_optional(L"SshAccounts");
-  if (ssh_accounts_node == boost::none)
+  if (!ssh_accounts_node)
     return true;
   bool all_ok = true;
   for (const auto &[key, node] : ssh_accounts_node.value()) {
@@ -573,7 +573,7 @@ bool Config::interpret_json(boost::property_tree::wptree &&root)
   read_ssh_accounts(root);
   read_devices(root);
   auto syncitems = root.get_child_optional(L"Syncitems");
-  if (syncitems == boost::none)
+  if (!syncitems)
     return true;
   for (const auto &[key, node] : syncitems.value()) {
     SyncItem si;
@@ -903,7 +903,7 @@ bool Config::read_devices(
     boost::property_tree::wptree &root) // [Config.md#devices]
 {
   const auto devices_node = root.get_child_optional(L"Devices");
-  if (devices_node == boost::none)
+  if (!devices_node)
     return true;
   bool all_ok = true;
   for (const auto &[key, node] : devices_node.value()) {

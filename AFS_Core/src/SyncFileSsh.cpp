@@ -1777,7 +1777,7 @@ CopyResult copy_ssh_to_fs(const wstring &src, const wstring &dest)
   log_debug(L"copy_ssh_to_fs: " + src + L" -> " + dest);
 
   auto account_opt = get_account_from_path(src);
-  if (!account_opt.has_value()) {
+  if (!account_opt) {
     log_error(translation::translate("ssh_account_not_found_for") + src);
     return CopyResult::Error;
   }
@@ -1925,7 +1925,7 @@ CopyResult copy_ssh_to_ssh(const wstring &src, const wstring &dest)
   target_kept = false; // [SyncFileSsh.md#target-kept]
 
   auto src_account_opt = get_account_from_path(src);
-  if (!src_account_opt.has_value()) {
+  if (!src_account_opt) {
     log_error(translation::translate("ssh_account_not_found_source") + src);
     return CopyResult::Error;
   }
@@ -1933,7 +1933,7 @@ CopyResult copy_ssh_to_ssh(const wstring &src, const wstring &dest)
   std::string src_remote_path = get_remote_path(src);
 
   auto dest_account_opt = get_account_from_path(dest);
-  if (!dest_account_opt.has_value()) {
+  if (!dest_account_opt) {
     log_error(translation::translate("ssh_account_not_found_target") + dest);
     return CopyResult::Error;
   }
@@ -2177,7 +2177,7 @@ CopyResult copy_fs_to_ssh(const wstring &src, const wstring &dest)
   target_kept = false; // [SyncFileSsh.md#target-kept]
 
   auto account_opt = get_account_from_path(dest);
-  if (!account_opt.has_value()) {
+  if (!account_opt) {
     log_error(translation::translate("ssh_account_not_found_for") + dest);
     return CopyResult::Error;
   }
@@ -2313,7 +2313,7 @@ bool ssh_exists(const std::wstring &path)
   log_debug(L"ssh_exists: " + path);
 
   auto account_opt = get_account_from_path(path);
-  if (!account_opt.has_value()) {
+  if (!account_opt) {
     log_error(translation::translate("ssh_account_not_found_for") + path);
     return false;
   }
@@ -2396,7 +2396,7 @@ bool ssh_is_directory(const std::wstring &path)
 #endif
 
   auto account_opt = get_account_from_path(path);
-  if (!account_opt.has_value()) {
+  if (!account_opt) {
     log_error(translation::translate("ssh_account_not_found_for") + path);
     return false;
   }
@@ -2475,7 +2475,7 @@ bool ssh_mkdir(const std::wstring &path)
 {
   log_debug(L"ssh_mkdir: " + path);
   auto account_opt = get_account_from_path(path);
-  if (!account_opt.has_value()) {
+  if (!account_opt) {
     log_error(translation::translate("ssh_account_not_found_for") + path);
     return false;
   }
@@ -2562,7 +2562,7 @@ static bool ssh_sftp_call(
     bool *unreachable = nullptr) // [SyncFileSsh.md#ssh_rmdir]
 {
   auto account_opt = get_account_from_path(path);
-  if (!account_opt.has_value()) {
+  if (!account_opt) {
     log_error(translation::translate("ssh_account_not_found_for") + path);
     return false;
   }
@@ -2771,7 +2771,7 @@ std::vector<SshDirEntry> ssh_list_dir(const std::wstring &path)
   std::vector<SshDirEntry> entries;
 
   auto account_opt = get_account_from_path(path);
-  if (!account_opt.has_value()) {
+  if (!account_opt) {
     log_error(translation::translate("ssh_account_not_found_for") + path);
     return entries;
   }

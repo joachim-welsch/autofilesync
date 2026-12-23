@@ -185,8 +185,8 @@ CompareItems::CompareItems() : std::set<CompareItem>{CompareItem::content} {}
 void CompareItems::set(const std::wstring &name, bool value)
 {
   const auto ci = str_to_compare_item(name);
-  if (ci.has_value() && value)
-    insert(ci.value());
+  if (ci && value)
+    insert(*ci);
 }
 
 bool CompareItems::size() const { return contains(CompareItem::size); }
@@ -272,10 +272,10 @@ void SyncItem::source(const std::wstring &s)
 {
   log_debug(L"SyncItem::source called with: " + s);
   auto account_opt = get_account_from_path(s);
-  if (account_opt.has_value()) {
+  if (account_opt) {
     log_debug("SyncItem::source: SSH account found");
     source_ = std::make_unique<SshPath>(
-        account_opt.value(), s); // [SyncItem.md#ssh-path-without-round-trip]
+        *account_opt, s); // [SyncItem.md#ssh-path-without-round-trip]
   } else {
     source_ = std::make_unique<FilesystemPath>(s);
   }
@@ -285,10 +285,10 @@ void SyncItem::target(const std::wstring &t)
 {
   log_debug(L"SyncItem::target called with: " + t);
   auto account_opt = get_account_from_path(t);
-  if (account_opt.has_value()) {
+  if (account_opt) {
     log_debug("SyncItem::target: SSH account found");
     target_ = std::make_unique<SshPath>(
-        account_opt.value(), t); // [SyncItem.md#ssh-path-without-round-trip]
+        *account_opt, t); // [SyncItem.md#ssh-path-without-round-trip]
   } else {
     target_ = std::make_unique<FilesystemPath>(t);
   }
