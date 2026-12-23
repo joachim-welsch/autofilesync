@@ -58,9 +58,8 @@ format_refusal(const std::string &content) // [SshLogin.md#key_file_refusal]
   if (content.starts_with("ssh-") || content.starts_with("ecdsa-") ||
       content.starts_with("sk-"))
     return "ssh_key_file_public";
-  const bool private_key =
-      content.starts_with("-----BEGIN ") &&
-      content.find("PRIVATE KEY-----") != std::string::npos;
+  const bool private_key = content.starts_with("-----BEGIN ") &&
+                           content.contains("PRIVATE KEY-----");
   return private_key ? std::nullopt
                      : std::optional<std::string>("ssh_key_file_unknown");
 }

@@ -307,9 +307,8 @@ static bool taken_by_every_filesystem(
     const std::wstring &name) // [FilesystemUtil.md#reason_for_create_failure]
 {
   constexpr std::wstring_view REFUSED_BY_SOME = L"<>:\"\\|?*";
-  const bool plain = std::ranges::none_of(name, [&](wchar_t c) {
-    return c < L' ' || REFUSED_BY_SOME.find(c) != std::wstring_view::npos;
-  });
+  const bool plain = std::ranges::none_of(
+      name, [&](wchar_t c) { return c < L' ' || REFUSED_BY_SOME.contains(c); });
   return plain && !name.empty() && name.back() != L'.' && name.back() != L' ';
 }
 
@@ -709,7 +708,7 @@ bool volume_exists(const wstring &drive_name, const wstring &volume_name)
   struct statfs *mounts = nullptr;
   const int count = getmntinfo(&mounts, MNT_NOWAIT);
   const auto names_volume = [&](const char *name) {
-    return string(name).find(volume) != string::npos;
+    return string(name).contains(volume);
   };
   for (int i = 0; i < count; ++i)
     if (names_volume(mounts[i].f_mntfromname) ||
@@ -725,7 +724,7 @@ bool volume_exists(const wstring &drive_name, const wstring &volume_name)
   const string volume = wstring_to_string(volume_name);
   std::string line;
   while (std::getline(mounts, line))
-    if (line.find(volume) != std::string::npos)
+    if (line.contains(volume))
       return true;
   return false;
 #else

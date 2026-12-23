@@ -190,7 +190,7 @@ string base64_text(const uint8_t *data, std::size_t size) // [Age.md#base64]
 std::optional<Bytes> base64_bytes(string_view text,
                                   std::size_t size) // [Age.md#base64]
 {
-  if (text.find('=') != string_view::npos)
+  if (text.contains('='))
     return std::nullopt;
   string padded(text);
   padded.append((4 - padded.size() % 4) % 4, '=');

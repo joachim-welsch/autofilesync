@@ -114,9 +114,8 @@ vector<wstring> TreeCtrl::prefixes(const wstring &l)
 {
   vector<wstring> names;
   const wchar_t separator =
-      l.find(L'\\') != wstring::npos
-          ? L'\\'
-          : L'/'; // [TreeCtrl.md#separator-detected-from-path]
+      l.contains(L'\\') ? L'\\'
+                        : L'/'; // [TreeCtrl.md#separator-detected-from-path]
   boost::split(names, l, [separator](wchar_t c) { return c == separator; });
   std::erase_if(names, [](const wstring &name) {
     return name.empty();

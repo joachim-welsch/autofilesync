@@ -167,7 +167,7 @@ std::string encrypt(const std::string &plaintext,
 
 bool is_encrypted(const std::string &stored)
 {
-  return stored.rfind(MARKER, 0) == 0;
+  return stored.starts_with(MARKER);
 }
 
 std::optional<std::string> decrypt(const std::string &stored,

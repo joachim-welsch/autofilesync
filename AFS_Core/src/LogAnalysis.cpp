@@ -75,7 +75,7 @@ bool looks_like_log_question(const std::wstring &text)
   const std::wstring lower = util::lowercase(text); // [StrUtil.md#lowercase]
   const std::vector<std::wstring> words = log_words();
   return std::ranges::any_of(words, [&lower](const std::wstring &word) {
-    return lower.find(word) != std::wstring::npos;
+    return lower.contains(word);
   });
 }
 

@@ -239,7 +239,7 @@ std::optional<Place> searched(const Device &device) // [PeerClient.md#addresses]
   const std::string expected = HERE + device.cert_fingerprint + " ";
   for (const Answer &answer :
        broadcast(DISCOVER + device.cert_fingerprint, true))
-    if (answer.text.rfind(expected, 0) == 0 &&
+    if (answer.text.starts_with(expected) &&
         util::leading_port(answer.text.substr(expected.size())) != 0)
       return Place{answer.address,
                    util::leading_port(answer.text.substr(expected.size()))};
@@ -714,7 +714,7 @@ find_pairing_computers() // [PeerClient.md#find_pairing_computers]
   std::vector<PairingComputer> computers;
   const size_t prefix = std::strlen(PAIRING_HERE);
   for (const Answer &answer : broadcast(PAIRING_ASKED, false)) {
-    if (answer.text.rfind(PAIRING_HERE, 0) != 0)
+    if (!answer.text.starts_with(PAIRING_HERE))
       continue;
     const size_t blank = answer.text.find(' ', prefix);
     const PairingComputer computer{

@@ -192,15 +192,15 @@ scored(const std::set<wstring> &stems,
   for (const wstring &stem : stems) {
     std::size_t containing = 0;
     for (const wstring &body : bodies)
-      containing += body.find(stem) != wstring::npos;
+      containing += body.contains(stem);
     const double weight =
         containing == 0 ? 0
                         : std::log(static_cast<double>(sections.size() + 1) /
                                    static_cast<double>(containing));
     for (std::size_t i = 0; i < sections.size(); ++i) {
-      if (titles[i].find(stem) != wstring::npos)
+      if (titles[i].contains(stem))
         retval[i].score += TITLE_SCORE;
-      if (bodies[i].find(stem) != wstring::npos)
+      if (bodies[i].contains(stem))
         retval[i].score += weight;
     }
   }

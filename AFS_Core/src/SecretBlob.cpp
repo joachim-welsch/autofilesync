@@ -36,7 +36,7 @@ namespace {
 
 const std::string MARKER = "AFSDPAPI1\n"; // [SecretBlob.md#marker]
 
-bool marked(const std::string &stored) { return stored.rfind(MARKER, 0) == 0; }
+bool marked(const std::string &stored) { return stored.starts_with(MARKER); }
 
 std::optional<std::string> taken(DATA_BLOB &blob)
 {

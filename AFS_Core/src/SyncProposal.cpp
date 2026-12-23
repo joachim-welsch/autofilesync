@@ -244,7 +244,7 @@ bool names_configured_item(const wstring &question, const SyncItems &items)
 {
   const wstring text = util::lowercase(question);
   return std::any_of(items.begin(), items.end(), [&text](const SyncItem &item) {
-    return text.find(util::lowercase(item.name())) != wstring::npos;
+    return text.contains(util::lowercase(item.name()));
   });
 }
 
@@ -253,7 +253,7 @@ bool names_command(const wstring &question)
   const wstring text = util::lowercase(question);
   std::wistringstream words(translation::translate("assistant_command_words"));
   for (wstring word; std::getline(words, word, L',');)
-    if (!word.empty() && text.find(word) != wstring::npos)
+    if (!word.empty() && text.contains(word))
       return true;
   return false;
 }

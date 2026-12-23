@@ -73,7 +73,7 @@ void add_dropbox(CloudFolders &found,
 bool is_nextcloud_folder_key(std::string_view key)
 {
   return key.ends_with(NEXTCLOUD_PATH_KEY) &&
-         key.find(NEXTCLOUD_FOLDER_GROUP) != std::string_view::npos;
+         key.contains(NEXTCLOUD_FOLDER_GROUP);
 }
 
 void add_nextcloud(CloudFolders &found,

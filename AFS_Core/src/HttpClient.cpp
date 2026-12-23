@@ -172,7 +172,7 @@ bool names_a_full_store(const std::string &answer) // [HttpClient.md#reason_of]
   for (const char *sign :
        {"insufficient_space", "insufficient storage", "storagequotaexceeded",
         "quotalimitreached", "quotaexceeded", "quota exceeded"})
-    if (text.find(sign) != std::string::npos)
+    if (text.contains(sign))
       return true;
   return false;
 }

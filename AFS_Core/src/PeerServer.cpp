@@ -365,8 +365,7 @@ bool answer(PeerChannel &channel,
 std::optional<fs::path>
 local_path(const std::string &remote) // [PeerServer.md#paths]
 {
-  if (remote.empty() || remote.front() != '/' ||
-      remote.find('\0') != std::string::npos)
+  if (remote.empty() || remote.front() != '/' || remote.contains('\0'))
     return std::nullopt;
 #ifdef _WIN32
   constexpr size_t DRIVE_LENGTH = 3;

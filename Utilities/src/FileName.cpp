@@ -62,7 +62,7 @@ wstring sanitized(const wstring &name) // [FileName.md#sanitized]
   const wstring forbidden = L"<>:\"/\\|?*";
   wstring retval;
   for (wchar_t c : name)
-    retval += (c < 32 || forbidden.find(c) != wstring::npos) ? L'_' : c;
+    retval += (c < 32 || forbidden.contains(c)) ? L'_' : c;
   while (!retval.empty() && (retval.back() == L'.' || retval.back() == L' '))
     retval.pop_back();
   return retval;

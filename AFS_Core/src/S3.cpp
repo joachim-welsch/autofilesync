@@ -255,7 +255,7 @@ void send(const SshAccount &account, const Call &call)
   if (call.method == "PUT")
     request->body("");
   expect_success(*request, request->perform());
-  if (request->response().find("<Error>") != std::string::npos) // [S3.md#move]
+  if (request->response().contains("<Error>")) // [S3.md#move]
     fail(*request, http::OK);
 }
 
@@ -390,7 +390,7 @@ void complete_upload(const SshAccount &account, const Place &place,
       request_for(account, {"POST", place, {{"uploadId", upload_id}}, {}});
   request->body(parts + "</CompleteMultipartUpload>");
   expect_success(*request, request->perform());
-  if (request->response().find("<Error>") != std::string::npos)
+  if (request->response().contains("<Error>"))
     fail(*request, http::OK);
 }
 

@@ -413,7 +413,7 @@ void send_reply(Socket s, const std::string &reply, sockaddr_in to,
 bool starts_with_question(const std::string &request,
                           const std::string &question)
 {
-  return request == question || request.rfind(question + " ", 0) == 0;
+  return request == question || request.starts_with(question + " ");
 }
 
 long long milliseconds_of(std::chrono::system_clock::time_point time)
@@ -436,7 +436,7 @@ void DeviceLink::answer_discovery() // [DeviceLink.md#discovery]
   if (n <= 0)
     return;
   const std::string request(buffer, static_cast<size_t>(n));
-  if (request.rfind(HERE, 0) == 0 || request.rfind(PAIRING_HERE, 0) == 0) {
+  if (request.starts_with(HERE) || request.starts_with(PAIRING_HERE)) {
     char address[INET_ADDRSTRLEN] = {};
     if (inet_ntop(AF_INET, &peer.sin_addr, address, sizeof address))
       note_answer(request, address);
@@ -457,7 +457,7 @@ std::string DeviceLink::discovery_reply(
     return pairing_.open()
                ? PAIRING_HERE + std::to_string(port_) + " " + pc_name()
                : std::string();
-  if (request.rfind(DISCOVER, 0) != 0 ||
+  if (!request.starts_with(DISCOVER) ||
       request.substr(std::strlen(DISCOVER), FINGERPRINT_LENGTH) !=
           fingerprint())
     return {}; // only somebody who already knows this PC gets an answer
@@ -469,7 +469,7 @@ bool DeviceLink::awaited(
 {
   if (std::ranges::any_of(answer, [](unsigned char c) { return c < ' '; }))
     return false;
-  if (answer.rfind(PAIRING_HERE, 0) == 0)
+  if (answer.starts_with(PAIRING_HERE))
     return pairing_.open();
   const std::string fingerprint =
       answer.substr(std::strlen(HERE), FINGERPRINT_LENGTH);
@@ -624,7 +624,7 @@ namespace {
 bool read_line(SSL *ssl, std::string &line)
 {
   char chunk[4096];
-  while (line.find('\n') == std::string::npos) {
+  while (!line.contains('\n')) {
     const int n = SSL_read(ssl, chunk, sizeof chunk);
     if (n <= 0 || line.size() + static_cast<size_t>(n) > LINE_LIMIT)
       return false;

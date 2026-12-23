@@ -98,8 +98,7 @@ std::size_t note_mtime_accepted(char *data, std::size_t size, std::size_t count,
                                 void *accepted) // [WebDav.md#modification-time]
 {
   const std::string line = util::lowercase(std::string(data, size * count));
-  if (line.starts_with("x-oc-mtime:") &&
-      line.find(MTIME_ACCEPTED) != std::string::npos)
+  if (line.starts_with("x-oc-mtime:") && line.contains(MTIME_ACCEPTED))
     *static_cast<bool *>(accepted) = true;
   return size * count;
 }
@@ -250,7 +249,7 @@ std::vector<std::string>
 address_candidates(const SshAccount &account) // [WebDav.md#working_address]
 {
   const std::string base = util::without_trailing_chars(account.url(), '/');
-  if (base.find("/remote.php/") != std::string::npos)
+  if (base.contains("/remote.php/"))
     return {base};
   return {base, base + NEXTCLOUD_FILES + percent::encoded(account.user()),
           base + NEXTCLOUD_LEGACY};
