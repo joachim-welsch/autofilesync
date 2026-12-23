@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <tuple>
 #include "AfsCommon.h"
 #include <map>
 #include <string_view>
@@ -273,7 +274,7 @@ void record(const SyncItem &item, const LastRun &run,
       now - before->last_pass <
           WRITE_INTERVAL) // [ItemStatus.md#WRITE_INTERVAL]
     return;
-  write(file_path(directory(), item.name()), status);
+  std::ignore = write(file_path(directory(), item.name()), status);
 }
 
 void remove(const wstring &item_name)

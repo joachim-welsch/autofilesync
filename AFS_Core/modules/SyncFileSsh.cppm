@@ -61,25 +61,30 @@ std::optional<SshAccount> get_account_from_path(const std::wstring &path);
 std::string get_remote_path(const std::wstring &path);
 std::string win_to_sftp_path(const std::string &win);
 
-CopyResult copy_ssh_to_fs(const std::wstring &src, const std::wstring &dest);
-CopyResult copy_ssh_to_ssh(const std::wstring &src, const std::wstring &dest);
-CopyResult copy_fs_to_ssh(const std::wstring &src, const std::wstring &dest);
+[[nodiscard]] CopyResult copy_ssh_to_fs(const std::wstring &src,
+                                        const std::wstring &dest);
+[[nodiscard]] CopyResult copy_ssh_to_ssh(const std::wstring &src,
+                                         const std::wstring &dest);
+[[nodiscard]] CopyResult copy_fs_to_ssh(const std::wstring &src,
+                                        const std::wstring &dest);
 
-bool ssh_exists(const std::wstring &path);
-bool ssh_is_directory(const std::wstring &path);
-bool ssh_mkdir(const std::wstring &path);
-bool ssh_mkdir_p(const std::wstring &path); // [SyncFileSsh.md#ssh_mkdir_p]
-bool ssh_remove_file(const std::wstring &path);
+[[nodiscard]] bool ssh_exists(const std::wstring &path);
+[[nodiscard]] bool ssh_is_directory(const std::wstring &path);
+[[nodiscard]] bool ssh_mkdir(const std::wstring &path);
+[[nodiscard]] bool
+ssh_mkdir_p(const std::wstring &path); // [SyncFileSsh.md#ssh_mkdir_p]
+[[nodiscard]] bool ssh_remove_file(const std::wstring &path);
 fsu::FileInfoResult ssh_remove_refusal(
     const std::wstring &path); // [SyncFileSsh.md#removal-refusal]
 fsu::FileInfoResult
 ssh_rmdir_refusal(const std::wstring &path); // [SyncFileSsh.md#removal-refusal]
-bool ssh_rmdir(const std::wstring &path);    // [SyncFileSsh.md#ssh_rmdir]
-bool ssh_read_only_filesystem(
+[[nodiscard]] bool
+ssh_rmdir(const std::wstring &path); // [SyncFileSsh.md#ssh_rmdir]
+[[nodiscard]] bool ssh_read_only_filesystem(
     const std::wstring &path); // [SyncFileSsh.md#ssh_read_only_filesystem]
 fsu::FileInfoResult
-ssh_take_failure_reason();   // [SyncFileSsh.md#failure-reason]
-bool ssh_copy_kept_target(); // [SyncFileSsh.md#target-kept]
+ssh_take_failure_reason();                 // [SyncFileSsh.md#failure-reason]
+[[nodiscard]] bool ssh_copy_kept_target(); // [SyncFileSsh.md#target-kept]
 std::optional<uint64_t>
 ssh_room_for(const std::wstring &file,
              bool old_file_stays); // [SyncFileSsh.md#ssh_room_for]
@@ -87,10 +92,12 @@ ssh_room_for(const std::wstring &file,
 void set_ssh_room_for_test(
     std::optional<uint64_t> bytes); // [SyncFileSsh.md#ssh_room_for]
 #endif
-bool ssh_rename(const std::wstring &from,
-                const std::wstring &to); // [SyncFileSsh.md#ssh_rename]
+[[nodiscard]] bool
+ssh_rename(const std::wstring &from,
+           const std::wstring &to); // [SyncFileSsh.md#ssh_rename]
 std::vector<SshDirEntry> ssh_list_dir(const std::wstring &path);
-bool ssh_keeps_links(const std::wstring &path); // [SyncFileSsh.md#links]
+[[nodiscard]] bool
+ssh_keeps_links(const std::wstring &path); // [SyncFileSsh.md#links]
 std::optional<SshLink>
 ssh_link_info(const std::wstring &path); // [SyncFileSsh.md#links]
 std::optional<std::wstring>

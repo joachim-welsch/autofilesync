@@ -30,8 +30,9 @@ namespace secretblob { // [SecretBlob.md#secretblob]
 std::optional<std::string>
 protect(const std::string &plain); // [SecretBlob.md#protect]
 std::optional<std::string>
-unprotect(const std::string &stored);     // [SecretBlob.md#unprotect]
-bool outdated(const std::string &stored); // [SecretBlob.md#outdated]
+unprotect(const std::string &stored); // [SecretBlob.md#unprotect]
+[[nodiscard]] bool
+outdated(const std::string &stored); // [SecretBlob.md#outdated]
 
 } // namespace secretblob
 

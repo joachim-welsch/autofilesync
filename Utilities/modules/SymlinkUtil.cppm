@@ -75,19 +75,21 @@ public:
   void leave();
 };
 
-bool dangling_link(
+[[nodiscard]] bool dangling_link(
     const std::filesystem::path &path); // [SymlinkUtil.md#dangling_link]
 LinkInfo
 link_info(const std::filesystem::path &path); // [SymlinkUtil.md#link_info]
 std::filesystem::path portable_link_text(
     const std::filesystem::path &link, const std::filesystem::path &text,
     const std::filesystem::path &root); // [SymlinkUtil.md#portable_link_text]
-bool leaves_root(
-    const std::filesystem::path &link, const std::filesystem::path &text,
-    const std::filesystem::path &root); // [SymlinkUtil.md#leaves_root]
-bool system_link(
-    const std::filesystem::path &link); // [SymlinkUtil.md#system_link]
-bool junction(const std::filesystem::path &path); // [SymlinkUtil.md#junction]
+[[nodiscard]] bool
+leaves_root(const std::filesystem::path &link,
+            const std::filesystem::path &text,
+            const std::filesystem::path &root); // [SymlinkUtil.md#leaves_root]
+[[nodiscard]] bool
+system_link(const std::filesystem::path &link); // [SymlinkUtil.md#system_link]
+[[nodiscard]] bool
+junction(const std::filesystem::path &path); // [SymlinkUtil.md#junction]
 FilesystemUtil::FileInfoResult
 create_link_refusal(const std::filesystem::path &text,
                     const std::filesystem::path &at,

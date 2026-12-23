@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include "FileUtil.h"
 #include "ScopedConfig.h"
@@ -814,17 +815,17 @@ TEST_F(
 {
   bool second_answer = true;
   std::thread second;
-  EXPECT_THROW(questions_.ask("server", "SHA256:abc",
-                              [&](const std::string &host,
-                                  const std::string &fingerprint) -> bool {
-                                second = std::thread([&, host, fingerprint] {
-                                  second_answer =
-                                      questions_.ask(host, fingerprint, {});
-                                });
-                                EXPECT_TRUE(waiter_arrives());
-                                throw std::runtime_error("no window");
-                              }),
-               std::runtime_error);
+  EXPECT_THROW(
+      std::ignore = questions_.ask(
+          "server", "SHA256:abc",
+          [&](const std::string &host, const std::string &fingerprint) -> bool {
+            second = std::thread([&, host, fingerprint] {
+              second_answer = questions_.ask(host, fingerprint, {});
+            });
+            EXPECT_TRUE(waiter_arrives());
+            throw std::runtime_error("no window");
+          }),
+      std::runtime_error);
   second.join();
 
   EXPECT_FALSE(second_answer);

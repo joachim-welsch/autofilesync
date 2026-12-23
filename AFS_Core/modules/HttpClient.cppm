@@ -110,7 +110,7 @@ public:
   void download_range(std::fstream &file, std::uint64_t offset,
                       std::uint64_t size,
                       const Progress &progress); // [HttpClient.md#ranges]
-  bool perform_range();                          // [HttpClient.md#ranges]
+  [[nodiscard]] bool perform_range();            // [HttpClient.md#ranges]
   void upload_part(std::ifstream &file, std::uint64_t offset,
                    std::uint64_t size,
                    const Progress &progress); // [HttpClient.md#parts]

@@ -31,11 +31,11 @@ export namespace Utilities {
 
 namespace FilesystemUtil {
 
-bool file_exists(const std::wstring &filename);
+[[nodiscard]] bool file_exists(const std::wstring &filename);
 FileInfoResult fileinfo(const std::wstring &fpathname, uint64_t &filesize,
                         std::filesystem::file_time_type &last_write_time);
 std::wstring make_error_message(FileInfoResult result);
-bool touch(const std::wstring &fpathname);
+[[nodiscard]] bool touch(const std::wstring &fpathname);
 std::optional<std::filesystem::path>
 is_mountpoint(const std::filesystem::path &path);
 std::optional<std::filesystem::path>
@@ -43,11 +43,11 @@ get_mount_root(const std::filesystem::path &in);
 std::string home_dir();
 std::optional<std::filesystem::path>
 env_path(const char *name); // [FilesystemUtil.md#env_path]
-bool plain_entry_name(
-    std::string_view name); // [FilesystemUtil.md#plain_entry_name]
-bool volume_exists(const std::wstring &drive_name,
-                   const std::wstring &volume_name);
-bool drive_exists(const std::wstring &drive_name);
+[[nodiscard]] bool
+plain_entry_name(std::string_view name); // [FilesystemUtil.md#plain_entry_name]
+[[nodiscard]] bool volume_exists(const std::wstring &drive_name,
+                                 const std::wstring &volume_name);
+[[nodiscard]] bool drive_exists(const std::wstring &drive_name);
 void handle_last_error(std::filesystem::filesystem_error const &ex);
 FileInfoResult reason_for_failure(
     const std::error_code &ec); // [FilesystemUtil.md#reason_for_failure]
@@ -64,20 +64,23 @@ FileInfoResult create_directory_refusal(
     std::error_code &ec); // [FilesystemUtil.md#create_directory_refusal]
 std::optional<uint64_t> free_space(
     const std::filesystem::path &directory); // [FilesystemUtil.md#free_space]
-bool read_only_filesystem(const std::filesystem::path &
-                              path); // [FilesystemUtil.md#read_only_filesystem]
+[[nodiscard]] bool
+read_only_filesystem(const std::filesystem::path
+                         &path); // [FilesystemUtil.md#read_only_filesystem]
 FileInfoResult
 read_refusal(const std::wstring &file); // [FilesystemUtil.md#read_refusal]
 FileInfoResult rename_refusal(
     const std::wstring &oldname,
     const std::wstring &newname); // [FilesystemUtil.md#rename_refusal]
-bool rename_file(const std::wstring &oldname, const std::wstring &newname);
+[[nodiscard]] bool rename_file(const std::wstring &oldname,
+                               const std::wstring &newname);
 bool remove_file(const std::wstring &name, LogLevel ll = LogLevel::None);
 FileInfoResult
 remove_refusal(const std::wstring &name); // [FilesystemUtil.md#remove_refusal]
-bool set_last_write_time(const std::wstring &fn,
-                         const std::filesystem::file_time_type &modify_time,
-                         LogLevel ll = LogLevel::None);
+[[nodiscard]] bool
+set_last_write_time(const std::wstring &fn,
+                    const std::filesystem::file_time_type &modify_time,
+                    LogLevel ll = LogLevel::None);
 FileInfoResult
 write_time_refusal(const std::wstring &file,
                    const std::filesystem::file_time_type
@@ -92,9 +95,9 @@ std::wstring read_utf8_file(
 void write_utf8_file(
     const std::filesystem::path &file,
     const std::wstring &text); // [FilesystemUtil.md#utf8-files]
-bool write_private_file(
-    const std::filesystem::path &file,
-    std::string_view bytes); // [FilesystemUtil.md#private-files]
+[[nodiscard]] bool
+write_private_file(const std::filesystem::path &file,
+                   std::string_view bytes); // [FilesystemUtil.md#private-files]
 
 #ifdef _TEST
 void set_free_space_for_test(

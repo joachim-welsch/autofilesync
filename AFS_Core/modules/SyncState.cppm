@@ -109,9 +109,9 @@ std::filesystem::path sync_state_file_path(
 std::optional<SyncState>
 read_sync_state(const std::filesystem::path &file, const std::wstring &source,
                 const std::wstring &target); // [SyncState.md#read_sync_state]
-bool write_sync_state(
-    const std::filesystem::path &file,
-    const SyncState &state); // [SyncState.md#write_sync_state]
+[[nodiscard]] bool
+write_sync_state(const std::filesystem::path &file,
+                 const SyncState &state); // [SyncState.md#write_sync_state]
 bool remove_sync_state(const std::filesystem::path &file);
 
 } // namespace AFS_Core

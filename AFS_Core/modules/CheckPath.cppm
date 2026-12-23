@@ -45,8 +45,8 @@ class CheckPath {
     std::chrono::steady_clock::time_point timestamp;
   };
   mutable std::map<std::wstring, DriveCheckCacheEntry> drive_check_cache_;
-  std::optional<DriveCheckCacheEntry>
-  cached(const std::wstring &key) const; // [CheckPath.md#check-outside-the-lock]
+  std::optional<DriveCheckCacheEntry> cached(
+      const std::wstring &key) const; // [CheckPath.md#check-outside-the-lock]
   static bool expired(const DriveCheckCacheEntry &entry);
   bool both_sides_reachable(const std::wstring &source,
                             const std::wstring &dest) const;
@@ -69,7 +69,7 @@ uint16_t
 next_check_interval(uint16_t previous_interval, bool repeats_previous_result,
                     bool reachable); // [CheckPath.md#next_check_interval]
 
-bool path_contains_volume_name(const std::wstring &path);
+[[nodiscard]] bool path_contains_volume_name(const std::wstring &path);
 std::wstring volume_name(const std::wstring &path);
 std::wstring root_name(const std::wstring &path);
 std::wstring without_volume_spec(const std::wstring &path);

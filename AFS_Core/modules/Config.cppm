@@ -61,7 +61,7 @@ class Config {
   } // not defaulted: g++ 15 crashes on a defaulted constructor of this class
   Config(const Config &) = delete;
   Config &operator=(const Config &) = delete;
-  bool interpret_json(boost::property_tree::wptree &&pt);
+  [[nodiscard]] bool interpret_json(boost::property_tree::wptree &&pt);
   bool read_logging_setup(boost::property_tree::wptree &);
   bool read_settings(boost::property_tree::wptree &);
   bool read_ssh_accounts(boost::property_tree::wptree &);
@@ -79,14 +79,14 @@ public:
   static Config &instance();
   static std::wstring get_root_pathname();
   static bool exists();
-  static bool sync_possible();
+  [[nodiscard]] static bool sync_possible();
   ~Config() = default;
   bool ready() const { return ready_; }
   void add(const SyncItem &, bool loading = false);
   void add(const SshAccount &, bool loading = false);
   void set(unsigned, const SyncItem &);
-  bool read(std::wstring_view pathname);
-  bool write(const std::wstring &pathname);
+  [[nodiscard]] bool read(std::wstring_view pathname);
+  [[nodiscard]] bool write(const std::wstring &pathname);
   void remove(unsigned);
   bool erase_by_name(const std::wstring &name);
   void pathname(std::wstring_view p);
@@ -95,8 +95,8 @@ public:
                                bool source = true) const; // [Config.md#find]
   std::optional<SyncItem> find_by_name(const std::wstring &name) const;
   bool update_by_name(const std::wstring &name, const SyncItem &updated);
-  bool move_by_name(const std::wstring &name,
-                    int steps); // [Config.md#move_by_name]
+  [[nodiscard]] bool move_by_name(const std::wstring &name,
+                                  int steps); // [Config.md#move_by_name]
   SyncItem item(unsigned) const;
   SyncItems syncitems() const; // [Config.md#syncitems]
   void refresh_last_sync(const std::wstring &name);

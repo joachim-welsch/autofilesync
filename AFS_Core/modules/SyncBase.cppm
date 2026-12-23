@@ -88,24 +88,25 @@ export extern "C++" namespace AFS_Core
     target_usable(const std::wstring &target); // [SyncBase.md#target_usable]
     bool
     target_is_link(const std::wstring &target); // [SyncBase.md#target_usable]
-    bool link_removed(const std::wstring &target);
+    [[nodiscard]] bool link_removed(const std::wstring &target);
     bool link_filtered(const std::wstring &name, const std::wstring &path,
                        bool ssh, bool directory, const std::wstring &wildcard)
         const; // [SyncBase.md#link_filtered]
-    bool system_link_skipped(
+    [[nodiscard]] bool system_link_skipped(
         const std::wstring &path); // [SyncBase.md#system_link_skipped]
     void sync_link(const std::wstring &source,
                    const std::wstring &dest); // [SyncBase.md#sync_link]
     void guarded(const std::wstring &source, const std::wstring &dest,
                  const std::function<void()> &work); // [SyncBase.md#sync_file]
-    bool deletions_refused(const std::vector<PendingDeletion>
-                               &deletions); // [SyncBase.md#mass-deletion]
-    bool create_target_dir_if_not_exist(
+    [[nodiscard]] bool
+    deletions_refused(const std::vector<PendingDeletion>
+                          &deletions); // [SyncBase.md#mass-deletion]
+    [[nodiscard]] bool create_target_dir_if_not_exist(
         const std::wstring &targetdir =
             L""); // [SyncBase.md#create_target_dir_if_not_exist]
-    bool create_source_dir(
+    [[nodiscard]] bool create_source_dir(
         const std::wstring &dir); // [SyncBase.md#create_source_dir]
-    bool local_dir_created(
+    [[nodiscard]] bool local_dir_created(
         const std::wstring &dir,
         const char *message_id); // [SyncBase.md#local_dir_created]
     void report_failure(const std::wstring &where,
@@ -113,15 +114,15 @@ export extern "C++" namespace AFS_Core
                             &failure); // [SyncBase.md#report_failure]
     void remove_dir_if_empty(const std::wstring &dir,
                              bool ssh); // [SyncBase.md#remove_dir_if_empty]
-    bool deleted(const std::wstring &file, bool ssh,
-                 const char *message_id); // [SyncBase.md#deleted]
-    bool completes_moves() const;         // [SyncBase.md#completes_moves]
+    [[nodiscard]] bool deleted(const std::wstring &file, bool ssh,
+                               const char *message_id); // [SyncBase.md#deleted]
+    bool completes_moves() const; // [SyncBase.md#completes_moves]
     void sync_dir_entry(const std::filesystem::directory_entry &dir_entry,
                         const std::wstring &wildcard,
                         const std::wstring &destination);
     void sync_file(const std::wstring &source, const std::wstring &dest,
                    const std::wstring &wildcard); // [SyncBase.md#sync_file]
-    bool drive_not_exist(const std::wstring &pathname, bool ssh);
+    [[nodiscard]] bool drive_not_exist(const std::wstring &pathname, bool ssh);
     void sync_target_only_entries(
         const std::wstring &source_dir, const std::wstring &target_dir,
         const std::wstring &wildcard,
@@ -156,9 +157,10 @@ export extern "C++" namespace AFS_Core
   inline constexpr std::size_t MASS_DELETION_PERCENT =
       50; // [SyncBase.md#mass-deletion]
   inline constexpr std::size_t MASS_DELETION_MIN_FILES = 10;
-  bool mass_deletion(std::size_t deletions,
-                     std::size_t known_files); // [SyncBase.md#mass-deletion]
-  bool father_son_backup(
+  [[nodiscard]] bool mass_deletion(
+      std::size_t deletions,
+      std::size_t known_files); // [SyncBase.md#mass-deletion]
+  [[nodiscard]] bool father_son_backup(
       const std::wstring &name); // [SyncBase.md#father_son_backup]
 
 } // namespace AFS_Core

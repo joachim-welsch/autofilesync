@@ -76,7 +76,7 @@ export class SyncInterface {
   take_run_messages(); // [SyncInterface.md#show_run_messages]
   void show_run_messages();
   void preview_finished(); // [SyncInterface.md#preview]
-  bool start_pass(SyncType pass);
+  [[nodiscard]] bool start_pass(SyncType pass);
   void hide_progress_dialog(); // [SyncInterface.md#reuse-progress-dialog]
   wxFrame *parent_frame();
 
@@ -86,8 +86,8 @@ public:
   void on_sync();
   void run_console_sync();
   bool start_sync();
-  bool single_sync();
-  bool preview(); // [SyncInterface.md#preview]
+  [[nodiscard]] bool single_sync();
+  [[nodiscard]] bool preview(); // [SyncInterface.md#preview]
   void enable_start_commands(
       bool enabled); // [SyncInterface.md#enable_start_commands]
   void set_console_mode();

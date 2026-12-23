@@ -43,11 +43,12 @@ unsigned automatic_workers(); // [ParallelSync.md#automatic_workers]
 unsigned max_workers();       // [ParallelSync.md#max_workers]
 unsigned
 worker_count(const Settings &settings); // [ParallelSync.md#worker_count]
-bool may_run_together(
-    const SyncItem &one,
-    const SyncItem &other); // [ParallelSync.md#may_run_together]
-bool admits(const std::vector<SyncItem> &running,
-            const SyncItem &candidate); // [ParallelSync.md#admits]
+[[nodiscard]] bool
+may_run_together(const SyncItem &one,
+                 const SyncItem &other); // [ParallelSync.md#may_run_together]
+[[nodiscard]] bool
+admits(const std::vector<SyncItem> &running,
+       const SyncItem &candidate); // [ParallelSync.md#admits]
 unsigned
 free_streams(const std::vector<SyncItem> &running,
              const std::string &account); // [ParallelSync.md#free_streams]

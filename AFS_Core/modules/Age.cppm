@@ -44,8 +44,8 @@ std::optional<std::string> generate_identity(); // [Age.md#identity]
 std::optional<std::string>
 recipient_of(const std::string &identity); // [Age.md#identity]
 bool valid_recipient(const std::string &recipient);
-uint64_t encrypted_size(uint64_t plain_bytes); // [Age.md#encrypted_size]
-bool encrypted(std::istream &in);              // [Age.md#encrypted]
+uint64_t encrypted_size(uint64_t plain_bytes);  // [Age.md#encrypted_size]
+[[nodiscard]] bool encrypted(std::istream &in); // [Age.md#encrypted]
 Result encrypt(std::istream &in, std::ostream &out,
                const std::string &recipient,
                const Progress &progress = {}); // [Age.md#encrypt]

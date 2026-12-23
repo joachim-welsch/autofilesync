@@ -33,7 +33,8 @@ export namespace Utilities {
 template <typename Signature>
 using MoveOnlyFunction = std::move_only_function<Signature>;
 #else
-template <typename Signature> class MoveOnlyFunction; // [MoveOnlyFunction.md#fallback]
+template <typename Signature>
+class MoveOnlyFunction; // [MoveOnlyFunction.md#fallback]
 
 template <typename R, typename... Args> class MoveOnlyFunction<R(Args...)> {
 public:
@@ -43,8 +44,10 @@ public:
     requires(!std::same_as<std::remove_cvref_t<F>, MoveOnlyFunction>) &&
             std::is_invocable_r_v<R, std::decay_t<F> &, Args...>
   MoveOnlyFunction(F &&callable)
-      : call_{[held = std::make_shared<std::decay_t<F>>(std::forward<F>(callable))](
-                  Args... args) -> R { return std::invoke(*held, std::forward<Args>(args)...); }}
+      : call_{[held = std::make_shared<std::decay_t<F>>(
+                   std::forward<F>(callable))](Args... args) -> R {
+          return std::invoke(*held, std::forward<Args>(args)...);
+        }}
   {
   }
   MoveOnlyFunction(MoveOnlyFunction &&) noexcept = default;

@@ -46,12 +46,13 @@ void move(const SshAccount &account, const std::string &from,
 CopyResult
 download(const SshAccount &account, const std::string &path,
          const std::filesystem::path &local_file); // [Dropbox.md#download]
-CopyResult upload(const std::filesystem::path &local_file,
-                  const SshAccount &account,
-                  const std::string &path); // [Dropbox.md#upload]
-bool download_range(const SshAccount &account, const std::string &path,
-                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
-                    const http::Progress &progress); // [HttpClient.md#ranges]
+[[nodiscard]] CopyResult upload(const std::filesystem::path &local_file,
+                                const SshAccount &account,
+                                const std::string &path); // [Dropbox.md#upload]
+[[nodiscard]] bool
+download_range(const SshAccount &account, const std::string &path,
+               std::fstream &out, std::uint64_t offset, std::uint64_t size,
+               const http::Progress &progress); // [HttpClient.md#ranges]
 
 } // namespace dropbox
 

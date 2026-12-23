@@ -98,11 +98,12 @@ class Logging {
   void write(LogLevel level, const std::ostringstream &os);
   void write_to_file(LogLevel level, std::string line);
   void collect(LogLevel level, const std::string &line);
-  bool report_again(std::string &line); // caller must already hold mutex_
+  [[nodiscard]] bool
+  report_again(std::string &line); // caller must already hold mutex_
   void forget_expired_repetitions(std::chrono::steady_clock::time_point
                                       now); // caller must already hold mutex_
   void notify_fatal(const std::string &log_line);
-  bool notify_again(const std::string &message);
+  [[nodiscard]] bool notify_again(const std::string &message);
   bool file_open() const
   {
     return fos_ != nullptr;

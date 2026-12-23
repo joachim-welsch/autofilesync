@@ -69,8 +69,9 @@ private:
   DirState subtree_state(const std::wstring &name,
                          const std::wstring &sourcename,
                          const Names &target_dirs) const;
-  bool prepare(const std::wstring &sourcename, const std::wstring &targetname,
-               DirState state); // [SyncTree.md#prepare-and-settle]
+  [[nodiscard]] bool
+  prepare(const std::wstring &sourcename, const std::wstring &targetname,
+          DirState state); // [SyncTree.md#prepare-and-settle]
   void settle(const std::wstring &sourcename, const std::wstring &targetname,
               DirState state);
   void sync_tree(const std::wstring &sourcename, const std::wstring &targetname,

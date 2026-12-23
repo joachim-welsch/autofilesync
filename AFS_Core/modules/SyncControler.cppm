@@ -61,9 +61,10 @@ protected:
 public:
   ~SyncControler() = default;
   static SyncControler &instance();
-  bool start_sync(SyncType sync_type,
-                  bool mass_deletion_approved =
-                      false); // [Synchronize.md#mass-deletion-approved]
+  [[nodiscard]] bool
+  start_sync(SyncType sync_type,
+             bool mass_deletion_approved =
+                 false); // [Synchronize.md#mass-deletion-approved]
   void request_stop();
   void stop_sync();
   bool sync_finished() const;

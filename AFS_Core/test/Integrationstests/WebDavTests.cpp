@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include <algorithm>
 #include "ScopedDeleteMode.h"
@@ -563,8 +564,8 @@ TEST_F(WholeFilesWebDavTest,
   std::fstream out(local_ / "teil.bin",
                    std::ios::in | std::ios::out | std::ios::binary);
 
-  EXPECT_THROW(webdav::download_range(account_, "/film.bin", out, 3, 4,
-                                      [](std::uint64_t) {}),
+  EXPECT_THROW(std::ignore = webdav::download_range(account_, "/film.bin", out,
+                                                    3, 4, [](std::uint64_t) {}),
                http::RangeIgnored);
 
   out.close();

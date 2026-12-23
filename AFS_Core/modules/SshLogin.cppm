@@ -39,12 +39,14 @@ namespace ssh_login { // [SshLogin.md#ssh_login]
 std::optional<std::string>
 key_file_refusal(const SshAccount &account); // [SshLogin.md#key_file_refusal]
 #ifdef _UNIX
-bool accepted(ssh_session session,
-              const SshAccount &account); // [SshLogin.md#accepted]
+[[nodiscard]] bool
+accepted(ssh_session session,
+         const SshAccount &account); // [SshLogin.md#accepted]
 #else
 #ifdef _WIN32
-bool accepted(LIBSSH2_SESSION *session,
-              const SshAccount &account); // [SshLogin.md#accepted-windows]
+[[nodiscard]] bool
+accepted(LIBSSH2_SESSION *session,
+         const SshAccount &account); // [SshLogin.md#accepted-windows]
 #endif
 #endif
 

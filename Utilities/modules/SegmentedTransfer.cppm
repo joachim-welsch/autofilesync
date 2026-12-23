@@ -55,8 +55,7 @@ struct SegmentPolicy { // [SegmentedTransfer.md#SegmentPolicy]
 class SegmentedTransfer { // [SegmentedTransfer.md#SegmentedTransfer]
 public:
   using Progress = std::function<void(uint64_t added)>;
-  using Stream =
-      MoveOnlyFunction<bool(const Segment &, const Progress &)>;
+  using Stream = MoveOnlyFunction<bool(const Segment &, const Progress &)>;
   struct Helpers { // [SegmentedTransfer.md#Helpers]
     WorkerPool *pool = nullptr;
     std::function<Stream()> open;
@@ -68,8 +67,8 @@ public:
     unsigned helper_segments = 0;
   };
   SegmentedTransfer(uint64_t size, const SegmentPolicy &policy);
-  bool run(Stream own, const Helpers &helpers,
-           const std::function<bool()> &stopping);
+  [[nodiscard]] bool run(Stream own, const Helpers &helpers,
+                         const std::function<bool()> &stopping);
   uint64_t transferred() const; // [SegmentedTransfer.md#transferred]
   Stats stats() const;
 
@@ -80,7 +79,7 @@ private:
   class Recruiting;
   static void help(std::shared_ptr<State> state, std::function<Stream()> open,
                    std::function<unsigned()> allowed);
-  bool recruit(const Helpers &helpers);
+  [[nodiscard]] bool recruit(const Helpers &helpers);
   uint64_t remaining() const;
   std::shared_ptr<State> state_; // [SegmentedTransfer.md#shared-state]
   SegmentPolicy policy_;

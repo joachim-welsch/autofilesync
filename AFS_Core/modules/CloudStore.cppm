@@ -35,24 +35,29 @@ namespace cloud_store { // [CloudStore.md#cloud_store]
 
 using Entry = webdav::Entry;
 
-bool handles(const SshAccount &account);
+[[nodiscard]] bool handles(const SshAccount &account);
 std::optional<Entry> stat(const SshAccount &account, const std::string &path);
 std::vector<Entry> list(const SshAccount &account, const std::string &path);
 void make_directory(const SshAccount &account, const std::string &path);
 void remove(const SshAccount &account, const std::string &path);
 void move(const SshAccount &account, const std::string &from,
           const std::string &to);
-CopyResult download(const SshAccount &account, const std::string &path,
-                    const std::filesystem::path &local_file);
-CopyResult upload(const std::filesystem::path &local_file,
-                  const SshAccount &account, const std::string &path);
-bool reads_ranges(const SshAccount &account); // [CloudStore.md#ranges]
-bool download_range(const SshAccount &account, const std::string &path,
-                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
-                    const http::Progress &progress);
-bool uploads_parts(const SshAccount &account); // [CloudStore.md#parts]
-bool replaces_whole(
-    const SshAccount &account); // [CloudStore.md#replaces_whole]
+[[nodiscard]] CopyResult download(const SshAccount &account,
+                                  const std::string &path,
+                                  const std::filesystem::path &local_file);
+[[nodiscard]] CopyResult upload(const std::filesystem::path &local_file,
+                                const SshAccount &account,
+                                const std::string &path);
+[[nodiscard]] bool
+reads_ranges(const SshAccount &account); // [CloudStore.md#ranges]
+[[nodiscard]] bool download_range(const SshAccount &account,
+                                  const std::string &path, std::fstream &out,
+                                  std::uint64_t offset, std::uint64_t size,
+                                  const http::Progress &progress);
+[[nodiscard]] bool
+uploads_parts(const SshAccount &account); // [CloudStore.md#parts]
+[[nodiscard]] bool
+replaces_whole(const SshAccount &account); // [CloudStore.md#replaces_whole]
 
 } // namespace cloud_store
 

@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "MyDaemon.h"
 #include <UtilitiesConfig.h>
 import afs_core.config;
@@ -53,7 +54,7 @@ void MyDaemon::stop()
 
 void MyDaemon::load_config()
 {
-  Config::instance().read(Config::instance().pathname());
+  std::ignore = Config::instance().read(Config::instance().pathname());
   translation::set_language(
       Config::instance()
           .settings()
@@ -94,5 +95,5 @@ void MyDaemon::keep_device_link() // [MyDaemon.md#device-link]
       std::chrono::steady_clock::now() < next_link_try_)
     return;
   next_link_try_ = std::chrono::steady_clock::now() + std::chrono::minutes(1);
-  link.start(DeviceLink::default_dir());
+  std::ignore = link.start(DeviceLink::default_dir());
 }

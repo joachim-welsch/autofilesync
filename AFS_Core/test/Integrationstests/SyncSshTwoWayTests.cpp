@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include "DirUtil.h"
 #include "ScopedDeleteMode.h"
@@ -119,7 +120,7 @@ protected:
          {string_to_wstring(ACCOUNT_NAME + ":" + remote_base_dir_),
           remote_dir_w_})
       if (!ssh_exists(dir))
-        ssh_mkdir(dir);
+        std::ignore = ssh_mkdir(dir);
   }
 
   bool remote_exists(const std::string &name) const

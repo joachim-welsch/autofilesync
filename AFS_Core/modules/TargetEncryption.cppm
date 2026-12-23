@@ -36,7 +36,7 @@ age::Result encrypt_file(
 age::Result decrypt_file(
     const std::filesystem::path &encrypted, const std::filesystem::path &plain,
     const age::Progress &progress = {}); // [TargetEncryption.md#decrypt_file]
-bool encrypted_file(const std::filesystem::path &file);
+[[nodiscard]] bool encrypted_file(const std::filesystem::path &file);
 std::optional<bool>
 holds(const std::filesystem::path &encrypted,
       const std::filesystem::path &plain); // [TargetEncryption.md#holds]

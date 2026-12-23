@@ -60,8 +60,9 @@ std::vector<std::string> split(const std::string &text,
 std::string unquoted(std::string_view text);    // [StrUtil.md#unquoted]
 std::wstring with_trailing_char(const std::wstring &s, wchar_t c);
 std::string without_trailing_chars(std::string s, char c);
-bool wildmatch(const std::wstring &input,
-               const std::wstring &wildcard); // [StrUtil.md#wildmatch]
+[[nodiscard]] bool
+wildmatch(const std::wstring &input,
+          const std::wstring &wildcard); // [StrUtil.md#wildmatch]
 } // namespace util
 
 } // namespace Utilities

@@ -46,13 +46,14 @@ void move(const SshAccount &account, const std::string &from,
 CopyResult
 download(const SshAccount &account, const std::string &path,
          const std::filesystem::path &local_file); // [S3.md#download]
-CopyResult upload(const std::filesystem::path &local_file,
-                  const SshAccount &account,
-                  const std::string &path); // [S3.md#upload]
-bool download_range(const SshAccount &account, const std::string &path,
-                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
-                    const http::Progress &progress); // [HttpClient.md#ranges]
-inline constexpr std::uint64_t MAX_PARTS = 10000;    // [S3.md#parts]
+[[nodiscard]] CopyResult upload(const std::filesystem::path &local_file,
+                                const SshAccount &account,
+                                const std::string &path); // [S3.md#upload]
+[[nodiscard]] bool
+download_range(const SshAccount &account, const std::string &path,
+               std::fstream &out, std::uint64_t offset, std::uint64_t size,
+               const http::Progress &progress);   // [HttpClient.md#ranges]
+inline constexpr std::uint64_t MAX_PARTS = 10000; // [S3.md#parts]
 std::string start_parts(const std::filesystem::path &local_file,
                         const SshAccount &account,
                         const std::string &path); // [S3.md#parts]

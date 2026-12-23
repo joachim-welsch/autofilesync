@@ -29,8 +29,9 @@ export namespace AFS_Core {
 
 namespace userobject { // [UserObject.md#userobject]
 
-void *create_event(const std::wstring &name);  // [UserObject.md#create_event]
-bool event_exists(const std::wstring &name);   // [UserObject.md#event_exists]
+void *create_event(const std::wstring &name); // [UserObject.md#create_event]
+[[nodiscard]] bool
+event_exists(const std::wstring &name);        // [UserObject.md#event_exists]
 void *acquire_mutex(const std::wstring &name); // [UserObject.md#acquire_mutex]
 
 } // namespace userobject

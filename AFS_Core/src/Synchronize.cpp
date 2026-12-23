@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <tuple>
 #include <format>
 #include "AfsCommon.h"
 #ifdef _WXWIDGETS
@@ -798,7 +799,7 @@ public:
   ~SyncStateKeeper()
   {
     if (state_ && persist_ && state_->changed())
-      write_sync_state(file(), *state_);
+      std::ignore = write_sync_state(file(), *state_);
   }
   SyncStateKeeper(const SyncStateKeeper &) = delete;
   SyncStateKeeper &operator=(const SyncStateKeeper &) = delete;
@@ -860,8 +861,8 @@ void Synchronize::report_sync_item(ItemRun &run)
       Config::instance().settings().backup_proof_path().empty() ||
       (files == 0 && report.empty()))
     return;
-  write_copy_log(Config::instance().settings().backup_proof_path(), i, files,
-                 report);
+  std::ignore = write_copy_log(
+      Config::instance().settings().backup_proof_path(), i, files, report);
 }
 
 namespace {

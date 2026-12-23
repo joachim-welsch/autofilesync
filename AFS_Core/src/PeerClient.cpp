@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <tuple>
 #include <format>
 #include "AfsCommon.h"
 #include <boost/property_tree/ptree.hpp>
@@ -477,7 +478,7 @@ CopyResult sent(Session &session, std::ifstream &in) // [PeerClient.md#upload]
   while (in.read(block.data(), static_cast<std::streamsize>(block.size())) ||
          in.gcount() > 0) {
     if (Synchronize::stopping()) {
-      session.channel().end_frames(true);
+      std::ignore = session.channel().end_frames(true);
       session.reply_tree();
       return CopyResult::Stopped;
     }

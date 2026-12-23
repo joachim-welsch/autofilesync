@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <tuple>
 #include "AfsCommon.h"
 #include <filesystem>
 #include <fstream>
@@ -454,7 +455,7 @@ remove_partial_target(const wstring &dest) // [SyncFile.md#restore_backup]
     fsu::remove_file(dest);
   else if (!ssh_copy_kept_target() &&
            ssh_exists(dest)) // [SyncFileSsh.md#target-kept]
-    ssh_remove_file(dest);
+    std::ignore = ssh_remove_file(dest);
 }
 
 static void
@@ -463,7 +464,7 @@ restore_backup(const wstring &dest,
 {
   remove_partial_target(dest);
   if (file_exists(bak_filename))
-    fsu::rename_file(bak_filename, dest);
+    std::ignore = fsu::rename_file(bak_filename, dest);
 }
 
 static wstring
@@ -1270,8 +1271,9 @@ bool SyncFile::copy_source_to_dest(const wstring &source,
   ++copy_count_;
   report_sync_volume(size);
   if (moves_) // [SyncBase.md#moves_]
-    deleted(source, false,
-            "source_delete_failed"); // [SyncFile.md#move-keeps-the-copy]
+    std::ignore =
+        deleted(source, false,
+                "source_delete_failed"); // [SyncFile.md#move-keeps-the-copy]
   return true;
 }
 

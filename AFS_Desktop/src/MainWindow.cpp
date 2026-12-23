@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "MainWindow.h"
 #include "Version.h"
 #include "SplitterWindow.h"
@@ -272,7 +273,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame) EVT_SIZE(MainWindow::on_size) EVT_CLOSE
   SetIcon(wxICON(sample));
   const std::wstring path_name = Config::get_root_pathname();
   Config::instance().pathname(path_name);
-  Config::instance().read(path_name);
+  std::ignore = Config::instance().read(path_name);
   translation::set_language(Config::instance()
                                 .settings()
                                 .language()); // before the first label is built
@@ -739,7 +740,7 @@ void MainWindow::on_file_open(wxCommandEvent &)
     set_title();
   } else if (std::filesystem::exists(
                  current)) // [MainWindow.md#reload-after-failed-read]
-    cfg.read(current.wstring());
+    std::ignore = cfg.read(current.wstring());
   update();
 }
 

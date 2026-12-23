@@ -42,10 +42,12 @@ void make_directory(const SshAccount &account, const std::string &path);
 void remove(const SshAccount &account, const std::string &path);
 void move(const SshAccount &account, const std::string &from,
           const std::string &to);
-CopyResult download(const SshAccount &account, const std::string &path,
-                    const std::filesystem::path &local_file);
-CopyResult upload(const std::filesystem::path &local_file,
-                  const SshAccount &account, const std::string &path);
+[[nodiscard]] CopyResult download(const SshAccount &account,
+                                  const std::string &path,
+                                  const std::filesystem::path &local_file);
+[[nodiscard]] CopyResult upload(const std::filesystem::path &local_file,
+                                const SshAccount &account,
+                                const std::string &path);
 std::string home(const SshAccount &account); // [PeerClient.md#home]
 
 struct Search { // [PeerClient.md#Search]

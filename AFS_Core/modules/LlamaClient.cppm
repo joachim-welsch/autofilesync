@@ -57,13 +57,13 @@ class LlamaClient { // [LlamaClient.md#LlamaClient]
   std::vector<std::int32_t> cached_tokens_; // [LlamaClient.md#cached_tokens_]
   std::atomic<bool> cancelled_ = false;     // [LlamaClient.md#cancel]
 
-  static bool abort_requested(void *client);
+  [[nodiscard]] static bool abort_requested(void *client);
 
-  std::expected<void, std::wstring> ensure_loaded();
+  [[nodiscard]] std::expected<void, std::wstring> ensure_loaded();
   std::wstring build_prompt(
       const ChatHistory &history) const; // [LlamaClient.md#build_prompt]
   std::vector<std::int32_t> tokenize(const std::wstring &prompt) const;
-  bool decode_prompt(
+  [[nodiscard]] bool decode_prompt(
       std::vector<std::int32_t> &tokens); // [LlamaClient.md#decode_prompt]
   std::string
   generate(const ChatPieceSink &on_piece,

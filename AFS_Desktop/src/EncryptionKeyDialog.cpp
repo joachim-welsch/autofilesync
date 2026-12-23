@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "EncryptionKeyDialog.h"
 #include <filesystem>
 #include <wx/clipbrd.h>
@@ -48,7 +49,8 @@ EncryptionKeyDialog::EncryptionKeyDialog(wxWindow *parent,
     : wxDialog(parent, wxID_ANY, title)
 {
   if (!encryption_key::recipient() && !encryption_key::identity())
-    encryption_key::create(); // [EncryptionKeyDialog.md#EncryptionKeyDialog]
+    std::ignore = encryption_key::
+        create(); // [EncryptionKeyDialog.md#EncryptionKeyDialog]
   wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
   wxStaticText *explanation = new wxStaticText(
       this, wxID_STATIC, translate("encryption_key_explanation"));

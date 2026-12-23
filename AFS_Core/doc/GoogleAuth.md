@@ -57,7 +57,9 @@ port will do, as for Google and Microsoft.
 Microsoft hands out a new refresh token with every access token, and the one stored at sign-in
 expires after ninety days. The newest one is therefore written back into the account and the
 configuration file, but at most once a day per account: every hour would rewrite the
-configuration for nothing. Google's refresh token stays the same and is never written.
+configuration for nothing. Google's refresh token stays the same and is never written. A write
+that fails does not count as the day's write: the token is written again with the next access
+token instead of a day later, when the stored one might have expired.
 
 ## client
 

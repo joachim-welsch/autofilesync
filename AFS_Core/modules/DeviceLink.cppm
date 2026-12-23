@@ -88,8 +88,9 @@ public:
   DeviceLink(const DeviceLink &) = delete;
   DeviceLink &operator=(const DeviceLink &) = delete;
   static std::filesystem::path default_dir(); // [DeviceLink.md#shared-files]
-  bool start(const std::filesystem::path &dir, uint16_t port = DEFAULT_PORT,
-             uint16_t discovery_port = DEFAULT_PORT); // [DeviceLink.md#start]
+  [[nodiscard]] bool
+  start(const std::filesystem::path &dir, uint16_t port = DEFAULT_PORT,
+        uint16_t discovery_port = DEFAULT_PORT); // [DeviceLink.md#start]
   bool hosted_elsewhere()
       const; // [DeviceLink.md#shared-files] another process of this user listens
   uint16_t discovery_port() const { return discovery_port_; }
@@ -118,10 +119,10 @@ public:
 private:
   using Send = std::function<bool(const std::string &line)>;
   DeviceLink() = default;
-  bool take_role();
+  [[nodiscard]] bool take_role();
   void release_role();
-  bool listen_on(uint16_t port);
-  bool prepare_tls();
+  [[nodiscard]] bool listen_on(uint16_t port);
+  [[nodiscard]] bool prepare_tls();
   void accept_loop();
   void answer_discovery(); // [DeviceLink.md#discovery]
   bool open_discovery(uint16_t port);
@@ -148,8 +149,9 @@ private:
                const std::string &peer_fingerprint,
                const std::string &peer_address); // [DeviceLink.md#files]
   void end_file_sessions(bool all);
-  bool wait_for_pass(const std::string &device_id,
-                     const std::vector<DeviceItem> &items, const Send &send);
+  [[nodiscard]] bool wait_for_pass(const std::string &device_id,
+                                   const std::vector<DeviceItem> &items,
+                                   const Send &send);
 
   std::optional<DeviceIdentity> identity_;
   ssl_ctx_st *ctx_ = nullptr;

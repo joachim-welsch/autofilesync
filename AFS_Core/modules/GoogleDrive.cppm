@@ -43,14 +43,16 @@ void remove(const SshAccount &account,
             const std::string &path); // [GoogleDrive.md#remove]
 void move(const SshAccount &account, const std::string &from,
           const std::string &to); // [GoogleDrive.md#move]
-CopyResult download(const SshAccount &account, const std::string &path,
-                    const std::filesystem::path &local_file);
-CopyResult upload(const std::filesystem::path &local_file,
-                  const SshAccount &account,
-                  const std::string &path); // [GoogleDrive.md#upload]
-bool download_range(const SshAccount &account, const std::string &path,
-                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
-                    const http::Progress &progress); // [HttpClient.md#ranges]
+[[nodiscard]] CopyResult download(const SshAccount &account,
+                                  const std::string &path,
+                                  const std::filesystem::path &local_file);
+[[nodiscard]] CopyResult
+upload(const std::filesystem::path &local_file, const SshAccount &account,
+       const std::string &path); // [GoogleDrive.md#upload]
+[[nodiscard]] bool
+download_range(const SshAccount &account, const std::string &path,
+               std::fstream &out, std::uint64_t offset, std::uint64_t size,
+               const http::Progress &progress); // [HttpClient.md#ranges]
 
 } // namespace google_drive
 

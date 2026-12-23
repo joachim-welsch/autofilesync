@@ -30,9 +30,9 @@ class wxWindow;
 
 export namespace utilwx {
 
-bool confirm(wxWindow *parent, const wxString &question,
-             const wxString &caption,
-             const wxString &action); // [utilwx.md#confirm]
+[[nodiscard]] bool confirm(wxWindow *parent, const wxString &question,
+                           const wxString &caption,
+                           const wxString &action); // [utilwx.md#confirm]
 void open_folder(wxWindow *parent,
                  const std::wstring &folder); // [utilwx.md#open_folder]
 wxString place_of(const AFS_Core::SshAccount &account); // [utilwx.md#place_of]

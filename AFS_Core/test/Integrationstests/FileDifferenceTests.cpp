@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #ifndef _WIN32
 #include <unistd.h>
@@ -152,7 +153,8 @@ protected:
     const auto duration = time.time_since_epoch();
     const auto fs_time = fs::file_time_type(
         std::chrono::duration_cast<fs::file_time_type::duration>(duration));
-    fsu::set_last_write_time(path.wstring(), fs_time, LogLevel::None);
+    std::ignore =
+        fsu::set_last_write_time(path.wstring(), fs_time, LogLevel::None);
   }
 };
 
@@ -591,7 +593,7 @@ TEST_F(
 TEST_F(ThreeWayTest, SizeAloneMarksASideAsChanged)
 {
   tu::write_text_file(source_, "v1!");
-  fsu::set_last_write_time(source_w_, base_.source_time);
+  std::ignore = fsu::set_last_write_time(source_w_, base_.source_time);
   EXPECT_EQ(with_base(), Result::SourceModified);
   EXPECT_EQ(without_base(), Result::SourceModified);
 }

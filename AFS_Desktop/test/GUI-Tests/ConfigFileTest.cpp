@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "GuiTest.h"
 #include "RestoredBackgroundService.h"
 #include "EventPump.h"
@@ -332,7 +333,8 @@ TEST_F(
   ASSERT_TRUE(add_sync_item(main_window(), sandbox_sync("guitest-andere")));
   ASSERT_TRUE(Config::instance().write(
       tree.path("andere.json").wstring())); // [ConfigFileTest.md#second-file]
-  Config::instance().read(GuiTestSandbox::config_file().wstring());
+  std::ignore =
+      Config::instance().read(GuiTestSandbox::config_file().wstring());
   ASSERT_TRUE(add_unsaved_sync_item(main_window(),
                                     sandbox_sync("guitest-ungespeichert")));
 

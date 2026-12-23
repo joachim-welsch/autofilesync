@@ -30,7 +30,7 @@ namespace FilesystemUtil {
 using FilePtr = std::unique_ptr<FILE, int (*)(FILE *)>;
 
 std::error_code last_stream_error(); // [FilesystemUtil.md#last_stream_error]
-std::expected<FilePtr, std::error_code> open_for_reading(
+[[nodiscard]] std::expected<FilePtr, std::error_code> open_for_reading(
     const std::wstring &name); // [FileOperation.md#open_for_reading]
 } // namespace FilesystemUtil
 } // namespace Utilities

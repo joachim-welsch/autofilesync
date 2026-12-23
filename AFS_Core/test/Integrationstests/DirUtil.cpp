@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include "DirUtil.h"
 #include "FileUtil.h"
@@ -59,7 +60,7 @@ void erase_ssh_test_dir(const std::wstring &ssh_path)
     const std::wstring child =
         util::with_trailing_char(ssh_path, L'/') + entry.name;
     if (entry.is_regular_file)
-      ssh_remove_file(child);
+      std::ignore = ssh_remove_file(child);
     else if (entry.is_directory)
       erase_ssh_test_dir(
           child); // no remote rmdir available; leaving the now-empty directory behind is harmless

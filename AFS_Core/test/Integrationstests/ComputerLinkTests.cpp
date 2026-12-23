@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include <algorithm>
 #include "ScopedDeleteMode.h"
@@ -335,8 +336,8 @@ TEST_F(ComputerLinkTest,
                RemoteFailure)
       << "A directory with content must stay.";
   EXPECT_TRUE(fs::exists(there / "full" / "inside.txt"));
-  EXPECT_THROW(cloud_store::download(account, remote(there / "missing.txt"),
-                                     dir_ / "never.txt"),
+  EXPECT_THROW(std::ignore = cloud_store::download(
+                   account, remote(there / "missing.txt"), dir_ / "never.txt"),
                RemoteFailure);
   EXPECT_THROW(cloud_store::stat(account, "relative/path"), RemoteFailure);
   EXPECT_THROW(cloud_store::stat(account, remote(there) + "/../there/a.txt"),

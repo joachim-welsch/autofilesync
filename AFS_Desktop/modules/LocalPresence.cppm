@@ -41,8 +41,9 @@ public:
   void watch(
       const std::vector<AFS_Core::SyncItem> &items); // [LocalPresence.md#watch]
   bool missing(const std::wstring &path,
-               bool source) const;              // [LocalPresence.md#missing]
-  static bool remote(const std::wstring &path); // [LocalPresence.md#remote]
+               bool source) const; // [LocalPresence.md#missing]
+  [[nodiscard]] static bool
+  remote(const std::wstring &path); // [LocalPresence.md#remote]
 private:
   struct State;
   std::shared_ptr<State> state_; // [LocalPresence.md#state]

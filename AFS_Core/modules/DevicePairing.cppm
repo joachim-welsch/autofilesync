@@ -47,9 +47,11 @@ public:
   std::string begin(); // [DevicePairing.md#begin]
   void end();
   bool open() const;
-  bool redeem(const std::string &token); // [DevicePairing.md#redeem]
-  bool redeem_if(const std::function<bool(const std::string &token)>
-                     &matches); // [DevicePairing.md#redeem_if]
+  [[nodiscard]] bool
+  redeem(const std::string &token); // [DevicePairing.md#redeem]
+  [[nodiscard]] bool
+  redeem_if(const std::function<bool(const std::string &token)>
+                &matches); // [DevicePairing.md#redeem_if]
   std::string token() const;
   std::time_t expires() const;
 };

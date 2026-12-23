@@ -40,7 +40,7 @@ enum class PlannedAction {
 }; // [SyncPlan.md#PlannedAction]
 inline constexpr std::size_t PLANNED_ACTIONS = 9;
 
-inline bool file_in_target(
+[[nodiscard]] inline bool file_in_target(
     PlannedAction action) // the file the step handles lives in the target
 {
   return action == PlannedAction::DeleteInTarget ||
@@ -49,7 +49,7 @@ inline bool file_in_target(
          action == PlannedAction::ConflictCopyToSource;
 }
 
-inline bool conflict_copy(
+[[nodiscard]] inline bool conflict_copy(
     PlannedAction
         action) // both versions survive, see [SyncPlan.md#PlannedAction]
 {
@@ -57,14 +57,14 @@ inline bool conflict_copy(
          action == PlannedAction::ConflictCopyToSource;
 }
 
-inline bool winner_in_target(
+[[nodiscard]] inline bool winner_in_target(
     PlannedAction action) // the file that is copied lives in the target
 {
   return action == PlannedAction::CopyToSource ||
          action == PlannedAction::ConflictCopyToSource;
 }
 
-inline bool rename(
+[[nodiscard]] inline bool rename(
     PlannedAction
         action) // the file keeps its content and only changes its name, see [SyncPlan.md#PlannedAction]
 {
@@ -72,7 +72,7 @@ inline bool rename(
          action == PlannedAction::RenameInSource;
 }
 
-inline bool deletion(
+[[nodiscard]] inline bool deletion(
     PlannedAction
         action) // the steps that lose data, see [SyncPlan.md#PlannedAction]
 {
@@ -133,7 +133,7 @@ public:
   SyncPlanGuard &operator=(const SyncPlanGuard &) = delete;
 };
 
-bool planning(); // [SyncPlan.md#planning]
+[[nodiscard]] bool planning(); // [SyncPlan.md#planning]
 void plan_step(PlannedStep step);
 
 } // namespace AFS_Core

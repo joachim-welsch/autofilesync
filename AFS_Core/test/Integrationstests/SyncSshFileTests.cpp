@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include <sstream>
 #include <atomic>
@@ -349,9 +350,9 @@ TEST_F(SyncSshFileCopyTest, CopyLocalFileToRemote)
   const std::wstring remote_dest_dir =
       L"localhost:" + string_to_wstring(tu::test_dest_dir());
   if (!ssh_exists(remote_dest_parent))
-    ssh_mkdir(remote_dest_parent);
+    std::ignore = ssh_mkdir(remote_dest_parent);
   if (!ssh_exists(remote_dest_dir))
-    ssh_mkdir(remote_dest_dir);
+    std::ignore = ssh_mkdir(remote_dest_dir);
 
   SyncItem si;
   si.sync_cycle(0);
@@ -371,7 +372,7 @@ TEST_F(SyncSshFileCopyTest, CopyLocalFileToRemote)
   EXPECT_TRUE(info.exists) << "Remote-Datei wurde nicht gefunden";
   EXPECT_GT(info.size_bytes, 0) << "Remote-Datei ist leer";
   std::filesystem::remove(string_to_wstring(local_file));
-  ssh_remove_file(string_to_wstring(
+  std::ignore = ssh_remove_file(string_to_wstring(
       test_remote_filename)); // [SyncSshFileTests.md#ssh-delete-needed]
 }
 
@@ -404,7 +405,7 @@ TEST_F(SyncSshFileCopyTest, CopyLocalFileToRemoteTmp)
   EXPECT_GT(info.size_bytes, 0) << "Remote-Datei ist leer";
 
   std::filesystem::remove(src_path);
-  ssh_remove_file(string_to_wstring(dest_path));
+  std::ignore = ssh_remove_file(string_to_wstring(dest_path));
 }
 
 TEST_F(SyncSshFileCopyTest, CopyRemoteFileToLocal)
@@ -470,7 +471,7 @@ TEST_F(
   const fs::perms source_perms = fs::perms::owner_all | fs::perms::group_read |
                                  fs::perms::group_exec | fs::perms::others_read;
   fs::permissions(source, source_perms);
-  ssh_remove_file(L"localhost:" + dest.wstring());
+  std::ignore = ssh_remove_file(L"localhost:" + dest.wstring());
 
   const CopyResult result =
       copy_fs_to_ssh(source.wstring(), L"localhost:" + dest.wstring());
@@ -478,7 +479,7 @@ TEST_F(
   ASSERT_EQ(result, CopyResult::OK);
   EXPECT_EQ(fs::status(dest).permissions(), source_perms)
       << "der Upload muss die Rechte der Quelle mitnehmen";
-  ssh_remove_file(L"localhost:" + dest.wstring());
+  std::ignore = ssh_remove_file(L"localhost:" + dest.wstring());
 }
 #endif
 
@@ -509,7 +510,7 @@ TEST_F(SyncSshFileCopyTest, CopyLargeFileToRemote)
 
   EXPECT_TRUE(info.exists);
   EXPECT_EQ(info.size_bytes, 1024 * 1024) << "Dateigröße stimmt nicht überein";
-  ssh_remove_file(dest_path);
+  std::ignore = ssh_remove_file(dest_path);
 }
 
 TEST_F(SyncSshFileCopyTest, CopyNonExistentSourceFile)

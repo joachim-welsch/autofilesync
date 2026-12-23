@@ -44,15 +44,15 @@ public:
   WorkerPool(const WorkerPool &) = delete;
   WorkerPool &operator=(const WorkerPool &) = delete;
   void submit(Task task);
-  bool try_submit(Task task); // [WorkerPool.md#try_submit]
-  void wait_idle();           // [WorkerPool.md#wait_idle]
+  [[nodiscard]] bool try_submit(Task task); // [WorkerPool.md#try_submit]
+  void wait_idle();                         // [WorkerPool.md#wait_idle]
   unsigned size() const;
   unsigned idle() const;
   bool queued() const; // [WorkerPool.md#queued]
 
 private:
   void work(std::stop_token stop);
-  bool take(Task &task, std::stop_token stop);
+  [[nodiscard]] bool take(Task &task, std::stop_token stop);
   void finished();
   unsigned busy() const;
 

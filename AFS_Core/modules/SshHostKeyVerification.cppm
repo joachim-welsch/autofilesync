@@ -61,24 +61,26 @@ class HostKeyQuestions { // [SshHostKeyVerification.md#HostKeyQuestions]
                                             bool &accepted);
 
 public:
-  bool ask(const std::string &host, const std::string &fingerprint,
-           const UnknownHostKeyDecision &decision);
+  [[nodiscard]] bool ask(const std::string &host,
+                         const std::string &fingerprint,
+                         const UnknownHostKeyDecision &decision);
   std::size_t waiting() const;
 };
 
 #ifdef _UNIX
-bool verify_ssh_host_key(
+[[nodiscard]] bool verify_ssh_host_key(
     ssh_session session,
     const std::string &host); // [SshHostKeyVerification.md#verify_ssh_host_key]
-bool verify_pinned_host_key(
+[[nodiscard]] bool verify_pinned_host_key(
     ssh_session session, const std::string &expected_line,
     const std::string
         &host); // [SshHostKeyVerification.md#verify_pinned_host_key]
 #else
 #ifdef _WIN32
-bool verify_ssh_host_key(LIBSSH2_SESSION *session, const std::string &host,
-                         unsigned short port = 22);
-bool verify_pinned_host_key(
+[[nodiscard]] bool verify_ssh_host_key(LIBSSH2_SESSION *session,
+                                       const std::string &host,
+                                       unsigned short port = 22);
+[[nodiscard]] bool verify_pinned_host_key(
     LIBSSH2_SESSION *session, const std::string &expected_line,
     const std::string
         &host); // [SshHostKeyVerification.md#verify_pinned_host_key]

@@ -49,7 +49,7 @@ const Provider &google();
 const Provider &microsoft(); // [GoogleAuth.md#microsoft]
 const Provider &dropbox();   // [GoogleAuth.md#dropbox]
 const Provider &provider_of(const SshAccount &account);
-bool configured(const Provider &provider);
+[[nodiscard]] bool configured(const Provider &provider);
 
 class Login { // [GoogleAuth.md#Login]
   const Provider &provider_;
@@ -74,7 +74,8 @@ public:
 
 std::string
 access_token(const SshAccount &account); // [GoogleAuth.md#access_token]
-bool forget_access_token(const SshAccount &account); // [GoogleAuth.md#expired]
+[[nodiscard]] bool
+forget_access_token(const SshAccount &account); // [GoogleAuth.md#expired]
 #ifdef _TEST
 void set_access_token_for_test(
     const SshAccount &account,
@@ -88,7 +89,7 @@ namespace google_auth { // [GoogleAuth.md#google_auth]
 using Settings = oauth::Settings;
 
 Settings &settings(); // [GoogleAuth.md#settings]
-bool configured();
+[[nodiscard]] bool configured();
 
 struct Login : oauth::Login {
   Login() : oauth::Login(oauth::google()) {}

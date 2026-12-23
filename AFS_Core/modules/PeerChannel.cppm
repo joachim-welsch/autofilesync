@@ -45,18 +45,18 @@ public:
   connect(const DeviceIdentity &identity, const std::string &host,
           uint16_t port); // [PeerChannel.md#connect]
   const std::string &peer_fingerprint() const { return peer_fingerprint_; }
-  bool read_line(std::string &line);
-  bool write(std::string_view bytes);
-  bool write_frame(std::string_view bytes);
-  bool end_frames(bool aborted = false);
+  [[nodiscard]] bool read_line(std::string &line);
+  [[nodiscard]] bool write(std::string_view bytes);
+  [[nodiscard]] bool write_frame(std::string_view bytes);
+  [[nodiscard]] bool end_frames(bool aborted = false);
   PeerFrame read_frame(std::string &bytes);
   bool
   wait_readable(std::chrono::seconds limit); // [PeerChannel.md#wait_readable]
   void set_timeout(int seconds);
   void interrupt(); // [PeerChannel.md#interrupt]
 private:
-  bool fill();
-  bool read_exact(char *data, size_t size);
+  [[nodiscard]] bool fill();
+  [[nodiscard]] bool read_exact(char *data, size_t size);
   ssl_st *ssl_;
   std::intptr_t socket_;
   std::string inbound_;

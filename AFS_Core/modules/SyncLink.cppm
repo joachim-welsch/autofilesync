@@ -84,8 +84,9 @@ class SyncLink : public SyncBase { // [SyncLink.md#SyncLink]
                         const Side &there); // [SyncLink.md#conflict]
   bool blocked_by_directory(const Side &side, const Place &place)
       const; // [SyncLink.md#blocked-by-directory]
-  bool create(const std::filesystem::path &text, bool to_directory,
-              const Place &at); // [SyncLink.md#create]
+  [[nodiscard]] bool create(const std::filesystem::path &text,
+                            bool to_directory,
+                            const Place &at); // [SyncLink.md#create]
   std::optional<std::wstring> park(const Place &at) const; // [SyncLink.md#park]
   bool put_in_place(const std::wstring &prepared, const Place &at) const;
   void refused(const Place &at, fsu::FileInfoResult refusal);

@@ -46,7 +46,8 @@ Restorables find(const SyncItems &items,
                  std::stop_token stop); // [Restore.md#find]
 std::optional<std::chrono::system_clock::time_point>
 deleted_at(const std::filesystem::path &bin_item); // [Restore.md#deleted_at]
-bool place_known(const Restorable &file);          // [Restore.md#place_known]
+[[nodiscard]] bool
+place_known(const Restorable &file); // [Restore.md#place_known]
 std::optional<std::filesystem::path>
 put_back(const Restorable &file,
          const std::filesystem::path &directory); // [Restore.md#put_back]

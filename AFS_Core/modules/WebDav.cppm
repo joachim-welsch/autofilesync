@@ -44,7 +44,8 @@ struct Entry {
   std::time_t mtime = 0;
 };
 
-bool address_allowed(const std::string &url); // [WebDav.md#https-only]
+[[nodiscard]] bool
+address_allowed(const std::string &url); // [WebDav.md#https-only]
 std::string
 working_address(const SshAccount &account); // [WebDav.md#working_address]
 std::optional<Entry> stat(const SshAccount &account,
@@ -59,12 +60,13 @@ void move(const SshAccount &account, const std::string &from,
 CopyResult
 download(const SshAccount &account, const std::string &path,
          const std::filesystem::path &local_file); // [WebDav.md#download]
-CopyResult upload(const std::filesystem::path &local_file,
-                  const SshAccount &account,
-                  const std::string &path); // [WebDav.md#upload]
-bool download_range(const SshAccount &account, const std::string &path,
-                    std::fstream &out, std::uint64_t offset, std::uint64_t size,
-                    const http::Progress &progress); // [HttpClient.md#ranges]
+[[nodiscard]] CopyResult upload(const std::filesystem::path &local_file,
+                                const SshAccount &account,
+                                const std::string &path); // [WebDav.md#upload]
+[[nodiscard]] bool
+download_range(const SshAccount &account, const std::string &path,
+               std::fstream &out, std::uint64_t offset, std::uint64_t size,
+               const http::Progress &progress); // [HttpClient.md#ranges]
 
 } // namespace webdav
 

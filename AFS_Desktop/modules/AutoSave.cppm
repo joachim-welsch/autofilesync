@@ -26,7 +26,7 @@ class wxWindow;
 
 export namespace autosave { // [AutoSave.md#autosave]
 
-bool save(wxWindow *parent);         // [AutoSave.md#save]
-bool after_change(wxWindow *parent); // [AutoSave.md#after_change]
+[[nodiscard]] bool save(wxWindow *parent); // [AutoSave.md#save]
+bool after_change(wxWindow *parent);       // [AutoSave.md#after_change]
 
 } // namespace autosave

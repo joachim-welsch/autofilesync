@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <tuple>
 #include "AfsCommon.h"
 #include <mutex>
 #include <set>
@@ -92,7 +93,7 @@ void discard(const wstring &path, bool ssh)
   if (!ssh)
     fsu::remove_file(path);
   else if (taken(path, ssh))
-    ssh_remove_file(path);
+    std::ignore = ssh_remove_file(path);
 }
 
 FileInfoResult link_made(const fs::path &text, const wstring &at,

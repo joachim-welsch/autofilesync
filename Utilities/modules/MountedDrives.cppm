@@ -49,7 +49,8 @@ class MountedDrives {
   CheckTime check_time_;
   mutable std::mutex mutex_; // [MountedDrives.md#mutex_]
 
-  bool refresh(const std::string &device, const std::wstring &name);
+  [[nodiscard]] bool refresh(const std::string &device,
+                             const std::wstring &name);
   bool time_elapsed() const;
   bool check(const std::filesystem::path &path) const;
   bool mount_point_exist(const std::string &mp) const;
@@ -70,8 +71,8 @@ public:
 #endif
 public:
   static MountedDrives &instance();
-  bool drive_mounted(const std::filesystem::path &path,
-                     const std::wstring &windowsmount = L"");
+  [[nodiscard]] bool drive_mounted(const std::filesystem::path &path,
+                                   const std::wstring &windowsmount = L"");
 };
 
 std::filesystem::path get_mount_point(const std::filesystem::path &path);

@@ -302,7 +302,7 @@ export extern "C++" namespace AFS_Core
     void last_run(const LastRun &run) { last_run_ = run; }
     const std::optional<LastRun> &last_run() const { return last_run_; }
     SSHPATH ssh_path_type() const;
-    bool rename_ssh_account_reference(
+    [[nodiscard]] bool rename_ssh_account_reference(
         const std::string &old_name,
         const SshAccount
             &new_account); // [SyncItem.md#rename_ssh_account_reference]

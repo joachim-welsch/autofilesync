@@ -389,8 +389,8 @@ void keep_renewed_refresh_token(
     SshAccount updated = *stored;
     updated.set_password(renewed);
     config.update_ssh_account(index, updated);
-    if (!config.pathname().empty())
-      config.write(config.pathname());
+    if (!config.pathname().empty() && !config.write(config.pathname()))
+      return; // [GoogleAuth.md#renewed-refresh-token]
   }
   cached.refresh_saved = steady_clock::now();
   cached.refresh_ever_saved = true;

@@ -96,7 +96,7 @@ void report_sync_error(
     const std::wstring &message); // [CopyLog.md#report_sync_error]
 void report_sync_refusal(const std::wstring &message,
                          fsu::FileInfoResult refusal); // [CopyLog.md#abandon]
-bool sync_abandoned();                                 // [CopyLog.md#abandon]
+[[nodiscard]] bool sync_abandoned();                   // [CopyLog.md#abandon]
 void report_sync_hint(const char *message_id,
                       const std::wstring &example); // [CopyLog.md#hints]
 void report_sync_shortage(
@@ -105,9 +105,10 @@ void report_sync_shortage(
         fsu::FileInfoResult::DiskFull); // [CopyLog.md#shortage]
 void report_sync_volume(uint64_t bytes);
 
-bool write_copy_log(const std::filesystem::path &directory,
-                    const SyncItem &item, std::size_t files,
-                    const SyncReport &report); // [CopyLog.md#write_copy_log]
+[[nodiscard]] bool
+write_copy_log(const std::filesystem::path &directory, const SyncItem &item,
+               std::size_t files,
+               const SyncReport &report); // [CopyLog.md#write_copy_log]
 
 std::filesystem::path copy_log_file_path(
     const std::filesystem::path &directory,

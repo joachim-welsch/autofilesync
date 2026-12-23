@@ -35,8 +35,8 @@ int64_t to_unix_nanoseconds(
 std::filesystem::file_time_type from_unix_nanoseconds(int64_t ns);
 bool equal(const std::filesystem::file_time_type &a,
            const std::filesystem::file_time_type &b);
-bool greater(const std::filesystem::file_time_type &a,
-             const std::filesystem::file_time_type &b);
+[[nodiscard]] bool greater(const std::filesystem::file_time_type &a,
+                           const std::filesystem::file_time_type &b);
 } // namespace file_time
 
 } // namespace Utilities

@@ -36,7 +36,8 @@ export import utilities.filesystem_util;
 
 export namespace AFS_Core {
 
-bool delete_file(const std::wstring &pathname); // [FileDelete.md#delete_file]
+[[nodiscard]] bool
+delete_file(const std::wstring &pathname); // [FileDelete.md#delete_file]
 fsu::FileInfoResult
 delete_refusal(const std::wstring &pathname); // [FileDelete.md#delete_refusal]
 

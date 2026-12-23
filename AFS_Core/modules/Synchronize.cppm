@@ -158,7 +158,8 @@ class Synchronize {
   void item_finished(ItemRun &run);
   void pass(); // [Synchronize.md#parallel-pass]
   bool in_rounds(unsigned workers) const;
-  bool round(unsigned workers); // [Synchronize.md#continuous-rounds]
+  [[nodiscard]] bool
+  round(unsigned workers); // [Synchronize.md#continuous-rounds]
   void collect_ended();
   bool under_way(const std::wstring &name) const;
   std::vector<SyncItem> due_items(); // [Synchronize.md#taking-turns]
@@ -188,7 +189,7 @@ class Synchronize {
 #ifdef _TEST
 public:
 #endif
-  bool pause_elapsed(const SyncItem &);
+  [[nodiscard]] bool pause_elapsed(const SyncItem &);
   bool path_exists(const std::wstring &pathname) const;
   Synchronize() = default;
   Synchronize(SyncType sync_type, SyncControler *sc = nullptr,

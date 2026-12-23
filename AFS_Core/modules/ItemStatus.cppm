@@ -56,8 +56,8 @@ file_path(const std::filesystem::path &directory,
           const std::wstring &item_name); // [ItemStatus.md#file_path]
 std::optional<ItemStatus>
 read(const std::filesystem::path &file); // [ItemStatus.md#read]
-bool write(const std::filesystem::path &file,
-           const ItemStatus &status); // [ItemStatus.md#write]
+[[nodiscard]] bool write(const std::filesystem::path &file,
+                         const ItemStatus &status); // [ItemStatus.md#write]
 void record(const SyncItem &item, const LastRun &run,
             Time now = current_time()); // [ItemStatus.md#record]
 std::optional<ItemStatus>
@@ -66,7 +66,7 @@ void remove(const std::wstring &item_name);
 StatusKind
 kind(const SyncItem &item,
      const std::optional<ItemStatus> &status); // [ItemStatus.md#kind]
-bool problem(StatusKind kind);
+[[nodiscard]] bool problem(StatusKind kind);
 std::wstring text(const SyncItem &item, const std::optional<ItemStatus> &status,
                   Time now = current_time()); // [ItemStatus.md#text]
 } // namespace item_status

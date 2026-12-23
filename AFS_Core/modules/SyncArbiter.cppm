@@ -32,7 +32,7 @@ public:
   SyncArbiter(const SyncArbiter &) = delete;
   SyncArbiter &operator=(const SyncArbiter &) = delete;
   ~SyncArbiter();
-  bool acquire(std::stop_token abort); // [SyncArbiter.md#acquire]
+  [[nodiscard]] bool acquire(std::stop_token abort); // [SyncArbiter.md#acquire]
   void release();
   bool held() const { return held_; }
   bool yield_requested() const;    // [SyncArbiter.md#yield_requested]
