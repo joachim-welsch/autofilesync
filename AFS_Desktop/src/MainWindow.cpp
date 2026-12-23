@@ -306,8 +306,6 @@ MainWindow::~MainWindow()
 {
   DeviceLink::instance()
       .stop(); // before the configuration goes: the link's thread reads it
-  delete html_help_controller_;
-  delete task_bar_icon_;
 }
 
 void MainWindow::on_status_timer(wxTimerEvent &) { SetStatusText(""); }
@@ -1011,12 +1009,12 @@ void MainWindow::switch_language()
 
 void MainWindow::rebuild_help() // [MainWindow.md#rebuild_help]
 {
-  wxHtmlHelpController *old = html_help_controller_;
+  const std::unique_ptr<wxHtmlHelpController> old =
+      std::move(html_help_controller_);
   create_help();
   if (auto *provider =
           dynamic_cast<wxHelpControllerHelpProvider *>(wxHelpProvider::Get()))
-    provider->SetHelpController(html_help_controller_);
-  delete old;
+    provider->SetHelpController(html_help_controller_.get());
 }
 
 void MainWindow::rebuild_menu() // [MainWindow.md#switch_language]
@@ -1024,9 +1022,9 @@ void MainWindow::rebuild_menu() // [MainWindow.md#switch_language]
   wxMenu *sync = menu_.sync_menu();
   const bool start_enabled = sync->IsEnabled(tul(id::StartSync));
   const bool stop_enabled = sync->IsEnabled(tul(id::StopSync));
-  wxMenuBar *old = GetMenuBar();
+  const std::unique_ptr<wxMenuBar> old(
+      GetMenuBar()); // [MainWindow.md#switch_language]
   create_menu();
-  delete old;
   sync_interface_.enable_start_commands(start_enabled);
   menu_.sync_menu()->Enable(tul(id::StopSync), stop_enabled);
 }
@@ -1450,7 +1448,7 @@ wxString locate_help_book() // [MainWindow.md#help_language]
 void MainWindow::create_help()
 {
   wxFileSystem::AddHandler(new wxZipFSHandler);
-  html_help_controller_ = new wxHtmlHelpController;
+  html_help_controller_ = std::make_unique<wxHtmlHelpController>();
   const wxString help_file_path = locate_help_book();
   if (help_file_path.empty())
     notify(
@@ -1490,7 +1488,7 @@ void MainWindow::
 
 void MainWindow::create_task_bar()
 {
-  task_bar_icon_ = new TaskBarIcon(this);
+  task_bar_icon_ = std::make_unique<TaskBarIcon>(this);
   set_task_bar_icon();
 }
 

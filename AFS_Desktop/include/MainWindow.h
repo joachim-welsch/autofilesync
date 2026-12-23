@@ -100,7 +100,7 @@ public:
   void create_menu();
   Menu &menu() { return menu_; }
   SyncInterface &sync_interface() { return sync_interface_; }
-  TaskBarIcon *task_bar_icon() { return task_bar_icon_; }
+  TaskBarIcon *task_bar_icon() { return task_bar_icon_.get(); }
   wxHelpControllerBase &get_help_controller() { return *html_help_controller_; }
   void
   add_sync_item_from(SyncItem preset); // [MainWindow.md#add_sync_item_from]
@@ -212,11 +212,11 @@ private:
   wxTimer sync_timer_;
   wxTimer status_timer_;
   Toolbar toolbar_;
-  TaskBarIcon *task_bar_icon_ = nullptr;
+  std::unique_ptr<TaskBarIcon> task_bar_icon_;
   ChatDialog *chat_dialog_ = nullptr; // [MainWindow.md#chat_dialog_]
   bool first_tick_ = true;
   wxString task_bar_problems_; // [MainWindow.md#problems-in-task-bar]
-  wxHtmlHelpController *html_help_controller_ = nullptr;
+  std::unique_ptr<wxHtmlHelpController> html_help_controller_;
 
 private:
   wxDECLARE_EVENT_TABLE();

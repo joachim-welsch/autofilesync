@@ -84,6 +84,7 @@ using namespace util;
 namespace fs = std::filesystem;
 using std::wstring;
 
+std::unique_ptr<Synchronize> Synchronize::owned_;
 std::atomic<Synchronize *> Synchronize::this_ = nullptr;
 
 bool Synchronize::has_instance() { return this_.load() != nullptr; }
@@ -202,11 +203,7 @@ Synchronize::Synchronize(SyncType sync_type, SyncControler *sc, SyncRole role,
 void Synchronize::destroy()
 {
   log_debug(L"Synchronize::destroy()");
-  Synchronize *inst = this_.load();
-  if (inst != nullptr) {
-    delete inst;
-    this_.store(nullptr);
-  }
+  owned_.reset();
 }
 
 Synchronize *Synchronize::create(SyncType sync_type, SyncControler *sc,
@@ -214,10 +211,11 @@ Synchronize *Synchronize::create(SyncType sync_type, SyncControler *sc,
                                  const std::string &device_filter)
 {
   log_debug(L"Synchronize::create()");
-  Synchronize *retval = new Synchronize(sync_type, sc, role,
-                                        mass_deletion_approved, device_filter);
-  this_.store(retval);
-  return retval;
+  owned_.reset(); // [Synchronize.md#owned_] the run before ends first
+  owned_.reset(new Synchronize(sync_type, sc, role, mass_deletion_approved,
+                               device_filter));
+  this_.store(owned_.get());
+  return owned_.get();
 }
 
 bool Synchronize::has_controler() const { return sync_controler_ != nullptr; }

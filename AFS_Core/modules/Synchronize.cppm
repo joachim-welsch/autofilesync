@@ -59,6 +59,7 @@ export import utilities.segmented_transfer;
 export namespace AFS_Core {
 
 class Synchronize {
+  static std::unique_ptr<Synchronize> owned_; // [Synchronize.md#owned_]
   static std::atomic<Synchronize *> this_;
   std::atomic<SyncType> sync_type_;
   std::atomic<std::size_t> count_files_{0}; // [Synchronize.md#count_files_]

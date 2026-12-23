@@ -233,7 +233,9 @@ wxWidgets keeps no message ids, only the texts it was given, so a new language m
 every labelled part again: the menu bar, the toolbar and the view, whose column headers are
 texts too. Dialogs are built when they open and need nothing. The enabled state of the
 synchronisation menu and the start/stop tool reflect a running sync, not the language, and are
-carried over. The view is created anew, which drops its selection.
+carried over. The view is created anew, which drops its selection. SetMenuBar() leaves the
+menu bar it replaces to the caller, so rebuild_menu() takes the old one into a unique_ptr
+before it creates the new one.
 
 The chat window is created once and kept, with its conversation, so it stays in the old language
 until the next start; recreating it would throw the conversation away. The help book is loaded
@@ -264,7 +266,8 @@ book is the last resort, so that an installation without the English book still 
 
 A help controller cannot drop the book it has; a new controller with the other book replaces it.
 The help provider, which the "?" buttons of dialogs ask, still points to the old controller and
-is handed the new one before the old is deleted.
+is handed the new one before the old is deleted: rebuild_help() moves the old controller out
+of the member first and lets it go at its end.
 
 ## phones
 

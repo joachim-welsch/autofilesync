@@ -40,6 +40,20 @@ It only requests the stop of the running instance (#stop_request_), which every 
 checks between two blocks through the stop scope of its thread (#StopScope); nothing waits
 here.
 
+## owned_
+
+The one run of the process belongs to owned_; create() and destroy() are the only ones that
+write it. this_ stays beside it and is not a second owner: the threads of the run read it
+without a lock (report_file(), note(), stream_helpers()), and the destructor clears it only
+after the thread is joined, so that those threads find the run until they have ended - owned_
+is already empty then.
+
+create() ends a run that is still there before it starts the next. With the plain pointer
+before, a second create() left the first run alive with nobody to end it. A run that nobody
+destroyed is ended when the program ends instead of being left to the system with its thread
+running; Logging and Config, which the destructor reaches, create themselves again should
+they have gone first.
+
 ## stop_request_
 
 The stop request of this instance and the only one there is: its threads carry the token
