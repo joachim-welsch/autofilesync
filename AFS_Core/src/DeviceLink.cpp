@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <string_view>
 #include <format>
 #include "AfsCommon.h"
 #include <algorithm>
@@ -154,20 +155,21 @@ std::string role_path(const std::filesystem::path &dir) // [DeviceLink.md#role]
 }
 #endif
 
-constexpr const char *PORT_FILE =
+constexpr std::string_view PORT_FILE =
     "devicelink.port"; // [DeviceLink.md#shared-files]
 constexpr const char *PAIRED_FILE = "pairing.done";
-constexpr const char *PRESENCE_FILE = "devices.presence";
-constexpr const char *ANSWERS_FILE =
+constexpr std::string_view PRESENCE_FILE = "devices.presence";
+constexpr std::string_view ANSWERS_FILE =
     "discovery.answers"; // [DeviceLink.md#relayed-answers]
 constexpr std::chrono::seconds ANSWER_LIFETIME{5};
 constexpr size_t ANSWER_LIMIT = 16;
 constexpr size_t FINGERPRINT_LENGTH = 64;
-constexpr const char *DISCOVER = "AFS-DISCOVER 1 "; // [DeviceLink.md#discovery]
-constexpr const char *HERE = "AFS-HERE 1 ";
-constexpr const char *PAIRING_ASKED =
+constexpr std::string_view DISCOVER =
+    "AFS-DISCOVER 1 "; // [DeviceLink.md#discovery]
+constexpr std::string_view HERE = "AFS-HERE 1 ";
+constexpr std::string_view PAIRING_ASKED =
     "AFS-PAIRING 1"; // [DeviceLink.md#pairing-discovery]
-constexpr const char *PAIRING_HERE = "AFS-PAIRING-HERE 1 ";
+constexpr std::string_view PAIRING_HERE = "AFS-PAIRING-HERE 1 ";
 constexpr const char *COMPUTER_KIND = "computer";
 constexpr size_t FILE_SESSION_LIMIT = 16; // [DeviceLink.md#files]
 constexpr int FILE_SESSION_TIMEOUT_SECONDS = 30;
@@ -410,10 +412,10 @@ void send_reply(Socket s, const std::string &reply, sockaddr_in to,
          reinterpret_cast<sockaddr *>(&to), sizeof to);
 }
 
-bool starts_with_question(const std::string &request,
-                          const std::string &question)
+bool starts_with_question(std::string_view request, std::string_view question)
 {
-  return request == question || request.starts_with(question + " ");
+  return request.starts_with(question) &&
+         (request.size() == question.size() || request[question.size()] == ' ');
 }
 
 long long milliseconds_of(std::chrono::system_clock::time_point time)
@@ -445,8 +447,8 @@ void DeviceLink::answer_discovery() // [DeviceLink.md#discovery]
   const bool pairing_asked = starts_with_question(request, PAIRING_ASKED);
   if (const std::string reply = discovery_reply(request); !reply.empty())
     send_reply(static_cast<Socket>(discovery_), reply, peer,
-               reply_port_in(request, pairing_asked ? std::strlen(PAIRING_ASKED)
-                                                    : std::strlen(DISCOVER) +
+               reply_port_in(request, pairing_asked ? PAIRING_ASKED.size()
+                                                    : DISCOVER.size() +
                                                           FINGERPRINT_LENGTH));
 }
 
@@ -455,13 +457,12 @@ std::string DeviceLink::discovery_reply(
 {
   if (starts_with_question(request, PAIRING_ASKED))
     return pairing_.open()
-               ? PAIRING_HERE + std::to_string(port_) + " " + pc_name()
+               ? std::format("{}{} {}", PAIRING_HERE, port_, pc_name())
                : std::string();
   if (!request.starts_with(DISCOVER) ||
-      request.substr(std::strlen(DISCOVER), FINGERPRINT_LENGTH) !=
-          fingerprint())
+      request.substr(DISCOVER.size(), FINGERPRINT_LENGTH) != fingerprint())
     return {}; // only somebody who already knows this PC gets an answer
-  return HERE + fingerprint() + " " + std::to_string(port_);
+  return std::format("{}{} {}", HERE, fingerprint(), port_);
 }
 
 bool DeviceLink::awaited(
@@ -472,7 +473,7 @@ bool DeviceLink::awaited(
   if (answer.starts_with(PAIRING_HERE))
     return pairing_.open();
   const std::string fingerprint =
-      answer.substr(std::strlen(HERE), FINGERPRINT_LENGTH);
+      answer.substr(HERE.size(), FINGERPRINT_LENGTH);
   return std::ranges::any_of(
       Config::instance().devices_snapshot(), [&](const Device &device) {
         return device.computer() && device.cert_fingerprint == fingerprint;

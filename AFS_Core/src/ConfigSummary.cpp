@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <array>
 #include "AfsCommon.h"
 #include <chrono>
 #include <optional>
@@ -42,20 +43,21 @@ using util::joined;
 
 wstring enabled_options(const SyncItem &item)
 {
-  const std::pair<bool, const char *> options[] = {
-      {item.two_way_sync(), "option_two_way_sync"},
-      {item.father_son_principle(), "option_father_son_principle"},
-      {item.delete_in_target(), "option_delete_in_target"},
-      {item.encrypt_target(), "option_encrypt_target"},
-      {item.backup_proof(), "option_backup_proof"},
-      {item.sync_empty_files(), "option_sync_empty_files"},
-      {item.del_aftercopy(), "option_delete_source_after_copy"},
-      {item.copy_when_target_newer(), "option_copy_when_target_newer"},
-      {item.track_moves() && !item.two_way_sync(), "option_track_moves"},
-      {item.two_way_sync() && item.conflict_copies(), "option_conflict_copies"},
-      {item.watch_changes(), "option_watch_changes"},
-      {!item.warn_if_unreachable(),
-       "config_summary_no_unreachable_warning"}}; // [ConfigSummary.md#unreachable-explained]
+  const auto options = std::to_array<std::pair<bool, const char *>>(
+      {{item.two_way_sync(), "option_two_way_sync"},
+       {item.father_son_principle(), "option_father_son_principle"},
+       {item.delete_in_target(), "option_delete_in_target"},
+       {item.encrypt_target(), "option_encrypt_target"},
+       {item.backup_proof(), "option_backup_proof"},
+       {item.sync_empty_files(), "option_sync_empty_files"},
+       {item.del_aftercopy(), "option_delete_source_after_copy"},
+       {item.copy_when_target_newer(), "option_copy_when_target_newer"},
+       {item.track_moves() && !item.two_way_sync(), "option_track_moves"},
+       {item.two_way_sync() && item.conflict_copies(),
+        "option_conflict_copies"},
+       {item.watch_changes(), "option_watch_changes"},
+       {!item.warn_if_unreachable(),
+        "config_summary_no_unreachable_warning"}}); // [ConfigSummary.md#unreachable-explained]
   std::vector<wstring> names;
   for (const auto &[enabled, msgid] : options)
     if (enabled)

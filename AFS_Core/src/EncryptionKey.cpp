@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <string_view>
 #include "AfsCommon.h"
 #include <algorithm>
 #include <cctype>
@@ -42,7 +43,7 @@ namespace fs = std::filesystem;
 using std::string;
 
 namespace {
-constexpr char IDENTITY_PREFIX[] = "AGE-SECRET-KEY-1";
+constexpr std::string_view IDENTITY_PREFIX = "AGE-SECRET-KEY-1";
 
 string file_text(const std::vector<string> &identities,
                  const string &recipient) // [EncryptionKey.md#identity_file]

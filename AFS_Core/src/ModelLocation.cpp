@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <string_view>
 #include "AfsCommon.h"
 #include <cstdlib>
 #include <optional>
@@ -34,7 +35,7 @@ namespace fs = std::filesystem;
 
 namespace {
 using fsu::env_path;
-constexpr char MODEL_EXTENSION[] = ".gguf";
+constexpr std::string_view MODEL_EXTENSION = ".gguf";
 
 fs::path data_dir()
 {

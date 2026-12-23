@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <string_view>
 #include <tuple>
 #include <format>
 #include "AfsCommon.h"
@@ -78,11 +79,12 @@ constexpr std::chrono::milliseconds SEARCH_TIME{1200}; // [PeerClient.md#Search]
 constexpr std::chrono::milliseconds MORE_ANSWERS_TIME{250};
 constexpr std::chrono::milliseconds RELAY_POLL_TIME{
     100}; // [PeerClient.md#relayed-answers]
-constexpr const char *DISCOVER = "AFS-DISCOVER 1 "; // [DeviceLink.md#discovery]
-constexpr const char *HERE = "AFS-HERE 1 ";
-constexpr const char *PAIRING_ASKED =
+constexpr std::string_view DISCOVER =
+    "AFS-DISCOVER 1 "; // [DeviceLink.md#discovery]
+constexpr std::string_view HERE = "AFS-HERE 1 ";
+constexpr std::string_view PAIRING_ASKED =
     "AFS-PAIRING 1"; // [DeviceLink.md#pairing-discovery]
-constexpr const char *PAIRING_HERE = "AFS-PAIRING-HERE 1 ";
+constexpr std::string_view PAIRING_HERE = "AFS-PAIRING-HERE 1 ";
 
 struct Broken {
 }; // [PeerClient.md#Broken] the connection failed, as opposed to the computer refusing
@@ -236,9 +238,10 @@ std::vector<Answer> broadcast(const std::string &question,
 
 std::optional<Place> searched(const Device &device) // [PeerClient.md#addresses]
 {
-  const std::string expected = HERE + device.cert_fingerprint + " ";
+  const std::string expected =
+      std::format("{}{} ", HERE, device.cert_fingerprint);
   for (const Answer &answer :
-       broadcast(DISCOVER + device.cert_fingerprint, true))
+       broadcast(std::format("{}{}", DISCOVER, device.cert_fingerprint), true))
     if (answer.text.starts_with(expected) &&
         util::leading_port(answer.text.substr(expected.size())) != 0)
       return Place{answer.address,
@@ -712,8 +715,8 @@ std::vector<PairingComputer>
 find_pairing_computers() // [PeerClient.md#find_pairing_computers]
 {
   std::vector<PairingComputer> computers;
-  const size_t prefix = std::strlen(PAIRING_HERE);
-  for (const Answer &answer : broadcast(PAIRING_ASKED, false)) {
+  const size_t prefix = PAIRING_HERE.size();
+  for (const Answer &answer : broadcast(std::string(PAIRING_ASKED), false)) {
     if (!answer.text.starts_with(PAIRING_HERE))
       continue;
     const size_t blank = answer.text.find(' ', prefix);

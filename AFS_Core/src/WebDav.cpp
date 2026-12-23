@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <string_view>
 #include "AfsCommon.h"
 #include <filesystem>
 #include <algorithm>
@@ -62,7 +63,7 @@ constexpr char PROPFIND_BODY[] =
     "<D:resourcetype/><D:getcontentlength/><D:getlastmodified/></D:prop></"
     "D:propfind>";
 constexpr char MTIME_HEADER[] = "X-OC-Mtime"; // [WebDav.md#modification-time]
-constexpr char MTIME_ACCEPTED[] = "accepted";
+constexpr std::string_view MTIME_ACCEPTED = "accepted";
 
 bool loopback(const std::string &url)
 {

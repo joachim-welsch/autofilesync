@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <string_view>
 #include "AfsCommon.h"
 #include <filesystem>
 #include <fstream>
@@ -45,8 +46,8 @@ namespace AFS_Core {
 
 namespace {
 
-constexpr const char *KEY_FILE = "device.key";
-constexpr const char *CERTIFICATE_FILE = "device.crt";
+constexpr std::string_view KEY_FILE = "device.key";
+constexpr std::string_view CERTIFICATE_FILE = "device.crt";
 constexpr long VALID_DAYS = 20 * 365; // [DeviceIdentity.md#validity]
 
 using KeyPtr = std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)>;

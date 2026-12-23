@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <string_view>
 #include <UtilitiesConfig.h>
 #include <chrono>
 #include <filesystem>
@@ -65,7 +66,7 @@ struct PairingOffer { // [DevicePairing.md#PairingOffer]
   std::time_t expires = 0;
 };
 
-inline constexpr const char *PAIRING_URL =
+inline constexpr std::string_view PAIRING_URL =
     "https://welsch-software.com/pair"; // [DevicePairing.md#qr_content]
 std::string qr_content(const PairingOffer &offer);
 std::string random_hex(size_t bytes);

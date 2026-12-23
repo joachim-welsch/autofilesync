@@ -53,9 +53,9 @@ namespace pt = boost::property_tree;
 using http::Error;
 
 namespace {
-constexpr char ROOT_ID[] = "root";
+constexpr std::string_view ROOT_ID = "root";
 constexpr char FOLDER_TYPE[] = "application/vnd.google-apps.folder";
-constexpr char GOOGLE_TYPE_PREFIX[] =
+constexpr std::string_view GOOGLE_TYPE_PREFIX =
     "application/vnd.google-apps."; // [GoogleDrive.md#google-documents]
 constexpr char FIELDS[] = "id,name,mimeType,size,modifiedTime";
 constexpr char PAGE_SIZE[] = "1000";

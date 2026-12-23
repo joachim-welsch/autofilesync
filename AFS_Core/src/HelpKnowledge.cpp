@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <array>
 #include "AfsCommon.h"
 #include <algorithm>
 #include <cmath>
@@ -57,11 +58,24 @@ wstring between(const wstring &html, const wstring &open, const wstring &close,
 
 wstring entity(const wstring &name) // [HelpKnowledge.md#entity]
 {
-  static const std::pair<const wchar_t *, const wchar_t *> NAMED[] = {
-      {L"rarr", L"→"}, {L"larr", L"←"},  {L"amp", L"&"},   {L"lt", L"<"},
-      {L"gt", L">"},   {L"quot", L"\""}, {L"nbsp", L" "},  {L"auml", L"ä"},
-      {L"ouml", L"ö"}, {L"uuml", L"ü"},  {L"Auml", L"Ä"},  {L"Ouml", L"Ö"},
-      {L"Uuml", L"Ü"}, {L"szlig", L"ß"}, {L"ndash", L"–"}, {L"hellip", L"…"}};
+  static constexpr auto NAMED =
+      std::to_array<std::pair<const wchar_t *, const wchar_t *>>(
+          {{L"rarr", L"→"},
+           {L"larr", L"←"},
+           {L"amp", L"&"},
+           {L"lt", L"<"},
+           {L"gt", L">"},
+           {L"quot", L"\""},
+           {L"nbsp", L" "},
+           {L"auml", L"ä"},
+           {L"ouml", L"ö"},
+           {L"uuml", L"ü"},
+           {L"Auml", L"Ä"},
+           {L"Ouml", L"Ö"},
+           {L"Uuml", L"Ü"},
+           {L"szlig", L"ß"},
+           {L"ndash", L"–"},
+           {L"hellip", L"…"}});
   for (const auto &[key, value] : NAMED)
     if (name == key)
       return value;

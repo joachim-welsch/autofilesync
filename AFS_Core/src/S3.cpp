@@ -59,7 +59,8 @@ constexpr char DEFAULT_REGION[] = "us-east-1";
 constexpr char UNSIGNED_PAYLOAD[] =
     "UNSIGNED-PAYLOAD";                             // [S3.md#unsigned-payload]
 constexpr char MTIME_HEADER[] = "x-amz-meta-mtime"; // [S3.md#modification-time]
-constexpr char AWS_HOST_SUFFIX[] = ".amazonaws.com";    // [S3.md#addressing]
+constexpr std::string_view AWS_HOST_SUFFIX =
+    ".amazonaws.com";                                   // [S3.md#addressing]
 constexpr std::uintmax_t PART_BYTES = 16 * 1024 * 1024; // [S3.md#upload]
 constexpr std::size_t HASH_BYTES = 32;
 constexpr long HTTP_FORBIDDEN = 403;

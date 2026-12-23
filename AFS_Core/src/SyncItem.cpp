@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <array>
 #include "AfsCommon.h"
 #include <optional>
 #include <utility>
@@ -105,13 +106,13 @@ struct SyncItemTypeNames { // [SyncItem.md#SYNC_ITEM_TYPE_NAMES]
   const char *msgid;
 };
 
-constexpr SyncItemTypeNames SYNC_ITEM_TYPE_NAMES[] = {
+constexpr auto SYNC_ITEM_TYPE_NAMES = std::to_array<SyncItemTypeNames>({
     {SyncItemType::File, "Datei", translation::msgid("sync_item_type_file")},
     {SyncItemType::Dir, "Verzeichnis",
      translation::msgid("sync_item_type_dir")},
     {SyncItemType::Tree, "Verzeichnisbaum",
      translation::msgid("sync_item_type_tree")},
-};
+});
 
 wstring sync_item_type_key(SyncItemType st)
 {
@@ -146,12 +147,12 @@ struct SymlinkModeNames { // [SyncItem.md#symlink_mode_]
   const char *msgid;
 };
 
-constexpr SymlinkModeNames SYMLINK_MODE_NAMES[] = {
+constexpr auto SYMLINK_MODE_NAMES = std::to_array<SymlinkModeNames>({
     {SymlinkMode::FileContent, "fileContent",
      translation::msgid("symlink_mode_file_content")},
     {SymlinkMode::AsLink, "asLink", translation::msgid("symlink_mode_as_link")},
     {SymlinkMode::Follow, "follow", translation::msgid("symlink_mode_follow")},
-};
+});
 
 wstring symlink_mode_key(SymlinkMode symlink_mode)
 {

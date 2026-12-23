@@ -27,7 +27,7 @@ namespace Utilities {
 namespace hex {
 
 namespace {
-constexpr char DIGITS[] = "0123456789abcdef";
+constexpr std::string_view DIGITS = "0123456789abcdef";
 }
 
 std::string encoded(std::span<const unsigned char> bytes)

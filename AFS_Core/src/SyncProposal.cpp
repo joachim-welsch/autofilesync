@@ -17,6 +17,8 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <array>
+#include <string_view>
 #include "AfsCommon.h"
 #include <algorithm>
 #include <cwctype>
@@ -36,7 +38,7 @@ namespace sync_proposal {
 namespace {
 using std::wstring;
 constexpr wchar_t FENCE[] = L"```";
-constexpr wchar_t DEFAULT_WILDCARD[] =
+constexpr std::wstring_view DEFAULT_WILDCARD =
     L"*.*"; // the SyncItemDialog default for a new item
 
 struct CommandName {
@@ -44,14 +46,15 @@ struct CommandName {
   const wchar_t *key;
   const char *label_msgid;
 };
-constexpr CommandName COMMANDS[] = { // [SyncProposal.md#Command]
-    {Command::SyncOnce, L"sync_once", "menu_sync_once"},
-    {Command::Preview, L"preview", "menu_preview"},
-    {Command::StartSync, L"start_sync", "toolbar_start_sync"},
-    {Command::StopSync, L"stop_sync", "toolbar_stop_sync"},
-    {Command::ServiceStart, L"start_service", "menu_bs_start_help"},
-    {Command::ServiceStop, L"stop_service", "menu_bs_stop_help"},
-    {Command::OpenLog, L"open_log", "menu_view_log"}};
+constexpr auto COMMANDS = std::to_array<CommandName>(
+    {// [SyncProposal.md#Command]
+     {Command::SyncOnce, L"sync_once", "menu_sync_once"},
+     {Command::Preview, L"preview", "menu_preview"},
+     {Command::StartSync, L"start_sync", "toolbar_start_sync"},
+     {Command::StopSync, L"stop_sync", "toolbar_stop_sync"},
+     {Command::ServiceStart, L"start_service", "menu_bs_start_help"},
+     {Command::ServiceStop, L"stop_service", "menu_bs_stop_help"},
+     {Command::OpenLog, L"open_log", "menu_view_log"}});
 
 const CommandName &name_of(Command command)
 {

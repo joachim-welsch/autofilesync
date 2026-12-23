@@ -17,6 +17,7 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 module;
+#include <array>
 #include <expected>
 #include <UtilitiesConfig.h>
 #include <system_error>
@@ -343,12 +344,12 @@ FileInfoResult create_directory_refusal(
   if (!ec)
     ec = std::make_error_code(std::errc::not_a_directory);
   const FileInfoResult reason = reason_for_create_failure(ec, directory);
-  constexpr FileInfoResult TOLD[] = {
-      FileInfoResult::PermissionDenied, FileInfoResult::FileLocked,
-      FileInfoResult::DiskFull,         FileInfoResult::ReadOnlyFilesystem,
-      FileInfoResult::InvalidFileName,  FileInfoResult::PathTooLong,
-      FileInfoResult::DeviceError};
-  return std::ranges::find(TOLD, reason) != std::end(TOLD)
+  constexpr auto TOLD = std::to_array<FileInfoResult>(
+      {FileInfoResult::PermissionDenied, FileInfoResult::FileLocked,
+       FileInfoResult::DiskFull, FileInfoResult::ReadOnlyFilesystem,
+       FileInfoResult::InvalidFileName, FileInfoResult::PathTooLong,
+       FileInfoResult::DeviceError});
+  return std::ranges::contains(TOLD, reason)
              ? reason
              : FileInfoResult::CannotCreateDirectory;
 }

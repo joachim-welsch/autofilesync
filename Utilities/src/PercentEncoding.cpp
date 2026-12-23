@@ -27,7 +27,7 @@ namespace Utilities {
 namespace percent {
 
 namespace {
-constexpr char DIGITS[] = "0123456789ABCDEF";
+constexpr std::string_view DIGITS = "0123456789ABCDEF";
 constexpr char MARK = '%';
 constexpr int INVALID = -1;
 
