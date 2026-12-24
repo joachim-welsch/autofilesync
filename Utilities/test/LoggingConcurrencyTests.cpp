@@ -232,6 +232,23 @@ TEST_F(ScratchLogTest, RepeatedWarningIsWrittenOnce)
   EXPECT_EQ(lines_with("host of the target not reachable"), 1u);
 }
 
+TEST_F(
+    ScratchLogTest,
+    ManyOtherWarningsDoNotSilenceARepeatedOneForGood) // [LoggingConcurrencyTests.md#table-full]
+{
+  constexpr int MORE_THAN_THE_TABLE_HOLDS = 300;
+  log_warning(L"drive of the target is nearly full");
+  log_warning(L"drive of the target is nearly full");
+  ASSERT_EQ(lines_with("drive of the target is nearly full"), 1u);
+
+  for (int i = 0; i < MORE_THAN_THE_TABLE_HOLDS; ++i)
+    log_warning(L"another warning number " + std::to_wstring(i) + L".");
+  log_warning(L"drive of the target is nearly full");
+
+  EXPECT_EQ(lines_with("drive of the target is nearly full"), 2u);
+  EXPECT_EQ(lines_with("another warning number 299."), 1u);
+}
+
 TEST_F(ScratchLogTest, RepeatedInfoIsWrittenEveryTime)
 {
   for (int i = 0; i < 3; ++i)

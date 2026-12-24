@@ -94,3 +94,17 @@ A wrong password is the most likely configuration mistake; the message must name
 
 The sender cannot log through the mailer (it would recurse), so notify_fatal() logs the failure
 with the recipient and the server's answer; the fatal line itself is not lost either.
+
+## OneAnswerServer
+
+A server on the loopback address that takes one connection, sends the given bytes and closes
+its side - what SmtpSink, which always speaks proper SMTP, cannot do (SmtpSink.md#SmtpSink).
+It reads until the client closes, so the client never meets a reset connection instead of
+the end of the answer.
+
+## broken-answers
+
+What is on the other end of the configured port need not be a mail server, and a mail server
+may break off. Each case ends the attempt with a message that says what was wrong - nothing
+at all, something that is not SMTP (quoted, since "HTTP" tells the user the port is the wrong
+one), a line that never ends, a refusal in the greeting - and none of them throws or hangs.

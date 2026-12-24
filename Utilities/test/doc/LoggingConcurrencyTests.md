@@ -80,3 +80,11 @@ the level is out, the level itself and above are in.
 "Delete log" in the GUI: the file is gone and immediately reopened, and the repetition
 memory goes with it (Logging.md#repetitions-follow-the-file) - a warning that was suppressed as
 a repeat before is new again in the new file. close_file() flushes before each read.
+
+## table-full
+
+The table of warnings already written is bounded (Logging.md#MAX_REPETITIONS). When it
+overflows it is emptied rather than kept: a warning is then written a second time, which is
+harmless, while a table that forgot nothing would grow with every file name a warning
+carries. The repeated warning must come through again and the warnings that filled the table
+must all be in the log.

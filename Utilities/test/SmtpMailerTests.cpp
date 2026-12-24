@@ -31,6 +31,9 @@
 #include <chrono>
 #include <fstream>
 #include <netinet/in.h>
+#include <string>
+#include <thread>
+#include <tuple>
 #include <sys/socket.h>
 #include <unistd.h>
 import afs_core.languages;
@@ -66,6 +69,55 @@ uint16_t port_nobody_listens_on() // [SmtpMailerTests.md#port_nobody_listens_on]
   close(probe);
   return ntohs(address.sin_port);
 }
+
+class OneAnswerServer { // [SmtpMailerTests.md#OneAnswerServer]
+  int listener_ = socket(AF_INET, SOCK_STREAM, 0);
+  uint16_t port_ = 0;
+  std::thread thread_;
+
+  void answer(const std::string &text) const
+  {
+    const int client = accept(listener_, nullptr, nullptr);
+    if (client < 0)
+      return;
+    std::ignore = write(client, text.data(), text.size());
+    shutdown(client, SHUT_WR);
+    char rest[256];
+    while (read(client, rest, sizeof rest) > 0)
+      ;
+    close(client);
+  }
+
+public:
+  explicit OneAnswerServer(const std::string &text)
+  {
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    bind(listener_, reinterpret_cast<sockaddr *>(&address), sizeof address);
+    listen(listener_, 1);
+    socklen_t size = sizeof address;
+    getsockname(listener_, reinterpret_cast<sockaddr *>(&address), &size);
+    port_ = ntohs(address.sin_port);
+    thread_ = std::thread([this, text] { answer(text); });
+  }
+  OneAnswerServer(const OneAnswerServer &) = delete;
+  OneAnswerServer &operator=(const OneAnswerServer &) = delete;
+  ~OneAnswerServer()
+  {
+    shutdown(listener_, SHUT_RDWR);
+    thread_.join();
+    close(listener_);
+  }
+  std::string error_of_a_mail() const
+  {
+    SmtpAccount account;
+    account.server = L"127.0.0.1";
+    account.port = port_;
+    account.from = L"afs@example.org";
+    return send_mail(account, L"admin@example.org", L"Betreff", "Text").error;
+  }
+};
 
 std::string unique(const std::string &text) // [SmtpMailerTests.md#unique]
 {
@@ -160,6 +212,49 @@ TEST(
   EXPECT_FALSE(received(sink, "MAIL FROM"))
       << "ohne Anmeldung darf keine Mail versucht werden";
   EXPECT_TRUE(sink.mails().empty());
+}
+
+TEST(SmtpMailerTests,
+     AServerThatSaysNothingIsReported) // [SmtpMailerTests.md#broken-answers]
+{
+  const OneAnswerServer silent("");
+
+  EXPECT_EQ(silent.error_of_a_mail(),
+            translation::translate_utf8("smtp_no_answer_from") + "127.0.0.1");
+}
+
+TEST(
+    SmtpMailerTests,
+    AnAnswerThatIsNoSmtpIsReportedWithItsText) // [SmtpMailerTests.md#broken-answers]
+{
+  const OneAnswerServer web_server("HTTP/1.1 400 Bad Request\r\n");
+
+  EXPECT_EQ(
+      web_server.error_of_a_mail(),
+      translation::translate_utf8("smtp_unexpected_answer", {"127.0.0.1"}) +
+          "HTTP/1.1 400 Bad Request");
+}
+
+TEST(
+    SmtpMailerTests,
+    AnAnswerThatBreaksOffInTheLineIsReported) // [SmtpMailerTests.md#broken-answers]
+{
+  const OneAnswerServer cut_off("220 " + std::string(700, 'x'));
+
+  EXPECT_EQ(cut_off.error_of_a_mail(),
+            translation::translate_utf8("smtp_truncated_answer_from") +
+                "127.0.0.1");
+}
+
+TEST(
+    SmtpMailerTests,
+    AGreetingThatTurnsTheClientAwayIsReportedWithTheServersAnswer) // [SmtpMailerTests.md#broken-answers]
+{
+  const OneAnswerServer busy("554-zu viel los\r\n554 spaeter wieder\r\n");
+
+  const std::string error = busy.error_of_a_mail();
+
+  EXPECT_NE(error.find("554 spaeter wieder"), std::string::npos) << error;
 }
 
 TEST(SmtpMailerTests, RejectedRecipientIsReportedWithTheServersAnswer)

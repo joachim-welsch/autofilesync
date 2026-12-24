@@ -24,6 +24,8 @@
 #include <thread>
 #include <fstream>
 #include <chrono>
+#include <stdexcept>
+#include <tuple>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -149,6 +151,20 @@ TEST(
             L"/media/stick (dev-sdb1)");
   EXPECT_EQ(without_volume_spec(L"/plain/path/file.txt"),
             L"/plain/path/file.txt");
+}
+
+TEST(
+    CheckPathTests,
+    VolumeNameAndRootAreTakenFromAPathWithAVolumeSpec) // [CheckPathTests.md#volume-parts]
+{
+  EXPECT_EQ(volume_name(L"Daten (D:)\\dir\\file.txt"), L"Daten");
+  EXPECT_EQ(root_name(L"Daten (D:)\\dir\\file.txt"), L"D:");
+  EXPECT_EQ(volume_name(L"/home/user/Docs (2023)/file.txt"), L"");
+  EXPECT_EQ(volume_name(L"/plain/path/file.txt"), L"");
+  EXPECT_EQ(root_name(L"/plain/path/file.txt"), L"");
+  const std::wstring never_closed = L"Daten (D:\\dir\\file.txt";
+  EXPECT_THROW(std::ignore = root_name(never_closed), std::runtime_error);
+  EXPECT_EQ(without_volume_spec(never_closed), never_closed);
 }
 
 TEST(CheckPathTests, WithoutVolumeSpecStillStripsRealVolumeSpec)

@@ -50,7 +50,8 @@ time may still differ in it; a criterion that is off is not named.
 
 ## limits
 
-Earlier versions kept, the size limit and the time window are each named with their value,
+Earlier versions kept, the size limit, the number of exclusions and the time window are each
+named with their value,
 the window as clock times with two-digit minutes. An item without them names none - "0 MB"
 would read as a limit.
 

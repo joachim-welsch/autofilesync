@@ -103,3 +103,11 @@ SyncDir and SyncTree themselves.
 The local rules of CheckPath.md#path_exists on a mounted drive. A fresh CheckPath per
 question keeps the cache of operator()() out of it. A target below a missing directory is
 refused on Unix only; on Windows the existing drive is enough (CheckPath.md#target-need-not-exist).
+
+## volume-parts
+
+A path may name its volume in front of the drive, "Daten (D:)\dir". The name and the drive
+are taken apart for the check whether the right medium is in the drive. A path that merely
+holds parentheses has no volume name, a POSIX path has no root name, and a spec whose
+parenthesis never closes is refused by root_name and left as it is by without_volume_spec
+instead of being cut at a guess.

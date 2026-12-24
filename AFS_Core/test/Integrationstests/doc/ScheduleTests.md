@@ -60,3 +60,8 @@ now. The two threads open a stop scope with the token of the test thread
 The two tests without a fixture fill Config. ScopedConfig.md#ScopedConfig empties it before and
 after them also when an assertion ends the test early, and the file of the round trip lies in
 the scratch directory, which is removed after every test.
+
+## single-days
+
+The dialog switches one day at a time (Schedule.md#weekdays): switching a day off leaves the
+others as they were, and switching on a day that is already on changes nothing.

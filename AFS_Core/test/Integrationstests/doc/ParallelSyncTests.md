@@ -168,3 +168,11 @@ the program. The pauses are longer than a round of the service.
 Two items that share a folder never run together, and both are due all the time. Whichever
 stands first in the configuration must not be started again and again while the other waits:
 the one that was started longer ago goes first (Synchronize.md#taking-turns).
+
+## item-throws
+
+An exception that escapes an item (Synchronize.md#worker-exceptions), thrown here from the
+start hook. On a worker it is noted as a pass that broke off, the item counts as finished and
+the other items run to their end. With one item at a time the exception ends the pass and
+leaves the same note (Synchronize.md#pass-aborted); the run still finishes instead of taking
+the program down.

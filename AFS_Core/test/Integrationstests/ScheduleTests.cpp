@@ -105,6 +105,25 @@ protected:
 
 } // namespace
 
+TEST(
+    ScheduleTests,
+    ADayIsSwitchedOffAndOnWithoutTouchingTheOthers) // [ScheduleTests.md#single-days]
+{
+  Schedule schedule{true, at(8), at(17), Schedule::EVERY_DAY};
+
+  schedule.on(SAT, false);
+  schedule.on(SUN, false);
+
+  EXPECT_FALSE(schedule.on(SAT));
+  EXPECT_FALSE(schedule.allows(SUN, at(12)));
+  EXPECT_TRUE(schedule.allows(FRI, at(12)));
+  EXPECT_EQ(schedule.weekdays, days({MON, TUE, 2, 3, FRI}));
+  schedule.on(SAT, true);
+  schedule.on(MON, true);
+  EXPECT_TRUE(schedule.allows(SAT, at(12)));
+  EXPECT_EQ(schedule.weekdays, days({MON, TUE, 2, 3, FRI, SAT}));
+}
+
 TEST(ScheduleTests, AnUnlimitedScheduleAllowsEverything)
 {
   const Schedule schedule;

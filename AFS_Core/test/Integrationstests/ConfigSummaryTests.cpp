@@ -246,6 +246,10 @@ TEST(ConfigSummaryTests,
   limited.father_son_principle(true);
   limited.max_generations(5);
   limited.max_file_mb(700);
+  Exclusions exclusions;
+  exclusions.push_back(L"*.tmp");
+  exclusions.push_back(L"cache");
+  limited.exclusions(exclusions);
   Schedule nightly;
   nightly.limited = true;
   nightly.from_minute = 22 * 60 + 5;
@@ -264,6 +268,9 @@ TEST(ConfigSummaryTests,
   EXPECT_TRUE(contains(
       summary, translate("config_summary_schedule", {L"22:05", L"6:00"})))
       << summary;
+  EXPECT_TRUE(contains(summary, translate("tab_exclusions") + L": 2"))
+      << summary;
+  EXPECT_FALSE(contains(plain, translate("tab_exclusions"))) << plain;
   EXPECT_FALSE(contains(plain, translate("config_summary_max_file_mb", {L"0"})))
       << plain;
   EXPECT_FALSE(

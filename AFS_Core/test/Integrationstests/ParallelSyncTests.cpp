@@ -50,6 +50,7 @@ import afs_core.sync_progress;
 import afs_core.synchronize;
 import utilities.cpu_topology;
 import utilities.system_info;
+import utilities.translation;
 
 using namespace AFS_Core;
 
@@ -834,6 +835,57 @@ TEST_F(
       [](const std::string &, const std::string &) { return true; }));
   EXPECT_FALSE(questions_.ask("server", "SHA256:abc", {}))
       << "without anybody to ask nothing is accepted";
+}
+
+TEST_F(
+    ParallelSyncTests,
+    AnItemThatThrowsOnAWorkerIsNotedAndTheOtherItemsStillRun) // [ParallelSyncTests.md#item-throws]
+{
+  add_independent_items(3);
+  run_in_parallel(2);
+  Synchronize::on_item_start([](const wstring &name) {
+    if (name == L"item2")
+      throw std::runtime_error("item two broke");
+  });
+
+  Synchronize *sync = Synchronize::create(SyncType::Single);
+
+  ASSERT_TRUE(finishes(*sync)) << "an item that never reports back holds the "
+                                  "pass for ever";
+  EXPECT_TRUE(copied(1));
+  EXPECT_FALSE(copied(2));
+  EXPECT_TRUE(copied(3));
+  const std::string expected =
+      translation::translate_utf8("sync_aborted") + "item two broke";
+  EXPECT_EQ(std::ranges::count_if(sync->notes(),
+                                  [&](const LogMessage &note) {
+                                    return note.level == LogLevel::Error &&
+                                           note.text.find(expected) !=
+                                               std::string::npos;
+                                  }),
+            1);
+}
+
+TEST_F(
+    ParallelSyncTests,
+    AnItemThatThrowsInTurnEndsThePassWithANote) // [ParallelSyncTests.md#item-throws]
+{
+  add_independent_items(2);
+  Synchronize::on_item_start([](const wstring &name) {
+    if (name == L"item1")
+      throw std::runtime_error("item one broke");
+  });
+
+  Synchronize *sync = Synchronize::create(SyncType::Single);
+
+  ASSERT_TRUE(finishes(*sync));
+  EXPECT_FALSE(copied(1));
+  const std::string expected =
+      translation::translate_utf8("sync_aborted") + "item one broke";
+  EXPECT_TRUE(std::ranges::any_of(sync->notes(), [&](const LogMessage &note) {
+    return note.level == LogLevel::Error &&
+           note.text.find(expected) != std::string::npos;
+  }));
 }
 
 TEST_F(
