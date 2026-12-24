@@ -627,6 +627,38 @@ TEST_F(
 
 TEST_F(
     SymlinkAsLinkTest,
+    TwoWayALinkAgainstAFileOfItsNameIsAConflict) // [SymlinkAsLinkTests.md#link-against-file]
+{
+  fs::create_symlink("b.txt", source_ / "streit");
+  tu::write_text_file(target_ / "streit", "eine datei");
+  SyncItem left_alone = two_way_item();
+  left_alone.conflict_copies(false);
+  Outcome reported, kept_both;
+
+  run(left_alone, reported);
+
+  EXPECT_FALSE(reported.report.successful());
+  EXPECT_EQ(fs::read_symlink(source_ / "streit"), fs::path("b.txt"));
+  ASSERT_FALSE(fs::is_symlink(target_ / "streit"));
+  EXPECT_EQ(tu::read_text_file(target_ / "streit"), "eine datei");
+
+  run(two_way_item(), kept_both);
+
+  EXPECT_EQ(fs::read_symlink(source_ / "streit"), fs::path("b.txt"));
+  EXPECT_EQ(fs::read_symlink(target_ / "streit"), fs::path("b.txt"))
+      << "the source's link wins the name";
+  int copies = 0;
+  for (const std::string &name : names_in(target_))
+    if (name.starts_with("streit (")) {
+      ++copies;
+      EXPECT_EQ(tu::read_text_file(target_ / name), "eine datei")
+          << "the file is kept under the conflict name";
+    }
+  EXPECT_EQ(copies, 1);
+}
+
+TEST_F(
+    SymlinkAsLinkTest,
     FileIsNotWrittenThroughALinkInTheTarget) // [SymlinkAsLinkTests.md#FileIsNotWrittenThroughALinkInTheTarget]
 {
   tu::write_text_file(root_ / "anderswo.txt", "fremd");

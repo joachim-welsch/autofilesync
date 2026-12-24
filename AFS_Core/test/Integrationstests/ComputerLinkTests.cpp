@@ -40,6 +40,7 @@ import afs_core.device_link;
 import afs_core.device_pairing;
 import afs_core.peer_client;
 import afs_core.peer_server;
+import afs_core.ssh_dir_inspector;
 import afs_core.ssh_unreachable;
 import afs_core.sync_item;
 import afs_core.sync_state;
@@ -627,6 +628,15 @@ TEST_F(ComputerLinkTest,
   const auto entry = cloud_store::stat(account, home);
   ASSERT_TRUE(entry.has_value()) << home;
   EXPECT_TRUE(entry->is_directory);
+  SshDirInspector dialog(account);
+  EXPECT_EQ(dialog.get_home_dir(), home);
+  write_file(dir_ / "there" / "a.txt", "a");
+  const RemoteDirInfo listed = dialog.inspect_dir(remote(dir_ / "there"));
+  EXPECT_TRUE(listed.error_message.empty()) << listed.error_message;
+  ASSERT_EQ(listed.entries.size(), 1u);
+  EXPECT_EQ(listed.entries[0].name, "a.txt");
+  EXPECT_FALSE(
+      dialog.inspect_dir(remote(dir_ / "fehlt")).error_message.empty());
 }
 
 TEST_F(ComputerLinkTest,

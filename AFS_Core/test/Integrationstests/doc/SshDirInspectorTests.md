@@ -31,3 +31,11 @@ Both answers go into error_message with the flags telling them apart, so the dia
 
 The dialog opens at the SSH user's home; sftp_canonicalize_path(".") must give an absolute
 path, and on the local test server it must exist as a directory.
+
+## locked-directory
+
+A directory of the server without any permission. Listing it is an error with a message, not
+an empty directory - the directory dialog would otherwise show a folder as empty that is
+full. The recursive listing names the directory it could not enter and still returns what
+lies beside it. The permissions are put back before the assertions, so a failing one cannot
+leave a directory the clean-up is unable to remove.

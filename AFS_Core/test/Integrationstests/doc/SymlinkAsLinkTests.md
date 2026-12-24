@@ -172,3 +172,10 @@ the link's.
 
 The counterpart: only the rename into place is refused. The old file is back at its place
 with its content, no ".bak" is left, and the error says nothing about another name.
+
+## link-against-file
+
+In a two-way item a link in the source meets a regular file of the same name in the target,
+and no earlier pass knows either. Neither may silently win: without conflict copies both
+stay and the pass reports it, with them the file is kept under the conflict name and the
+link takes its place (SyncLink.md#decide).

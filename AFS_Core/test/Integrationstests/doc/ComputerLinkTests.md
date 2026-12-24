@@ -90,7 +90,9 @@ both leave nothing behind on either computer, and the next transfer works.
 ## home
 
 The home directory the other computer names at the greeting is where the directory dialog
-starts (PeerClient.md#home); it has to be a path that computer serves.
+starts (PeerClient.md#home); it has to be a path that computer serves. The dialog asks through
+SshDirInspector, which for a computer takes the home from the greeting
+(SshDirInspector.md#computer-home), lists a directory there and reports a missing one.
 
 ## permissions
 

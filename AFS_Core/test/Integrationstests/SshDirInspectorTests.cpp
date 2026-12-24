@@ -151,6 +151,30 @@ TEST_F(
 
 TEST_F(
     SshDirInspectorTest,
+    ADirectoryThatMayNotBeReadIsReportedAndTheRestStillListed) // [SshDirInspectorTests.md#locked-directory]
+{
+  if (std::string(SSHTest::SSH_USER) == "root")
+    GTEST_SKIP() << "root is refused nothing";
+  fs::permissions(root_ / "unter", fs::perms::none);
+  SshDirInspector inspector(account());
+
+  const RemoteDirInfo locked =
+      inspector.inspect_dir((root_ / "unter").string());
+  const RemoteDirInfo around = inspector.inspect_dir_recursive(root_.string());
+
+  fs::permissions(root_ / "unter", fs::perms::all);
+  EXPECT_TRUE(locked.exists);
+  EXPECT_FALSE(locked.error_message.empty());
+  EXPECT_TRUE(locked.entries.empty());
+  EXPECT_NE(around.error_message.find((root_ / "unter").string()),
+            std::string::npos)
+      << around.error_message;
+  EXPECT_NE(find(around, (root_ / "datei.txt").string()), nullptr);
+  EXPECT_EQ(find(around, (root_ / "unter" / "tief.txt").string()), nullptr);
+}
+
+TEST_F(
+    SshDirInspectorTest,
     HomeDirIsAnAbsoluteExistingDirectory) // [SshDirInspectorTests.md#HomeDirIsAnAbsoluteExistingDirectory]
 {
   SshDirInspector inspector(account());
