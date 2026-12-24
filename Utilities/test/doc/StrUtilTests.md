@@ -33,3 +33,12 @@ leading_number() and leading_port() replace std::atoi and std::strtoull where th
 from the network or from a file (StrUtil.md#leading_number). The cases are the ones those
 could not tell apart or got wrong: no number against a real 0, a number beyond 64 bits, and a
 port above 65535 that a cast cut down to another port.
+
+## broken-utf8
+
+File names and server answers are not always UTF-8. The conversions never throw
+(StrUtil.md#utf8-conversions-never-throw): what cannot be decoded - a lead byte without its
+continuation, a text that ends inside a character, an overlong form, a surrogate - becomes
+U+FFFD and the rest of the text is kept; in the other direction a surrogate and a value
+beyond U+10FFFF are written as U+FFFD. Only where wchar_t has 32 bits; Windows converts with
+the system functions.

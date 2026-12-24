@@ -30,3 +30,12 @@ id would already be known in a repeated run.
 
 The help book is chosen by this language, so it must name the catalogue gettext actually uses -
 after the English fallback that is "en", not the language that was asked for.
+
+## fallback-locales
+
+init_locale() walks the caller's fallbacks only when the session names no language - "C" or
+"POSIX" - and takes the first one the system has (Translation.md#init_locale). C.UTF-8
+stands in for the locale the system has: unlike de_DE.UTF-8 it needs not be generated. LC_ALL
+is set for the call because it outranks whatever the machine that runs the tests has in LANG
+and LC_MESSAGES. With no usable fallback the process stays in "C", which is what the other
+tests then skip on.

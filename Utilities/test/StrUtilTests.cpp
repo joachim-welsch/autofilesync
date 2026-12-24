@@ -53,6 +53,29 @@ TEST(StrUtilTests, WstringToStringProducesValidUtf8ForUmlauts)
   EXPECT_EQ(static_cast<unsigned char>(utf8[1]), 0xBC);
 }
 
+#ifdef _UNIX
+TEST(StrUtilTests,
+     BrokenUtf8BecomesTheReplacementCharacter) // [StrUtilTests.md#broken-utf8]
+{
+  const std::wstring replacement(1, wchar_t(0xFFFD));
+
+  EXPECT_EQ(util::string_to_wstring("a\xC3(b"), L"a" + replacement + L"(b")
+      << "a lead byte without its continuation";
+  EXPECT_EQ(util::string_to_wstring("ab\xE2"), L"ab" + replacement)
+      << "the text ends inside a character";
+  EXPECT_EQ(util::string_to_wstring("\xFF"), replacement);
+  EXPECT_EQ(util::string_to_wstring("\xC0\x80"), replacement)
+      << "an overlong zero";
+  EXPECT_EQ(util::string_to_wstring("\xED\xA0\x80"), replacement)
+      << "a surrogate";
+  EXPECT_EQ(util::wstring_to_string({L'a', wchar_t(0xD800), L'b'}),
+            "a\xEF\xBF\xBD"
+            "b");
+  EXPECT_EQ(util::wstring_to_string(std::wstring(1, wchar_t(0x110000))),
+            "\xEF\xBF\xBD");
+}
+#endif
+
 TEST(StrUtilTests, WstringToStringRoundTripsPlainAscii)
 {
   const std::wstring original = L"plain-ascii_123";

@@ -23,3 +23,15 @@ language the book is not written in find nothing, see HelpKnowledge.md#help_know
 Every language the settings offer is meant to have its help. The German book is the original;
 each translation must have the same files and the same links, so that no page is missing and
 no link of the contents, the index or the text leads nowhere.
+
+## entities
+
+Numeric entities, decimal and hexadecimal, become their character like the named ones
+(HelpKnowledge.md#entity). An entity the table does not know and an ampersand that merely
+stands before a semicolon stay as written: the excerpt goes to the model as text, and
+what was kept can still be read, what was dropped or guessed cannot.
+
+## no-headings
+
+A help page a translator left without h1 and h2 still yields its text, as one section
+without page name and heading; an empty page yields none.

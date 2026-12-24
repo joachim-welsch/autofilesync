@@ -90,6 +90,20 @@ TEST(JsonTextTests,
   EXPECT_EQ(json::to_text(root), boost_text.str());
 }
 
+TEST(
+    JsonTextTests,
+    ControlCharactersWithAShortFormAreWrittenInIt) // [JsonTextTests.md#short-forms]
+{
+  pt::wptree root;
+  root.put(L"Wert", L"a\bb\fc\r\nd");
+
+  const std::wstring text = json::to_text(root);
+
+  EXPECT_NE(text.find(L"\"a\\bb\\fc\\r\\nd\""), std::wstring::npos)
+      << util::wstring_to_string(text);
+  EXPECT_EQ(parsed(text).get<std::wstring>(L"Wert"), L"a\bb\fc\r\nd");
+}
+
 TEST(JsonTextTests, EmptyRootIsAnEmptyObject)
 {
   EXPECT_EQ(parsed(json::to_text(pt::wptree())).size(), 0u);

@@ -21,9 +21,13 @@
 #include <ScopedEnv.h>
 #include "ScopedLocale.h"
 #include "ScopedLog.h"
+#include <array>
 #include <chrono>
+#include <clocale>
 #include <filesystem>
 #include <optional>
+#include <span>
+#include <string>
 import utilities.translation;
 
 using namespace AFS_Core;
@@ -51,6 +55,36 @@ protected:
     return translation::translate_utf8(msgid);
   }
 };
+
+#ifdef LC_MESSAGES
+TEST(
+    TranslationTests,
+    ASessionWithoutLanguageGetsTheFirstFallbackTheSystemHas) // [TranslationTests.md#fallback-locales]
+{
+  const std::string saved = std::setlocale(LC_ALL, nullptr);
+  const bool has_plain_utf8 = std::setlocale(LC_ALL, "C.UTF-8") != nullptr;
+  std::setlocale(LC_ALL, saved.c_str());
+  if (!has_plain_utf8)
+    GTEST_SKIP() << "the system has no C.UTF-8 locale";
+  constexpr std::array WITH_ONE_THE_SYSTEM_HAS{"xx_XX.nirgends", "C.UTF-8",
+                                               "C"};
+  constexpr std::array WITH_NONE{"xx_XX.nirgends"};
+  const auto messages_locale = [](std::span<const char *const> fallbacks,
+                                  const char *session) {
+    ScopedEnv env("LC_ALL", session);
+    translation::init_locale(fallbacks);
+    return std::string(std::setlocale(LC_MESSAGES, nullptr));
+  };
+
+  EXPECT_EQ(messages_locale(WITH_ONE_THE_SYSTEM_HAS, "C"), "C.UTF-8");
+  EXPECT_EQ(messages_locale(WITH_NONE, "C"), "C");
+  EXPECT_EQ(messages_locale(WITH_NONE, "POSIX"), "C");
+  EXPECT_EQ(messages_locale(WITH_ONE_THE_SYSTEM_HAS, "C.UTF-8"), "C.UTF-8")
+      << "a session that names a locale keeps it";
+
+  std::setlocale(LC_ALL, saved.c_str());
+}
+#endif
 
 TEST_F(TranslationTest, LanguageWithCatalogueKeepsIt)
 {

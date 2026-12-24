@@ -265,6 +265,33 @@ TEST_F(SyncStateTest, FileOfANewerFormatIsNotTrusted)
   EXPECT_FALSE(read().has_value());
 }
 
+TEST_F(
+    SyncStateTest,
+    ADamagedFirstLineHeaderOrNumberMeansNoState) // [SyncStateTests.md#damaged]
+{
+  const wstring sides = L"source\t" + source_ + L"\ntarget\t" + target_ + L"\n";
+  const auto unreadable = [&](const wstring &text) {
+    write_text(text);
+    return !read().has_value();
+  };
+
+  EXPECT_TRUE(unreadable(L"autofilesync-sync-state\n" + sides));
+  EXPECT_TRUE(unreadable(L"autofilesync-sync-state-1\n" + sides));
+  EXPECT_TRUE(unreadable(L"autofilesync-sync-state eins\n" + sides));
+  EXPECT_TRUE(unreadable(L"autofilesync-sync-state 1\nquelle\t" + source_ +
+                         L"\ntarget\t" + target_ + L"\n"));
+  EXPECT_TRUE(unreadable(header() + L"12x\t34\t56\tDatei.txt\n"));
+  EXPECT_TRUE(unreadable(header() + L"1-2\t34\t56\tDatei.txt\n"));
+  EXPECT_TRUE(unreadable(header() + L"\t34\t56\tDatei.txt\n"));
+  EXPECT_TRUE(unreadable(header() + L"-1\t34\t56\tDatei.txt\n"))
+      << "a size is never negative";
+  EXPECT_TRUE(
+      unreadable(header() + L"123456789012345678901\t34\t56\tDatei.txt\n"));
+  EXPECT_TRUE(
+      unreadable(header() + L"12\t99999999999999999999\t56\tDatei.txt\n"));
+  EXPECT_FALSE(unreadable(header() + L"12\t-34\t56\tDatei.txt\n"));
+}
+
 TEST_F(SyncStateTest, EmptyStateRoundTrips)
 {
   ASSERT_TRUE(write_sync_state(state_file(), SyncState(source_, target_)));

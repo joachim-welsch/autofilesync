@@ -77,6 +77,33 @@ TEST(HelpKnowledgeTests, PageIsSplitAtItsSubheadings)
   EXPECT_EQ(sections[2].text, L"Start minimiert Das Fenster erscheint nicht.");
 }
 
+TEST(
+    HelpKnowledgeTests,
+    EntitiesBecomeTheirCharactersAndUnknownOnesStay) // [HelpKnowledgeTests.md#entities]
+{
+  const std::vector<Section> sections = help_knowledge::sections_of(
+      L"<h1>Gr&#246;&#xDF;e &amp; Zeit</h1>\n<p>A &#x2192; B, C &copy; D, "
+      L"E & F; G &nichtbekannt; H</p>");
+
+  ASSERT_EQ(sections.size(), 1u);
+  EXPECT_EQ(sections[0].page, L"Größe & Zeit");
+  EXPECT_EQ(sections[0].text, L"A → B, C &copy; D, E & F; G &nichtbekannt; H");
+}
+
+TEST(
+    HelpKnowledgeTests,
+    APageWithoutHeadingsIsOneNamelessSection) // [HelpKnowledgeTests.md#no-headings]
+{
+  const std::vector<Section> sections =
+      help_knowledge::sections_of(L"<p>Nur   ein\nAbsatz.</p>\n<p> </p>");
+
+  ASSERT_EQ(sections.size(), 1u);
+  EXPECT_EQ(sections[0].page, L"");
+  EXPECT_EQ(sections[0].heading, L"");
+  EXPECT_EQ(sections[0].text, L"Nur ein Absatz.");
+  EXPECT_TRUE(help_knowledge::sections_of(L"").empty());
+}
+
 TEST(HelpKnowledgeTests, SectionWithTheMatchingHeadingIsChosen)
 {
   const std::wstring excerpt =

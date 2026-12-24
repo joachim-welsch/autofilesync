@@ -97,3 +97,12 @@ The ".tmp" name the state is written under is a link to /dev/full, which refuses
 write - the nearest thing to a full disk a test can have. An empty state is short, so its
 failure only shows when the file is closed (FilesystemUtil.md#utf8-written): the write
 answers false, the old state file is unchanged and the ".tmp" name is gone.
+
+## damaged
+
+A state file that was cut off, edited or hit by a disk fault must never be half believed: a
+wrong size or time would make the next pass delete or overwrite the wrong side. The first
+line without version, with another name or with a version that is no number, a header line
+under another key, and a number with a foreign character, a sign in the middle, no digit,
+a negative size, more digits than any number has or a value beyond 64 bits - each makes the
+whole file unreadable (SyncState.md#integer). A time before 1970 is a number like any other.
