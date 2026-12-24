@@ -15,6 +15,9 @@ whether that second check is active.
 The paths below /__test need no signature and are for the tests alone:
 GET /__test/files lists every object, PUT /__test/files/<bucket>/<key> lays one
 down, DELETE /__test/buckets/<bucket> removes a bucket with all it holds.
+PUT /__test/answer[?status=N][&method=M] takes a body the next request (of
+method M, if given) is answered with, whatever it asks, once: a server that
+talks nonsense.
 
 Usage: s3TestServer.py [--page-size N]
 """
@@ -180,7 +183,29 @@ class Handler(BaseHTTPRequestHandler):
             xml += "<NextContinuationToken>%d</NextContinuationToken>" % (start + size)
         self.reply_xml(xml + "</ListBucketResult>")
 
+    def answered_as_told(self):
+        told = getattr(self.server, "told", None)
+        if told is None or self.path.startswith("/__test") or self.path.endswith("/token"):
+            return False
+        if told[2] not in ("", self.command):
+            return False
+        self.server.told = None
+        self.body()
+        self.reply(told[0], told[1])
+        return True
+
+    def told(self):
+        url = urllib.parse.urlsplit(self.path)
+        if url.path != "/__test/answer":
+            return False
+        query = urllib.parse.parse_qs(url.query)
+        self.server.told = (int(query.get("status", ["200"])[0]), self.body(), query.get("method", [""])[0])
+        self.reply(204)
+        return True
+
     def do_GET(self):
+        if self.answered_as_told():
+            return
         if self.path == "/__test/botocore":
             return self.reply(200, b"yes" if HAVE_BOTOCORE else b"no")
         if self.path == "/__test/uploads":
@@ -219,6 +244,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_PUT(self):
+        if self.told() or self.answered_as_told():
+            return
         if self.path.startswith("/__test/files/"):
             bucket, _, key = urllib.parse.unquote(self.path[len("/__test/files/"):]).partition("/")
             self.store.objects[bucket][key] = {"data": self.body(), "meta": {}}
@@ -249,6 +276,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, headers=[("ETag", '"%s"' % hashlib.md5(data).hexdigest())])
 
     def do_POST(self):
+        if self.answered_as_told():
+            return
         if not self.signed():
             return
         data = self.body()

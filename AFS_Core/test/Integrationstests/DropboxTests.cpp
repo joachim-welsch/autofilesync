@@ -508,6 +508,27 @@ TEST_F(DropboxTest,
 }
 
 TEST_F(DropboxTest,
+       APieceTheServerRefusesEndsTheUpload) // [DropboxTests.md#refused-piece]
+{
+  write(local_ / "gross.bin", std::string(17 * 1024 * 1024, 'a'));
+  const auto tell = [&](const std::string &answer,
+                        const std::string &request_of = "") {
+    http::Request request(server_->url() + "/__test/answer" + request_of,
+                          "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("kaputt", "?status=500&method=POST");
+
+  EXPECT_THROW(std::ignore = dropbox::upload(local_ / "gross.bin", account_,
+                                             "/gross.bin"),
+               http::Error);
+
+  EXPECT_EQ(on_server().count("gross.bin"), 0u);
+}
+
+TEST_F(DropboxTest,
        APartOfAFileIsRead) // [DropboxTests.md#ranges]
 {
   put_on_server("film.bin", "0123456789");

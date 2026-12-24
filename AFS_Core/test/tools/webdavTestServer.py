@@ -10,8 +10,9 @@ without it an uploaded file gets the time of the upload, like a plain server.
 With --prefix the directory is served below that path only and every other
 address answers 405, the way the front page of a Nextcloud does.
 
-PUT /__test/answer[?status=N] takes a body the next request is answered with,
-whatever it asks, once: a server that talks nonsense.
+PUT /__test/answer[?status=N][&method=M] takes a body the next request (of
+method M, if given) is answered with, whatever it asks, once: a server that
+talks nonsense.
 
 Usage: webdavTestServer.py ROOT [--keep-mtime] [--user NAME --password SECRET] [--prefix PATH]
 """
@@ -100,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
         told = getattr(self.server, "told", None)
         if told is None or self.path.startswith("/__test") or self.path.endswith("/token"):
             return False
+        if told[2] not in ("", self.command):
+            return False
         self.server.told = None
         self.body()
         self.reply(told[0], told[1])
@@ -109,8 +112,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urllib.parse.urlsplit(self.path)
         if url.path != "/__test/answer":
             return False
-        status = int(urllib.parse.parse_qs(url.query).get("status", ["200"])[0])
-        self.server.told = (status, self.body())
+        query = urllib.parse.parse_qs(url.query)
+        self.server.told = (int(query.get("status", ["200"])[0]), self.body(), query.get("method", [""])[0])
         self.reply(204)
         return True
 

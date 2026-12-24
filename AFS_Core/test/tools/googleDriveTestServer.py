@@ -9,7 +9,9 @@ files.create, files.update, files.get with alt=media and resumable uploads.
 
 The paths below /__test are for the tests alone: GET /__test/files lists every
 file with its path and content, PUT /__test/files/<path> lays a file into the
-drive and creates its folders.
+drive and creates its folders. PUT /__test/answer[?status=N][&method=M] takes a body the next request (of
+method M, if given) is answered with, whatever it asks, once: a server that
+talks nonsense.
 
 Usage: googleDriveTestServer.py [--page-size N]
 """
@@ -174,7 +176,29 @@ class Handler(BaseHTTPRequestHandler):
         file["modifiedTime"] = metadata.get("modifiedTime", file["modifiedTime"])
         self.reply_json(self.drive.public(file))
 
+    def answered_as_told(self):
+        told = getattr(self.server, "told", None)
+        if told is None or self.path.startswith("/__test") or self.path.endswith("/token"):
+            return False
+        if told[2] not in ("", self.command):
+            return False
+        self.server.told = None
+        self.body()
+        self.reply(told[0], told[1])
+        return True
+
+    def told(self):
+        url = urllib.parse.urlsplit(self.path)
+        if url.path != "/__test/answer":
+            return False
+        query = urllib.parse.parse_qs(url.query)
+        self.server.told = (int(query.get("status", ["200"])[0]), self.body(), query.get("method", [""])[0])
+        self.reply(204)
+        return True
+
     def do_GET(self):
+        if self.answered_as_told():
+            return
         path, query = self.parts()
         if path == "/auth":
             return self.consent(query)
@@ -194,6 +218,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply_json(self.drive.public(file))
 
     def do_POST(self):
+        if self.answered_as_told():
+            return
         path, query = self.parts()
         if path == "/token":
             return self.token()
@@ -206,6 +232,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply_json(self.drive.public(file))
 
     def do_PATCH(self):
+        if self.answered_as_told():
+            return
         path, query = self.parts()
         if not self.authorised():
             return self.body() and None
@@ -226,6 +254,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply_json(self.drive.public(file))
 
     def do_PUT(self):
+        if self.told() or self.answered_as_told():
+            return
         path, query = self.parts()
         if path.startswith("/__test/files/"):
             self.drive.put(urllib.parse.unquote(path[len("/__test/files/"):]), self.body())

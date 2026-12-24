@@ -86,3 +86,14 @@ The refresh token is sent to the token address. An address that is neither HTTPS
 computer is not asked - the name used here is never resolved - and an address that answers
 something else than JSON is an error, not an empty token. Neither failure is kept: with the
 right address back, the same account signs in.
+
+## nonsense
+
+An address without encryption is not asked. The test server is then told what to answer
+next (WebDavTestServer.md#told): something that is no JSON is an error and not an absent
+file, and a started upload that names no place to send the content to sends nothing.
+
+## missing
+
+Listing a folder that is not there and moving a file that is not there are errors with the
+path in them. An empty list would read as "everything was deleted" to a pass with deletion.

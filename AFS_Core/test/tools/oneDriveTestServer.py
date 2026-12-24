@@ -12,8 +12,9 @@ path addressing.
 
 The paths below /__test are for the tests alone: GET /__test/files lists every
 file with its path and content, PUT /__test/files/<path> lays a file into the
-drive and creates its folders. PUT /__test/answer[?status=N] takes a body the next request is answered with,
-whatever it asks, once: a server that talks nonsense.
+drive and creates its folders. PUT /__test/answer[?status=N][&method=M] takes a body the next request (of
+method M, if given) is answered with, whatever it asks, once: a server that
+talks nonsense.
 
 Usage: oneDriveTestServer.py [--page-size N]
 """
@@ -189,6 +190,8 @@ class Handler(BaseHTTPRequestHandler):
         told = getattr(self.server, "told", None)
         if told is None or self.path.startswith("/__test") or self.path.endswith("/token"):
             return False
+        if told[2] not in ("", self.command):
+            return False
         self.server.told = None
         self.body()
         self.reply(told[0], told[1])
@@ -198,8 +201,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urllib.parse.urlsplit(self.path)
         if url.path != "/__test/answer":
             return False
-        status = int(urllib.parse.parse_qs(url.query).get("status", ["200"])[0])
-        self.server.told = (status, self.body())
+        query = urllib.parse.parse_qs(url.query)
+        self.server.told = (int(query.get("status", ["200"])[0]), self.body(), query.get("method", [""])[0])
         self.reply(204)
         return True
 

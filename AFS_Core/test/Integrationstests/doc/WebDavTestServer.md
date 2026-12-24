@@ -97,7 +97,8 @@ allows a server to.
 
 ## told
 
-The servers for WebDAV, OneDrive and Dropbox take `PUT /__test/answer[?status=N]`: the body
-is what the next request gets, whatever it asks, and only that one. The token request and
+All five servers take `PUT /__test/answer[?status=N][&method=M]`: the body is what the next
+request gets, whatever it asks, and only that one; with a method, the next request of that
+method, so that a later step of an operation can be hit. The token request and
 the paths below /__test are left alone. This is how a test lets a server talk nonsense
 without a second server.

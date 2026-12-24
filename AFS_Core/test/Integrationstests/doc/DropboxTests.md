@@ -66,3 +66,9 @@ next pass upload everything again or, in a two-way item, delete it locally.
 The test server is told what to answer next (WebDavTestServer.md#told): something that is
 no JSON, as a proxy or a captive portal in between would send. That is an error and not an
 absent file.
+
+## refused-piece
+
+A large file goes up in pieces. The server refuses the first one
+(WebDavTestServer.md#told); the upload ends with an error that carries the answer, and no
+file appears in the drive.

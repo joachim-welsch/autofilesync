@@ -423,6 +423,50 @@ TEST_F(GoogleDriveTest,
   EXPECT_THROW(google_drive::remove(account_, "/weg.txt"), http::Error);
 }
 
+TEST_F(
+    GoogleDriveTest,
+    AnAnswerThatMakesNoSenseIsAnErrorAndNothingIsSentAfterIt) // [GoogleDriveTests.md#nonsense]
+{
+  put_on_server("brief.txt", "hallo");
+  write(local_ / "neu.txt", "neu");
+  SshAccount plain = account_;
+  plain.set_url("http://drive.example.org");
+  const auto tell = [&](const std::string &answer,
+                        const std::string &request_of = "") {
+    http::Request request(server_->url() + "/__test/answer" + request_of,
+                          "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  EXPECT_THROW(google_drive::stat(plain, "/brief.txt"), http::Error);
+  tell("das ist kein JSON");
+  EXPECT_THROW(google_drive::stat(account_, "/brief.txt"), http::Error);
+  tell("", "?method=POST");
+  EXPECT_THROW(std::ignore = google_drive::upload(local_ / "neu.txt", account_,
+                                                  "/neu.txt"),
+               http::Error)
+      << "an upload without a place to send it to";
+
+  EXPECT_EQ(on_server().count("neu.txt"), 0u);
+  EXPECT_TRUE(google_drive::stat(account_, "/brief.txt").has_value())
+      << "the next answer is taken as it comes";
+}
+
+TEST_F(
+    GoogleDriveTest,
+    AFolderOrFileThatIsNotThereIsNamedNotGuessed) // [GoogleDriveTests.md#missing]
+{
+  put_on_server("a/alt.txt", "alt");
+
+  EXPECT_THROW(google_drive::list(account_, "/fehlt"), http::Error);
+  EXPECT_THROW(google_drive::move(account_, "/a/fehlt.txt", "/a/neu.txt"),
+               http::Error);
+
+  EXPECT_EQ(on_server().count("a/neu.txt"), 0u);
+  EXPECT_EQ(on_server().at("a/alt.txt").content, "alt");
+}
+
 TEST_F(GoogleDriveTest, MoveRenamesMovesAndNeverReplaces)
 {
   put_on_server("a/alt.txt", "alt");

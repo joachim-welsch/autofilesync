@@ -86,3 +86,11 @@ here as well. Then the whole bucket is gone, which must not be taken for a delet
 every file in it: the local file stays. S3 names the missing bucket, so the pass already
 stops at the comparison; the test holds that outcome beside the stores that need the check
 of SyncFile.md#deletion-confirmed.
+
+## nonsense
+
+The test server is told what to answer next (WebDavTestServer.md#told). A list that is no
+XML is an error, not an empty folder. S3 answers a copy with 200 and puts a failure into
+the body; the move reads it and leaves the source where it is. A file that is not there and
+a folder cannot be moved. A large upload for which the server names no upload number is
+not sent in parts into nowhere.

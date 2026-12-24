@@ -320,6 +320,57 @@ TEST_F(S3Test, RemoveDeletesAndReportsAMissingFile)
   EXPECT_THROW(s3::remove(account_, in_bucket("weg.txt")), http::Error);
 }
 
+TEST_F(
+    S3Test,
+    AnAnswerThatMakesNoSenseIsAnErrorAndTheBucketKeepsWhatItHas) // [S3Tests.md#nonsense]
+{
+  put_on_server("a/alt.txt", "alt");
+  const auto tell = [&](const std::string &answer,
+                        const std::string &request_of = "") {
+    http::Request request(server_->url() + "/__test/answer" + request_of,
+                          "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("das ist kein XML", "?method=GET");
+  EXPECT_THROW(s3::list(account_, in_bucket("a")), http::Error);
+  tell("<Error><Code>InternalError</Code></Error>", "?method=PUT");
+  EXPECT_THROW(
+      s3::move(account_, in_bucket("a/alt.txt"), in_bucket("a/neu.txt")),
+      http::Error)
+      << "S3 reports a failed copy inside an answer that says OK";
+  EXPECT_THROW(
+      s3::move(account_, in_bucket("a/fehlt.txt"), in_bucket("a/neu.txt")),
+      http::Error);
+  EXPECT_THROW(s3::move(account_, in_bucket("a"), in_bucket("b")), http::Error);
+
+  EXPECT_EQ(on_server().at(BUCKET + "/a/alt.txt"), "alt");
+  EXPECT_EQ(on_server().count(BUCKET + "/a/neu.txt"), 0u);
+  EXPECT_EQ(s3::list(account_, in_bucket("a")).size(), 1u);
+}
+
+TEST_F(S3Test,
+       ALargeUploadTheServerGivesNoNumberIsNotSent) // [S3Tests.md#nonsense]
+{
+  write(local_ / "gross.bin", std::string(33 * 1024 * 1024, 'a'));
+  const auto tell = [&](const std::string &answer,
+                        const std::string &request_of = "") {
+    http::Request request(server_->url() + "/__test/answer" + request_of,
+                          "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("<InitiateMultipartUploadResult/>", "?method=POST");
+
+  EXPECT_THROW(std::ignore = s3::upload(local_ / "gross.bin", account_,
+                                        in_bucket("gross.bin")),
+               http::Error);
+
+  EXPECT_EQ(on_server().count(BUCKET + "/gross.bin"), 0u);
+}
+
 TEST_F(S3Test, MoveCopiesWithItsTimeAndNeverReplaces) // [S3Tests.md#move]
 {
   write(local_ / "alt.txt", "alt");
