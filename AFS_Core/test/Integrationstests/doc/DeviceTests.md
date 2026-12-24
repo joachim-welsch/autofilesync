@@ -98,3 +98,9 @@ are laid there: its port answers for the offer and for where the link is reached
 presence of a phone is found in the list, past a damaged line and the line of another
 device. The result of a pairing done in the other process carries, for a computer, its
 address and port; a result whose id is not one is not taken.
+
+## directions
+
+The phone shows each item with an arrow. Its direction comes from the side the device stands
+on: the target makes it "toPhone", a two-way item "both". A switched-off item is listed as
+such, and an item between two local folders belongs to no device (DeviceLink.md#items).

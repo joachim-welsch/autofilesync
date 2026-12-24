@@ -451,6 +451,40 @@ TEST_F(DeviceLinkTest, HelloWithoutServerIsIdle) // [DeviceTests.md#serve]
   EXPECT_FALSE(link.serving(PHONE_ID));
 }
 
+TEST_F(
+    DeviceLinkTest,
+    TheDirectionOfAnItemFollowsWhereTheDeviceStands) // [DeviceTests.md#directions]
+{
+  DeviceLink &link = this->link();
+  ASSERT_EQ(
+      phone()
+          .send(link.port(), tu::FakePhone::pair_line(link.offer().token,
+                                                      PHONE_ID, PHONE_NAME))
+          .type(),
+      "paired");
+  const std::wstring on_phone = util::string_to_wstring(PHONE_ID) + L":/Musik";
+  const std::wstring here = (dir_ / "pc").wstring();
+  SyncItem to_phone(L"hin", SyncItemType::Dir, here, on_phone, L"*");
+  to_phone.enabled(false);
+  SyncItem both(L"beide", SyncItemType::Dir, on_phone, here, L"*");
+  both.two_way_sync(true);
+  Config::instance().add(to_phone);
+  Config::instance().add(both);
+  Config::instance().add(SyncItem(L"nur hier", SyncItemType::Dir, here,
+                                  (dir_ / "anderswo").wstring(), L"*"));
+
+  const auto items = DeviceLink::items_of(PHONE_ID);
+
+  for (const wchar_t *name : {L"hin", L"beide", L"nur hier"})
+    Config::instance().erase_by_name(name);
+  ASSERT_EQ(items.size(), 2u) << "an item without the device is not its item";
+  EXPECT_EQ(items[0].name, L"hin");
+  EXPECT_EQ(items[0].direction, "toPhone");
+  EXPECT_FALSE(items[0].enabled);
+  EXPECT_EQ(items[1].direction, "both");
+  EXPECT_TRUE(DeviceLink::items_of("someone-else").empty());
+}
+
 TEST_F(DeviceLinkTest, HelloListsTheDeviceItems) // [DeviceTests.md#serve]
 {
   DeviceLink &link = this->link();
