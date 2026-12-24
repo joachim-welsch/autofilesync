@@ -88,3 +88,13 @@ harmless.
 Which networks the test machine has is not known, so only what always holds is checked
 (DevicePairing.md#local_ipv4_broadcasts): the limited broadcast comes first, every entry is
 an IPv4 address and the loopback network is not among them.
+
+## hosted-elsewhere
+
+Program and background service share one link: the process that does not listen reads what
+the other one wrote (DeviceLink.md#shared-files). The link of the test is started and
+stopped so that it knows its directory without hosting, then the files of a hosting process
+are laid there: its port answers for the offer and for where the link is reached, and the
+presence of a phone is found in the list, past a damaged line and the line of another
+device. The result of a pairing done in the other process carries, for a computer, its
+address and port; a result whose id is not one is not taken.

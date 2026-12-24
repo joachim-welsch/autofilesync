@@ -608,6 +608,57 @@ TEST_F(DeviceLinkTest,
                                          "the port this process listens on.";
 }
 
+TEST_F(
+    DeviceLinkTest,
+    WhatAnotherProcessHostsIsReadFromItsFiles) // [DeviceTests.md#hosted-elsewhere]
+{
+  DeviceLink &link = this->link();
+  link.stop();
+  ASSERT_FALSE(link.hosted_elsewhere())
+      << "a stopped link must not leave its port file behind";
+  std::ofstream(dir_ / "pc" / "devicelink.port") << "41234\n";
+  std::ofstream(dir_ / "pc" / "devices.presence")
+      << "kaputte zeile\n"
+      << std::string(32, 'b') << " 192.168.1.7 2222 1700000000\n"
+      << PHONE_ID << " 192.168.1.9 8022 1700000123\n";
+
+  EXPECT_TRUE(link.hosted_elsewhere());
+  EXPECT_EQ(link.reachable_port(), 41234);
+  EXPECT_EQ(link.offer().port, 41234);
+  EXPECT_EQ(link.reply_port(), DeviceLink::DEFAULT_PORT);
+  const auto presence = link.presence(PHONE_ID);
+  ASSERT_TRUE(presence.has_value());
+  EXPECT_EQ(presence->address, "192.168.1.9");
+  EXPECT_EQ(presence->sftp_port, 8022);
+  EXPECT_EQ(presence->last_seen, 1700000123);
+  EXPECT_FALSE(link.presence(std::string(32, 'c')).has_value());
+}
+
+TEST_F(
+    DeviceLinkTest,
+    AComputerPairedInAnotherProcessIsTakenWithItsAddress) // [DeviceTests.md#hosted-elsewhere]
+{
+  DeviceLink &link = this->link();
+  const std::string computer_id(32, 'd');
+  const auto leave_result = [&](const std::string &id) {
+    std::ofstream(dir_ / "pc" / "pairing.done")
+        << id << "\nBüro\n"
+        << std::string(64, 'f') << "\n\ncomputer\n192.168.1.20\n47111\n";
+  };
+
+  leave_result("KEINE-ID");
+  EXPECT_FALSE(link.take_paired().has_value());
+  leave_result(computer_id);
+  const auto taken = link.take_paired();
+
+  ASSERT_TRUE(taken.has_value());
+  EXPECT_TRUE(taken->computer());
+  EXPECT_EQ(taken->address, "192.168.1.20");
+  EXPECT_EQ(taken->port, 47111);
+  EXPECT_EQ(Config::instance().find_device(computer_id), taken);
+  Config::instance().remove_device(computer_id);
+}
+
 #ifndef _WIN32 // the probe below uses POSIX sockets
 TEST_F(DeviceLinkTest,
        DiscoveryAnswersOnlyItsOwnFingerprint) // [DeviceTests.md#discovery]
