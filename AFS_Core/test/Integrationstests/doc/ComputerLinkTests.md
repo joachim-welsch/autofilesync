@@ -79,3 +79,23 @@ the serving side is refused on the open connection and on a new one.
 ## away
 
 A stopped link is unreachable; once it is back the computer is used again.
+
+## local-failures
+
+A download whose local directory is missing and an upload of a file that is gone fail on
+this side, while the other computer is in the middle of an answer or waits for a request.
+The connection of the first is dropped, not handed back half read (PeerClient.md#download);
+both leave nothing behind on either computer, and the next transfer works.
+
+## home
+
+The home directory the other computer names at the greeting is where the directory dialog
+starts (PeerClient.md#home); it has to be a path that computer serves.
+
+## permissions
+
+A directory of the serving computer that may be read but not written, with one file that may
+not be read, and then the directory closed altogether. Creating, uploading, moving, removing,
+downloading, listing and asking each come back as PermissionDenied - the user is told what is
+wrong instead of "unknown error" - and nothing is changed. Not as root, who is refused
+nothing, and not on Windows, whose permissions do not work this way.

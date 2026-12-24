@@ -560,6 +560,129 @@ TEST_F(ComputerLinkTest,
   }
 }
 
+TEST_F(
+    ComputerLinkTest,
+    AFailureOnThisSideLeavesTheConnectionUsable) // [ComputerLinkTests.md#local-failures]
+{
+  const SshAccount account = paired();
+  const fs::path there = dir_ / "there";
+  write_file(there / "a.txt", std::string(200000, 'a'));
+  const auto reason_of = [](const auto &transfer) {
+    try {
+      std::ignore = transfer();
+    } catch (const RemoteFailure &e) {
+      return e.reason;
+    }
+    return fsu::FileInfoResult::OK;
+  };
+
+  EXPECT_EQ(reason_of([&] {
+              return cloud_store::download(account, remote(there / "a.txt"),
+                                           dir_ / "kein" / "ordner" / "a.txt");
+            }),
+            fsu::FileInfoResult::FileNotExist);
+  EXPECT_EQ(reason_of([&] {
+              return cloud_store::upload(dir_ / "fehlt.txt", account,
+                                         remote(there / "fehlt.txt"));
+            }),
+            fsu::FileInfoResult::FileNotExist);
+
+  EXPECT_FALSE(fs::exists(dir_ / "kein"));
+  EXPECT_FALSE(fs::exists(there / "fehlt.txt"));
+  EXPECT_FALSE(fs::exists(there / "fehlt.txt.afs-part"));
+  EXPECT_EQ(
+      cloud_store::download(account, remote(there / "a.txt"), dir_ / "a.txt"),
+      CopyResult::OK);
+  EXPECT_EQ(read_file(dir_ / "a.txt"), read_file(there / "a.txt"));
+}
+
+TEST_F(ComputerLinkTest,
+       TheOtherComputerTellsItsHomeDirectory) // [ComputerLinkTests.md#home]
+{
+  const SshAccount account = paired();
+
+  const std::string home = peer::home(account);
+
+  ASSERT_FALSE(home.empty());
+  const auto entry = cloud_store::stat(account, home);
+  ASSERT_TRUE(entry.has_value()) << home;
+  EXPECT_TRUE(entry->is_directory);
+}
+
+TEST_F(ComputerLinkTest,
+       AComputerThisSideForgotIsNotAskedAnyMore) // [ComputerLinkTests.md#trust]
+{
+  const SshAccount account = paired();
+  write_file(dir_ / "there" / "a.txt", "a");
+  ASSERT_TRUE(
+      cloud_store::stat(account, remote(dir_ / "there" / "a.txt")).has_value());
+
+  Config::instance().remove_device(server_id_);
+
+  try {
+    cloud_store::stat(account, remote(dir_ / "there" / "a.txt"));
+    ADD_FAILURE() << "A computer that is no longer paired must not be asked.";
+  } catch (const SshUnreachable &e) {
+    EXPECT_EQ(e.reason, fsu::FileInfoResult::AuthenticationFailed);
+    EXPECT_NE(std::string(e.what()).find(server_id_), std::string::npos);
+  }
+  EXPECT_THROW(std::ignore = peer::home(account), SshUnreachable);
+}
+
+#ifndef _WIN32
+TEST_F(
+    ComputerLinkTest,
+    WhatTheOtherComputerMayNotDoIsRefusedWithItsReason) // [ComputerLinkTests.md#permissions]
+{
+  if (geteuid() == 0)
+    GTEST_SKIP() << "root is refused nothing";
+  const SshAccount account = paired();
+  const fs::path locked = dir_ / "there" / "zu";
+  write_file(locked / "a.txt", "a");
+  write_file(locked / "geheim.txt", "g");
+  write_file(dir_ / "local.txt", "neu");
+  fs::permissions(locked / "geheim.txt", fs::perms::none);
+  fs::permissions(locked, fs::perms::owner_read | fs::perms::owner_exec);
+  const auto refused = [](const auto &request) {
+    try {
+      request();
+    } catch (const RemoteFailure &e) {
+      return e.reason == fsu::FileInfoResult::PermissionDenied;
+    }
+    return false;
+  };
+
+  EXPECT_TRUE(refused(
+      [&] { cloud_store::make_directory(account, remote(locked / "neu")); }));
+  EXPECT_TRUE(refused([&] {
+    std::ignore = cloud_store::upload(dir_ / "local.txt", account,
+                                      remote(locked / "neu.txt"));
+  }));
+  EXPECT_TRUE(refused([&] {
+    cloud_store::move(account, remote(locked / "a.txt"),
+                      remote(locked / "b.txt"));
+  }));
+  EXPECT_TRUE(
+      refused([&] { cloud_store::remove(account, remote(locked / "a.txt")); }));
+  EXPECT_TRUE(refused([&] {
+    std::ignore = cloud_store::download(account, remote(locked / "geheim.txt"),
+                                        dir_ / "geheim.txt");
+  }));
+  fs::permissions(locked, fs::perms::none);
+  EXPECT_TRUE(refused([&] { cloud_store::list(account, remote(locked)); }));
+  EXPECT_TRUE(
+      refused([&] { cloud_store::stat(account, remote(locked / "a.txt")); }));
+
+  fs::permissions(locked, fs::perms::owner_all);
+  EXPECT_EQ(read_file(locked / "a.txt"), "a");
+  EXPECT_FALSE(fs::exists(locked / "neu"));
+  EXPECT_FALSE(fs::exists(locked / "neu.txt"));
+  EXPECT_FALSE(fs::exists(locked / "b.txt"));
+  EXPECT_EQ(cloud_store::list(account, remote(locked)).size(), 2u)
+      << "The connection must survive refusals.";
+}
+#endif
+
 TEST_F(ComputerLinkTest,
        UnpairedComputerIsRefused) // [ComputerLinkTests.md#trust]
 {
