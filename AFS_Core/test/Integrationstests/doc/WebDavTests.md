@@ -80,3 +80,11 @@ like an empty folder.
 A download into a directory that does not exist and an upload of a file that is gone fail on
 this computer. The upload must fail before the request is sent: a PUT without a body would
 replace the file on the server with an empty one.
+
+## server-to-server
+
+Source and target both lie on a server. WebDAV has no way to hand a file from one account to
+another, so the copy passes through a temporary file on this computer
+(SyncFileSsh.md#webdav-through-a-local-file). The copy must carry content and time like a
+direct one - or the next pass would copy everything again - and the temporary file must be
+gone afterwards: left behind, a large backup would fill the temporary directory.

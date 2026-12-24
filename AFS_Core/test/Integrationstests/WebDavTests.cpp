@@ -388,6 +388,41 @@ TEST_F(WebDavTest, TreeIsDownloaded)
       << "An unchanged tree was downloaded again.";
 }
 
+TEST_F(
+    WebDavTest,
+    ATreeIsCopiedFromOnePlaceOfTheServerToAnother) // [WebDavTests.md#server-to-server]
+{
+  write(remote_ / "quelle" / "oben.txt", "1");
+  write(remote_ / "quelle" / "tief" / "unten.bin", std::string(300000, 'x'));
+  set_age(remote_ / "quelle" / "oben.txt", std::chrono::hours(30));
+  fs::create_directories(remote_ / "ziel");
+  const SyncItem item(L"Umzug", SyncItemType::Tree, remote_path("quelle"),
+                      remote_path("ziel"), L"*");
+  const auto transfer_files = [] {
+    return std::ranges::count_if(
+        fs::directory_iterator(fs::temp_directory_path()),
+        [](const fs::directory_entry &entry) {
+          return entry.path().filename().string().ends_with(
+              "autofilesync-transfer.tmp");
+        });
+  };
+  const auto left_before = transfer_files();
+
+  EXPECT_EQ(tu::run_sync(item), 2u);
+
+  EXPECT_EQ(content_of(remote_ / "ziel" / "oben.txt"), "1");
+  EXPECT_EQ(content_of(remote_ / "ziel" / "tief" / "unten.bin"),
+            std::string(300000, 'x'));
+  EXPECT_EQ(
+      file_time::to_time_t(fs::last_write_time(remote_ / "ziel" / "oben.txt")),
+      file_time::to_time_t(
+          fs::last_write_time(remote_ / "quelle" / "oben.txt")));
+  EXPECT_EQ(content_of(remote_ / "quelle" / "oben.txt"), "1");
+  EXPECT_EQ(transfer_files(), left_before)
+      << "the local file a copy passes through was left behind";
+  EXPECT_EQ(tu::run_sync(item), 0u) << "An unchanged tree was copied again.";
+}
+
 TEST_F(WebDavTest, DeletedSourceFileIsDeletedOnTheServer)
 {
   write(local_ / "bleibt.txt", "1");

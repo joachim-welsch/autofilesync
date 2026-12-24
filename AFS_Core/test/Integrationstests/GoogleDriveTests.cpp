@@ -201,6 +201,23 @@ TEST_F(GoogleDriveTest, RevokedLoginIsAnErrorNotAnAbsence)
   EXPECT_THROW(google_drive::stat(account_, "/brief.txt"), http::Error);
 }
 
+TEST_F(
+    GoogleDriveTest,
+    ATokenAddressThatIsPlainOrAnswersNoJsonIsAnError) // [GoogleDriveTests.md#token-address]
+{
+  put_on_server("brief.txt", "hallo");
+  const std::string token_url = google_auth::settings().token_url;
+
+  google_auth::settings().token_url = "http://token.example.org/token";
+  EXPECT_THROW(google_drive::stat(account_, "/brief.txt"), http::Error);
+  google_auth::settings().token_url = server_->url() + "/gibt-es-nicht";
+  EXPECT_THROW(google_drive::stat(account_, "/brief.txt"), http::Error);
+
+  google_auth::settings().token_url = token_url;
+  EXPECT_TRUE(google_drive::stat(account_, "/brief.txt").has_value())
+      << "a failed sign-in must not be remembered";
+}
+
 TEST_F(GoogleDriveTest,
        RefusedRequestTellsTheReasonOfTheServer) // [GoogleDriveTests.md#reason]
 {

@@ -79,3 +79,10 @@ A download into a directory that does not exist, an upload of a file that is gon
 download of a file Google Drive does not have are errors. None of them leaves a file on this
 computer - an empty file under the name of a missing one would be taken for the file at the
 next pass - and the file on the drive stays as it was.
+
+## token-address
+
+The refresh token is sent to the token address. An address that is neither HTTPS nor this
+computer is not asked - the name used here is never resolved - and an address that answers
+something else than JSON is an error, not an empty token. Neither failure is kept: with the
+right address back, the same account signs in.
