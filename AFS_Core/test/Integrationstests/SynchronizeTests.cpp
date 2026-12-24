@@ -417,6 +417,32 @@ protected:
 
 TEST_F(
     SyncControlerTest,
+    APassForOneDeviceLeavesTheOtherItemsAlone) // [SynchronizeTests.md#device-filter]
+{
+  const Device phone{std::string(32, 'a'), "Pixel", std::string(64, 'e'),
+                     "ssh-ed25519 AAAA"};
+  Config::instance().add(phone);
+  const auto pass = [](const std::string &device) {
+    Synchronize *sync = Synchronize::create(
+        SyncType::Single, nullptr, SyncRole::Foreground, false, device);
+    const bool ended = tu::wait_finished(sync);
+    Synchronize::destroy();
+    return ended;
+  };
+
+  ASSERT_TRUE(pass(phone.id));
+  EXPECT_TRUE(std::filesystem::is_empty(root_ / "ziel"))
+      << "an item that has nothing to do with the phone was synchronised";
+  EXPECT_THROW(Synchronize::instance(), std::runtime_error);
+  EXPECT_NO_THROW(Synchronize::wake());
+
+  ASSERT_TRUE(pass({}));
+  EXPECT_TRUE(std::filesystem::exists(root_ / "ziel" / "a.txt"));
+  Config::instance().remove_device(phone.id);
+}
+
+TEST_F(
+    SyncControlerTest,
     StopSyncEndsTheRunAndReturnsWhenItsEndIsReported) // [SynchronizeTests.md#stop-sync-waits-for-the-end]
 {
   ASSERT_TRUE(controler_.start_sync(SyncType::Continuous));

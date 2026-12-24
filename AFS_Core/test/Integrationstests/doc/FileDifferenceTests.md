@@ -116,3 +116,10 @@ does not open - without read permission here, locked by another program on Windo
 to count as "the contents differ" and became SourceModified, DestModified or a content
 conflict, each of which copies or renames. It is a side that cannot be read
 (FileDifference.md#not-readable), for one-way and two-way items, with and without a base.
+
+## no-account
+
+A remote path whose account was deleted, one that starts with the colon and one without a
+colon cannot be asked at all. On either side that is a side that is not there to be read,
+never a file that was deleted (FileDifference.md#ssh-error-is-not-absence): "source absent"
+would let a mirroring item remove the target.

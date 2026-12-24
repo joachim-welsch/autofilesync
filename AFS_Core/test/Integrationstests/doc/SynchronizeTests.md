@@ -185,3 +185,10 @@ waited here would block the caller for good.
 
 Without a run the snapshot is empty; with one it is the run's own
 (SyncProgress.md#files_done).
+
+## device-filter
+
+A phone that comes into reach gets a pass of its own, limited to the items on that phone
+(Synchronize.md#device-filter). The item of the fixture lies on local directories: the pass
+for the phone must end without touching it, and the ordinary pass afterwards copies it.
+With no pass under way there is no instance to ask, and waking one is harmless.

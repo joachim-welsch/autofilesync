@@ -98,6 +98,32 @@ TEST_F(
 
 TEST_F(
     FileDifferenceSshTest,
+    AnSshPathWithoutAKnownAccountIsNotAnAbsentFile) // [FileDifferenceTests.md#no-account]
+{
+  const fs::path local_file = test_dir_ / "lokal.txt";
+  std::ofstream(local_file) << "inhalt";
+  const auto result_of = [&](const std::wstring &remote, SSHPATH side) {
+    const bool remote_is_source = side == SSHPATH::source;
+    FileDifference fd(remote_is_source ? remote : local_file.wstring(),
+                      remote_is_source ? local_file.wstring() : remote,
+                      CompareItems(), side);
+    fd();
+    return fd.result();
+  };
+
+  for (const wchar_t *remote :
+       {L"geloescht:/fotos/a.jpg", L":/fotos/a.jpg", L"ohne-doppelpunkt"}) {
+    EXPECT_EQ(result_of(remote, SSHPATH::source),
+              FileDifference::Result::SourceDriveNotMounted)
+        << util::wstring_to_string(remote);
+    EXPECT_EQ(result_of(remote, SSHPATH::dest),
+              FileDifference::Result::DestDriveNotMounted)
+        << util::wstring_to_string(remote);
+  }
+}
+
+TEST_F(
+    FileDifferenceSshTest,
     UnreachableSshSourceDoesNotDeleteExistingTarget) // [FileDifferenceTests.md#UnreachableSshSourceDoesNotDeleteExistingTarget]
 {
   const fs::path target_file = test_dir_ / "target.txt";
