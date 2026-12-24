@@ -123,3 +123,9 @@ do not each wait for the connect timeout (CopyLog.md#reach).
 erase_ssh_test_dir removes files only, since the core has no remote rmdir, so the directories
 of the test stayed behind. The server is this computer: the rest is removed through the local
 file system, as far as the user running the tests may (DirUtil.md#remove_dirs_starting_with).
+
+## folder-to-remote-source
+
+The source of the two-way item is on the server and the folders exist only in the local
+target. The pass has to create them on the server (SyncBase.md#create_source_dir) before a
+file can go there; the empty folder shows that the creation does not depend on a file.

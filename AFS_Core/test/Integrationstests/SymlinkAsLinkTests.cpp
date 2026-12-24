@@ -358,6 +358,27 @@ TEST_F(
 
 TEST_F(
     SymlinkAsLinkTest,
+    AMovedLinkIsNotTakenForADeletedOneInTheNextPass) // [SymlinkAsLinkTests.md#moved-link-forgotten]
+{
+  const tu::ScopedDeleteMode delete_mode(DeleteMode::Permanent);
+  fs::create_symlink(root_ / "fremd.txt", source_ / "zeiger.txt");
+  SyncItem si = two_way_item();
+  si.del_aftercopy(true);
+  SyncState state(si.source(), si.target());
+  Outcome moved, again;
+
+  run(si, moved, &state);
+  ASSERT_TRUE(fs::is_symlink(target_ / "zeiger.txt"));
+  ASSERT_FALSE(fs::is_symlink(source_ / "zeiger.txt"));
+  run(si, again, &state);
+
+  EXPECT_TRUE(again.report.successful());
+  EXPECT_TRUE(fs::is_symlink(target_ / "zeiger.txt"))
+      << "the link left the source by the move, not by the user";
+}
+
+TEST_F(
+    SymlinkAsLinkTest,
     MoveRemovesASourceLinkThatIsAlreadyInTheTarget) // [SymlinkAsLinkTests.md#MoveRemovesASourceLinkThatIsAlreadyInTheTarget]
 {
   const tu::ScopedDeleteMode delete_mode(DeleteMode::Permanent);

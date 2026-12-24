@@ -266,6 +266,25 @@ TEST_F(
             "created on the remote side");
 }
 
+TEST_F(
+    SyncSshTwoWayTest,
+    ALocalOnlyFolderIsCreatedOnTheRemoteSource) // [SyncSshTwoWayTests.md#folder-to-remote-source]
+{
+  tu::write_text_file(target_dir_ / "neu" / "tief" / "hier.txt",
+                      "created on the local side");
+  fs::create_directories(target_dir_ / "leer");
+  SyncReport report;
+  {
+    SyncReportGuard guard(&report);
+    EXPECT_EQ(tu::run_sync(ssh_source_item(SyncItemType::Tree, true)), 1u);
+  }
+
+  EXPECT_TRUE(report.errors().empty());
+  EXPECT_TRUE(remote_exists("neu/tief/hier.txt"));
+  EXPECT_TRUE(remote_exists("leer"))
+      << "a folder without files is a folder of the user all the same";
+}
+
 TEST_F(SyncSshTwoWayTest, DeleteInTargetWinsOverTwoWaySyncOnTheRemoteTarget)
 {
   tu::write_text_file(source_dir_ / "orphan.txt", "only on the remote side");

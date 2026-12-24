@@ -179,3 +179,9 @@ In a two-way item a link in the source meets a regular file of the same name in 
 and no earlier pass knows either. Neither may silently win: without conflict copies both
 stay and the pass reports it, with them the file is kept under the conflict name and the
 link takes its place (SyncLink.md#decide).
+
+## moved-link-forgotten
+
+A moving item with a remembered state. The move removes the link from the source itself;
+the state must not keep it (SyncLink.md#move), or the next pass reads the missing source
+link as a deletion by the user and removes the link in the target as well.
