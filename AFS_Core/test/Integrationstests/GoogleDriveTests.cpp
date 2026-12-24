@@ -498,6 +498,20 @@ TEST_F(GoogleDriveTest, MoveRenamesMovesAndNeverReplaces)
   EXPECT_EQ(on_server().at("b/besetzt.txt").content, "besetzt");
 }
 
+TEST_F(
+    GoogleDriveTest,
+    AFolderNameWithQuotesAndAControlCharacterArrivesAsItIs) // [GoogleDriveTests.md#difficult-names]
+{
+  const std::string name = "Der \"neue\" Ordner\x07";
+
+  google_drive::make_directory(account_, "/" + name);
+
+  const auto files = on_server();
+  ASSERT_EQ(files.size(), 1u);
+  EXPECT_EQ(files.begin()->first, name);
+  EXPECT_TRUE(files.begin()->second.folder);
+}
+
 TEST_F(GoogleDriveTest, MakeDirectoryAcceptsAnExistingFolderButNotAFile)
 {
   google_drive::make_directory(account_, "/neu");

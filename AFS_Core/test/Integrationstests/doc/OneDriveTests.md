@@ -32,6 +32,10 @@ token for every login, so the test proves the token by opening the drive with it
 An apostrophe, an ampersand, umlauts and a percent sign. Quotation marks and backslashes are
 left out here: OneDrive does not allow them in names.
 
+A folder is created through JSON, where a quotation mark and a control character need an
+escape of their own; the test server takes the name as sent, so the test sees whether it
+arrives unchanged.
+
 ## LargeFileIsUploadedInPieces
 
 Eleven mebibytes, one more than a piece, so the upload needs two requests. The server refuses a

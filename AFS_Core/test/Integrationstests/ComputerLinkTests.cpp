@@ -235,6 +235,43 @@ TEST_F(ComputerLinkTest,
   EXPECT_FALSE(Config::instance().find_device(client_id_).has_value());
 }
 
+TEST_F(
+    ComputerLinkTest,
+    PairingAgainRenewsTheComputerInsteadOfAddingIt) // [ComputerLinkTests.md#pair-again]
+{
+  ASSERT_EQ(peer::pair_with(code()).result, peer::PairResult::Paired);
+
+  const peer::PairOutcome again = peer::pair_with(code());
+
+  ASSERT_EQ(again.result, peer::PairResult::Paired);
+  EXPECT_EQ(again.device->id, server_id_);
+  const auto known = Config::instance().find_device(server_id_);
+  ASSERT_TRUE(known.has_value());
+  EXPECT_EQ(known->port, DeviceLink::instance().port());
+  EXPECT_TRUE(cloud_store::stat(
+                  *Config::instance().find_ssh_account_by_name(server_id_),
+                  remote(dir_))
+                  .has_value())
+      << "the renewed computer is asked like before";
+}
+
+#ifndef _WIN32
+TEST_F(
+    ComputerLinkTest,
+    AnEntryWhoseNameHoldsASeparatorIsNotListed) // [ComputerLinkTests.md#entry-names]
+{
+  const SshAccount account = paired();
+  const fs::path there = dir_ / "there";
+  write_file(there / "gut.txt", "g");
+  write_file(there / "nach\\oben.txt", "b");
+
+  const auto entries = cloud_store::list(account, remote(there));
+
+  ASSERT_EQ(entries.size(), 1u);
+  EXPECT_EQ(entries[0].name, "gut.txt");
+}
+#endif
+
 TEST_F(ComputerLinkTest, NoOpenPairingIsNotFound) // [ComputerLinkTests.md#pair]
 {
   EXPECT_EQ(peer::pair_with("ABCDEFGH").result, peer::PairResult::NotFound)

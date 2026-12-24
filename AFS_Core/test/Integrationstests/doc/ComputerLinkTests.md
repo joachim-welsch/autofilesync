@@ -115,3 +115,14 @@ The user may type the address the other computer shows, "host:port" in one piece
 (PeerClient.md#pair_with). Then exactly that place is asked: where nobody listens the result
 is NotFound although a pairing is open a port further, and a port in the address goes before
 the one of the separate field.
+
+## pair-again
+
+Two computers that already know each other are paired once more, as after one of them was
+set up anew. The known computer is renewed and answers as before.
+
+## entry-names
+
+A file on the other computer whose name holds a backslash - an ordinary name there, a
+separator on Windows. Such an entry is left out of the list (WebDav.md#entry-names): its
+name would lead out of the folder on the side that reads it.

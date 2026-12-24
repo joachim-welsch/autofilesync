@@ -39,6 +39,9 @@ the exception has to carry it (HttpClient.md#reason).
 An apostrophe and a backslash, which the query syntax escapes, a quotation mark, which JSON
 escapes, umlauts and a percent sign, which the address encodes.
 
+A folder name with quotation marks and a control character goes through the JSON of the
+request that creates it and has to arrive unchanged.
+
 ## trash
 
 The removed file is gone for the client and for the listing of the drive, and a second removal
