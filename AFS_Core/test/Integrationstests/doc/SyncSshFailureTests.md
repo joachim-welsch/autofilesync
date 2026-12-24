@@ -199,3 +199,42 @@ The file on the server belongs to another user than the SSH user and is read-onl
 folder everybody may write to: the upload cannot open it, but a removal would succeed. The
 old file must stay (SyncFileSsh.md#target-kept); before the fix it was removed as if it were
 a half-written copy. Skipped when the SSH user owns the test's files.
+
+## SshBrokenLineTest
+
+Two accounts for the same SSH test server: one straight to it, one through the fault proxy
+(WebDavTestServer.md#SshFaultProxy), which ends the connection when `tell()` orders it -
+after so many bytes to the server or from it, and for good until it is healed. Both pin the
+server's key, so no known_hosts file learns the proxy's port. The directory on the server is
+created and removed through SSH, as the SSH user owns it; what stands there is asked through
+the straight account, which the proxy cannot disturb.
+
+## broken-upload
+
+The line breaks after 1 MB of a 3 MB file that replaces a 2 MB one. The pass names the lost
+connection for that file, and the server still has the old file in full: the new one goes
+through a part file. The part file may stay - there is no line to remove it over - and the
+next pass delivers the file and leaves nothing beside it.
+
+## broken-download
+
+The same from the server: the local file keeps its old content, no part of the new one is
+left in the folder, and the next pass brings the whole file.
+
+## broken-between-servers
+
+Source and target are the same server under two accounts, and only the line to the target
+breaks. Nothing stands under the target's name until the next pass has copied all of it.
+
+## broken-listing
+
+Three hundred files are on both sides and the item deletes in the target what the source
+has no more. The line breaks while the server is still listing them. A list that broke off
+is an error and proves no deletion: every local file stays.
+
+## server-stays-away
+
+Four files of 1 MB; after 1.5 MB the server is gone and stays gone. The pass is not
+successful and delivers less than all. Healed, the next pass brings the rest, every file in
+full and none twice. How many errors the first pass names is left open here: the files that
+come after the break meet a server that does not answer.

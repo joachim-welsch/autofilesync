@@ -71,3 +71,10 @@ The same stop on an account with a pinned host key, which is written through a p
 (SyncFileSsh.md#part-files): the part file is gone and the old file stands as it was
 (SyncFileSsh.md#target-kept). Before the fix the old file was removed as if it were the
 half-written copy. The key is the one the test server presents.
+
+## broken-line
+
+The account leads through the fault proxy (WebDavTestServer.md#SshFaultProxy), which ends
+every connection - the helpers' as well - after 700 kB of a 2 MB file. The transfer has
+begun in segments by then and cannot finish: the file that was there stays as it was, and
+the next pass, with the line whole again, brings the new one and leaves no part file.

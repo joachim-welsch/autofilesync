@@ -22,7 +22,9 @@
 #include "ScopedConfig.h"
 #include "SshTest.h"
 #include "TestPaths.h"
+#include "WebDavTestServer.h"
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -31,6 +33,7 @@
 #include <thread>
 #include <sys/stat.h>
 import afs_core.config;
+import afs_core.http_client;
 import afs_core.parallel_sync;
 import afs_core.ssh_host_key_verification;
 import afs_core.sync_file_ssh;
@@ -189,6 +192,27 @@ protected:
     fs::create_directories(dir);
     fs::permissions(dir, fs::perms::all);
     return dir;
+  }
+
+  static void
+  through(const tu::SshFaultProxy &proxy) // [SegmentedSshTests.md#broken-line]
+  {
+    http::Request port(proxy.url() + "/__test/port", "GET");
+    port.expect_success(port.perform());
+    SshAccount account = test_account();
+    std::string error;
+    account.set_host_key(fetch_ssh_host_key(account, error).value_or(""));
+    account.set_host("127.0.0.1");
+    account.set_port(static_cast<std::uint16_t>(std::stoi(port.response())));
+    account.set_name("leitung");
+    Config::instance().add(account);
+  }
+
+  static void cut_after(const tu::SshFaultProxy &proxy,
+                        const std::string &bytes)
+  {
+    http::Request cut(proxy.url() + "/__test/cut?" + bytes, "PUT");
+    cut.expect_success(cut.perform());
   }
 
   static bool part_left_in(const fs::path &dir)
@@ -427,6 +451,61 @@ TEST_F(
   EXPECT_EQ(ssh_segmented_files.load(), 1) << "the stop came too early or late";
   EXPECT_FALSE(fs::exists(to / "film.bin"));
   EXPECT_FALSE(part_left_in(to));
+}
+
+TEST_F(
+    SegmentedSshTest,
+    AnUploadInSegmentsTheLineBreaksKeepsTheOldFileAndIsMadeUpFor) // [SegmentedSshTests.md#broken-line]
+{
+  const tu::SshFaultProxy proxy;
+  ASSERT_TRUE(proxy.running());
+  through(proxy);
+  const std::string content = patterned(2 * FILE_SIZE);
+  write(local_ / "film.bin", content);
+  write(remote_ / "film.bin", "alter Stand");
+  fs::last_write_time(remote_ / "film.bin", fs::file_time_type::clock::now() -
+                                                std::chrono::hours(30));
+  add_item(L"hoch", local_.wstring(),
+           string_to_wstring("leitung:" + remote_.string()));
+  cut_after(proxy, "up=700000");
+
+  ASSERT_TRUE(synchronised());
+
+  EXPECT_EQ(ssh_segmented_files.load(), 1) << "the cut came too early";
+  EXPECT_EQ(content_of(remote_ / "film.bin"), "alter Stand");
+  Synchronize::destroy();
+  ASSERT_TRUE(synchronised());
+  EXPECT_EQ(content_of(remote_ / "film.bin") == content, true)
+      << "the file on the server differs";
+  EXPECT_FALSE(part_left_in(remote_));
+}
+
+TEST_F(
+    SegmentedSshTest,
+    ADownloadInSegmentsTheLineBreaksKeepsTheOldFileAndIsMadeUpFor) // [SegmentedSshTests.md#broken-line]
+{
+  const tu::SshFaultProxy proxy;
+  ASSERT_TRUE(proxy.running());
+  through(proxy);
+  const std::string content = patterned(2 * FILE_SIZE);
+  write(remote_ / "film.bin", content);
+  write(local_ / "film.bin", "alter Stand");
+  fs::last_write_time(local_ / "film.bin", fs::file_time_type::clock::now() -
+                                               std::chrono::hours(30));
+  add_item(L"herunter", string_to_wstring("leitung:" + remote_.string()),
+           local_.wstring());
+  cut_after(proxy, "down=700000");
+
+  ASSERT_TRUE(synchronised());
+
+  EXPECT_EQ(ssh_segmented_files.load(), 1) << "the cut came too early";
+  EXPECT_EQ(content_of(local_ / "film.bin"), "alter Stand");
+  EXPECT_FALSE(part_left_in(local_));
+  Synchronize::destroy();
+  ASSERT_TRUE(synchronised());
+  EXPECT_EQ(content_of(local_ / "film.bin") == content, true)
+      << "the downloaded file differs";
+  EXPECT_FALSE(part_left_in(local_));
 }
 
 #endif

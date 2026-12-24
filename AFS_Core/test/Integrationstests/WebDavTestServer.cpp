@@ -86,6 +86,8 @@ DropboxTestServer::DropboxTestServer(int page_size)
 {
 }
 
+SshFaultProxy::SshFaultProxy() : PythonTestServer("sshFaultProxy.py", {}) {}
+
 S3TestServer::S3TestServer(int page_size)
     : PythonTestServer("s3TestServer.py",
                        {"--page-size", std::to_string(page_size)})

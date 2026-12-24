@@ -110,3 +110,11 @@ without a second server.
 A request whose body ends before the announced length is refused by all five servers, as a
 real server does, instead of storing what came. A stopped upload would otherwise leave half
 a file on the server that passes for the file.
+
+## SshFaultProxy
+
+Starts `tools/sshFaultProxy.py`, which passes an SSH connection on to the SSH test server
+and ends it when a test says so: after so many bytes towards the server or from it, and
+for good until it is healed. `url()` is the control side; the port an account has to name
+is asked there (`GET /__test/port`). The traffic is encrypted, so the proxy cannot answer
+wrongly, only break the line - which is the fault a network has.

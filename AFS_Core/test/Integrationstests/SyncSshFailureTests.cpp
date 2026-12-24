@@ -19,20 +19,28 @@
 #include "AfsCommon.h"
 #ifdef _UNIX
 #include "FileUtil.h"
+#include "ScopedDeleteMode.h"
 #include "SshTest.h"
 #include "SyncRunner.h"
 #include "SyncWait.h"
 #include "TestPaths.h"
+#include "WebDavTestServer.h"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <string>
+#include <cstdint>
+#include <memory>
 #include <set>
 #include <thread>
 #include <pwd.h>
 #include <sys/stat.h>
 import afs_core.config;
 import afs_core.copy_log;
+import afs_core.http_client;
+import afs_core.ssh_account;
+import afs_core.ssh_file_inspector;
 import afs_core.ssh_host_key_verification;
 import afs_core.sync_file;
 import afs_core.sync_file_ssh;
@@ -876,3 +884,270 @@ TEST_F(
       << error;
 }
 #endif
+
+namespace {
+
+const std::string DIRECT_ACCOUNT = "afs_fault_direct";
+const std::string BROKEN_ACCOUNT = "afs_fault_line";
+
+class SshBrokenLineTest
+    : public ::testing::Test { // [SyncSshFailureTests.md#SshBrokenLineTest]
+protected:
+  const fs::path local_dir_ =
+      fs::path(tu::test_temp_dir()) /
+      ("ssh_line_" + std::to_string(TestPaths::process_id()));
+  const std::string remote_dir_ = tu::test_temp_dir() + "/afs_ssh_line_" +
+                                  std::to_string(TestPaths::process_id());
+  std::unique_ptr<tu::SshFaultProxy> proxy_;
+
+  void SetUp() override
+  {
+    SKIP_WITHOUT_SSH_SERVER();
+    proxy_ = std::make_unique<tu::SshFaultProxy>();
+    ASSERT_TRUE(proxy_->running());
+    fs::remove_all(local_dir_);
+    fs::create_directories(local_dir_);
+    std::string error;
+    const auto host_key = fetch_ssh_host_key(account("", 0, ""), error);
+    ASSERT_TRUE(host_key.has_value()) << error;
+    Config::instance().add(account(DIRECT_ACCOUNT, 0, *host_key));
+    Config::instance().add(account(BROKEN_ACCOUNT, proxy_port(), *host_key));
+    ASSERT_TRUE(ssh_mkdir_p(remote(DIRECT_ACCOUNT)));
+    Synchronize::start();
+  }
+
+  void TearDown() override
+  {
+    if (proxy_) {
+      tell("/__test/heal");
+      SSHTest::remove_remote_tree(remote_dir_);
+      for (const std::string &name : {DIRECT_ACCOUNT, BROKEN_ACCOUNT})
+        remove_account(name);
+    }
+    proxy_.reset();
+    std::error_code ec;
+    fs::remove_all(local_dir_, ec);
+  }
+
+  static SshAccount account(const std::string &name, std::uint16_t port,
+                            const std::string &host_key)
+  {
+    SshAccount account;
+    account.set_name(name);
+    account.set_user(SSH_USER);
+    account.set_host("127.0.0.1");
+    if (port != 0)
+      account.set_port(port);
+    account.set_password(SSH_PASSWORD);
+    account.set_host_key(host_key);
+    return account;
+  }
+
+  static void remove_account(const std::string &name)
+  {
+    const auto accounts = Config::instance().ssh_accounts_snapshot();
+    for (std::size_t i = accounts.size(); i-- > 0;)
+      if (accounts[i].name() == name)
+        Config::instance().remove_ssh_account(i);
+  }
+
+  std::uint16_t proxy_port() const
+  {
+    http::Request request(proxy_->url() + "/__test/port", "GET");
+    request.expect_success(request.perform());
+    return static_cast<std::uint16_t>(std::stoi(request.response()));
+  }
+
+  void tell(const std::string &order)
+      const // [SyncSshFailureTests.md#SshBrokenLineTest]
+  {
+    http::Request request(proxy_->url() + order, "PUT");
+    request.expect_success(request.perform());
+  }
+
+  std::wstring remote(const std::string &account_name,
+                      const std::string &name = "") const
+  {
+    return util::string_to_wstring(account_name + ":" + remote_dir_ +
+                                   (name.empty() ? "" : "/" + name));
+  }
+
+  std::optional<std::uint64_t> size_on_server(const std::string &name) const
+  {
+    SshFileInspector inspector(
+        *Config::instance().find_ssh_account_by_name(DIRECT_ACCOUNT));
+    const auto file = inspector.inspect_file(remote_dir_ + "/" + name);
+    return file.exists ? std::optional<std::uint64_t>(file.size_bytes)
+                       : std::nullopt;
+  }
+
+  SyncItem upload_item() const
+  {
+    SyncItem si(L"leitung", SyncItemType::Dir, local_dir_.wstring(),
+                remote(BROKEN_ACCOUNT), L"*");
+    si.sync_cycle(0);
+    return si;
+  }
+
+  std::set<std::string> on_server() const
+  {
+    std::set<std::string> names;
+    for (const SshDirEntry &entry : ssh_list_dir(remote(DIRECT_ACCOUNT)))
+      names.insert(util::wstring_to_string(entry.name));
+    return names;
+  }
+
+  static std::set<std::string> names_in(const fs::path &dir)
+  {
+    std::set<std::string> names;
+    for (const fs::directory_entry &entry : fs::directory_iterator(dir))
+      names.insert(entry.path().filename().string());
+    return names;
+  }
+
+  static bool names(const std::wstring &error, fsu::FileInfoResult reason)
+  {
+    return error.find(fsu::make_error_message(reason)) != std::wstring::npos;
+  }
+
+  static Outcome run(const SyncItem &si)
+  {
+    Outcome outcome;
+    SyncReportGuard guard(&outcome.report);
+    outcome.copies = tu::run_sync(si);
+    return outcome;
+  }
+};
+
+constexpr std::uint64_t MIB = 1024 * 1024;
+
+} // namespace
+
+TEST_F(
+    SshBrokenLineTest,
+    AnUploadTheLineBreaksLeavesTheOldFileAndTheNextPassDeliversIt) // [SyncSshFailureTests.md#broken-upload]
+{
+  tu::write_text_file(local_dir_ / "gross.bin", std::string(2 * MIB, 'a'));
+  ASSERT_EQ(run(upload_item()).copies, 1u);
+  tu::write_text_file(local_dir_ / "gross.bin", std::string(3 * MIB, 'n'));
+  tell("/__test/cut?up=1000000");
+
+  const Outcome broken = run(upload_item());
+
+  ASSERT_EQ(broken.report.errors().size(), 1u);
+  EXPECT_TRUE(names(broken.report.errors().front(),
+                    fsu::FileInfoResult::ConnectionLost))
+      << broken.report.errors().front();
+  EXPECT_EQ(size_on_server("gross.bin"), 2 * MIB)
+      << "half a new file must not stand where the old one was";
+  const Outcome next = run(upload_item());
+  EXPECT_EQ(next.copies, 1u);
+  EXPECT_TRUE(next.report.errors().empty());
+  EXPECT_EQ(on_server(), (std::set<std::string>{"gross.bin"}));
+  EXPECT_EQ(size_on_server("gross.bin"), 3 * MIB);
+}
+
+TEST_F(
+    SshBrokenLineTest,
+    ADownloadTheLineBreaksLeavesTheOldFileAndNoPartOfTheNew) // [SyncSshFailureTests.md#broken-download]
+{
+  tu::write_text_file(local_dir_ / "gross.bin", std::string(3 * MIB, 'n'));
+  ASSERT_EQ(run(upload_item()).copies, 1u);
+  const fs::path here = local_dir_ / "her";
+  tu::write_text_file(here / "gross.bin", "alt");
+  SyncItem down(L"herunter", SyncItemType::Dir, remote(BROKEN_ACCOUNT),
+                here.wstring(), L"*");
+  down.sync_cycle(0);
+  tell("/__test/cut?down=1000000");
+
+  const Outcome broken = run(down);
+
+  ASSERT_EQ(broken.report.errors().size(), 1u);
+  EXPECT_TRUE(names(broken.report.errors().front(),
+                    fsu::FileInfoResult::ConnectionLost))
+      << broken.report.errors().front();
+  EXPECT_EQ(tu::read_text_file(here / "gross.bin"), "alt");
+  EXPECT_EQ(names_in(here), (std::set<std::string>{"gross.bin"}));
+  const Outcome next = run(down);
+  EXPECT_EQ(next.copies, 1u);
+  EXPECT_TRUE(next.report.errors().empty());
+  EXPECT_EQ(fs::file_size(here / "gross.bin"), 3 * MIB);
+  EXPECT_EQ(names_in(here), (std::set<std::string>{"gross.bin"}));
+}
+
+TEST_F(
+    SshBrokenLineTest,
+    ACopyBetweenServersTheLineBreaksIsMadeUpForInTheNextPass) // [SyncSshFailureTests.md#broken-between-servers]
+{
+  tu::write_text_file(local_dir_ / "gross.bin", std::string(3 * MIB, 'n'));
+  ASSERT_EQ(run(upload_item()).copies, 1u);
+  ASSERT_TRUE(ssh_mkdir_p(remote(DIRECT_ACCOUNT, "kopie")));
+  SyncItem across(L"quer", SyncItemType::File,
+                  remote(DIRECT_ACCOUNT, "gross.bin"),
+                  remote(BROKEN_ACCOUNT, "kopie/gross.bin"), L"");
+  across.sync_cycle(0);
+  tell("/__test/cut?up=1000000");
+
+  const Outcome broken = run(across);
+
+  ASSERT_EQ(broken.report.errors().size(), 1u);
+  EXPECT_TRUE(names(broken.report.errors().front(),
+                    fsu::FileInfoResult::ConnectionLost))
+      << broken.report.errors().front();
+  EXPECT_FALSE(size_on_server("kopie/gross.bin").has_value());
+  const Outcome next = run(across);
+  EXPECT_EQ(next.copies, 1u);
+  EXPECT_TRUE(next.report.errors().empty());
+  EXPECT_EQ(size_on_server("kopie/gross.bin"), 3 * MIB);
+  EXPECT_FALSE(size_on_server("kopie/gross.bin.afs-part").has_value());
+}
+
+TEST_F(
+    SshBrokenLineTest,
+    AListingThatBreaksOffIsAnErrorAndDeletesNothing) // [SyncSshFailureTests.md#broken-listing]
+{
+  constexpr int FILES = 300;
+  for (int n = 0; n < FILES; ++n)
+    tu::write_text_file(local_dir_ / ("eine_datei_mit_laengerem_namen_" +
+                                      std::to_string(n) + ".txt"),
+                        "x");
+  ASSERT_EQ(run(upload_item()).copies, static_cast<std::size_t>(FILES));
+  const tu::ScopedDeleteMode permanent(DeleteMode::Permanent);
+  SyncItem down(L"herunter", SyncItemType::Dir, remote(BROKEN_ACCOUNT),
+                local_dir_.wstring(), L"*");
+  down.sync_cycle(0);
+  down.delete_in_target(true);
+  tell("/__test/cut?down=20000");
+
+  const Outcome broken = run(down);
+
+  ASSERT_FALSE(broken.report.errors().empty());
+  EXPECT_NE(broken.report.errors().front().find(
+                translation::translate("remote_dir_read_incomplete")),
+            std::wstring::npos)
+      << broken.report.errors().front();
+  EXPECT_EQ(names_in(local_dir_).size(), static_cast<std::size_t>(FILES))
+      << "a file the list did not get to is not a file that was deleted";
+}
+
+TEST_F(
+    SshBrokenLineTest,
+    AServerThatStaysAwayFailsThePassAndTheNextOneDeliversEverything) // [SyncSshFailureTests.md#server-stays-away]
+{
+  const std::set<std::string> files{"a.bin", "b.bin", "c.bin", "d.bin"};
+  for (const std::string &name : files)
+    tu::write_text_file(local_dir_ / name, std::string(MIB, name[0]));
+  tell("/__test/cut?up=1500000&stay=1");
+
+  const Outcome broken = run(upload_item());
+
+  EXPECT_FALSE(broken.report.successful());
+  EXPECT_LT(broken.copies, files.size());
+  tell("/__test/heal");
+  const Outcome next = run(upload_item());
+  EXPECT_TRUE(next.report.errors().empty());
+  EXPECT_EQ(broken.copies + next.copies, files.size());
+  EXPECT_EQ(on_server(), files);
+  for (const std::string &name : files)
+    EXPECT_EQ(size_on_server(name), MIB) << name;
+}

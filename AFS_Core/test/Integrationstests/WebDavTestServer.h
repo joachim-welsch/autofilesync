@@ -93,6 +93,12 @@ public:
   explicit S3TestServer(int page_size = 0);
 };
 
+class SshFaultProxy
+    : public PythonTestServer { // [WebDavTestServer.md#SshFaultProxy]
+public:
+  SshFaultProxy();
+};
+
 void visit_like_a_browser(
     const std::string &url); // [WebDavTestServer.md#visit_like_a_browser]
 
