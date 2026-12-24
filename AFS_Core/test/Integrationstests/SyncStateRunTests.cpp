@@ -22,6 +22,7 @@
 #include "ScopedConfigHome.h"
 #include "ScopedLoggingSetup.h"
 #include "ScopedRecycleBin.h"
+#include "SyncRunner.h"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -218,6 +219,35 @@ TEST_F(
   EXPECT_EQ(state->files().size(), FILES)
       << "the files the stopped run did not reach must stay known";
   std::cout << "stopped after " << copied() << " of " << FILES << " files\n";
+}
+
+TEST_F(
+    SyncStateRunTest,
+    AFileGoneOnBothSidesIsForgotten) // [SyncStateRunTests.md#gone-on-both-sides]
+{
+  tu::write_text_file(source_dir_ / "a.txt", "a");
+  SyncItem file(L"einzeln", SyncItemType::File,
+                (source_dir_ / "a.txt").wstring(),
+                (target_dir_ / "a.txt").wstring(), L"");
+  file.two_way_sync(true);
+  file.sync_cycle(0);
+  SyncState state(file.source(), file.target());
+  Synchronize::start();
+  ASSERT_EQ(tu::run_sync(file, state), 1u);
+  ASSERT_FALSE(state.empty());
+  fs::remove(source_dir_ / "a.txt");
+  fs::remove(target_dir_ / "a.txt");
+  SyncReport report;
+  {
+    SyncReportGuard guard(&report);
+    EXPECT_EQ(tu::run_sync(file, state), 0u);
+  }
+
+  EXPECT_TRUE(state.empty())
+      << "a file that comes back later would be taken for a deleted one";
+  EXPECT_TRUE(report.errors().empty());
+  EXPECT_FALSE(fs::exists(source_dir_ / "a.txt"));
+  EXPECT_FALSE(fs::exists(target_dir_ / "a.txt"));
 }
 
 TEST_F(SyncStateRunTest, TheStateLeavesWithItsItem)

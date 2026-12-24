@@ -75,3 +75,10 @@ A preview leaves the pile alone; a real pass trims it although the file itself d
 
 The oldest generation is a directory with content, which the removal of a file refuses. It
 stays untouched, and the surplus behind it is removed all the same.
+
+## not-set-aside
+
+The target directory takes no new names, so the current file cannot be renamed into a
+generation. The pass reports that and leaves the file as it is: overwriting it without the
+generation the item promises would lose the earlier version. The permissions are put back
+before the assertions.

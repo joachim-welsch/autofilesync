@@ -68,3 +68,10 @@ A deletion the pass put off finds its file gone - removed by the user between th
 and the end of the pass. The pass is asked to carry out exactly that deletion: no error, and
 the state forgets the file, in both delete modes and on both sides (SyncBase.md#already-gone).
 
+
+## gone-on-both-sides
+
+A two-way item for one file is settled, then the file is deleted on both sides. There is
+nothing to do, but the entry has to leave the state (FileDifference.md#three-way): with it,
+a file of that name created later on one side would look like the survivor of a deletion
+on the other and be deleted.

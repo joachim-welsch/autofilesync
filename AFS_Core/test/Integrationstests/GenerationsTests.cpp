@@ -28,7 +28,11 @@
 #include <thread>
 #include <string>
 #include <vector>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 import afs_core.config;
+import afs_core.copy_log;
 import afs_core.generations;
 import afs_core.synchronize;
 
@@ -238,6 +242,30 @@ TEST_F(
             (std::vector<std::string>{"a.txt", "a.txt.bak.1", "a.txt.bak.3"}));
   EXPECT_TRUE(kept("a.txt.bak.1/inhalt.txt"));
 }
+
+#ifndef _WIN32
+TEST_F(
+    GenerationsTest,
+    AFileThatCannotBeSetAsideIsReportedAndStaysTheCurrentOne) // [GenerationsTests.md#not-set-aside]
+{
+  if (geteuid() == 0)
+    GTEST_SKIP() << "root is refused nothing";
+  const SyncItem si = keeping(3);
+  replace(si, "erster Stand");
+  tu::write_text_file(source_dir_ / "daten.txt", "zweiter Stand, laenger");
+  fs::permissions(target_dir_, fs::perms::owner_read | fs::perms::owner_exec);
+  SyncReport report;
+  {
+    SyncReportGuard guard(&report);
+    tu::run_sync(si);
+  }
+  fs::permissions(target_dir_, fs::perms::owner_all);
+
+  EXPECT_FALSE(report.errors().empty());
+  EXPECT_EQ(tu::read_text_file(target_dir_ / "daten.txt"), "erster Stand");
+  EXPECT_EQ(target_names(), (std::vector<std::string>{"daten.txt"}));
+}
+#endif
 
 TEST_F(GenerationsTest, PruneRemovesOnlyTheSurplusOfTheNamedFile)
 {
