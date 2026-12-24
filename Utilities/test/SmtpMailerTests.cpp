@@ -21,13 +21,14 @@
 #ifdef _UNIX
 #include "FileUtil.h"
 #include "ScopedEnv.h"
+#include "ScopedLocale.h"
 #include "ScopedLog.h"
 #include "ScopedLoggingSetup.h"
 #include "SmtpSink.h"
 #include "TestPaths.h"
 #include <filesystem>
 #include <algorithm>
-#include <clocale>
+#include <optional>
 #include <chrono>
 #include <fstream>
 #include <netinet/in.h>
@@ -36,7 +37,6 @@
 #include <tuple>
 #include <sys/socket.h>
 #include <unistd.h>
-import afs_core.languages;
 import utilities.logging;
 import utilities.smtp_mailer;
 import utilities.translation;
@@ -392,17 +392,16 @@ protected:
                                 ".log"),
                            LogLevel::Info};
   tu::SmtpSink sink_;
-  const std::string saved_locale_ = std::setlocale(LC_ALL, nullptr);
+  std::optional<tu::ScopedLocale> locale_; // [ScopedLocale.md#ScopedLocale]
   bool catalogue_usable_ = false;
 
   void SetUp() override
   {
     if (!translation::locale_dir().empty()) { // [SmtpMailerTests.md#catalogue]
-      translation::init_locale(languages::DEFAULT_LOCALES);
+      locale_.emplace();
       translation::init(translation::locale_dir());
       translation::set_language("en");
-      catalogue_usable_ =
-          std::string(std::setlocale(LC_MESSAGES, nullptr)) != "C";
+      catalogue_usable_ = tu::ScopedLocale::translates();
     }
     Logging &log = Logging::instance();
     log.email().smtp_account(sink_.account());
@@ -413,7 +412,7 @@ protected:
   void TearDown() override
   {
     translation::set_language("");
-    std::setlocale(LC_ALL, saved_locale_.c_str());
+    locale_.reset();
   }
 
   std::string log_text() const

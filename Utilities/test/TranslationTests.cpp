@@ -19,11 +19,11 @@
 #include <gtest/gtest.h>
 #include <UtilitiesConfig.h>
 #include <ScopedEnv.h>
+#include "ScopedLocale.h"
 #include "ScopedLog.h"
 #include <chrono>
 #include <filesystem>
-#include <clocale>
-import afs_core.languages;
+#include <optional>
 import utilities.translation;
 
 using namespace AFS_Core;
@@ -32,25 +32,15 @@ namespace {
 
 class TranslationTest : public ::testing::Test {
 protected:
-  std::string saved_locale_ = std::setlocale(LC_ALL, nullptr);
+  std::optional<tu::ScopedLocale> locale_; // [ScopedLocale.md#ScopedLocale]
 
   void SetUp() override
   {
     if (translation::locale_dir().empty())
       GTEST_SKIP() << "no compiled catalogues beside the test binary";
-    translation::init_locale(languages::DEFAULT_LOCALES);
-#ifdef LC_MESSAGES
-    if (std::string(std::setlocale(LC_MESSAGES, nullptr)) == "C")
+    locale_.emplace();
+    if (!tu::ScopedLocale::translates())
       GTEST_SKIP() << "no usable locale, gettext ignores LANGUAGE in C";
-#endif
-  }
-
-  void TearDown() override
-  {
-    std::setlocale(
-        LC_ALL,
-        saved_locale_
-            .c_str()); // with C restored, later tests see the bare keys as before
   }
 
   static std::string translated_in(const char *language, const char *msgid)

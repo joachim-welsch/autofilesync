@@ -43,8 +43,8 @@ can read what notify_fatal() logged.
 
 Run alone, the test binary has no catalogue loaded and, in the C locale, gettext hands back the
 bare message ids - "notification_failed" without its %1 and thus without the recipient the test
-looks for. The fixture loads the locale and the English catalogue the way TranslationTests do
-and puts both back in TearDown; where no usable locale exists at all, only the recipient
+looks for. The fixture sets the locale (ScopedLocale.md#ScopedLocale) and loads the English
+catalogue the way TranslationTests do and puts both back in TearDown; where no usable locale exists at all, only the recipient
 assertion is left out, the rest of the test still runs.
 
 ## FatalErrorIsMailedToTheConfiguredAddress

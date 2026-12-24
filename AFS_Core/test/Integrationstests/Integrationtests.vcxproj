@@ -670,6 +670,7 @@
     <ClInclude Include="DirUtil.h" />
     <ClInclude Include="FileUtil.h" />
     <ClInclude Include="..\..\..\Utilities\test\MountedDrivesTests.h" />
+    <ClInclude Include="..\..\..\Utilities\test\ScopedLocale.h" />
     <ClInclude Include="ScopedFstab.h" />
     <ClInclude Include="AfsCommon.h" />
     <ClInclude Include="ScopedConfigHome.h" />

@@ -27,6 +27,9 @@
     <ClInclude Include="..\..\..\Utilities\test\MountedDrivesTests.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\Utilities\test\ScopedLocale.h">
+      <Filter>Integrationtests\include</Filter>
+    </ClInclude>
     <ClInclude Include="ScopedFstab.h">
       <Filter>Integrationtests\include</Filter>
     </ClInclude>
