@@ -94,3 +94,10 @@ here.
 All five servers answer a GET with a Range header with 206 and the part asked for. The
 WebDAV server can be started without that; it then sends the whole file with 200, as HTTP
 allows a server to.
+
+## told
+
+The servers for WebDAV, OneDrive and Dropbox take `PUT /__test/answer[?status=N]`: the body
+is what the next request gets, whatever it asks, and only that one. The token request and
+the paths below /__test are left alone. This is how a test lets a server talk nonsense
+without a second server.

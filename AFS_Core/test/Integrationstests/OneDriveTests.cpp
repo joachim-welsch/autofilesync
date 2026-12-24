@@ -530,6 +530,39 @@ TEST_F(
       << "a real deletion on the server did not come back";
 }
 
+TEST_F(
+    OneDriveTest,
+    AnAnswerThatMakesNoSenseIsAnErrorAndNothingIsFetchedFromIt) // [OneDriveTests.md#nonsense]
+{
+  put_on_server("brief.txt", "hallo");
+  write(local_ / "neu.txt", "neu");
+  const auto tell = [&](const std::string &answer) {
+    http::Request request(server_->url() + "/__test/answer", "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("das ist kein JSON");
+  EXPECT_THROW(one_drive::stat(account_, "/brief.txt"), http::Error);
+  tell(R"({"value":[],"@odata.nextLink":"http://plain.example.org/next"})");
+  EXPECT_THROW(one_drive::list(account_, "/"), http::Error)
+      << "the next page must not be fetched without encryption";
+  tell(R"({"name":"brief.txt","size":5})");
+  EXPECT_THROW(std::ignore =
+                   one_drive::download(account_, "/brief.txt", local_ / "da"),
+               http::Error)
+      << "an item without an address to download from";
+  tell(R"({"uploadUrl":"http://plain.example.org/upload"})");
+  EXPECT_THROW(std::ignore =
+                   one_drive::upload(local_ / "neu.txt", account_, "/neu.txt"),
+               http::Error)
+      << "the file must not be sent without encryption";
+
+  EXPECT_EQ(on_server().count("neu.txt"), 0u);
+  EXPECT_TRUE(one_drive::stat(account_, "/brief.txt").has_value())
+      << "the next answer is taken as it comes";
+}
+
 TEST_F(OneDriveTest,
        APartOfAFileIsRead) // [OneDriveTests.md#ranges]
 {

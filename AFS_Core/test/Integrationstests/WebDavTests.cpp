@@ -490,6 +490,29 @@ TEST_F(
       << "a real deletion on the server did not come back";
 }
 
+TEST_F(
+    WebDavTest,
+    AnAnswerThatIsNoXmlIsAnErrorAndOneWithoutAddressesNames) // [WebDavTests.md#nonsense]
+{
+  write(remote_ / "brief.txt", "hallo");
+  const auto tell = [&](const std::string &answer) {
+    http::Request request(server_->url() + "/__test/answer?status=207", "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("das ist kein XML");
+  EXPECT_THROW(webdav::stat(account_, "/brief.txt"), webdav::Error);
+  tell("das ist kein XML");
+  EXPECT_THROW(webdav::list(account_, "/"), webdav::Error);
+  tell(R"(<d:multistatus xmlns:d="DAV:"><d:response/></d:multistatus>)");
+  EXPECT_TRUE(webdav::list(account_, "/").empty())
+      << "an entry without an address is none";
+
+  EXPECT_EQ(webdav::list(account_, "/").size(), 1u)
+      << "the next answer is taken as it comes";
+}
+
 TEST_F(WebDavTest,
        TwoWaySyncCarriesChangesAndDeletionsBothWays) // [WebDavTests.md#two-way]
 {

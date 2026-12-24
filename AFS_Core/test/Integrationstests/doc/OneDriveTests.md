@@ -66,3 +66,11 @@ The store answers "not there" for the file, which must not be taken for a deleti
 local file stays and the pass reports an error (SyncFile.md#deletion-confirmed). With the
 right address again nothing has changed, and a deletion that really happened on the server
 still comes back.
+
+## nonsense
+
+The test server is told what to answer next (WebDavTestServer.md#told). An answer that is
+no JSON is an error, not an absent file. Addresses the drive names for the next page, a
+download or an upload are followed only with encryption, and an item without a download
+address is not fetched: the token and the file must not travel to a place the answer made
+up.

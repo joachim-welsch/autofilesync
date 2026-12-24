@@ -60,3 +60,9 @@ next pass - and the file on the drive stays as it was.
 The address of an account can be edited. One without encryption is refused before the token
 leaves the computer, and one where no drive answers is an error: an absence would make the
 next pass upload everything again or, in a two-way item, delete it locally.
+
+## nonsense
+
+The test server is told what to answer next (WebDavTestServer.md#told): something that is
+no JSON, as a proxy or a captive portal in between would send. That is an error and not an
+absent file.

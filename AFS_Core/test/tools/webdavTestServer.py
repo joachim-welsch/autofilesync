@@ -10,6 +10,9 @@ without it an uploaded file gets the time of the upload, like a plain server.
 With --prefix the directory is served below that path only and every other
 address answers 405, the way the front page of a Nextcloud does.
 
+PUT /__test/answer[?status=N] takes a body the next request is answered with,
+whatever it asks, once: a server that talks nonsense.
+
 Usage: webdavTestServer.py ROOT [--keep-mtime] [--user NAME --password SECRET] [--prefix PATH]
 """
 import argparse
@@ -93,7 +96,27 @@ class Handler(BaseHTTPRequestHandler):
                 "<D:getlastmodified>%s</D:getlastmodified></D:prop><D:status>HTTP/1.1 200 OK</D:status>"
                 "</D:propstat></D:response>") % (escape(href), kind, length, modified)
 
+    def answered_as_told(self):
+        told = getattr(self.server, "told", None)
+        if told is None or self.path.startswith("/__test") or self.path.endswith("/token"):
+            return False
+        self.server.told = None
+        self.body()
+        self.reply(told[0], told[1])
+        return True
+
+    def told(self):
+        url = urllib.parse.urlsplit(self.path)
+        if url.path != "/__test/answer":
+            return False
+        status = int(urllib.parse.parse_qs(url.query).get("status", ["200"])[0])
+        self.server.told = (status, self.body())
+        self.reply(204)
+        return True
+
     def do_PROPFIND(self):
+        if self.answered_as_told():
+            return
         path = self.target()
         if path is None:
             return
@@ -119,6 +142,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply_ranged(data, [("Last-Modified", email.utils.formatdate(int(os.stat(path).st_mtime), usegmt=True))])
 
     def do_PUT(self):
+        if self.told():
+            return
         path = self.target()
         if path is None:
             return

@@ -96,3 +96,10 @@ The store answers "not there" for the file, which must not be taken for a deleti
 local file stays and the pass reports an error (SyncFile.md#deletion-confirmed). With the
 right address again nothing has changed, and a deletion that really happened on the server
 still comes back.
+
+## nonsense
+
+The test server is told what to answer next (WebDavTestServer.md#told). A 207 whose body
+is no XML - a proxy's page, a truncated answer - is an error and not an empty folder, which
+a pass with deletion would take for "everything is gone". An entry without an address is
+skipped.

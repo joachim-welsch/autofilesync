@@ -491,6 +491,23 @@ TEST_F(
 }
 
 TEST_F(DropboxTest,
+       AnAnswerThatIsNoJsonIsAnErrorNotAnAbsence) // [DropboxTests.md#nonsense]
+{
+  put_on_server("brief.txt", "hallo");
+  const auto tell = [&](const std::string &answer) {
+    http::Request request(server_->url() + "/__test/answer", "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("das ist kein JSON");
+  EXPECT_THROW(dropbox::stat(account_, "/brief.txt"), http::Error);
+
+  EXPECT_TRUE(dropbox::stat(account_, "/brief.txt").has_value())
+      << "the next answer is taken as it comes";
+}
+
+TEST_F(DropboxTest,
        APartOfAFileIsRead) // [DropboxTests.md#ranges]
 {
   put_on_server("film.bin", "0123456789");

@@ -12,7 +12,8 @@ refuses a Dropbox-API-Arg header that is not plain ASCII.
 
 The paths below /__test are for the tests alone: GET /__test/files lists every
 file with its path and content, PUT /__test/files/<path> lays a file into the
-drive and creates its folders.
+drive and creates its folders. PUT /__test/answer[?status=N] takes a body the next request is answered with,
+whatever it asks, once: a server that talks nonsense.
 
 Usage: dropboxTestServer.py [--page-size N]
 """
@@ -210,7 +211,27 @@ class Handler(BaseHTTPRequestHandler):
         whole = drive.sessions.pop(cursor["session_id"]) + data
         return drive.metadata(drive.put(commit["path"], whole, commit.get("client_modified", EPOCH)))
 
+    def answered_as_told(self):
+        told = getattr(self.server, "told", None)
+        if told is None or self.path.startswith("/__test") or self.path.endswith("/token"):
+            return False
+        self.server.told = None
+        self.body()
+        self.reply(told[0], told[1])
+        return True
+
+    def told(self):
+        url = urllib.parse.urlsplit(self.path)
+        if url.path != "/__test/answer":
+            return False
+        status = int(urllib.parse.parse_qs(url.query).get("status", ["200"])[0])
+        self.server.told = (status, self.body())
+        self.reply(204)
+        return True
+
     def do_GET(self):
+        if self.answered_as_told():
+            return
         url = urllib.parse.urlsplit(self.path)
         if url.path == "/oauth2/authorize":
             return self.consent(urllib.parse.parse_qs(url.query))
@@ -231,6 +252,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404)
 
     def do_POST(self):
+        if self.answered_as_told():
+            return
         path = urllib.parse.urlsplit(self.path).path
         data = self.body()
         if path == "/oauth2/token":
@@ -252,6 +275,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404)
 
     def do_PUT(self):
+        if self.told():
+            return
         path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
         data = self.body()
         if path.startswith("/__test/files/"):

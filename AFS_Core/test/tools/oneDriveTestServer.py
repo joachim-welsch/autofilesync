@@ -12,7 +12,8 @@ path addressing.
 
 The paths below /__test are for the tests alone: GET /__test/files lists every
 file with its path and content, PUT /__test/files/<path> lays a file into the
-drive and creates its folders.
+drive and creates its folders. PUT /__test/answer[?status=N] takes a body the next request is answered with,
+whatever it asks, once: a server that talks nonsense.
 
 Usage: oneDriveTestServer.py [--page-size N]
 """
@@ -184,7 +185,27 @@ class Handler(BaseHTTPRequestHandler):
                 self.base(), (":" + urllib.parse.quote(path) + ":") if path else "", start + size)
         self.reply_json(answer)
 
+    def answered_as_told(self):
+        told = getattr(self.server, "told", None)
+        if told is None or self.path.startswith("/__test") or self.path.endswith("/token"):
+            return False
+        self.server.told = None
+        self.body()
+        self.reply(told[0], told[1])
+        return True
+
+    def told(self):
+        url = urllib.parse.urlsplit(self.path)
+        if url.path != "/__test/answer":
+            return False
+        status = int(urllib.parse.parse_qs(url.query).get("status", ["200"])[0])
+        self.server.told = (status, self.body())
+        self.reply(204)
+        return True
+
     def do_GET(self):
+        if self.answered_as_told():
+            return
         path, query = self.parts()
         if path == "/authorize":
             return self.consent(query)
@@ -204,6 +225,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply_json(self.public(where[0], "$select" not in query))
 
     def do_POST(self):
+        if self.answered_as_told():
+            return
         path, query = self.parts()
         if path == "/token":
             return self.token()
@@ -230,6 +253,8 @@ class Handler(BaseHTTPRequestHandler):
         self.error(400, "invalidRequest")
 
     def do_PUT(self):
+        if self.told():
+            return
         path, query = self.parts()
         if path.startswith("/__test/files/"):
             item = "/" + path[len("/__test/files/"):]
