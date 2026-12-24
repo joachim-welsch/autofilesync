@@ -857,6 +857,36 @@ bool SyncFile::too_large(const FileDifference &fd, const wstring &source)
   return true;
 }
 
+namespace {
+wstring directory_of(const wstring &remote_file)
+{
+  const wstring directory =
+      remote_file.substr(0, remote_file.find_last_of(L'/'));
+  return directory.ends_with(L':') ? directory + L'/' : directory;
+}
+} // namespace
+
+bool SyncFile::deletion_unconfirmed(
+    PlannedAction action, const FileDifference &fd, const wstring &source,
+    const wstring &destination) const // [SyncFile.md#deletion-confirmed]
+{
+  if (!deletion(action) || sync_item_.sync_item_type() != SyncItemType::File)
+    return false;
+  const bool source_gone = fd.result() == FDResult::SourceNotExits ||
+                           fd.result() == FDResult::SourceDeleted;
+  const bool gone_on_a_server =
+      source_gone ? ssh_source()
+                  : fd.result() == FDResult::DestDeleted && ssh_dest();
+  const wstring &gone = source_gone ? source : destination;
+  if (!gone_on_a_server || ssh_is_directory(directory_of(gone)))
+    return false;
+  const wstring message =
+      translation::translate("deletion_not_confirmed", {gone});
+  log_error(message);
+  report_sync_error(message);
+  return true;
+}
+
 void SyncFile::sync_difference(const FileDifference &fd, const wstring &source,
                                const wstring &destination, uint64_t filesize)
 {
@@ -881,7 +911,8 @@ void SyncFile::sync_difference(const FileDifference &fd, const wstring &source,
   const bool kept = fd.has_base() && (fd.result() == FDResult::SourceNotExits ||
                                       fd.result() == FDResult::DestNotExists);
   report_kept_instead_of_deleted(source, destination, kept);
-  if (rename_instead(*action, fd, source, destination) ||
+  if (deletion_unconfirmed(*action, fd, source, destination) ||
+      rename_instead(*action, fd, source, destination) ||
       defer_deletion(*action, fd, source, destination))
     return;
   if (only_count_) { // [SyncFile.md#only-count-touches-nothing]

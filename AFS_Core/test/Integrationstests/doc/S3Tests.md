@@ -78,3 +78,11 @@ The secret key signs every request; over plain HTTP to another machine the reque
 with them the file names and contents, would travel in the clear. An address that is neither
 HTTPS nor this computer is refused before anything is sent - the name
 used here does not exist and is never resolved.
+
+## deletion-confirmed
+
+Two two-way items for single files are settled. A file deleted in the bucket is deleted
+here as well. Then the whole bucket is gone, which must not be taken for a deletion of
+every file in it: the local file stays. S3 names the missing bucket, so the pass already
+stops at the comparison; the test holds that outcome beside the stores that need the check
+of SyncFile.md#deletion-confirmed.

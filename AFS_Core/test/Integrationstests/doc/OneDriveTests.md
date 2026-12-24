@@ -58,3 +58,11 @@ next pass - and the file on the drive stays as it was.
 
 The address of an account can be edited. One without encryption is refused before the token
 leaves the computer.
+
+## deletion-confirmed
+
+A two-way item for a single file is settled, then the address of the account leads nowhere.
+The store answers "not there" for the file, which must not be taken for a deletion: the
+local file stays and the pass reports an error (SyncFile.md#deletion-confirmed). With the
+right address again nothing has changed, and a deletion that really happened on the server
+still comes back.

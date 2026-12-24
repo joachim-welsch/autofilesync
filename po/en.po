@@ -713,6 +713,10 @@ msgstr "Deleted on one side and changed on the other since the last sync - the c
 msgid "mass_deletion_refused"
 msgstr "%1: %2 of %3 known files would be deleted - this looks like an emptied or swapped drive. Nothing was deleted. Check the preview; \"Synchronise now\" there carries the deletions out."
 
+#: AFS_Core/src/SyncFile.cpp
+msgid "deletion_not_confirmed"
+msgstr "%1 is missing, and so is its folder - the place may be unreachable or the address of the account wrong. Nothing was deleted on the other side."
+
 #: AFS_Core/src/SyncBase.cpp:97
 msgid "mass_deletion_planned"
 msgstr "%1: %2 of %3 known files would be deleted. \"Synchronise now\" carries these deletions out; an ordinary run refuses them."

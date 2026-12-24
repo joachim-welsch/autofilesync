@@ -705,6 +705,10 @@ msgstr "Eliminato da un lato e modificato dall'altro dall'ultima sincronizzazion
 msgid "mass_deletion_refused"
 msgstr "%1: verrebbero eliminati %2 di %3 file noti: sembra un disco svuotato o sostituito. Non è stato eliminato nulla. Controllate l’anteprima; «Sincronizza ora» lì esegue le eliminazioni."
 
+#: AFS_Core/src/SyncFile.cpp
+msgid "deletion_not_confirmed"
+msgstr "%1 manca, e anche la sua cartella: forse la posizione non è raggiungibile o l’indirizzo dell’account è errato. Dall’altra parte non è stato eliminato nulla."
+
 #: AFS_Core/src/SyncBase.cpp:97
 msgid "mass_deletion_planned"
 msgstr "%1: verrebbero eliminati %2 di %3 file noti. «Sincronizza ora» esegue queste eliminazioni; un’esecuzione normale le rifiuta."

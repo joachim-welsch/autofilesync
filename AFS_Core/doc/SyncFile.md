@@ -428,6 +428,18 @@ the directory the tree pass created. A directory that cannot be created is repor
 reason (SyncBase.md#local_dir_created) and the copy is not tried: it could only fail, and
 "copy failed" would hide the cause.
 
+## deletion-confirmed
+
+A file item asks the server about one file only, and several stores answer "not there" to
+anything they cannot find: a file that was deleted, but also every file below an address
+that leads nowhere, a bucket that is gone, an account moved to another place. A tree or
+directory item lists the folder first and fails there; a file item would take the answer
+for a deletion and delete the file on the other side - with a two-way item the user's
+local file, without a word. So before a file item carries a deletion over, the folder the
+missing file lay in has to be there. If it is not, nothing is deleted and the pass reports
+it. The price: whoever really deletes the whole folder on the server has to delete the
+local file by hand, or the item.
+
 ## deferred-deletions
 
 With a state, a deletion is not carried out where it is found but noted in the pass's notebook

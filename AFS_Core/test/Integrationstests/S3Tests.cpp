@@ -409,6 +409,40 @@ TEST_F(S3Test, ChangedFileDeletionAndEarlierVersionReachTheBucket)
   EXPECT_EQ(files.count(BUCKET + "/daten/geht.txt"), 0u);
 }
 
+TEST_F(
+    S3Test,
+    AFileItemDeletesNothingForABucketThatIsGone) // [S3Tests.md#deletion-confirmed]
+{
+  write(local_ / "einzel.txt", "einzeln");
+  write(local_ / "zweite.txt", "zwei");
+  const auto file_item = [&](const char *name) {
+    SyncItem item(util::string_to_wstring(name), SyncItemType::File,
+                  (local_ / name).wstring(), remote_path(name), L"*");
+    item.two_way_sync(true);
+    return item;
+  };
+  const SyncItem kept = file_item("einzel.txt"),
+                 deleted = file_item("zweite.txt");
+  SyncState kept_state(kept.source(), kept.target()),
+      deleted_state(deleted.source(), deleted.target());
+  ASSERT_EQ(tu::run_sync(kept, kept_state), 1u);
+  ASSERT_EQ(tu::run_sync(deleted, deleted_state), 1u);
+  const tu::ScopedDeleteMode permanent(DeleteMode::Permanent);
+  s3::remove(account_, in_bucket("zweite.txt"));
+
+  tu::run_sync(deleted, deleted_state);
+
+  EXPECT_FALSE(fs::exists(local_ / "zweite.txt"))
+      << "a real deletion in the bucket did not come back";
+  http::Request gone(server_->url() + "/__test/buckets/" + BUCKET, "DELETE");
+  gone.expect_success(gone.perform());
+
+  EXPECT_EQ(tu::run_sync(kept, kept_state), 0u);
+
+  EXPECT_EQ(content_of(local_ / "einzel.txt"), "einzeln")
+      << "a file nobody deleted was deleted on this side";
+}
+
 TEST_F(S3Test, TwoWaySyncCarriesChangesAndDeletionsBothWays)
 {
   write(local_ / "lokal.txt", "von hier");

@@ -81,6 +81,10 @@ class SyncFile : public SyncBase {
       const std::wstring &dest) const; // [SyncFile.md#target-changed]
   bool too_large(const FileDifference &fd,
                  const std::wstring &source) const; // [SyncFile.md#size-filter]
+  bool deletion_unconfirmed(PlannedAction action, const FileDifference &fd,
+                            const std::wstring &source,
+                            const std::wstring &destination)
+      const; // [SyncFile.md#deletion-confirmed]
   fsu::FileInfoResult encrypted_copy_fault(
       const std::wstring &src,
       const std::wstring &dest) const; // [SyncFile.md#encrypted-copy-verified]

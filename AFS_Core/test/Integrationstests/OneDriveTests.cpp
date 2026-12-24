@@ -489,6 +489,47 @@ TEST_F(OneDriveTest,
   EXPECT_TRUE(one_drive::stat(account_, "/brief.txt").has_value());
 }
 
+TEST_F(
+    OneDriveTest,
+    AFileItemDeletesNothingForAnAddressThatLeadsNowhere) // [OneDriveTests.md#deletion-confirmed]
+{
+  write(local_ / "einzel.txt", "einzeln");
+  SyncItem item(L"Einzel", SyncItemType::File,
+                (local_ / "einzel.txt").wstring(), remote_path("einzel.txt"),
+                L"*");
+  item.two_way_sync(true);
+  SyncState state(item.source(), item.target());
+  ASSERT_EQ(tu::run_sync(item, state), 1u);
+  const tu::ScopedDeleteMode permanent(DeleteMode::Permanent);
+  const auto use_address = [&](const std::string &url) {
+    const auto accounts = Config::instance().ssh_accounts_snapshot();
+    for (std::size_t i = 0; i < accounts.size(); ++i)
+      if (accounts[i].name() == account_.name()) {
+        SshAccount changed = accounts[i];
+        changed.set_url(url);
+        ASSERT_TRUE(Config::instance().update_ssh_account(i, changed));
+      }
+  };
+  SyncReport nowhere;
+
+  use_address(server_->url() + "/gibt-es-nicht");
+  {
+    SyncReportGuard guard(&nowhere);
+    tu::run_sync(item, state);
+  }
+
+  EXPECT_EQ(content_of(local_ / "einzel.txt"), "einzeln")
+      << "a file nobody deleted was deleted on this side";
+  EXPECT_EQ(nowhere.errors().size(), 1u);
+  use_address(server_->url());
+  EXPECT_EQ(tu::run_sync(item, state), 0u);
+  EXPECT_TRUE(fs::exists(local_ / "einzel.txt"));
+  one_drive::remove(account_, "/einzel.txt");
+  tu::run_sync(item, state);
+  EXPECT_FALSE(fs::exists(local_ / "einzel.txt"))
+      << "a real deletion on the server did not come back";
+}
+
 TEST_F(OneDriveTest,
        APartOfAFileIsRead) // [OneDriveTests.md#ranges]
 {

@@ -88,3 +88,11 @@ another, so the copy passes through a temporary file on this computer
 (SyncFileSsh.md#webdav-through-a-local-file). The copy must carry content and time like a
 direct one - or the next pass would copy everything again - and the temporary file must be
 gone afterwards: left behind, a large backup would fill the temporary directory.
+
+## deletion-confirmed
+
+A two-way item for a single file is settled, then the address of the account leads nowhere.
+The store answers "not there" for the file, which must not be taken for a deletion: the
+local file stays and the pass reports an error (SyncFile.md#deletion-confirmed). With the
+right address again nothing has changed, and a deletion that really happened on the server
+still comes back.

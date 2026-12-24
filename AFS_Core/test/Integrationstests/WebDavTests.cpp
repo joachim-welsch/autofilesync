@@ -449,6 +449,47 @@ TEST_F(WebDavTest, FatherSonPrincipleKeepsTheReplacedVersionOnTheServer)
   EXPECT_EQ(content_of(remote_ / "bericht.txt.bak.1"), "alt");
 }
 
+TEST_F(
+    WebDavTest,
+    AFileItemDeletesNothingForAnAddressThatLeadsNowhere) // [WebDavTests.md#deletion-confirmed]
+{
+  write(local_ / "einzel.txt", "einzeln");
+  SyncItem item(L"Einzel", SyncItemType::File,
+                (local_ / "einzel.txt").wstring(), remote_path("einzel.txt"),
+                L"*");
+  item.two_way_sync(true);
+  SyncState state(item.source(), item.target());
+  ASSERT_EQ(tu::run_sync(item, state), 1u);
+  const tu::ScopedDeleteMode permanent(DeleteMode::Permanent);
+  const auto use_address = [&](const std::string &url) {
+    const auto accounts = Config::instance().ssh_accounts_snapshot();
+    for (std::size_t i = 0; i < accounts.size(); ++i)
+      if (accounts[i].name() == ACCOUNT_NAME) {
+        SshAccount changed = accounts[i];
+        changed.set_url(url);
+        ASSERT_TRUE(Config::instance().update_ssh_account(i, changed));
+      }
+  };
+  SyncReport nowhere;
+
+  use_address(server_->url() + "/gibt-es-nicht");
+  {
+    SyncReportGuard guard(&nowhere);
+    tu::run_sync(item, state);
+  }
+
+  EXPECT_EQ(content_of(local_ / "einzel.txt"), "einzeln")
+      << "a file nobody deleted was deleted on this side";
+  EXPECT_EQ(nowhere.errors().size(), 1u);
+  use_address(server_->url());
+  EXPECT_EQ(tu::run_sync(item, state), 0u);
+  EXPECT_TRUE(fs::exists(local_ / "einzel.txt"));
+  webdav::remove(account_, "/einzel.txt");
+  tu::run_sync(item, state);
+  EXPECT_FALSE(fs::exists(local_ / "einzel.txt"))
+      << "a real deletion on the server did not come back";
+}
+
 TEST_F(WebDavTest,
        TwoWaySyncCarriesChangesAndDeletionsBothWays) // [WebDavTests.md#two-way]
 {

@@ -705,6 +705,10 @@ msgstr "Supprimé d'un côté et modifié de l'autre depuis la dernière synchro
 msgid "mass_deletion_refused"
 msgstr "%1 : %2 des %3 fichiers connus seraient supprimés – cela ressemble à un disque vidé ou remplacé. Rien n’a été supprimé. Vérifiez l’aperçu ; « Synchroniser maintenant » y effectue les suppressions."
 
+#: AFS_Core/src/SyncFile.cpp
+msgid "deletion_not_confirmed"
+msgstr "%1 est absent, ainsi que son dossier – l’emplacement est peut-être inaccessible ou l’adresse du compte erronée. Rien n’a été supprimé de l’autre côté."
+
 #: AFS_Core/src/SyncBase.cpp:97
 msgid "mass_deletion_planned"
 msgstr "%1 : %2 des %3 fichiers connus seraient supprimés. « Synchroniser maintenant » effectue ces suppressions ; un passage ordinaire les refuse."

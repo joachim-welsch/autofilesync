@@ -713,6 +713,10 @@ msgstr "Auf einer Seite gelöscht, auf der anderen seitdem geändert – die ge�
 msgid "mass_deletion_refused"
 msgstr "%1: %2 von %3 bekannten Dateien würden gelöscht – das sieht nach einem geleerten oder ausgetauschten Datenträger aus. Es wurde nichts gelöscht. Prüfen Sie die Vorschau; „Jetzt synchronisieren“ dort führt die Löschungen aus."
 
+#: AFS_Core/src/SyncFile.cpp
+msgid "deletion_not_confirmed"
+msgstr "%1 fehlt, und der Ordner darum ebenfalls – der Ort ist womöglich nicht erreichbar oder die Adresse des Kontos falsch. Auf der anderen Seite wurde nichts gelöscht."
+
 #: AFS_Core/src/SyncBase.cpp:97
 msgid "mass_deletion_planned"
 msgstr "%1: %2 von %3 bekannten Dateien würden gelöscht. „Jetzt synchronisieren“ führt diese Löschungen aus; ein gewöhnlicher Durchlauf verweigert sie."

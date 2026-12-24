@@ -720,6 +720,10 @@ msgstr ""
 msgid "mass_deletion_refused"
 msgstr ""
 
+#: AFS_Core/src/SyncFile.cpp
+msgid "deletion_not_confirmed"
+msgstr ""
+
 #: AFS_Core/src/SyncBase.cpp:97
 msgid "mass_deletion_planned"
 msgstr ""

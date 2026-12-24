@@ -14,7 +14,7 @@ whether that second check is active.
 
 The paths below /__test need no signature and are for the tests alone:
 GET /__test/files lists every object, PUT /__test/files/<bucket>/<key> lays one
-down.
+down, DELETE /__test/buckets/<bucket> removes a bucket with all it holds.
 
 Usage: s3TestServer.py [--page-size N]
 """
@@ -272,6 +272,9 @@ class Handler(BaseHTTPRequestHandler):
         self.reply_xml("<CompleteMultipartUploadResult><Key>%s</Key></CompleteMultipartUploadResult>" % escape(key))
 
     def do_DELETE(self):
+        if self.path.startswith("/__test/buckets/"):
+            self.store.objects.pop(urllib.parse.unquote(self.path[len("/__test/buckets/"):]), None)
+            return self.reply(204)
         if not self.signed():
             return
         bucket, key = self.place()
