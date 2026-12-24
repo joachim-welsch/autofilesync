@@ -513,6 +513,34 @@ TEST_F(
       << "the next answer is taken as it comes";
 }
 
+TEST_F(
+    WebDavTest,
+    ARedirectIsFollowedAsAFolderAndAShortPartIsAnError) // [WebDavTests.md#redirect-and-short-part]
+{
+  fs::create_directories(remote_ / "ordner");
+  write(remote_ / "film.bin", "0123456789");
+  std::ofstream(local_ / "teil.bin", std::ios::binary) << std::string(10, '.');
+  std::fstream out(local_ / "teil.bin",
+                   std::ios::in | std::ios::out | std::ios::binary);
+  const auto tell = [&](const std::string &answer,
+                        const std::string &request_of = "") {
+    http::Request request(server_->url() + "/__test/answer" + request_of,
+                          "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("", "?status=301");
+  const auto folder = webdav::stat(account_, "/ordner");
+  ASSERT_TRUE(folder.has_value());
+  EXPECT_TRUE(folder->is_directory);
+  tell("34", "?status=206&method=GET");
+  EXPECT_THROW(webdav::download_range(account_, "/film.bin", out, 3, 4,
+                                      [](std::uint64_t) {}),
+               webdav::Error)
+      << "two bytes are not the four that were asked for";
+}
+
 TEST_F(WebDavTest,
        TwoWaySyncCarriesChangesAndDeletionsBothWays) // [WebDavTests.md#two-way]
 {

@@ -97,8 +97,10 @@ allows a server to.
 
 ## told
 
-All five servers take `PUT /__test/answer[?status=N][&method=M]`: the body is what the next
-request gets, whatever it asks, and only that one; with a method, the next request of that
-method, so that a later step of an operation can be hit. The token request and
+All five servers take `PUT /__test/answer[?status=N][&method=M][&after=K][&token=1]`: the
+body is what the next request gets, whatever it asks, and only that one. With a method it
+is the next request of that method, with `after` the one behind K such requests, so that a
+later step of an operation can be hit; with `token` it is the token request, which is left
+alone otherwise. The token request and
 the paths below /__test are left alone. This is how a test lets a server talk nonsense
 without a second server.

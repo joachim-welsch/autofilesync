@@ -467,6 +467,25 @@ TEST_F(
   EXPECT_EQ(on_server().at("a/alt.txt").content, "alt");
 }
 
+TEST_F(
+    GoogleDriveTest,
+    ATokenAnswerThatIsNoJsonIsAnErrorAndNotRemembered) // [GoogleDriveTests.md#token-address]
+{
+  put_on_server("brief.txt", "hallo");
+  const auto tell = [&](const std::string &answer,
+                        const std::string &request_of = "") {
+    http::Request request(server_->url() + "/__test/answer" + request_of,
+                          "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("<html>Anmeldung im WLAN</html>", "?token=1");
+  EXPECT_THROW(google_drive::stat(account_, "/brief.txt"), http::Error);
+
+  EXPECT_TRUE(google_drive::stat(account_, "/brief.txt").has_value());
+}
+
 TEST_F(GoogleDriveTest, MoveRenamesMovesAndNeverReplaces)
 {
   put_on_server("a/alt.txt", "alt");

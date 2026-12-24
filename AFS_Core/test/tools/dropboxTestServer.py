@@ -12,9 +12,10 @@ refuses a Dropbox-API-Arg header that is not plain ASCII.
 
 The paths below /__test are for the tests alone: GET /__test/files lists every
 file with its path and content, PUT /__test/files/<path> lays a file into the
-drive and creates its folders. PUT /__test/answer[?status=N][&method=M] takes a body the next request (of
-method M, if given) is answered with, whatever it asks, once: a server that
-talks nonsense.
+drive and creates its folders. PUT /__test/answer[?status=N][&method=M][&after=K][&token=1] takes a body the
+next request (of method M, if given; the one after K such requests; the token
+request instead of the others) is answered with, whatever it asks, once: a
+server that talks nonsense.
 
 Usage: dropboxTestServer.py [--page-size N]
 """
@@ -214,13 +215,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def answered_as_told(self):
         told = getattr(self.server, "told", None)
-        if told is None or self.path.startswith("/__test") or self.path.endswith("/token"):
+        if told is None or self.path.startswith("/__test"):
             return False
-        if told[2] not in ("", self.command):
+        if told["method"] not in ("", self.command) or told["token"] != self.path.endswith("/token"):
+            return False
+        told["after"] -= 1
+        if told["after"] >= 0:
             return False
         self.server.told = None
         self.body()
-        self.reply(told[0], told[1])
+        self.reply(told["status"], told["body"])
         return True
 
     def told(self):
@@ -228,7 +232,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path != "/__test/answer":
             return False
         query = urllib.parse.parse_qs(url.query)
-        self.server.told = (int(query.get("status", ["200"])[0]), self.body(), query.get("method", [""])[0])
+        first = lambda name, default: query.get(name, [default])[0]
+        self.server.told = {"status": int(first("status", "200")), "body": self.body(), "method": first("method", ""),
+                            "after": int(first("after", "0")), "token": first("token", "") == "1"}
         self.reply(204)
         return True
 

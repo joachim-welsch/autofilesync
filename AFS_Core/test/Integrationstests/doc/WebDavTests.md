@@ -103,3 +103,10 @@ The test server is told what to answer next (WebDavTestServer.md#told). A 207 wh
 is no XML - a proxy's page, a truncated answer - is an error and not an empty folder, which
 a pass with deletion would take for "everything is gone". An entry without an address is
 skipped.
+
+## redirect-and-short-part
+
+Servers answer the address of a folder without its final slash with a redirect; the
+question is then asked again as a folder (WebDav.md#stat). A part of a file that arrives
+shorter than asked for is an error (HttpClient.md#rewind): the rest of the place in the
+target would keep what stood there before and pass for downloaded.

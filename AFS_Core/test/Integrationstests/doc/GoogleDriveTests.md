@@ -97,3 +97,6 @@ file, and a started upload that names no place to send the content to sends noth
 
 Listing a folder that is not there and moving a file that is not there are errors with the
 path in them. An empty list would read as "everything was deleted" to a pass with deletion.
+
+A token answer with status 200 that is no JSON - the login page of a hotspot - is an error
+as well, and the next request signs in anew (see #token-address).

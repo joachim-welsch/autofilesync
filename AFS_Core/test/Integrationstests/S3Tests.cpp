@@ -371,6 +371,40 @@ TEST_F(S3Test,
   EXPECT_EQ(on_server().count(BUCKET + "/gross.bin"), 0u);
 }
 
+TEST_F(
+    S3Test,
+    ALargeUploadThatFailsOnTheWayLeavesNothingBehind) // [S3Tests.md#abandoned]
+{
+  write(local_ / "gross.bin", std::string(33 * 1024 * 1024, 'a'));
+  const auto begun_uploads = [&] {
+    http::Request request(server_->url() + "/__test/uploads", "GET");
+    request.expect_success(request.perform());
+    return request.response();
+  };
+  const auto tell = [&](const std::string &answer,
+                        const std::string &request_of = "") {
+    http::Request request(server_->url() + "/__test/answer" + request_of,
+                          "PUT");
+    request.body(answer);
+    request.expect_success(request.perform());
+  };
+
+  tell("kaputt", "?status=500&method=PUT");
+  EXPECT_THROW(std::ignore = s3::upload(local_ / "gross.bin", account_,
+                                        in_bucket("gross.bin")),
+               http::Error)
+      << "a part the server refuses";
+  EXPECT_EQ(begun_uploads(), "0")
+      << "parts nobody completes are stored and paid for";
+  tell("<Error><Code>InternalError</Code></Error>", "?method=POST&after=1");
+  EXPECT_THROW(std::ignore = s3::upload(local_ / "gross.bin", account_,
+                                        in_bucket("gross.bin")),
+               http::Error)
+      << "a completion that fails inside an answer that says OK";
+
+  EXPECT_EQ(on_server().count(BUCKET + "/gross.bin"), 0u);
+}
+
 TEST_F(S3Test, MoveCopiesWithItsTimeAndNeverReplaces) // [S3Tests.md#move]
 {
   write(local_ / "alt.txt", "alt");

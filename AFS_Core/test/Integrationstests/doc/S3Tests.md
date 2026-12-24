@@ -94,3 +94,11 @@ XML is an error, not an empty folder. S3 answers a copy with 200 and puts a fail
 the body; the move reads it and leaves the source where it is. A file that is not there and
 a folder cannot be moved. A large upload for which the server names no upload number is
 not sent in parts into nowhere.
+
+## abandoned
+
+A large upload goes up in parts (S3.md#multipart). The server refuses the first part
+(WebDavTestServer.md#told): the upload ends with an error and is called off at the server,
+since parts of an upload nobody completes stay stored and are charged for. Then the
+completion fails the way S3 reports it, inside an answer that says OK; that is an error as
+well, and no file appears.
