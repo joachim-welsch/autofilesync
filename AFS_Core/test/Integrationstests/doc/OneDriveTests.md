@@ -78,3 +78,9 @@ no JSON is an error, not an absent file. Addresses the drive names for the next 
 download or an upload are followed only with encryption, and an item without a download
 address is not fetched: the token and the file must not travel to a place the answer made
 up.
+
+## stopped
+
+The transfer limit makes 200 kB last twenty seconds, and the pass is stopped after less
+than half a second. Upload and download both end at once and say Stopped, which is no
+error: the user asked for it. The half-sent file does not appear in the store.

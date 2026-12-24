@@ -18,6 +18,7 @@
  */
 #include <tuple>
 #include "AfsCommon.h"
+#include <functional>
 #include "ScopedDeleteMode.h"
 #include "SyncRunner.h"
 #include "TestPaths.h"
@@ -321,6 +322,38 @@ TEST_F(
             std::string(tu::OneDriveTestServer::REFRESH_TOKEN))
       << "The renewed refresh token was not stored.";
   EXPECT_TRUE(stored->one_drive());
+}
+
+TEST_F(OneDriveTest,
+       AStopEndsAnUploadAndADownloadAndIsNoError) // [OneDriveTests.md#stopped]
+{
+  put_on_server("fern.bin", std::string(200 * 1024, 'f'));
+  write(local_ / "hier.bin", std::string(200 * 1024, 'h'));
+  Config::instance().settings().transfer_limit_kb(10);
+  const auto stopped = [](const std::function<CopyResult()> &transfer) {
+    std::thread stopper([] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(400));
+      Synchronize::stop();
+    });
+    const CopyResult result = transfer();
+    stopper.join();
+    Synchronize::start();
+    return result;
+  };
+
+  EXPECT_EQ(stopped([&] {
+              return one_drive::upload(local_ / "hier.bin", account_,
+                                       "/hoch.bin");
+            }),
+            CopyResult::Stopped);
+  EXPECT_EQ(stopped([&] {
+              return one_drive::download(account_, "/fern.bin",
+                                         local_ / "da.bin");
+            }),
+            CopyResult::Stopped);
+
+  EXPECT_EQ(on_server().count("hoch.bin"), 0u)
+      << "half a file must not pass for the file";
 }
 
 TEST_F(OneDriveTest, MoveRenamesMovesAndNeverReplaces)

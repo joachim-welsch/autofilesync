@@ -72,3 +72,9 @@ absent file.
 A large file goes up in pieces. The server refuses the first one
 (WebDavTestServer.md#told); the upload ends with an error that carries the answer, and no
 file appears in the drive.
+
+## stopped
+
+The transfer limit makes 200 kB last twenty seconds, and the pass is stopped after less
+than half a second. Upload and download both end at once and say Stopped, which is no
+error: the user asked for it. The half-sent file does not appear in the store.

@@ -98,7 +98,11 @@ class Handler(BaseHTTPRequestHandler):
         self.reply_xml("<Error><Code>%s</Code><Message>%s</Message></Error>" % (code, escape(message)), status)
 
     def body(self):
-        return self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        wanted = int(self.headers.get("Content-Length", 0))
+        data = self.rfile.read(wanted)
+        if len(data) < wanted:
+            raise ConnectionError("the request ended before its body was complete")
+        return data
 
     def own_signature(self, credential, signed_headers):
         url = urllib.parse.urlsplit(self.path)

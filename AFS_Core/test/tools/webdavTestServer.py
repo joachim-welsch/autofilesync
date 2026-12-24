@@ -64,7 +64,11 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(206, data[first:last + 1], list(headers) + [("Content-Range", "bytes %d-%d/%d" % (first, last, len(data)))])
 
     def body(self):
-        return self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        wanted = int(self.headers.get("Content-Length", 0))
+        data = self.rfile.read(wanted)
+        if len(data) < wanted:
+            raise ConnectionError("the request ended before its body was complete")
+        return data
 
     def authorised(self):
         expected = self.server.credentials

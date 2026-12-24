@@ -18,6 +18,7 @@
  */
 #include <tuple>
 #include "AfsCommon.h"
+#include <functional>
 #include "ScopedDeleteMode.h"
 #include "SyncRunner.h"
 #include "TestPaths.h"
@@ -319,6 +320,38 @@ TEST_F(
   const auto entry = dropbox::stat(account_, "/urlaub/strand.jpg");
   ASSERT_TRUE(entry.has_value());
   EXPECT_EQ(entry->name, "Strand.JPG");
+}
+
+TEST_F(DropboxTest,
+       AStopEndsAnUploadAndADownloadAndIsNoError) // [DropboxTests.md#stopped]
+{
+  put_on_server("fern.bin", std::string(200 * 1024, 'f'));
+  write(local_ / "hier.bin", std::string(200 * 1024, 'h'));
+  Config::instance().settings().transfer_limit_kb(10);
+  const auto stopped = [](const std::function<CopyResult()> &transfer) {
+    std::thread stopper([] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(400));
+      Synchronize::stop();
+    });
+    const CopyResult result = transfer();
+    stopper.join();
+    Synchronize::start();
+    return result;
+  };
+
+  EXPECT_EQ(stopped([&] {
+              return dropbox::upload(local_ / "hier.bin", account_,
+                                     "/hoch.bin");
+            }),
+            CopyResult::Stopped);
+  EXPECT_EQ(stopped([&] {
+              return dropbox::download(account_, "/fern.bin",
+                                       local_ / "da.bin");
+            }),
+            CopyResult::Stopped);
+
+  EXPECT_EQ(on_server().count("hoch.bin"), 0u)
+      << "half a file must not pass for the file";
 }
 
 TEST_F(DropboxTest, MoveRenamesMovesAndNeverReplaces)

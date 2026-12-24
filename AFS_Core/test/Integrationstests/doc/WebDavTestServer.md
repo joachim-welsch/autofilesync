@@ -104,3 +104,9 @@ later step of an operation can be hit; with `token` it is the token request, whi
 alone otherwise. The token request and
 the paths below /__test are left alone. This is how a test lets a server talk nonsense
 without a second server.
+
+## short-body
+
+A request whose body ends before the announced length is refused by all five servers, as a
+real server does, instead of storing what came. A stopped upload would otherwise leave half
+a file on the server that passes for the file.

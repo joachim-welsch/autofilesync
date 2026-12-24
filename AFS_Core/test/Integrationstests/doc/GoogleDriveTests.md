@@ -103,3 +103,9 @@ path in them. An empty list would read as "everything was deleted" to a pass wit
 
 A token answer with status 200 that is no JSON - the login page of a hotspot - is an error
 as well, and the next request signs in anew (see #token-address).
+
+## stopped
+
+The transfer limit makes 200 kB last twenty seconds, and the pass is stopped after less
+than half a second. Upload and download both end at once and say Stopped, which is no
+error: the user asked for it. The half-sent file does not appear in the store.

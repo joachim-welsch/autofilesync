@@ -102,7 +102,11 @@ class Handler(BaseHTTPRequestHandler):
         self.reply_json({"error": {"code": code, "message": code}}, status)
 
     def body(self):
-        return self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        wanted = int(self.headers.get("Content-Length", 0))
+        data = self.rfile.read(wanted)
+        if len(data) < wanted:
+            raise ConnectionError("the request ended before its body was complete")
+        return data
 
     def parts(self):
         url = urllib.parse.urlsplit(self.path)

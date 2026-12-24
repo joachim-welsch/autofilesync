@@ -102,3 +102,9 @@ A large upload goes up in parts (S3.md#multipart). The server refuses the first 
 since parts of an upload nobody completes stay stored and are charged for. Then the
 completion fails the way S3 reports it, inside an answer that says OK; that is an error as
 well, and no file appears.
+
+## stopped
+
+The transfer limit makes 200 kB last twenty seconds, and the pass is stopped after less
+than half a second. Upload and download both end at once and say Stopped, which is no
+error: the user asked for it. The half-sent file does not appear in the store.
