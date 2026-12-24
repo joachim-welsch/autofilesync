@@ -74,3 +74,9 @@ account (SshDirInspector.md#webdav). For a WebDAV account it lists one level wit
 file, size and time, starts at "/" and - asked for the whole tree - still lists one level
 only. A folder that is not there gives the reason instead of an empty list that would look
 like an empty folder.
+
+## local-file
+
+A download into a directory that does not exist and an upload of a file that is gone fail on
+this computer. The upload must fail before the request is sent: a PUT without a body would
+replace the file on the server with an empty one.

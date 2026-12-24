@@ -345,3 +345,30 @@ its own (ScopedConfig.md#ScopedConfig).
 
 Phones and computers are kept in one list (Config.md#device-kind); the dialogs each ask for
 their own kind and must not be shown the other.
+
+## cloud-accounts
+
+One account of each kind - WebDAV address, Google Drive, OneDrive, Dropbox, S3 with address
+and region, and a plain SSH host - is saved and read back. The kind decides which back end
+talks to the account (SshAccount.md#google_drive_); an account that lost it would be asked
+over SSH for a host it does not have, and one that gained another would upload to the wrong
+service.
+
+## item-on-account
+
+An item names its account before the colon of the path. Reading resolves it to the account
+of that name, on either side; a name no account has - an account deleted by hand - and a
+path that starts with the colon give an empty account, and the item is still read, so the
+user can repair it in the dialog.
+
+## devices-in-the-file
+
+A paired computer needs its address and port back after a restart, a phone has none
+(Config.md#device-kind). An entry whose id is not 32 lowercase hexadecimal digits or is
+missing is skipped (Config.md#per-account-error-handling) and the entries beside it are kept.
+
+## no-json
+
+A configuration file cut off in the middle is not read, the configuration is not ready -
+nothing may be synchronised from half a file - and the file is left as it is for the user or
+a backup to repair.

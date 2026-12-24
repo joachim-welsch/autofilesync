@@ -65,3 +65,16 @@ One part of an object is read into the middle of a local file and the bytes arou
 The steps of a multipart upload one by one (S3.md#parts): parts sent in another order than
 their numbers make the file, which shows only after the upload was completed; an upload that
 was abandoned cannot be completed and leaves nothing.
+
+## local-file
+
+A download into a directory that does not exist and an upload of a file that is gone fail on
+this computer, and the object in the bucket stays as it was: an upload must not start with
+nothing to send.
+
+## plain-address
+
+The secret key signs every request; over plain HTTP to another machine the requests, and
+with them the file names and contents, would travel in the clear. An address that is neither
+HTTPS nor this computer is refused before anything is sent - the name
+used here does not exist and is never resolved.

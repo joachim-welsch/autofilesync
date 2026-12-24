@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include "ScopedDeleteMode.h"
 #include "SyncRunner.h"
@@ -153,6 +154,33 @@ TEST_F(
   if (request.response() != "yes")
     GTEST_SKIP() << "botocore is not installed; the signatures were checked by "
                     "the test server alone.";
+}
+
+TEST_F(
+    S3Test,
+    ALocalFileThatCannotBeOpenedIsAnErrorAndTheBucketKeepsWhatItHas) // [S3Tests.md#local-file]
+{
+  put_on_server("da.txt", "vom server");
+
+  EXPECT_THROW(std::ignore = s3::download(account_, in_bucket("da.txt"),
+                                          local_ / "kein" / "ordner.txt"),
+               http::Error);
+  EXPECT_THROW(std::ignore = s3::upload(local_ / "fehlt.txt", account_,
+                                        in_bucket("da.txt")),
+               http::Error);
+
+  EXPECT_FALSE(fs::exists(local_ / "kein"));
+  EXPECT_EQ(on_server().at(BUCKET + "/da.txt"), "vom server");
+}
+
+TEST_F(S3Test,
+       AnAddressWithoutEncryptionIsNotAsked) // [S3Tests.md#plain-address]
+{
+  SshAccount plain = account_;
+  plain.set_url("http://s3.example.org/");
+
+  EXPECT_THROW(s3::list(plain, "/"), http::Error);
+  EXPECT_THROW(s3::stat(plain, in_bucket("da.txt")), http::Error);
 }
 
 TEST_F(S3Test,

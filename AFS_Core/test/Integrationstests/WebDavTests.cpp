@@ -189,6 +189,23 @@ TEST_F(WebDavTest, UploadAndDownloadKeepContentAndTime)
             file_time::to_time_t(fs::last_write_time(local_ / "bild.bin")));
 }
 
+TEST_F(
+    WebDavTest,
+    ALocalFileThatCannotBeOpenedIsAnErrorAndTheServerKeepsWhatItHas) // [WebDavTests.md#local-file]
+{
+  write(remote_ / "da.txt", "vom server");
+
+  EXPECT_THROW(std::ignore = webdav::download(account_, "/da.txt",
+                                              local_ / "kein" / "ordner.txt"),
+               webdav::Error);
+  EXPECT_THROW(std::ignore =
+                   webdav::upload(local_ / "fehlt.txt", account_, "/da.txt"),
+               webdav::Error);
+
+  EXPECT_FALSE(fs::exists(local_ / "kein"));
+  EXPECT_EQ(content_of(remote_ / "da.txt"), "vom server");
+}
+
 TEST_F(WebDavTest, EmptyFileTravelsBothWays)
 {
   write(local_ / "leer.txt", "");

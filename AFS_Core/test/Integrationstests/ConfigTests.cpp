@@ -778,6 +778,154 @@ TEST_F(
   Config::instance().reset();
 }
 
+TEST_F(ConfigPathTest,
+       AccountsOfEveryCloudKindRoundTrip) // [ConfigTests.md#cloud-accounts]
+{
+  Config::instance().reset();
+  const auto account = [](const std::string &name) {
+    SshAccount made;
+    made.set_name(name);
+    made.set_user("anna");
+    return made;
+  };
+  SshAccount dav = account("dav"), google = account("google"),
+             microsoft = account("microsoft"), dropbox = account("dropbox"),
+             bucket = account("bucket"), plain = account("plain");
+  dav.set_url("https://dav.example.org/remote.php/dav/files/anna/");
+  google.set_google_drive(true);
+  microsoft.set_one_drive(true);
+  dropbox.set_dropbox(true);
+  bucket.set_s3(true);
+  bucket.set_url("https://s3.example.org");
+  bucket.set_region("eu-central-1");
+  plain.set_host("host");
+  for (const SshAccount &made :
+       {dav, google, microsoft, dropbox, bucket, plain})
+    Config::instance().add(made, true);
+  const fs::path target_path = test_home_ / "autofilesync.json";
+  ASSERT_TRUE(Config::instance().write(target_path.wstring()));
+  Config::instance().reset();
+
+  ASSERT_TRUE(Config::instance().read(target_path.wstring()));
+
+  const auto back = [](const std::string &name) {
+    return Config::instance().find_ssh_account_by_name(name).value_or(
+        SshAccount());
+  };
+  EXPECT_EQ(back("dav").url(), dav.url());
+  EXPECT_TRUE(back("google").google_drive());
+  EXPECT_TRUE(back("microsoft").one_drive());
+  EXPECT_TRUE(back("dropbox").dropbox());
+  EXPECT_TRUE(back("bucket").s3());
+  EXPECT_EQ(back("bucket").url(), bucket.url());
+  EXPECT_EQ(back("bucket").region(), "eu-central-1");
+  EXPECT_EQ(back("plain").host(), "host");
+  for (const char *name : {"dav", "plain", "google"})
+    EXPECT_FALSE(back(name).s3() || back(name).one_drive() ||
+                 back(name).dropbox())
+        << name;
+  EXPECT_FALSE(back("plain").google_drive());
+  EXPECT_TRUE(back("plain").url().empty());
+  Config::instance().reset();
+}
+
+TEST_F(
+    ConfigPathTest,
+    AnItemOnAnAccountIsReadWithThatAccount) // [ConfigTests.md#item-on-account]
+{
+  const fs::path config_path = test_home_ / "remote_item.json";
+  const auto item_json = [](const char *name, const char *source,
+                            const char *source_type, const char *target,
+                            const char *target_type) {
+    return std::string(R"("Syncitem": {"name": ")") + name +
+           R"(", "type": "tree", "source": ")" + source +
+           R"(", "sourceType": ")" + source_type + R"(", "target": ")" +
+           target + R"(", "targetType": ")" + target_type +
+           R"(", "wildcard": "*", "SyncCycle": "5"})";
+  };
+  write_file(
+      config_path,
+      R"({"SshAccounts": {"SshAccount": {"name": "nas", "host": "nas.local",
+        "user": "anna", "password": "p"}}, "Syncitems": {)" +
+          item_json("hin", "/home/anna", "filesystem", "nas:/backup", "ssh") +
+          ", " +
+          item_json("her", "nas:/fotos", "ssh", "/home/anna/Fotos",
+                    "filesystem") +
+          ", " + item_json("fremd", "weg:/fotos", "ssh", ":/ohne", "ssh") +
+          "}}");
+
+  ASSERT_TRUE(Config::instance().read(config_path.wstring()));
+
+  const SyncItems items = Config::instance().syncitems();
+  ASSERT_EQ(items.size(), 3u);
+  const auto account_of = [](const SyncPath *path) {
+    const auto *remote = dynamic_cast<const SshPath *>(path);
+    return remote ? remote->account().host() : std::string("local");
+  };
+  EXPECT_EQ(account_of(items[0].source_path()), "local");
+  EXPECT_EQ(account_of(items[0].target_path()), "nas.local");
+  EXPECT_EQ(items[0].target(), L"nas:/backup");
+  EXPECT_EQ(account_of(items[1].source_path()), "nas.local");
+  EXPECT_EQ(account_of(items[1].target_path()), "local");
+  EXPECT_EQ(account_of(items[2].source_path()), "")
+      << "an account that is not configured is an empty one, not a crash";
+  EXPECT_EQ(account_of(items[2].target_path()), "");
+  Config::instance().reset();
+}
+
+TEST_F(
+    ConfigPathTest,
+    AComputerKeepsItsAddressAndABrokenDeviceEntryIsSkipped) // [ConfigTests.md#devices-in-the-file]
+{
+  Config::instance().reset();
+  const Device computer{std::string(32, 'c'),
+                        "Büro",
+                        std::string(64, 'f'),
+                        "",
+                        DeviceKind::Computer,
+                        "192.168.1.20",
+                        47111};
+  const Device phone{std::string(32, 'a'), "Pixel", std::string(64, 'e'),
+                     "ssh-ed25519 AAAA"};
+  Config::instance().add(computer);
+  Config::instance().add(phone);
+  const fs::path target_path = test_home_ / "autofilesync.json";
+  ASSERT_TRUE(Config::instance().write(target_path.wstring()));
+  Config::instance().reset();
+  ASSERT_TRUE(Config::instance().read(target_path.wstring()));
+
+  EXPECT_EQ(Config::instance().find_device(computer.id), computer);
+  EXPECT_EQ(Config::instance().find_device(phone.id), phone);
+
+  const fs::path broken_path = test_home_ / "broken_device.json";
+  write_file(broken_path, R"({"Devices": {
+        "Device": {"id": "NICHT-HEX", "name": "kaputt", "certFingerprint": "x"},
+        "Device": {"name": "ohne id", "certFingerprint": "x"},
+        "Device": {"id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "name": "gut",
+                   "certFingerprint": "abc"}}})");
+  ASSERT_TRUE(Config::instance().read(broken_path.wstring()))
+      << "one bad entry must not cost the rest of the configuration";
+  const Devices devices = Config::instance().devices_snapshot();
+  ASSERT_EQ(devices.size(), 1u);
+  EXPECT_EQ(devices[0].name, "gut");
+  EXPECT_FALSE(devices[0].computer());
+  Config::instance().reset();
+}
+
+TEST_F(ConfigPathTest,
+       AFileThatIsNoJsonIsNotReadAndStaysAsItIs) // [ConfigTests.md#no-json]
+{
+  const fs::path config_path = test_home_ / "kaputt.json";
+  write_file(config_path, "{ \"Settings\": { \"Language\": ");
+
+  EXPECT_FALSE(Config::instance().read(config_path.wstring()));
+
+  EXPECT_FALSE(Config::instance().ready());
+  EXPECT_TRUE(Config::instance().syncitems().empty());
+  EXPECT_EQ(read_file(config_path), "{ \"Settings\": { \"Language\": ");
+  Config::instance().reset();
+}
+
 TEST_F(ConfigPathTest, MalformedSettingsDoesNotBlockSyncitemsAndAccounts)
 {
   const fs::path config_path =
