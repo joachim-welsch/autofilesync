@@ -474,6 +474,22 @@ TEST_F(DropboxTest,
   EXPECT_EQ(on_server().at(name).content, "inhalt");
 }
 
+TEST_F(
+    DropboxTest,
+    AnAddressThatIsPlainOrHasNoDriveIsAnErrorNotAnAbsence) // [DropboxTests.md#address]
+{
+  put_on_server("brief.txt", "hallo");
+  SshAccount plain = account_;
+  plain.set_url("http://drive.example.org/2");
+  SshAccount elsewhere = account_;
+  elsewhere.set_url(server_->url() + "/gibt-es-nicht");
+
+  EXPECT_THROW(dropbox::stat(plain, "/brief.txt"), http::Error);
+  EXPECT_THROW(dropbox::list(plain, "/"), http::Error);
+  EXPECT_THROW(dropbox::stat(elsewhere, "/brief.txt"), http::Error);
+  EXPECT_TRUE(dropbox::stat(account_, "/brief.txt").has_value());
+}
+
 TEST_F(DropboxTest,
        APartOfAFileIsRead) // [DropboxTests.md#ranges]
 {

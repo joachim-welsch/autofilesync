@@ -54,3 +54,9 @@ A download into a directory that does not exist, an upload of a file that is gon
 download of a file Dropbox does not have are errors. None of them leaves a file on this
 computer - an empty file under the name of a missing one would be taken for the file at the
 next pass - and the file on the drive stays as it was.
+
+## address
+
+The address of an account can be edited. One without encryption is refused before the token
+leaves the computer, and one where no drive answers is an error: an absence would make the
+next pass upload everything again or, in a two-way item, delete it locally.

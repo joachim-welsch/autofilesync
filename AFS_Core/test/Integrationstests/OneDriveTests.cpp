@@ -478,6 +478,18 @@ TEST_F(OneDriveTest,
 }
 
 TEST_F(OneDriveTest,
+       AnAddressWithoutEncryptionIsNotAsked) // [OneDriveTests.md#address]
+{
+  put_on_server("brief.txt", "hallo");
+  SshAccount plain = account_;
+  plain.set_url("http://drive.example.org");
+
+  EXPECT_THROW(one_drive::stat(plain, "/brief.txt"), http::Error);
+  EXPECT_THROW(one_drive::list(plain, "/"), http::Error);
+  EXPECT_TRUE(one_drive::stat(account_, "/brief.txt").has_value());
+}
+
+TEST_F(OneDriveTest,
        APartOfAFileIsRead) // [OneDriveTests.md#ranges]
 {
   put_on_server("film.bin", "0123456789");
