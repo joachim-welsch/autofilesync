@@ -35,6 +35,7 @@
 import afs_core.cloud_store;
 import afs_core.config;
 import afs_core.device_identity;
+import afs_core.http_client;
 import afs_core.device_link;
 import afs_core.device_pairing;
 import afs_core.peer_client;
@@ -594,6 +595,25 @@ TEST_F(
       cloud_store::download(account, remote(there / "a.txt"), dir_ / "a.txt"),
       CopyResult::OK);
   EXPECT_EQ(read_file(dir_ / "a.txt"), read_file(there / "a.txt"));
+}
+
+TEST_F(ComputerLinkTest,
+       AComputerIsNotAskedForPartsOfAFile) // [ComputerLinkTests.md#no-ranges]
+{
+  const SshAccount account = paired();
+  write_file(dir_ / "there" / "film.bin", "0123456789");
+  write_file(dir_ / "teil.bin", "..........");
+  std::fstream out(dir_ / "teil.bin",
+                   std::ios::in | std::ios::out | std::ios::binary);
+
+  EXPECT_FALSE(cloud_store::reads_ranges(account));
+  EXPECT_THROW(std::ignore = cloud_store::download_range(
+                   account, remote(dir_ / "there" / "film.bin"), out, 3, 4,
+                   [](std::uint64_t) {}),
+               http::RangeIgnored);
+
+  out.close();
+  EXPECT_EQ(read_file(dir_ / "teil.bin"), "..........");
 }
 
 TEST_F(ComputerLinkTest,

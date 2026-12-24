@@ -99,3 +99,10 @@ not be read, and then the directory closed altogether. Creating, uploading, movi
 downloading, listing and asking each come back as PermissionDenied - the user is told what is
 wrong instead of "unknown error" - and nothing is changed. Not as root, who is refused
 nothing, and not on Windows, whose permissions do not work this way.
+
+## no-ranges
+
+The protocol between two computers sends a file as a whole. An account of that kind says so
+(CloudStore.md#ranges), and a caller that asks for a part anyway gets RangeIgnored, the same
+answer as from a server that ignores the range, and falls back to the whole file; nothing is
+written into the local file.

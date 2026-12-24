@@ -72,3 +72,10 @@ and abandons the pass, and a removal answers AccessTokenExpired (GoogleAuth.md#e
 
 One part of a file is read into the middle of a local file and the bytes around it stay
 (HttpClient.md#ranges).
+
+## local-file
+
+A download into a directory that does not exist, an upload of a file that is gone and a
+download of a file Google Drive does not have are errors. None of them leaves a file on this
+computer - an empty file under the name of a missing one would be taken for the file at the
+next pass - and the file on the drive stays as it was.

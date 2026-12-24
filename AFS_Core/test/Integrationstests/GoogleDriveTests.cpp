@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include "ScopedDeleteMode.h"
 #include "SyncRunner.h"
@@ -32,6 +33,7 @@
 #include <thread>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
+import afs_core.cloud_store;
 import afs_core.google_drive;
 import afs_core.config;
 import afs_core.copy_log;
@@ -503,6 +505,44 @@ TEST_F(GoogleDriveTest, TwoWaySyncCarriesChangesAndDeletionsBothWays)
       << "The local deletion did not reach the drive.";
   EXPECT_FALSE(fs::exists(local_ / "lokal.txt"))
       << "The deletion in the drive did not come back.";
+}
+
+TEST_F(
+    GoogleDriveTest,
+    ALocalFileThatCannotBeOpenedAndAMissingOneOnTheDriveAreErrors) // [GoogleDriveTests.md#local-file]
+{
+  put_on_server("da.txt", "vom server");
+
+  EXPECT_THROW(std::ignore = google_drive::download(
+                   account_, "/da.txt", local_ / "kein" / "ordner.txt"),
+               http::Error);
+  EXPECT_THROW(std::ignore = google_drive::upload(local_ / "fehlt.txt",
+                                                  account_, "/da.txt"),
+               http::Error);
+  EXPECT_THROW(std::ignore = google_drive::download(account_, "/fehlt.txt",
+                                                    local_ / "nie.txt"),
+               http::Error);
+
+  EXPECT_FALSE(fs::exists(local_ / "kein"));
+  EXPECT_FALSE(fs::exists(local_ / "nie.txt"));
+  EXPECT_EQ(on_server().at("da.txt").content, "vom server");
+}
+
+TEST_F(
+    GoogleDriveTest,
+    APartOfAFileIsReadThroughTheKindOfTheAccount) // [GoogleDriveTests.md#ranges]
+{
+  put_on_server("film.bin", "0123456789");
+  std::ofstream(local_ / "teil.bin", std::ios::binary) << std::string(10, '.');
+  std::fstream out(local_ / "teil.bin",
+                   std::ios::in | std::ios::out | std::ios::binary);
+
+  EXPECT_TRUE(cloud_store::reads_ranges(account_));
+  EXPECT_TRUE(cloud_store::download_range(account_, "/film.bin", out, 6, 3,
+                                          [](std::uint64_t) {}));
+
+  out.close();
+  EXPECT_EQ(content_of(local_ / "teil.bin"), "......678.");
 }
 
 TEST_F(GoogleDriveTest,

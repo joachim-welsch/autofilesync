@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU General Public License along with
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <tuple>
 #include "AfsCommon.h"
 #include "ScopedDeleteMode.h"
 #include "SyncRunner.h"
@@ -32,6 +33,7 @@
 #include <thread>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
+import afs_core.cloud_store;
 import afs_core.dropbox;
 import afs_core.config;
 import afs_core.google_auth;
@@ -418,6 +420,58 @@ TEST_F(DropboxTest, TwoWaySyncCarriesChangesAndDeletionsBothWays)
       << "The local deletion did not reach the drive.";
   EXPECT_FALSE(fs::exists(local_ / "lokal.txt"))
       << "The deletion in the drive did not come back.";
+}
+
+TEST_F(
+    DropboxTest,
+    ALocalFileThatCannotBeOpenedAndAMissingOneOnTheDriveAreErrors) // [DropboxTests.md#local-file]
+{
+  put_on_server("da.txt", "vom server");
+
+  EXPECT_THROW(std::ignore = dropbox::download(account_, "/da.txt",
+                                               local_ / "kein" / "ordner.txt"),
+               http::Error);
+  EXPECT_THROW(std::ignore =
+                   dropbox::upload(local_ / "fehlt.txt", account_, "/da.txt"),
+               http::Error);
+  EXPECT_THROW(std::ignore = dropbox::download(account_, "/fehlt.txt",
+                                               local_ / "nie.txt"),
+               http::Error);
+
+  EXPECT_FALSE(fs::exists(local_ / "kein"));
+  EXPECT_FALSE(fs::exists(local_ / "nie.txt"));
+  EXPECT_EQ(on_server().at("da.txt").content, "vom server");
+}
+
+TEST_F(DropboxTest,
+       APartOfAFileIsReadThroughTheKindOfTheAccount) // [DropboxTests.md#ranges]
+{
+  put_on_server("film.bin", "0123456789");
+  std::ofstream(local_ / "teil.bin", std::ios::binary) << std::string(10, '.');
+  std::fstream out(local_ / "teil.bin",
+                   std::ios::in | std::ios::out | std::ios::binary);
+
+  EXPECT_TRUE(cloud_store::reads_ranges(account_));
+  EXPECT_TRUE(cloud_store::download_range(account_, "/film.bin", out, 6, 3,
+                                          [](std::uint64_t) {}));
+
+  out.close();
+  EXPECT_EQ(content_of(local_ / "teil.bin"), "......678.");
+}
+
+TEST_F(DropboxTest,
+       ANameWithQuotesAndAnEmojiSurvives) // [DropboxTests.md#difficult-names]
+{
+  const std::string name = "Das \"Fest\" \xF0\x9F\x98\x80.txt";
+  write(local_ / "quelle.txt", "inhalt");
+
+  ASSERT_EQ(dropbox::upload(local_ / "quelle.txt", account_, "/" + name),
+            CopyResult::OK);
+
+  const auto entry = dropbox::stat(account_, "/" + name);
+  ASSERT_TRUE(entry.has_value());
+  EXPECT_EQ(entry->name, name);
+  EXPECT_EQ(on_server().at(name).content, "inhalt");
 }
 
 TEST_F(DropboxTest,
