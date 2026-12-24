@@ -87,6 +87,19 @@ TEST(SyncProposalTests,
                    .has_value());
 }
 
+TEST(
+    SyncProposalTests,
+    ABlockTheAnswerNeverClosesIsStillRead) // [SyncProposalTests.md#unclosed-block]
+{
+  const wstring cut_off =
+      PROSE + L"\n\n" +
+      BLOCK.substr(0, BLOCK.size() - wstring(L"\n```").size());
+  const auto proposal = sync_proposal::parse(cut_off);
+  ASSERT_TRUE(proposal.has_value());
+  EXPECT_EQ(std::get<SyncItem>(*proposal).target(), L"/media/nas/Fotos");
+  EXPECT_FALSE(sync_proposal::parse(PROSE + L"\n```sync\n").has_value());
+}
+
 TEST(SyncProposalTests, BrokenJsonIsNoProposal)
 {
   const wstring answer = L"```sync\n{\"name\": \"Fotos\", \"source\": \"/a\", "

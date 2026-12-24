@@ -29,3 +29,8 @@ tests after them see the bare keys as before.
 Regression test: only "log" and "protokoll" were recognised, so a question asked in Spanish,
 French, Italian, Polish or Ukrainian with the native word got no log excerpt. None of these
 questions contains "log".
+
+## log-gone
+
+The user may delete the log while the program runs. A question about the log then gets no
+excerpt instead of an error.

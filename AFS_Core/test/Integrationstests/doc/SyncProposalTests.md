@@ -68,3 +68,9 @@ and an ellipsis belong to the menu and are dropped.
 
 The second, grammar-bound pass also runs when the question asks for a command, since a 3B model
 often forgets the block. A question about a topic must not trigger it.
+
+## unclosed-block
+
+A small model often stops before it closes the fence. The block then counts as bare JSON
+(SyncProposal.md#fenced-or-bare), so a complete proposal in it is not lost; an opened fence
+with nothing in it is no proposal.

@@ -70,3 +70,8 @@ file, and leaves the neighbour's.
 
 A preview leaves the pile alone; a real pass trims it although the file itself did not change
 (Synchronize.md#prune_generations).
+
+## not-removable
+
+The oldest generation is a directory with content, which the removal of a file refuses. It
+stays untouched, and the surplus behind it is removed all the same.

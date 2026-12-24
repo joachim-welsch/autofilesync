@@ -224,6 +224,21 @@ TEST_F(
                                       "daten.txt.bak.2", "daten.txt.bak.x"}));
 }
 
+TEST_F(
+    GenerationsTest,
+    AGenerationThatCannotBeRemovedDoesNotKeepTheOthers) // [GenerationsTests.md#not-removable]
+{
+  for (const char *name : {"a.txt", "a.txt.bak.2", "a.txt.bak.3"})
+    tu::write_text_file(target_dir_ / name, name);
+  tu::write_text_file(target_dir_ / "a.txt.bak.1" / "inhalt.txt", "bleibt");
+
+  generations::prune(target("a.txt"), false, 1);
+
+  EXPECT_EQ(target_names(),
+            (std::vector<std::string>{"a.txt", "a.txt.bak.1", "a.txt.bak.3"}));
+  EXPECT_TRUE(kept("a.txt.bak.1/inhalt.txt"));
+}
+
 TEST_F(GenerationsTest, PruneRemovesOnlyTheSurplusOfTheNamedFile)
 {
   for (const char *name :

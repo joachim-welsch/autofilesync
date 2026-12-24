@@ -149,6 +149,14 @@ TEST_F(
   }
 }
 
+TEST(LogAnalysisTests,
+     ALogThatIsGoneGivesNoEntries) // [LogAnalysisTests.md#log-gone]
+{
+  ScopedLogPath scoped("2024-01-01 10:00:00.000 Info\tfirst entry\n");
+  fs::remove(fs::path(Logging::instance().get_log_file_path_name()));
+  EXPECT_TRUE(read_recent_log_entries(1000).empty());
+}
+
 TEST(LogAnalysisTests, DoesNotFlagUnrelatedQuestions)
 {
   EXPECT_FALSE(
