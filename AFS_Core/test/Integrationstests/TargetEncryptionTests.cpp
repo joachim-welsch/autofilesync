@@ -126,6 +126,22 @@ protected:
 
 TEST_F(
     TargetEncryptionTest,
+    AKeyThatCannotBeSavedIsNotTakenIntoUse) // [TargetEncryptionTests.md#key-not-saved]
+{
+  Config::instance().reset();
+  fs::remove(encryption_key::identity_file());
+  fs::create_directory(encryption_key::identity_file());
+
+  EXPECT_FALSE(encryption_key::create());
+
+  EXPECT_FALSE(encryption_key::recipient().has_value())
+      << "files would be encrypted for a key nobody has";
+  EXPECT_FALSE(encryption_key::identity().has_value());
+  fs::remove(encryption_key::identity_file());
+}
+
+TEST_F(
+    TargetEncryptionTest,
     TheKeyIsMadeOnceAndKeptInAFileTheAgeToolReads) // [TargetEncryptionTests.md#key]
 {
   const std::optional<string> identity = encryption_key::identity();

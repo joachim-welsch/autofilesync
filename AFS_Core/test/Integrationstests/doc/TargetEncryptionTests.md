@@ -132,3 +132,9 @@ error names it.
 
 A target directory without write permission: the pass reports the failure and leaves nothing
 behind.
+
+## key-not-saved
+
+A directory stands where the key file belongs, so the new key cannot be written. Creating
+the key fails and the configuration gets no recipient: with one, the next pass would encrypt
+the backup for a key that exists nowhere, and nobody could ever read it.

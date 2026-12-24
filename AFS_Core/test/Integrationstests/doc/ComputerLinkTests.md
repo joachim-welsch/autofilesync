@@ -108,3 +108,10 @@ The protocol between two computers sends a file as a whole. An account of that k
 (CloudStore.md#ranges), and a caller that asks for a part anyway gets RangeIgnored, the same
 answer as from a server that ignores the range, and falls back to the whole file; nothing is
 written into the local file.
+
+## named-address
+
+The user may type the address the other computer shows, "host:port" in one piece
+(PeerClient.md#pair_with). Then exactly that place is asked: where nobody listens the result
+is NotFound although a pairing is open a port further, and a port in the address goes before
+the one of the separate field.

@@ -245,6 +245,27 @@ TEST_F(ComputerLinkTest, NoOpenPairingIsNotFound) // [ComputerLinkTests.md#pair]
       peer::PairResult::Closed);
 }
 
+TEST_F(
+    ComputerLinkTest,
+    AnAddressWithItsPortIsAskedThereAndNowhereElse) // [ComputerLinkTests.md#named-address]
+{
+  const std::string typed = code();
+  const std::string port = std::to_string(DeviceLink::instance().port());
+
+  EXPECT_EQ(peer::pair_with(typed, "127.0.0.1:1").result,
+            peer::PairResult::NotFound)
+      << "nobody listens there, and the search must not step in";
+  EXPECT_FALSE(Config::instance().find_device(server_id_).has_value());
+
+  const peer::PairOutcome outcome =
+      peer::pair_with(typed, "127.0.0.1:" + port, 1);
+
+  ASSERT_EQ(outcome.result, peer::PairResult::Paired);
+  EXPECT_EQ(outcome.device->address, "127.0.0.1");
+  EXPECT_EQ(outcome.device->port, DeviceLink::instance().port())
+      << "the port written behind the address goes before the one of the field";
+}
+
 TEST_F(ComputerLinkTest,
        AComputerDoesNotPairWithItself) // [ComputerLinkTests.md#pair]
 {
