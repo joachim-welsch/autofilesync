@@ -66,3 +66,11 @@ and the call says so with RangeIgnored.
 ## WholeFilesWebDavTest
 
 The WebDAV server started so that it ignores Range (WebDavTestServer.md#ranges).
+
+## directory-dialog
+
+The dialog that lets the user pick a remote folder asks SshDirInspector whatever the kind of
+account (SshDirInspector.md#webdav). For a WebDAV account it lists one level with folder,
+file, size and time, starts at "/" and - asked for the whole tree - still lists one level
+only. A folder that is not there gives the reason instead of an empty list that would look
+like an empty folder.

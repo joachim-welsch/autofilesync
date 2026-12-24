@@ -334,3 +334,14 @@ options: no limit and no period, so nothing starts to be deleted after an update
 
 The order of the synchronisations is the order of the passes; moving one up, past the end and
 against the start checks the clamping and that nothing is reported as moved when nothing did.
+
+## item-access
+
+The item dialog reads an item by its place, puts the edited one back there and asks whether a
+path is already a source or a target. Each test of this suite works on a configuration of
+its own (ScopedConfig.md#ScopedConfig).
+
+## devices-by-kind
+
+Phones and computers are kept in one list (Config.md#device-kind); the dialogs each ask for
+their own kind and must not be shown the other.

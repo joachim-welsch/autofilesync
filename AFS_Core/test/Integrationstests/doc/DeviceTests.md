@@ -76,3 +76,15 @@ one (DeviceLink.md#discovery), checked over loopback on an ephemeral port.
 A copy to a phone account (pinned host key, live account pointing at the local sshd) replaces
 an existing file completely and leaves no part file behind; a leftover part file is excluded
 from every synchronisation (SyncFileSsh.md#part-files).
+
+## pairing-ended
+
+Closing the pairing dialog ends the pairing: the token file goes, and the token no longer
+pairs anything although it has not expired. Ending a pairing that has no directory is
+harmless.
+
+## broadcasts
+
+Which networks the test machine has is not known, so only what always holds is checked
+(DevicePairing.md#local_ipv4_broadcasts): the limited broadcast comes first, every entry is
+an IPv4 address and the loopback network is not among them.

@@ -104,6 +104,7 @@ set(SOURCES
     RestoreTreeTests.cpp
     GenerationsTests.cpp
     BinCleanupTests.cpp
+    PeerProtocolTests.cpp
     SyncSshFileTests.cpp
     SyncSshDirTests.cpp
     SyncSshTreeTests.cpp

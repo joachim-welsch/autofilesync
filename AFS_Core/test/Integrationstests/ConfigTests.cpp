@@ -18,6 +18,7 @@
  */
 #include "AfsCommon.h"
 #include <sstream>
+#include "ScopedConfig.h"
 #include "ScopedLoggingSetup.h"
 #include "ScopedRecycleBin.h"
 #include <filesystem>
@@ -1842,4 +1843,56 @@ TEST_F(ConfigPathTest, WatchChangesIsOffByDefaultAndRoundTripsOn)
   ASSERT_EQ(items.size(), 1u);
   EXPECT_TRUE(items[0].watch_changes());
   Config::instance().reset();
+}
+
+TEST(ConfigItemTests,
+     AnItemIsReadReplacedAndFoundByItsPaths) // [ConfigTests.md#item-access]
+{
+  const tu::ScopedConfig config;
+  Config::instance().add(SyncItem(L"briefe", SyncItemType::Dir,
+                                  L"/quelle/briefe", L"/ziel/briefe", L"*"));
+  Config::instance().add(SyncItem(L"bilder", SyncItemType::Tree,
+                                  L"/quelle/bilder", L"/ziel/bilder", L"*"));
+
+  Config::instance().set(0, SyncItem(L"post", SyncItemType::Dir,
+                                     L"/quelle/post", L"/ziel/post", L"*"));
+
+  EXPECT_EQ(Config::instance().item(0).name(), L"post");
+  EXPECT_EQ(Config::instance().item(1).name(), L"bilder");
+  EXPECT_EQ(Config::instance().syncitems().size(), 2u);
+  const std::optional<SyncItem> by_source =
+      Config::instance().find(L"/quelle/bilder", true);
+  const std::optional<SyncItem> by_target =
+      Config::instance().find(L"/ziel/post", false);
+  ASSERT_TRUE(by_source && by_target);
+  EXPECT_EQ(by_source->name(), L"bilder");
+  EXPECT_EQ(by_target->name(), L"post");
+  EXPECT_FALSE(Config::instance().find(L"/quelle/briefe", true).has_value())
+      << "the replaced item is gone";
+  EXPECT_FALSE(Config::instance().find(L"/quelle/bilder", false).has_value())
+      << "a source is not found among the targets";
+}
+
+TEST(ConfigItemTests,
+     DevicesAreToldApartByTheirKind) // [ConfigTests.md#devices-by-kind]
+{
+  const tu::ScopedConfig config;
+  Device phone;
+  phone.id = std::string(32, 'a');
+  phone.name = "Handy";
+  Device computer;
+  computer.id = std::string(32, 'b');
+  computer.name = "Laptop";
+  computer.kind = DeviceKind::Computer;
+  Config::instance().add(phone);
+  Config::instance().add(computer);
+
+  const Devices phones = Config::instance().devices_of(DeviceKind::Phone);
+  const Devices computers = Config::instance().devices_of(DeviceKind::Computer);
+
+  ASSERT_EQ(phones.size(), 1u);
+  ASSERT_EQ(computers.size(), 1u);
+  EXPECT_EQ(phones.front().name, "Handy");
+  EXPECT_EQ(computers.front().name, "Laptop");
+  EXPECT_EQ(Config::instance().devices_snapshot().size(), 2u);
 }

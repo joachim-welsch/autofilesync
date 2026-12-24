@@ -272,6 +272,7 @@
     <ClCompile Include="TargetEncryptionTests.cpp" />
     <ClCompile Include="GenerationsTests.cpp" />
     <ClCompile Include="BinCleanupTests.cpp" />
+    <ClCompile Include="PeerProtocolTests.cpp" />
     <ClCompile Include="SyncSshFileTests.cpp" />
     <ClCompile Include="SyncSshDirTests.cpp" />
     <ClCompile Include="SyncSshTreeTests.cpp" />

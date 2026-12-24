@@ -17,8 +17,10 @@
  * AutoFileSync. If not, see <https://www.gnu.org/licenses/>.
  */
 #include "AfsCommon.h"
+#include "ScopedConfig.h"
 #include <string>
 #include <vector>
+import afs_core.config;
 import afs_core.config_summary;
 import utilities.translation;
 
@@ -216,4 +218,75 @@ TEST(
   EXPECT_NE(config_summary::describe({item}, {}).find(hint), wstring::npos);
   item.last_run({true, 0, L"", std::nullopt});
   EXPECT_EQ(config_summary::describe({item}, {}).find(hint), wstring::npos);
+}
+
+TEST(ConfigSummaryTests,
+     ComparisonByTimeNamesItsTolerance) // [ConfigSummaryTests.md#tolerance]
+{
+  SyncItem item = item_named(L"zeit");
+  CompareItems compare;
+  compare.time(true);
+  compare.content(false);
+  compare.time_tolerance_seconds(7);
+  item.compare_items(compare);
+
+  const wstring summary = config_summary::describe({item}, {});
+
+  EXPECT_TRUE(contains(summary, translate("compare_by") + L" " +
+                                    translate("compare_time") +
+                                    L" (\u00b17 s)"))
+      << summary;
+  EXPECT_FALSE(contains(summary, translate("compare_content"))) << summary;
+}
+
+TEST(ConfigSummaryTests,
+     LimitsOfAnItemAreNamedOnlyWhenTheyAreSet) // [ConfigSummaryTests.md#limits]
+{
+  SyncItem limited = item_named(L"begrenzt");
+  limited.father_son_principle(true);
+  limited.max_generations(5);
+  limited.max_file_mb(700);
+  Schedule nightly;
+  nightly.limited = true;
+  nightly.from_minute = 22 * 60 + 5;
+  nightly.until_minute = 6 * 60;
+  limited.schedule(nightly);
+
+  const wstring plain = config_summary::describe({item_named(L"frei")}, {});
+  const wstring summary = config_summary::describe({limited}, {});
+
+  EXPECT_TRUE(
+      contains(summary, translate("config_summary_max_generations", {L"5"})))
+      << summary;
+  EXPECT_TRUE(
+      contains(summary, translate("config_summary_max_file_mb", {L"700"})))
+      << summary;
+  EXPECT_TRUE(contains(
+      summary, translate("config_summary_schedule", {L"22:05", L"6:00"})))
+      << summary;
+  EXPECT_FALSE(contains(plain, translate("config_summary_max_file_mb", {L"0"})))
+      << plain;
+  EXPECT_FALSE(
+      contains(plain, translate("config_summary_max_generations", {L"0"})))
+      << plain;
+}
+
+TEST(
+    ConfigSummaryTests,
+    TheSummaryOfTheProgramIsThatOfItsConfiguration) // [ConfigSummaryTests.md#current]
+{
+  const tu::ScopedConfig config;
+  SshAccount account;
+  account.set_name("nas");
+  account.set_user("pi");
+  account.set_host("192.0.2.1");
+  Config::instance().add(account);
+  Config::instance().add(item_named(L"eigenes"));
+
+  const wstring summary = config_summary::current();
+
+  EXPECT_EQ(summary,
+            config_summary::describe({item_named(L"eigenes")}, {account}));
+  EXPECT_TRUE(contains(summary, L"\"eigenes\"")) << summary;
+  EXPECT_TRUE(contains(summary, L"nas (pi@192.0.2.1)")) << summary;
 }

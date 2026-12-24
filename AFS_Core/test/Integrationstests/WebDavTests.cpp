@@ -33,6 +33,7 @@
 import afs_core.web_dav;
 import afs_core.http_client;
 import afs_core.config;
+import afs_core.ssh_dir_inspector;
 import afs_core.ssh_unreachable;
 import afs_core.sync_file_ssh;
 import afs_core.sync_item;
@@ -571,4 +572,48 @@ TEST_F(WholeFilesWebDavTest,
   out.close();
   EXPECT_EQ(content_of(local_ / "teil.bin"), "..........")
       << "Bytes of the whole file were written into the part.";
+}
+
+TEST_F(
+    WebDavTest,
+    TheDirectoryDialogListsAFolderOfTheAccount) // [WebDavTests.md#directory-dialog]
+{
+  write(remote_ / "briefe" / "a.txt", "eins");
+  write(remote_ / "bild.bin", "0123456789");
+  SshDirInspector inspector(account_);
+  const auto entry_of = [](const RemoteDirInfo &info, const std::string &name) {
+    const auto found =
+        std::ranges::find(info.entries, name, &RemoteDirEntry::name);
+    return found == info.entries.end() ? nullptr : &*found;
+  };
+
+  const RemoteDirInfo top = inspector.inspect_dir("/");
+  const RemoteDirInfo below = inspector.inspect_dir_recursive("/briefe");
+
+  EXPECT_EQ(inspector.get_home_dir(), "/");
+  EXPECT_TRUE(top.exists && top.is_directory) << top.error_message;
+  EXPECT_TRUE(top.error_message.empty()) << top.error_message;
+  ASSERT_EQ(top.entries.size(), 2u);
+  const RemoteDirEntry *folder = entry_of(top, "briefe");
+  const RemoteDirEntry *file = entry_of(top, "bild.bin");
+  ASSERT_TRUE(folder != nullptr && file != nullptr);
+  EXPECT_TRUE(folder->is_directory && !folder->is_regular_file);
+  EXPECT_TRUE(file->is_regular_file && !file->is_directory);
+  EXPECT_EQ(file->size_bytes, 10u);
+  EXPECT_GT(file->raw_mtime, 0);
+  ASSERT_EQ(below.entries.size(), 1u);
+  EXPECT_EQ(below.entries.front().name, "a.txt");
+}
+
+TEST_F(
+    WebDavTest,
+    TheDirectoryDialogSaysWhyAFolderCannotBeListed) // [WebDavTests.md#directory-dialog]
+{
+  SshDirInspector inspector(account_);
+
+  const RemoteDirInfo missing = inspector.inspect_dir("/gibt-es-nicht");
+
+  EXPECT_FALSE(missing.exists);
+  EXPECT_TRUE(missing.entries.empty());
+  EXPECT_FALSE(missing.error_message.empty());
 }

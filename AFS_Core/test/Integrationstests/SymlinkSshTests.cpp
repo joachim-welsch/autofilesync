@@ -27,6 +27,7 @@
 #include <filesystem>
 #include <optional>
 #include <set>
+#include <sys/stat.h>
 import afs_core.config;
 import afs_core.copy_log;
 import afs_core.sync_file_ssh;
@@ -104,6 +105,14 @@ protected:
     si.source(source);
     si.target(target);
     si.symlink_mode(SymlinkMode::AsLink);
+    return si;
+  }
+
+  SyncItem directory_from_remote(SymlinkMode mode) const
+  {
+    SyncItem si = from_remote();
+    si.sync_item_type(SyncItemType::Dir);
+    si.symlink_mode(mode);
     return si;
   }
 
@@ -395,4 +404,56 @@ TEST_F(
   EXPECT_FALSE(fs::exists(fs::symlink_status(target_ / "zeiger.dat")))
       << "a link to a file is filtered like a file";
 }
+TEST_F(
+    SymlinkSshTest,
+    FollowModeCopiesTheFileLinksOfAnSftpDirectoryAndLeavesTheOtherLinksOut) // [SymlinkSshTests.md#directory-item-follow]
+{
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_symlink("b.txt", source_ / "datei");
+  fs::create_directory_symlink("echt", source_ / "ordner");
+  fs::create_symlink("weg.txt", source_ / "tot");
+  Outcome outcome;
+
+  run(directory_from_remote(SymlinkMode::Follow), outcome);
+
+  EXPECT_EQ(names_in(target_), (std::set<std::string>{"b.txt", "datei"}));
+  EXPECT_FALSE(fs::is_symlink(target_ / "datei"));
+  EXPECT_EQ(tu::read_text_file(target_ / "datei"), "b");
+  EXPECT_EQ(outcome.copies, 2u);
+}
+
+TEST_F(
+    SymlinkSshTest,
+    TheLinksOfAnSftpDirectoryArriveAsLinks) // [SymlinkSshTests.md#directory-item-as-link]
+{
+  SKIP_WITHOUT_SSH_SERVER();
+  fs::create_symlink("b.txt", source_ / "datei");
+  SyncItem si = directory_from_remote(SymlinkMode::AsLink);
+  si.wildcard(L"d*");
+  Outcome outcome;
+
+  run(si, outcome);
+
+  EXPECT_EQ(names_in(target_), (std::set<std::string>{"datei"}))
+      << "the wildcard holds for links as for files";
+  ASSERT_TRUE(fs::is_symlink(target_ / "datei"));
+  EXPECT_EQ(fs::read_symlink(target_ / "datei"), "b.txt");
+}
+
+TEST_F(
+    SymlinkSshTest,
+    ASpecialFileInAnSftpDirectoryIsLeftOutWithAHint) // [SymlinkSshTests.md#directory-item-special-file]
+{
+  SKIP_WITHOUT_SSH_SERVER();
+  ASSERT_EQ(mkfifo((source_ / "rohr").c_str(), 0644), 0);
+  Outcome outcome;
+
+  run(directory_from_remote(SymlinkMode::Follow), outcome);
+
+  EXPECT_EQ(names_in(target_), (std::set<std::string>{"b.txt"}));
+  ASSERT_TRUE(outcome.report.hints().contains("special_files_skipped"));
+  EXPECT_EQ(outcome.report.hints().at("special_files_skipped").count, 1u);
+  EXPECT_TRUE(outcome.report.successful()) << "a hint is not an error";
+}
+
 #endif

@@ -176,6 +176,36 @@ TEST_F(DeviceLinkTest, PairingTokenIsSingleUse) // [DeviceTests.md#token]
   EXPECT_FALSE(pairing.open());
 }
 
+TEST_F(DeviceLinkTest,
+       EndingThePairingWithdrawsTheToken) // [DeviceTests.md#pairing-ended]
+{
+  DevicePairing pairing(dir_);
+  const std::string token = pairing.begin();
+  ASSERT_TRUE(pairing.open());
+
+  pairing.end();
+
+  EXPECT_FALSE(pairing.open());
+  EXPECT_FALSE(fs::exists(dir_ / "pairing.token"));
+  EXPECT_FALSE(pairing.redeem(token))
+      << "A token the user withdrew must not pair a device any more.";
+  DevicePairing().end();
+  EXPECT_EQ(pairing.begin().size(), 32u) << "a new pairing can be opened";
+}
+
+TEST_F(DeviceLinkTest,
+       BroadcastAddressesStartWithTheLimitedOne) // [DeviceTests.md#broadcasts]
+{
+  const std::vector<std::string> broadcasts = local_ipv4_broadcasts();
+
+  ASSERT_FALSE(broadcasts.empty());
+  EXPECT_EQ(broadcasts.front(), "255.255.255.255");
+  for (const std::string &address : broadcasts) {
+    EXPECT_EQ(std::ranges::count(address, '.'), 3) << address;
+    EXPECT_FALSE(address.starts_with("127.")) << address;
+  }
+}
+
 TEST_F(DeviceLinkTest, FiveWrongTokensCloseThePairing)
 {
   DevicePairing pairing(dir_);

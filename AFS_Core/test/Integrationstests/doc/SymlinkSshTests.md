@@ -69,3 +69,20 @@ target" both are errors and nothing lands where they point; with it both give wa
 
 SyncBase.md#link_filtered: a listing over SFTP does not say what a link leads to, so the
 server is asked for the link the wildcard would otherwise filter out.
+
+## directory-item-follow
+
+A directory item with an SFTP source (the other tests use trees): in follow mode a link to a
+file arrives as a file with the content of its target (SyncDir.md#followed-file-links). A
+link to a directory and a dangling link are left out, like the subdirectory itself - a
+directory item does not descend.
+
+## directory-item-as-link
+
+The same item with links kept as links: the link arrives with its text, and the wildcard
+leaves out what does not match, links and files alike.
+
+## directory-item-special-file
+
+A FIFO is neither file, directory nor link. It is not opened - reading it would block the
+pass - and the pass says once that it left special files out (SyncBase.md#special-files).

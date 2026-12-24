@@ -242,6 +242,9 @@
     <ClCompile Include="BinCleanupTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>
+    <ClCompile Include="PeerProtocolTests.cpp">
+      <Filter>Integrationtests</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\Utilities\test\MountedDrivesTests.cpp">
       <Filter>Integrationtests</Filter>
     </ClCompile>

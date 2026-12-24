@@ -42,3 +42,20 @@ one: an item without a state must not claim to track deletions.
 
 Like an option that is off, the default way of treating links is not named; a chosen one is,
 with the words the dialog uses.
+
+## tolerance
+
+The criterion by time carries its tolerance in seconds, since two items that both compare by
+time may still differ in it; a criterion that is off is not named.
+
+## limits
+
+Earlier versions kept, the size limit and the time window are each named with their value,
+the window as clock times with two-digit minutes. An item without them names none - "0 MB"
+would read as a limit.
+
+## current
+
+current() is describe() of the program's own configuration, items and accounts
+(ConfigSummary.md#current), here on a configuration the test put in and takes out again
+(ScopedConfig.md#ScopedConfig).
