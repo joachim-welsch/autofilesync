@@ -78,3 +78,6 @@ file appears in the drive.
 The transfer limit makes 200 kB last twenty seconds, and the pass is stopped after less
 than half a second. Upload and download both end at once and say Stopped, which is no
 error: the user asked for it. The half-sent file does not appear in the store.
+
+A large file goes up in pieces; a stop while the first one is under way ends the whole
+upload as Stopped as well.

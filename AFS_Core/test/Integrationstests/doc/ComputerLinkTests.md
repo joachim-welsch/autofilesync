@@ -126,3 +126,10 @@ set up anew. The known computer is renewed and answers as before.
 A file on the other computer whose name holds a backslash - an ordinary name there, a
 separator on Windows. Such an entry is left out of the list (WebDav.md#entry-names): its
 name would lead out of the folder on the side that reads it.
+
+## stopped
+
+The transfer limit makes the files last far longer than the test waits before it stops the
+pass. Download and upload both end as Stopped, which is no error. The other computer
+publishes nothing of the half upload (PeerServer.md#put), and the next request is answered
+as usual.

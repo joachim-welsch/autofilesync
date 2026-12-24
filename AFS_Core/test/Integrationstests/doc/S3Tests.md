@@ -108,3 +108,6 @@ well, and no file appears.
 The transfer limit makes 200 kB last twenty seconds, and the pass is stopped after less
 than half a second. Upload and download both end at once and say Stopped, which is no
 error: the user asked for it. The half-sent file does not appear in the store.
+
+A large file goes up in parts; a stop while the first one is under way ends the upload as
+Stopped, and the upload is called off at the server (see #abandoned).

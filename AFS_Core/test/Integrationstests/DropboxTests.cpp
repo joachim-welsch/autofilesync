@@ -354,6 +354,31 @@ TEST_F(DropboxTest,
       << "half a file must not pass for the file";
 }
 
+TEST_F(DropboxTest,
+       AStopEndsALargeUploadBetweenItsPieces) // [DropboxTests.md#stopped]
+{
+  write(local_ / "gross.bin", std::string(17 * 1024 * 1024, 'g'));
+  Config::instance().settings().transfer_limit_kb(10);
+  const auto stopped = [](const std::function<CopyResult()> &transfer) {
+    std::thread stopper([] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(400));
+      Synchronize::stop();
+    });
+    const CopyResult result = transfer();
+    stopper.join();
+    Synchronize::start();
+    return result;
+  };
+
+  EXPECT_EQ(stopped([&] {
+              return dropbox::upload(local_ / "gross.bin", account_,
+                                     "/gross.bin");
+            }),
+            CopyResult::Stopped);
+
+  EXPECT_EQ(on_server().count("gross.bin"), 0u);
+}
+
 TEST_F(DropboxTest, MoveRenamesMovesAndNeverReplaces)
 {
   put_on_server("a/alt.txt", "alt");

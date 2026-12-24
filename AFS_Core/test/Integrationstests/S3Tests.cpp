@@ -439,6 +439,35 @@ TEST_F(S3Test,
       << "half a file must not pass for the file";
 }
 
+TEST_F(S3Test,
+       AStopEndsALargeUploadAndCallsItOff) // [S3Tests.md#stopped]
+{
+  write(local_ / "gross.bin", std::string(33 * 1024 * 1024, 'g'));
+  Config::instance().settings().transfer_limit_kb(10);
+  const auto stopped = [](const std::function<CopyResult()> &transfer) {
+    std::thread stopper([] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(400));
+      Synchronize::stop();
+    });
+    const CopyResult result = transfer();
+    stopper.join();
+    Synchronize::start();
+    return result;
+  };
+
+  EXPECT_EQ(stopped([&] {
+              return s3::upload(local_ / "gross.bin", account_,
+                                in_bucket("gross.bin"));
+            }),
+            CopyResult::Stopped);
+
+  http::Request begun(server_->url() + "/__test/uploads", "GET");
+  begun.expect_success(begun.perform());
+  EXPECT_EQ(begun.response(), "0")
+      << "parts of an upload nobody completes are stored and paid for";
+  EXPECT_EQ(on_server().count(BUCKET + "/gross.bin"), 0u);
+}
+
 TEST_F(S3Test, MoveCopiesWithItsTimeAndNeverReplaces) // [S3Tests.md#move]
 {
   write(local_ / "alt.txt", "alt");

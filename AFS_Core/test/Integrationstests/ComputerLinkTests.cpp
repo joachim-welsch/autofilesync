@@ -26,6 +26,8 @@
 #include <filesystem>
 #include <fstream>
 #include <thread>
+#include <chrono>
+#include <functional>
 #ifndef _WIN32
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -271,6 +273,46 @@ TEST_F(
   EXPECT_EQ(entries[0].name, "gut.txt");
 }
 #endif
+
+TEST_F(
+    ComputerLinkTest,
+    AStopEndsATransferBetweenComputersAndIsNoError) // [ComputerLinkTests.md#stopped]
+{
+  const SshAccount account = paired();
+  const fs::path there = dir_ / "there";
+  write_file(there / "fern.bin", std::string(400 * 1024, 'f'));
+  write_file(dir_ / "hier.bin", std::string(400 * 1024, 'h'));
+  const auto limit = Config::instance().settings().transfer_limit_kb();
+  Config::instance().settings().transfer_limit_kb(10);
+  const auto stopped = [](const std::function<CopyResult()> &transfer) {
+    std::thread stopper([] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(400));
+      Synchronize::stop();
+    });
+    const CopyResult result = transfer();
+    stopper.join();
+    Synchronize::start();
+    return result;
+  };
+
+  const CopyResult down = stopped([&] {
+    return cloud_store::download(account, remote(there / "fern.bin"),
+                                 dir_ / "da.bin");
+  });
+  const CopyResult up = stopped([&] {
+    return cloud_store::upload(dir_ / "hier.bin", account,
+                               remote(there / "hoch.bin"));
+  });
+
+  Config::instance().settings().transfer_limit_kb(limit);
+  EXPECT_EQ(down, CopyResult::Stopped);
+  EXPECT_EQ(up, CopyResult::Stopped);
+  EXPECT_FALSE(fs::exists(there / "hoch.bin"))
+      << "half a file must not pass for the file";
+  EXPECT_TRUE(
+      cloud_store::stat(account, remote(there / "fern.bin")).has_value())
+      << "the connection is usable after a stop";
+}
 
 TEST_F(ComputerLinkTest, NoOpenPairingIsNotFound) // [ComputerLinkTests.md#pair]
 {

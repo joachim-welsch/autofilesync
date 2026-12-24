@@ -676,6 +676,23 @@ TEST_F(WebDavTest,
 }
 
 TEST_F(WebDavTest,
+       AStopEndsADownloadAndIsNoError) // [WebDavTests.md#limit-stop]
+{
+  write(remote_ / "fern.bin", std::string(200 * 1024, 'f'));
+  Config::instance().settings().transfer_limit_kb(10);
+  std::thread stopper([] {
+    std::this_thread::sleep_for(std::chrono::milliseconds(400));
+    Synchronize::stop();
+  });
+
+  EXPECT_EQ(webdav::download(account_, "/fern.bin", local_ / "da.bin"),
+            CopyResult::Stopped);
+
+  stopper.join();
+  Synchronize::start();
+}
+
+TEST_F(WebDavTest,
        APartOfAFileIsRead) // [WebDavTests.md#ranges]
 {
   write(remote_ / "film.bin", "0123456789");

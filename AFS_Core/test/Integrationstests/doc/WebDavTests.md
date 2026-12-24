@@ -57,6 +57,8 @@ without one their transfers would count as stopped.
 A transfer that is held back must still end with a stop request: the wait is taken in slices
 and the next progress call of curl aborts (HttpClient.md#stop).
 
+A download ends the same way and says Stopped, which is no error.
+
 ## ranges
 
 One part of a file is read into the middle of a local file and the bytes around it stay
