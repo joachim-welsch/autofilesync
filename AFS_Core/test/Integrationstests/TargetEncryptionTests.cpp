@@ -28,13 +28,18 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
 #include <tuple>
 #include <vector>
+#ifdef _UNIX
+#include <unistd.h>
+#endif
 import afs_core.age;
 import afs_core.config;
+import afs_core.copy_log;
 import afs_core.encryption_key;
 import afs_core.restore;
 import afs_core.synchronize;
@@ -89,6 +94,16 @@ protected:
     si.encrypt_target(true);
     return si;
   }
+  SyncReport report_of_a_pass(
+      const SyncItem &si,
+      std::size_t &copies) const // [TargetEncryptionTests.md#report_of_a_pass]
+  {
+    SyncReport report;
+    const SyncReportGuard guard(&report);
+    copies = tu::run_sync(si);
+    return report;
+  }
+  bool target_is_empty() const { return fs::is_empty(target_dir_); }
   static string read(const fs::path &file)
   {
     return (std::ostringstream()
@@ -522,3 +537,191 @@ TEST_F(TargetEncryptionTest, TheOptionAndTheRecipientSurviveSavingAndLoading)
   EXPECT_EQ(read(file).find("AGE-SECRET-KEY"), string::npos)
       << "the secret key is not part of the configuration";
 }
+
+TEST_F(
+    TargetEncryptionTest,
+    WhatKeepsAFileFromBeingEncryptedIsToldApart) // [TargetEncryptionTests.md#encrypt-failures]
+{
+  tu::write_text_file(source_dir_ / "a.txt", "eins");
+  const age::Progress stop_at_once = [](uint64_t) { return false; };
+
+  EXPECT_EQ(target_encryption::encrypt_file(source_dir_ / "fehlt.txt",
+                                            target_dir_ / "fehlt.age"),
+            age::Result::ReadFailed);
+  EXPECT_TRUE(target_is_empty()) << "no file for a source that was not read";
+  EXPECT_EQ(target_encryption::encrypt_file(
+                source_dir_ / "a.txt", target_dir_ / "kein-ordner" / "a.age"),
+            age::Result::WriteFailed);
+  EXPECT_EQ(target_encryption::encrypt_file(
+                source_dir_ / "a.txt", target_dir_ / "a.age", stop_at_once),
+            age::Result::Stopped);
+  Config::instance().settings().encryption_recipient("");
+  EXPECT_EQ(target_encryption::encrypt_file(source_dir_ / "a.txt",
+                                            target_dir_ / "ohne.age"),
+            age::Result::CryptoFailed);
+  EXPECT_FALSE(fs::exists(target_dir_ / "ohne.age"))
+      << "without a key nothing is written, in particular no plain file";
+}
+
+TEST_F(
+    TargetEncryptionTest,
+    WhatKeepsAFileFromBeingDecryptedIsToldApartAndLeavesNoFile) // [TargetEncryptionTests.md#decrypt-failures]
+{
+  tu::write_text_file(source_dir_ / "a.txt", "eins");
+  ASSERT_EQ(target_encryption::encrypt_file(source_dir_ / "a.txt",
+                                            target_dir_ / "a.age"),
+            age::Result::OK);
+  const fs::path plain = root_ / "offen.txt";
+  const age::Progress stop_at_once = [](uint64_t) { return false; };
+
+  EXPECT_EQ(target_encryption::decrypt_file(target_dir_ / "fehlt.age", plain),
+            age::Result::ReadFailed);
+  EXPECT_FALSE(fs::exists(plain));
+  EXPECT_EQ(target_encryption::decrypt_file(target_dir_ / "a.age",
+                                            root_ / "kein-ordner" / "a.txt"),
+            age::Result::WriteFailed);
+  EXPECT_EQ(target_encryption::decrypt_file(source_dir_ / "a.txt", plain),
+            age::Result::NotEncrypted);
+  EXPECT_FALSE(fs::exists(plain));
+  EXPECT_EQ(target_encryption::decrypt_file(target_dir_ / "a.age", plain,
+                                            stop_at_once),
+            age::Result::Stopped);
+  EXPECT_FALSE(fs::exists(plain)) << "a stopped decryption leaves no half file";
+}
+
+TEST_F(TargetEncryptionTest, NothingCanBeSaidAboutAFileThatIsNotThere)
+{
+  tu::write_text_file(source_dir_ / "a.txt", "eins");
+  ASSERT_EQ(target_encryption::encrypt_file(source_dir_ / "a.txt",
+                                            target_dir_ / "a.age"),
+            age::Result::OK);
+
+  EXPECT_FALSE(
+      target_encryption::holds(target_dir_ / "fehlt.age", source_dir_ / "a.txt")
+          .has_value());
+  EXPECT_FALSE(
+      target_encryption::holds(target_dir_ / "a.age", source_dir_ / "fehlt.txt")
+          .has_value());
+  EXPECT_FALSE(target_encryption::encrypted_file(target_dir_ / "fehlt.age"));
+}
+
+TEST_F(TargetEncryptionTest,
+       EveryFailureHasAMessageOfItsOwn) // [TargetEncryptionTests.md#messages]
+{
+  const std::vector<age::Result> failures = {
+      age::Result::Stopped,     age::Result::ReadFailed,
+      age::Result::WriteFailed, age::Result::NotEncrypted,
+      age::Result::WrongKey,    age::Result::Damaged,
+      age::Result::CryptoFailed};
+  std::set<std::wstring> messages;
+
+  for (const age::Result failure : failures) {
+    EXPECT_FALSE(target_encryption::message(failure).empty());
+    messages.insert(target_encryption::message(failure));
+  }
+
+  EXPECT_EQ(messages.size(), failures.size());
+  EXPECT_TRUE(target_encryption::message(age::Result::OK).empty());
+}
+
+TEST_F(
+    TargetEncryptionTest,
+    ASourceOnAnotherComputerIsRefused) // [TargetEncryptionTests.md#remote-source]
+{
+  SshAccount account;
+  account.set_name("nas");
+  account.set_user("anna");
+  account.set_host("192.0.2.1");
+  Config::instance().add(account);
+  SyncItem remote = encrypted_dir();
+  remote.source(L"nas:/home/anna/briefe");
+
+  ASSERT_TRUE(remote.ssh_source());
+  EXPECT_EQ(target_encryption::refusal(remote),
+            translation::translate("encryption_needs_local_source"));
+}
+
+TEST_F(
+    TargetEncryptionTest,
+    StoppingWhileAFileIsEncryptedLeavesNoHalfFile) // [TargetEncryptionTests.md#stopped-pass]
+{
+  constexpr std::size_t LARGE_FILE_BYTES = 64u << 20;
+  tu::write_large_file(source_dir_ / "gross.bin", LARGE_FILE_BYTES);
+  std::jthread stopper([this](const std::stop_token &pass_over) {
+    while (target_is_empty() && !pass_over.stop_requested())
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    Synchronize::stop();
+  });
+  std::size_t copies = 0;
+
+  const SyncReport report = report_of_a_pass(encrypted_dir(), copies);
+
+  stopper.request_stop();
+  stopper.join();
+  Synchronize::start(); // [TargetEncryptionTests.md#stopped-pass]
+  ASSERT_EQ(copies, 0u) << "the file was encrypted before the stop arrived - "
+                           "it must be larger";
+  EXPECT_TRUE(target_is_empty());
+  EXPECT_TRUE(report.successful()) << "a stop is not an error";
+}
+
+TEST_F(
+    TargetEncryptionTest,
+    TheSyncClassesWriteNoPlainFileWhenTheKeyIsGone) // [TargetEncryptionTests.md#key-gone]
+{
+  tu::write_text_file(source_dir_ / "brief.txt", "streng geheim");
+  Config::instance().settings().encryption_recipient("");
+  std::size_t copies = 0;
+
+  const SyncReport report = report_of_a_pass(encrypted_dir(), copies);
+
+  EXPECT_EQ(copies, 0u);
+  EXPECT_TRUE(target_is_empty());
+  ASSERT_EQ(report.errors().size(), 1u);
+  EXPECT_NE(
+      report.errors().front().find(translation::translate("encryption_failed")),
+      std::wstring::npos)
+      << report.errors().front();
+}
+
+#ifdef _UNIX
+TEST_F(
+    TargetEncryptionTest,
+    ASourceThatCannotBeReadIsReportedAndTheNextFileIsEncrypted) // [TargetEncryptionTests.md#unreadable-source]
+{
+  if (geteuid() == 0)
+    GTEST_SKIP() << "root is refused nothing";
+  tu::write_text_file(source_dir_ / "a-gesperrt.txt", "geheim");
+  tu::write_text_file(source_dir_ / "b-offen.txt", "auch geheim");
+  fs::permissions(source_dir_ / "a-gesperrt.txt", fs::perms::none);
+  std::size_t copies = 0;
+
+  const SyncReport report = report_of_a_pass(encrypted_dir(), copies);
+
+  fs::permissions(source_dir_ / "a-gesperrt.txt", fs::perms::owner_all);
+  EXPECT_EQ(copies, 1u);
+  ASSERT_EQ(report.errors().size(), 1u);
+  EXPECT_NE(report.errors().front().find(L"a-gesperrt.txt"), std::wstring::npos)
+      << report.errors().front();
+  EXPECT_FALSE(fs::exists(target_dir_ / "a-gesperrt.txt"));
+  EXPECT_EQ(opened(target_dir_ / "b-offen.txt"), "auch geheim");
+}
+
+TEST_F(
+    TargetEncryptionTest,
+    ATargetThatCannotBeWrittenIsReported) // [TargetEncryptionTests.md#unwritable-target]
+{
+  if (geteuid() == 0)
+    GTEST_SKIP() << "root is refused nothing";
+  tu::write_text_file(source_dir_ / "brief.txt", "streng geheim");
+  fs::permissions(target_dir_, fs::perms::owner_read | fs::perms::owner_exec);
+  std::size_t copies = 0;
+
+  const SyncReport report = report_of_a_pass(encrypted_dir(), copies);
+
+  fs::permissions(target_dir_, fs::perms::owner_all);
+  EXPECT_EQ(copies, 0u);
+  EXPECT_FALSE(report.successful());
+  EXPECT_TRUE(target_is_empty());
+}
+#endif

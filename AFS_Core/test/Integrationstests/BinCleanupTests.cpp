@@ -18,15 +18,23 @@
  */
 #include "AfsCommon.h"
 #include "FileUtil.h"
+#include "ScopedDeleteMode.h"
+#include "ScopedLog.h"
 #include "ScopedRecycleBin.h"
+#include "TestPaths.h"
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <string>
 #include <vector>
 import afs_core.bin_cleanup;
+import afs_core.config;
 import afs_core.restore;
 import utilities.file_name;
+import utilities.str_util;
+import utilities.translation;
 
 using namespace AFS_Core;
 
@@ -54,6 +62,38 @@ protected:
   bool in_bin(const fs::path &item) const
   {
     return fs::exists(bin_.path() / item);
+  }
+};
+
+class BinCleanupPassTest
+    : public BinCleanupTest { // [BinCleanupTests.md#BinCleanupPassTest]
+protected:
+  const tu::ScopedDeleteMode delete_mode_{DeleteMode::RecycleBin};
+  const uint16_t previous_days_ =
+      Config::instance().settings().recycle_bin_days();
+  const tu::ScopedLog log_{fs::temp_directory_path() /
+                           ("autofilesync_bin_cleanup_" +
+                            std::to_string(TestPaths::process_id()) + ".log")};
+
+  void TearDown() override
+  {
+    Config::instance().settings().recycle_bin_days(previous_days_);
+  }
+  static void keep_for(uint16_t days)
+  {
+    Config::instance().settings().recycle_bin_days(days);
+  }
+  int logged_removals(std::size_t files, uint16_t days) const
+  {
+    const std::string message = util::wstring_to_string(
+        translation::translate("recycle_bin_expired", {std::to_wstring(files),
+                                                       std::to_wstring(days)}));
+    std::ifstream in(log_.path());
+    int count = 0;
+    for (std::string line; std::getline(in, line);)
+      if (line.find(message) != std::string::npos)
+        ++count;
+    return count;
   }
 };
 
@@ -129,4 +169,39 @@ TEST_F(
   EXPECT_EQ(bin_cleanup::remove_older_than(days(30), now_), 2u);
 
   EXPECT_FALSE(in_bin(directory));
+}
+
+TEST_F(
+    BinCleanupPassTest,
+    APassRemovesNothingWithoutAPeriodOrWithPermanentDeletion) // [BinCleanupTests.md#pass-switched-off]
+{
+  const fs::path old = deleted("home/anna/alt.txt", days(400));
+
+  keep_for(0);
+  bin_cleanup::run_if_due();
+  EXPECT_TRUE(in_bin(old)) << "no period is set";
+  keep_for(30);
+  Config::instance().settings().delete_mode(DeleteMode::Permanent);
+  bin_cleanup::run_if_due();
+
+  EXPECT_TRUE(in_bin(old)) << "the bin is not in use and may be an archive";
+}
+
+TEST_F(
+    BinCleanupPassTest,
+    TheFirstPassRemovesWhatIsOverdueAndTheNextOneWaits) // [BinCleanupTests.md#pass-due]
+{
+  const fs::path old = deleted("home/anna/alt.txt", days(31));
+  const fs::path young = deleted("home/anna/jung.txt", days(29));
+  keep_for(30);
+
+  bin_cleanup::run_if_due();
+
+  EXPECT_FALSE(in_bin(old));
+  EXPECT_TRUE(in_bin(young));
+  EXPECT_EQ(logged_removals(1, 30), 1);
+  const fs::path later = deleted("home/anna/spaeter.txt", days(90));
+  bin_cleanup::run_if_due();
+  EXPECT_TRUE(in_bin(later)) << "the bin is listed once per interval only";
+  EXPECT_EQ(logged_removals(1, 30), 1);
 }

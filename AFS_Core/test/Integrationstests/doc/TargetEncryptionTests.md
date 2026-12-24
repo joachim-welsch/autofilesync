@@ -81,3 +81,54 @@ option is never refused.
 
 Through Synchronize, an item without a key copies nothing - in particular not a plain file -
 and the pass carries the reason as its error (Synchronize.md#encryption-refused).
+
+## report_of_a_pass
+
+Runs the item through the sync classes (SyncRunner.md#run_sync) and hands back what the pass
+reported, for the tests that look at the errors of a pass and not only at its copies.
+
+## encrypt-failures
+
+A source that is not there, a target that cannot be created, a stop and a missing key each
+give their own result (Age.md#Result). None of them leaves a file behind - least of all a
+plain one where an encrypted one was asked for.
+
+## decrypt-failures
+
+The same for the way back: a missing file, a target that cannot be created, a file that is
+not encrypted at all and a stop. Whatever was written before the failure showed is removed
+(TargetEncryption.md#decrypt_file).
+
+## messages
+
+Every result but OK has a text, and no two share one: the user is told what went wrong and
+not merely that something did.
+
+## remote-source
+
+The account only has to be known for the path to count as remote (SyncItem.md); no server is
+contacted, the address is one reserved for documentation.
+
+## stopped-pass
+
+A file large enough that the stop arrives while it is being encrypted; the stopper waits for
+the target file to appear. A stop is not an error, and the half file is gone
+(SyncFile.md#restore_backup). The stopper also ends when the pass ended without writing
+anything, so a failure does not hang the test. Synchronize::start() lifts the stop again for
+the clean-up and the tests that follow.
+
+## key-gone
+
+The sync classes on their own, without the refusal Synchronize puts in front of them
+(TargetEncryptionTests.md#pass-refused): a recipient that vanished from the configuration
+gives an error for the file and never a plain copy.
+
+## unreadable-source
+
+One file the user may not read does not keep the next one from being encrypted, and the
+error names it.
+
+## unwritable-target
+
+A target directory without write permission: the pass reports the failure and leaves nothing
+behind.

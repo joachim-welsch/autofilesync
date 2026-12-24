@@ -30,3 +30,23 @@ when it is empty at the end.
 
 A directory deleted as a whole carries the stamp in its own name; its files go by that age,
 and the directory with them.
+
+## BinCleanupPassTest
+
+run_if_due() as Synchronize calls it (BinCleanup.md#run_if_due), with the period and the
+delete mode in the configuration and a log of its own (ScopedLog.md#ScopedLog). The
+period is put back after each test.
+
+## pass-switched-off
+
+Neither a period of zero nor permanent deletion removes a file that is long overdue. Both
+return before the interval is looked at, so this test does not use up the one clean-up the
+process has per hour.
+
+## pass-due
+
+The first pass of a process cleans up at once: the overdue file goes, the younger one stays
+and the log says how many went. A second pass right after it leaves a newly overdue file
+alone (BinCleanup.md#INTERVAL). The interval is kept per process and cannot be reset, so the
+test holds once per program run - not under --gtest_repeat, and not after another test that
+lets a pass clean up the bin.

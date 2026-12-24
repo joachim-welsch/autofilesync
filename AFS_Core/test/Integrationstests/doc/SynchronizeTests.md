@@ -159,3 +159,29 @@ for another thread unless that thread is handed the token. The last test covers 
 other tests rely on (Synchronize.md#test-hooks): start() allows transfers on the calling
 thread and stop() ends them from a second one; it calls start() again at its end because the
 tests that follow were written for a process in which an earlier test had done so.
+
+## ReportingControler
+
+The worker reports its end to the controller only in the build with wxWidgets
+(SyncControler.md#set_sync_finished), which the test build is not. The tests report the end
+themselves through the protected set_sync_finished().
+
+## SyncControlerTest
+
+A controller of its own with one directory item of two files, so that the tests leave the
+controller of the program (SyncControler::instance()) alone.
+
+## stop-sync-waits-for-the-end
+
+stop_sync() has to do both halves (SyncControler.md#stop_sync): the continuous run ends,
+which it never does unasked, and the call still blocks until the end is reported.
+
+## stop-sync-without-a-run
+
+Before a run and after a finished one there is nothing to wait for; a stop_sync() that
+waited here would block the caller for good.
+
+## controler-progress
+
+Without a run the snapshot is empty; with one it is the run's own
+(SyncProgress.md#files_done).

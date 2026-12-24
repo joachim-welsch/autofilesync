@@ -23,6 +23,7 @@
 #include "ScopedConfig.h"
 #include "SyncWait.h"
 #include "TestPaths.h"
+#include <atomic>
 #include <thread>
 #include <chrono>
 #include <filesystem>
@@ -373,6 +374,98 @@ TEST(SyncControlerTests, RequestStopReturnsImmediatelyUnlikeStopSync)
   sc.destroy_synchronize(); // [SynchronizeTests.md#cleanup-via-destroy]
   sc.reset_state();
   Config::instance().reset();
+}
+
+namespace {
+
+class ReportingControler
+    : public SyncControler { // [SynchronizeTests.md#ReportingControler]
+public:
+  using SyncControler::set_sync_finished;
+};
+
+class SyncControlerTest
+    : public ::testing::Test { // [SynchronizeTests.md#SyncControlerTest]
+protected:
+  const tu::ScopedConfig config_;
+  const std::filesystem::path root_ =
+      std::filesystem::temp_directory_path() /
+      ("afs_controler_" + std::to_string(system_info::current_pid()));
+  ReportingControler controler_;
+
+  void SetUp() override
+  {
+    std::filesystem::remove_all(root_);
+    std::filesystem::create_directories(root_ / "ziel");
+    tu::write_text_file(root_ / "quelle" / "a.txt", "a");
+    tu::write_text_file(root_ / "quelle" / "b.txt", "b");
+    SyncItem si(L"lauf", SyncItemType::Dir, (root_ / "quelle").wstring(),
+                (root_ / "ziel").wstring(), L"*");
+    si.sync_cycle(0);
+    Config::instance().add(si);
+  }
+
+  void TearDown() override
+  {
+    controler_.destroy_synchronize();
+    std::error_code ec;
+    std::filesystem::remove_all(root_, ec);
+  }
+};
+
+} // namespace
+
+TEST_F(
+    SyncControlerTest,
+    StopSyncEndsTheRunAndReturnsWhenItsEndIsReported) // [SynchronizeTests.md#stop-sync-waits-for-the-end]
+{
+  ASSERT_TRUE(controler_.start_sync(SyncType::Continuous));
+  std::atomic<bool> returned{false};
+  std::jthread stopper([&] {
+    controler_.stop_sync();
+    returned = true;
+  });
+
+  EXPECT_TRUE(tu::wait_finished(&Synchronize::instance()))
+      << "a continuous run ends only when it is asked to";
+  EXPECT_FALSE(returned) << "the end was not reported yet";
+  EXPECT_FALSE(controler_.sync_finished());
+  controler_.set_sync_finished();
+  stopper.join();
+
+  EXPECT_TRUE(returned);
+  EXPECT_TRUE(controler_.sync_finished());
+}
+
+TEST_F(
+    SyncControlerTest,
+    StopSyncReturnsAtOnceWhenNoRunIsUnderWay) // [SynchronizeTests.md#stop-sync-without-a-run]
+{
+  controler_.stop_sync();
+  EXPECT_FALSE(controler_.sync_finished()) << "nothing ran, nothing ended";
+  ASSERT_TRUE(controler_.start_sync(SyncType::Single));
+  ASSERT_TRUE(tu::wait_finished(&Synchronize::instance()));
+  controler_.set_sync_finished();
+
+  controler_.stop_sync();
+
+  EXPECT_TRUE(controler_.sync_finished());
+  EXPECT_TRUE(std::filesystem::exists(root_ / "ziel" / "b.txt"))
+      << "a stop after the end takes nothing back";
+}
+
+TEST_F(SyncControlerTest,
+       ProgressIsThatOfTheRun) // [SynchronizeTests.md#controler-progress]
+{
+  EXPECT_EQ(controler_.progress().files_done, 0u);
+  EXPECT_TRUE(controler_.progress().active.empty());
+  ASSERT_TRUE(controler_.start_sync(SyncType::Single));
+  ASSERT_TRUE(tu::wait_finished(&Synchronize::instance()));
+
+  const ProgressSnapshot progress = controler_.progress();
+
+  EXPECT_EQ(progress.files_done, 2u);
+  EXPECT_TRUE(progress.active.empty());
 }
 
 namespace {
