@@ -22,6 +22,7 @@
 #include "ScopedDeleteMode.h"
 #include <chrono>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <optional>
 #include <thread>
@@ -110,6 +111,38 @@ TEST_F(ItemStatusTest, AStatusSurvivesWritingAndReading)
 
   EXPECT_EQ(item_status::read(file), written);
   EXPECT_FALSE(fs::exists(file.wstring() + L".tmp"));
+}
+
+TEST_F(ItemStatusTest,
+       ACarriageReturnInTheFirstErrorSurvives) // [ItemStatusTests.md#line-ends]
+{
+  const ItemStatus written{L"/quelle",
+                           L"/ziel",
+                           NOON,
+                           std::nullopt,
+                           true,
+                           1,
+                           L"erste\r\nzweite\rdritte"};
+  const fs::path file = item_status::file_path(root_, L"Fotos");
+
+  ASSERT_TRUE(item_status::write(file, written));
+
+  EXPECT_EQ(item_status::read(file), written);
+}
+
+TEST_F(
+    ItemStatusTest,
+    AStatusThatCannotBeWrittenLeavesNothingBehind) // [ItemStatusTests.md#not-writable]
+{
+  const fs::path in_the_way = root_ / "datei";
+  std::ofstream(in_the_way) << "kein Verzeichnis";
+  const fs::path file = item_status::file_path(in_the_way, L"Fotos");
+
+  EXPECT_FALSE(item_status::write(
+      file, {L"/quelle", L"/ziel", NOON, std::nullopt, true, 0, L""}));
+
+  EXPECT_FALSE(item_status::read(file).has_value());
+  EXPECT_TRUE(fs::is_regular_file(in_the_way));
 }
 
 TEST_F(ItemStatusTest, AStatusWithoutSuccessHasNone)

@@ -52,3 +52,15 @@ The source directory is gone: the pass says so, and the success recorded before 
 
 Both ways of removing an item from the configuration take its status file along, and only
 its own (Config.md#state-leaves-with-item).
+
+## line-ends
+
+An error text from a Windows peer or a server answer ends its lines with CR LF. The status
+file has one field per line (ItemStatus.md#line-format), so a carriage return has to be
+escaped like a line feed, or the text came back shortened on a system that reads CR as a
+line end.
+
+## not-writable
+
+A regular file stands where the status directory should be. Writing fails without throwing
+and without touching that file; the status is a convenience and must never end a pass.

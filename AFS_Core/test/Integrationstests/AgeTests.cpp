@@ -18,10 +18,13 @@
  */
 #include "AfsCommon.h"
 #include "FileUtil.h"
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <ios>
 #include <sstream>
+#include <streambuf>
 #include <string>
 import afs_core.age;
 
@@ -237,6 +240,133 @@ TEST(AgeTests, EncryptingForSomethingThatIsNoRecipientFails)
   EXPECT_EQ(age::encrypt(in, out, "age1nichtgueltig"),
             age::Result::CryptoFailed);
   EXPECT_TRUE(out.str().empty());
+}
+
+namespace {
+
+class BreakingSource : public std::streambuf { // [AgeTests.md#broken-streams]
+  string served_;
+  bool handed_out_ = false;
+
+public:
+  explicit BreakingSource(string served) : served_(std::move(served)) {}
+
+protected:
+  int_type underflow() override
+  {
+    if (handed_out_ || served_.empty())
+      throw std::ios_base::failure("the source broke");
+    handed_out_ = true;
+    setg(served_.data(), served_.data(), served_.data() + served_.size());
+    return traits_type::to_int_type(served_.front());
+  }
+};
+
+class FullSink : public std::streambuf { // [AgeTests.md#broken-streams]
+  std::size_t room_;
+
+public:
+  explicit FullSink(std::size_t room) : room_(room) {}
+
+protected:
+  std::streamsize xsputn(const char *, std::streamsize count) override
+  {
+    const std::size_t taken = std::min(room_, static_cast<std::size_t>(count));
+    room_ -= taken;
+    return static_cast<std::streamsize>(taken);
+  }
+  int_type overflow(int_type c) override
+  {
+    if (room_ == 0)
+      return traits_type::eof();
+    --room_;
+    return traits_type::not_eof(c);
+  }
+};
+
+constexpr std::size_t HEADER_AND_NONCE = 168 + 16;
+
+age::Result encrypt_from(const string &served, const string &recipient)
+{
+  BreakingSource source(served);
+  std::istream in(&source);
+  std::ostringstream out;
+  return age::encrypt(in, out, recipient);
+}
+
+age::Result decrypt_from(const string &served, const string &identity)
+{
+  BreakingSource source(served);
+  std::istream in(&source);
+  std::ostringstream out;
+  return age::decrypt(in, out, identity);
+}
+
+age::Result encrypt_into(std::size_t room, const string &recipient)
+{
+  std::istringstream in("geheim");
+  FullSink sink(room);
+  std::ostream out(&sink);
+  return age::encrypt(in, out, recipient);
+}
+
+} // namespace
+
+TEST(AgeTests,
+     ASourceThatBreaksIsAReadFailureAndNoDamage) // [AgeTests.md#broken-streams]
+{
+  const Keys keys;
+  const string box = encrypted_with(keys.recipient, patterned(100));
+
+  EXPECT_EQ(encrypt_from("", keys.recipient), age::Result::ReadFailed);
+  EXPECT_EQ(encrypt_from("anfang", keys.recipient), age::Result::ReadFailed);
+  EXPECT_EQ(decrypt_from("", keys.identity), age::Result::ReadFailed);
+  EXPECT_EQ(decrypt_from(box.substr(0, 100), keys.identity),
+            age::Result::ReadFailed)
+      << "inside the header";
+  EXPECT_EQ(decrypt_from(box.substr(0, 168 + 5), keys.identity),
+            age::Result::ReadFailed)
+      << "inside the payload nonce";
+  EXPECT_EQ(decrypt_from(box.substr(0, HEADER_AND_NONCE), keys.identity),
+            age::Result::ReadFailed)
+      << "before the first chunk";
+}
+
+TEST(AgeTests,
+     ATargetThatTakesNoMoreIsAWriteFailure) // [AgeTests.md#broken-streams]
+{
+  const Keys keys;
+  std::istringstream box(encrypted_with(keys.recipient, "geheim"));
+  FullSink full(0);
+  std::ostream plain(&full);
+
+  EXPECT_EQ(encrypt_into(0, keys.recipient), age::Result::WriteFailed);
+  EXPECT_EQ(encrypt_into(168, keys.recipient), age::Result::WriteFailed)
+      << "the header fits, the nonce does not";
+  EXPECT_EQ(encrypt_into(HEADER_AND_NONCE, keys.recipient),
+            age::Result::WriteFailed)
+      << "header and nonce fit, the chunk does not";
+  EXPECT_EQ(age::decrypt(box, plain, keys.identity), age::Result::WriteFailed);
+}
+
+TEST(AgeTests,
+     AStanzaThatIsNotCanonicalBase64OpensNothing) // [AgeTests.md#stanza]
+{
+  const Keys keys;
+  const string box = encrypted_with(keys.recipient, "geheim");
+  constexpr std::size_t SHARE_END = 22 + 10 + 43, BODY_END = SHARE_END + 1 + 43;
+  string padded = box, loose_bits = box, short_body = box;
+  padded[SHARE_END - 1] = '=';
+  loose_bits[SHARE_END - 1] = 'B';
+  short_body.erase(BODY_END - 4, 4);
+  string back;
+
+  ASSERT_EQ(box[SHARE_END], '\n');
+  ASSERT_EQ(box[BODY_END], '\n');
+  EXPECT_EQ(decrypt_to(back, keys.identity, padded), age::Result::WrongKey);
+  EXPECT_EQ(decrypt_to(back, keys.identity, loose_bits), age::Result::WrongKey);
+  EXPECT_EQ(decrypt_to(back, keys.identity, short_body), age::Result::WrongKey);
+  EXPECT_TRUE(back.empty());
 }
 
 TEST(AgeTests,

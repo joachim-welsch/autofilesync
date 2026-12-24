@@ -416,6 +416,23 @@ TEST_F(
           .c_str()); // with C restored, later tests see the bare keys as before
 }
 
+TEST_F(
+    CopyLogTest,
+    AProofThatCannotBeWrittenIsReportedAndLeavesNoFile) // [CopyLogTests.md#not-writable]
+{
+  const fs::path in_the_way = test_dir_ / "datei";
+  std::ofstream(in_the_way) << "kein Verzeichnis";
+  const fs::path proof = copy_log_file_path(proof_dir_, L"sicherung");
+  fs::create_directories(fs::path(proof.wstring() + L".tmp") / "belegt");
+
+  EXPECT_FALSE(
+      write_copy_log(in_the_way / "nachweise", proven_item(), 1, SyncReport()));
+  EXPECT_FALSE(write_copy_log(proof_dir_, proven_item(), 1, SyncReport()));
+
+  EXPECT_TRUE(fs::is_regular_file(in_the_way));
+  EXPECT_FALSE(fs::exists(proof));
+}
+
 TEST_F(CopyLogTest, ErrorListIsCappedInsteadOfGrowingWithoutLimit)
 {
   SyncReport report;

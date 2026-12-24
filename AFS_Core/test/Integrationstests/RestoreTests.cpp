@@ -341,6 +341,34 @@ TEST_F(RestoreTest, FileGoneFromTheBinFailsWithoutCreatingAnything)
   EXPECT_TRUE(fs::is_empty(source_));
 }
 
+TEST_F(
+    RestoreTest,
+    ADirectoryThatCannotBeCreatedKeepsTheFileInTheBin) // [RestoreTests.md#not-restorable]
+{
+  delete_through_bin(target_ / "weg.txt");
+  write(root_ / "datei", "kein Verzeichnis");
+  const Restorables found = find();
+  ASSERT_EQ(found.size(), 1u);
+
+  EXPECT_FALSE(restore::put_back(found[0], root_ / "datei" / "gerettet"));
+
+  EXPECT_EQ(content_of(root_ / "datei"), "kein Verzeichnis");
+  EXPECT_EQ(find().size(), 1u);
+}
+
+TEST_F(
+    RestoreTest,
+    AVersionThatIsGoneFailsWithoutCreatingAnything) // [RestoreTests.md#not-restorable]
+{
+  const Restorable gone{RestorableKind::EarlierVersion, target_ / "alt.txt",
+                        source_ / "alt.txt", std::chrono::system_clock::now(),
+                        6};
+
+  EXPECT_FALSE(restore::put_back(gone, source_).has_value());
+
+  EXPECT_TRUE(fs::is_empty(source_));
+}
+
 TEST_F(RestoreTest, BinRefusesToTakeAnItemOntoAnExistingFile)
 {
   delete_through_bin(target_ / "da.txt", "aus dem papierkorb");

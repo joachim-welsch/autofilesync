@@ -112,6 +112,16 @@ TEST_F(PasswordCryptoTest, RejectsTamperedCiphertext)
   EXPECT_FALSE(decrypted.has_value());
 }
 
+TEST_F(
+    PasswordCryptoTest,
+    RejectsAMarkedValueTooShortToBeCiphertext) // [PasswordCryptoTests.md#RejectsAMarkedValueTooShortToBeCiphertext]
+{
+  EXPECT_FALSE(passwordcrypto::decrypt("$AES256GCM$", key_file_).has_value());
+  EXPECT_FALSE(
+      passwordcrypto::decrypt("$AES256GCM$QUJD", key_file_).has_value());
+  EXPECT_FALSE(fs::exists(key_file_));
+}
+
 TEST_F(PasswordCryptoTest, RejectsCiphertextEncryptedWithADifferentKey)
 {
   const fs::path other_key_file = test_dir_ / "other.key";

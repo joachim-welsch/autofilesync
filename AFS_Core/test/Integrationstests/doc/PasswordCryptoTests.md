@@ -51,3 +51,9 @@ reused, not just "got lucky" on the first call.
 The marker decides whether Config treats a stored password as ciphertext or as a legacy plain
 text to be encrypted on the next save; a plain text that merely contains the letters must stay
 plain text.
+
+## RejectsAMarkedValueTooShortToBeCiphertext
+
+A stored value that carries the marker but less than a nonce and a tag - a configuration cut
+off or edited by hand - is refused before the key is touched: no key file may come into being
+for a value that cannot be opened anyway.

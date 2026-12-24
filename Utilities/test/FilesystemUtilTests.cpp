@@ -31,6 +31,7 @@
 #include <set>
 #include <stdexcept>
 #include <string_view>
+#include <tuple>
 import utilities.filesystem_util;
 import utilities.str_util;
 import utilities.translation;
@@ -1024,6 +1025,19 @@ TEST(
   fs::remove(file);
   EXPECT_THROW(fsu::write_utf8_file(file / "unter" / "x.txt", L"x"),
                std::exception);
+}
+
+TEST(FilesystemUtilTests, ReadUtf8FileReadsTheTextAndThrowsWhereThereIsNoFile)
+{
+  const fs::path file =
+      fs::temp_directory_path() /
+      ("afx_utf8_read_" + std::to_string(system_info::current_pid()) + ".txt");
+  fsu::write_utf8_file(file, L"Grüße\nzweite Zeile");
+
+  EXPECT_EQ(fsu::read_utf8_file(file), L"Grüße\nzweite Zeile");
+
+  fs::remove(file);
+  EXPECT_THROW(std::ignore = fsu::read_utf8_file(file), std::ios_base::failure);
 }
 
 #ifdef _UNIX

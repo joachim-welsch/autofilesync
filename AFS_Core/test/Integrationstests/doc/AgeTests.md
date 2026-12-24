@@ -22,6 +22,22 @@ all refused (Age.md#bech32).
 Empty, one byte, and one below, at and above a chunk border and several chunks: each comes back
 unchanged and has the size Age.md#encrypted_size foretells.
 
+## broken-streams
+
+BreakingSource hands out what it was given and then throws, the way a file on a drive that
+went away does; FullSink takes a number of bytes and then no more, like a full drive. Both
+must come out as ReadFailed and WriteFailed at every place a stream is touched - header,
+payload nonce and chunk - and never as Damaged or NotEncrypted, which would tell the user
+that a sound backup is broken. A header of one recipient has 168 bytes, the payload nonce 16.
+
+## stanza
+
+The share and the body of a stanza must be base64 without padding and without loose bits in
+the last character (Age.md#base64), and have the size of a key and of a wrapped file key.
+A stanza that is not is one this identity cannot open - the result is WrongKey before any
+byte is written. The positions follow from the fixed header: version line 22, stanza prefix
+10, share 43 characters.
+
 ## damaged
 
 A flipped bit in the payload, in the header MAC and in the payload nonce, a missing last byte,

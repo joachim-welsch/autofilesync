@@ -26,3 +26,9 @@ A directory put into the bin as a whole carries the timestamp on its own name, n
 
 The version is made two days old so its time can be told from the time of the restore: the
 copy has to be new, the version itself has to stay where it is and keep being offered.
+
+## not-restorable
+
+A restore that cannot be carried out must lose nothing: with a regular file where the chosen
+directory should be, the deleted file stays in the bin and is offered again; a version that
+was cleaned up between the search and the choice leaves no empty file under its name.

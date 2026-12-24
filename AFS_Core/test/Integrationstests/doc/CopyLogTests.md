@@ -80,3 +80,10 @@ while Ukrainian only ever went through because write_json() escapes everything a
 The catalogues are switched with set_language(), as the settings do.
 The status must also stand in the file as plain UTF-8, readable in a text editor, not as \uXXXX
 escapes.
+
+## not-writable
+
+Two ways a proof cannot be written: a regular file stands where the proof directory should
+be, and the temporary file the proof is written to first (CopyLog.md#utf8-file) is taken by
+a directory that is not empty. Both end in false and without a proof file - a half-written
+proof would claim a backup that nobody can check.
