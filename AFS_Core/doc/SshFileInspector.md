@@ -66,4 +66,7 @@ caller, as before.
 
 A question that fails because the session is gone is a lost connection, not a file that
 cannot be read: it gets that reason, so the caller can tell the user what happened and the
-next file finds out whether the server can still be reached.
+next file finds out whether the server can still be reached. With libssh the session says
+whether it is still connected; libssh2 has no such question, so there the kind of failure
+decides: a socket that could not be written to or read from, a disconnect, a closed channel,
+or the SFTP status for a lost connection. A timeout is left an ordinary read error.

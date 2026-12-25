@@ -194,6 +194,18 @@ SshFileInspector::SshFileInspector(
 
 SshFileInspector::~SshFileInspector() { cleanup(); }
 
+static bool
+line_lost(int rc,
+          unsigned long sftp_error) // [SshFileInspector.md#lost-line]
+{
+  if (rc == LIBSSH2_ERROR_SFTP_PROTOCOL)
+    return sftp_error == LIBSSH2_FX_NO_CONNECTION ||
+           sftp_error == LIBSSH2_FX_CONNECTION_LOST;
+  return rc == LIBSSH2_ERROR_SOCKET_SEND || rc == LIBSSH2_ERROR_SOCKET_RECV ||
+         rc == LIBSSH2_ERROR_SOCKET_DISCONNECT ||
+         rc == LIBSSH2_ERROR_CHANNEL_CLOSED;
+}
+
 void SshFileInspector::cleanup()
 {
   if (sftp_session_ptr_) {
@@ -240,6 +252,10 @@ RemoteFileInfo SshFileInspector::inspect_file(const std::string &remote_path)
       info.exists = false;
       return info;
     }
+    if (line_lost(rc, err)) // [SshFileInspector.md#lost-line]
+      throw RemoteFailure(
+          Utilities::FilesystemUtil::FileInfoResult::ConnectionLost,
+          translation::translate_utf8("connection_lost"));
     throw std::runtime_error(translation::translate_utf8("sftp_stat_failed") +
                              std::to_string(err) + "): " + remote_path);
   }
