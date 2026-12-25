@@ -67,8 +67,10 @@ report stays empty - the new errors must not appear on an ordinary upload.
 The server is this machine, so its answer can be held against the local one: the room for a
 new file is what the drive has available, the room for a file that overwrites one of 32
 mebibytes is that much more, and it is not more when the old file stays (generation
-principle) or the copy goes through a part file (the pinned account). Eight mebibytes of
-tolerance allow for what else writes to the disk between the questions.
+principle) or the copy goes through a part file (the pinned account). Other programs write to
+the disk meanwhile, so the local room is taken right before and right after each question and
+the answer has to lie between the two, give or take eight mebibytes. One local value for all
+four questions failed as soon as something else wrote more than that during the test.
 
 ## AnUploadTheServerHasNoRoomForIsNotTriedAndTheOldFileStays
 

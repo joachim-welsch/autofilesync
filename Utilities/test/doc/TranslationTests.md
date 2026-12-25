@@ -38,4 +38,5 @@ init_locale() walks the caller's fallbacks only when the session names no langua
 stands in for the locale the system has: unlike de_DE.UTF-8 it needs not be generated. LC_ALL
 is set for the call because it outranks whatever the machine that runs the tests has in LANG
 and LC_MESSAGES. With no usable fallback the process stays in "C", which is what the other
-tests then skip on.
+tests then skip on. "POSIX" is the same locale, but only glibc reports it as "C"; macOS keeps
+the name it was given, so the test asks the system for the name it expects.

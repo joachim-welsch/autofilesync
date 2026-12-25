@@ -63,6 +63,7 @@ TEST(
 {
   const std::string saved = std::setlocale(LC_ALL, nullptr);
   const bool has_plain_utf8 = std::setlocale(LC_ALL, "C.UTF-8") != nullptr;
+  const std::string posix_name = std::setlocale(LC_ALL, "POSIX");
   std::setlocale(LC_ALL, saved.c_str());
   if (!has_plain_utf8)
     GTEST_SKIP() << "the system has no C.UTF-8 locale";
@@ -78,7 +79,7 @@ TEST(
 
   EXPECT_EQ(messages_locale(WITH_ONE_THE_SYSTEM_HAS, "C"), "C.UTF-8");
   EXPECT_EQ(messages_locale(WITH_NONE, "C"), "C");
-  EXPECT_EQ(messages_locale(WITH_NONE, "POSIX"), "C");
+  EXPECT_EQ(messages_locale(WITH_NONE, "POSIX"), posix_name);
   EXPECT_EQ(messages_locale(WITH_ONE_THE_SYSTEM_HAS, "C.UTF-8"), "C.UTF-8")
       << "a session that names a locale keeps it";
 

@@ -25,6 +25,7 @@
 #include "SyncWait.h"
 #include "TestPaths.h"
 #include "WebDavTestServer.h"
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <format>
@@ -377,25 +378,26 @@ TEST_F(
   tu::write_large_file(server_dir_ / "alt.bin", OLD_BYTES);
   const std::wstring old_file = on_server(PLAIN_ACCOUNT) + L"/alt.bin";
 
-  const std::optional<std::uint64_t> beside =
-      ssh_room_for(on_server(PLAIN_ACCOUNT) + L"/neu.bin", false);
-  const std::optional<std::uint64_t> replacing = ssh_room_for(old_file, false);
-  const std::optional<std::uint64_t> keeping = ssh_room_for(old_file, true);
-  const std::optional<std::uint64_t> pinned =
-      ssh_room_for(on_server(PINNED_ACCOUNT) + L"/alt.bin", false);
-  const std::uint64_t local = fs::space(server_dir_).available;
-
-  ASSERT_TRUE(beside && replacing && keeping && pinned);
-  const auto near = [&](std::uint64_t value, std::uint64_t expected) {
-    return value + TOLERANCE > expected && value < expected + TOLERANCE;
+  const auto expect_room = [&](const std::wstring &file, bool old_file_stays,
+                               std::uint64_t gained, const char *reason) {
+    const std::uint64_t before = fs::space(server_dir_).available;
+    const std::optional<std::uint64_t> room =
+        ssh_room_for(file, old_file_stays);
+    const std::uint64_t after = fs::space(server_dir_).available;
+    ASSERT_TRUE(room) << reason;
+    EXPECT_GT(*room + TOLERANCE, std::min(before, after) + gained) << reason;
+    EXPECT_LT(*room, std::max(before, after) + gained + TOLERANCE) << reason;
   };
-  EXPECT_TRUE(near(*beside, local)) << *beside << " statt " << local;
-  EXPECT_TRUE(near(*replacing, local + OLD_BYTES))
-      << "die Datei, die ueberschrieben wird, gibt ihren Platz frei";
-  EXPECT_TRUE(near(*keeping, local))
-      << "mit dem Generationenprinzip bleibt die alte Datei liegen";
-  EXPECT_TRUE(near(*pinned, local))
-      << "eine Kopie ueber eine Teildatei braucht den Platz neben der alten";
+
+  expect_room(on_server(PLAIN_ACCOUNT) + L"/neu.bin", false, 0,
+              "eine neue Datei hat den freien Platz des Laufwerks");
+  expect_room(old_file, false, OLD_BYTES,
+              "die Datei, die ueberschrieben wird, gibt ihren Platz frei");
+  expect_room(old_file, true, 0,
+              "mit dem Generationenprinzip bleibt die alte Datei liegen");
+  expect_room(
+      on_server(PINNED_ACCOUNT) + L"/alt.bin", false, 0,
+      "eine Kopie ueber eine Teildatei braucht den Platz neben der alten");
 }
 
 TEST_F(
