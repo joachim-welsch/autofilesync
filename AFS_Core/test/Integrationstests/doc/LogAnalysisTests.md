@@ -33,4 +33,6 @@ questions contains "log".
 ## log-gone
 
 The user may delete the log while the program runs. A question about the log then gets no
-excerpt instead of an error.
+excerpt instead of an error. Not on Windows: there the log the program holds open cannot be
+deleted (Logging.md#follow_replaced_file), so the case does not arise and the test could not
+set it up.

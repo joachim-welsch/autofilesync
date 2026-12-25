@@ -81,6 +81,7 @@ struct SegmentedTransfer::State { // [SegmentedTransfer.md#shared-state]
   std::size_t done = 0;
   unsigned under_way = 0;
   unsigned helpers = 0;
+  unsigned helper_streams = 0;
   unsigned wanted = 0;
   bool failed = false;
   bool closed = false;
@@ -110,6 +111,25 @@ struct SegmentedTransfer::State { // [SegmentedTransfer.md#shared-state]
                   &allowed) // [SegmentedTransfer.md#Helpers]
   {
     const std::lock_guard lock(mutex);
+    return leaves_locked(allowed);
+  }
+  bool joins(const std::function<unsigned()>
+                 &allowed) // [SegmentedTransfer.md#owner-waits]
+  {
+    const std::lock_guard lock(mutex);
+    if (leaves_locked(allowed))
+      return false;
+    ++helper_streams;
+    return true;
+  }
+  void stream_closed()
+  {
+    const std::lock_guard lock(mutex);
+    --helper_streams;
+    changed.notify_all();
+  }
+  bool leaves_locked(const std::function<unsigned()> &allowed)
+  {
     if (!closed && !failed &&
         helpers <= std::min(wanted, allowed ? allowed() : wanted))
       return false;
@@ -150,11 +170,23 @@ public:
   {
     std::unique_lock lock(state_.mutex);
     state_.closed = true;
-    state_.changed.wait(lock, [this] { return state_.under_way == 0; });
+    state_.changed.wait(lock, [this] {
+      return state_.under_way == 0 && state_.helper_streams == 0;
+    });
     state_.stopping = nullptr;
   }
   Closing(const Closing &) = delete;
   Closing &operator=(const Closing &) = delete;
+};
+
+class SegmentedTransfer::HelperStream { // [SegmentedTransfer.md#owner-waits]
+  State &state_;
+
+public:
+  explicit HelperStream(State &state) : state_(state) {}
+  ~HelperStream() { state_.stream_closed(); }
+  HelperStream(const HelperStream &) = delete;
+  HelperStream &operator=(const HelperStream &) = delete;
 };
 
 SegmentedTransfer::SegmentedTransfer(uint64_t size, const SegmentPolicy &policy)
@@ -189,17 +221,22 @@ void SegmentedTransfer::help(
   const Progress progress = [&state](uint64_t added) {
     state->transferred += added;
   };
-  bool present = !state->leaves(allowed);
-  Stream stream = present && open ? open() : Stream();
-  while (present && stream) {
-    const std::optional<Segment> segment = state->claim(true);
-    if (!segment)
-      break;
-    {
-      UnderWay under_way(*state);
-      under_way.result(stream(*segment, progress));
+  if (!state->joins(allowed))
+    return;
+  bool present = true;
+  {
+    const HelperStream open_stream(*state);
+    Stream stream = open ? open() : Stream();
+    while (present && stream) {
+      const std::optional<Segment> segment = state->claim(true);
+      if (!segment)
+        break;
+      {
+        UnderWay under_way(*state);
+        under_way.result(stream(*segment, progress));
+      }
+      present = !state->leaves(allowed);
     }
-    present = !state->leaves(allowed);
   }
   if (present)
     state->left();

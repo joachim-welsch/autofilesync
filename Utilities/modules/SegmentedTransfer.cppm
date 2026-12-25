@@ -76,6 +76,7 @@ private:
   struct State;
   class UnderWay;
   class Closing;
+  class HelperStream;
   class Recruiting;
   static void help(std::shared_ptr<State> state, std::function<Stream()> open,
                    std::function<unsigned()> allowed);

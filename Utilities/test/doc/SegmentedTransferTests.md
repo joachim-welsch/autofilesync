@@ -46,7 +46,10 @@ more: the count of moved segments does not grow afterwards.
 ## no-gain
 
 All streams share one lock, as if the bandwidth were the limit: a second stream brings
-nothing. The helper is sent away after its trial and no further one is called.
+nothing. The helper is sent away after its trial and no further one is called. A segment
+holds the line for 50 ms, long against what a busy computer with two processors takes from a
+thread now and then: with segments of 4 ms one delayed segment before the helper came made
+the same rate afterwards look like a gain of 20 percent, and a further helper was called.
 
 ## gain
 

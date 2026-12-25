@@ -30,6 +30,7 @@
 #include "DirUtil.h"
 #include "TestPaths.h"
 #include "SyncRunner.h"
+#include "SyncWait.h"
 #include "SshTest.h"
 import afs_core.generations;
 import afs_core.age;
@@ -919,16 +920,13 @@ protected:
     SyncSshStopTest::TearDown();
   }
 
-  void run_file_item(const std::wstring &source, const std::wstring &target,
-                     const std::filesystem::path &expected_file)
+  void run_file_item(const std::wstring &source, const std::wstring &target)
       const // [SyncSshFileTests.md#run_file_item]
   {
     SyncItem si(L"datei", SyncItemType::File, source, target, L"*");
     si.sync_cycle(0);
     Config::instance().add(si);
-    Synchronize::create(SyncType::Single);
-    for (int i = 0; i < 100 && !std::filesystem::exists(expected_file); ++i)
-      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    EXPECT_TRUE(tu::wait_finished(Synchronize::create(SyncType::Single)));
     Synchronize::destroy();
   }
 
@@ -958,8 +956,7 @@ TEST_F(
   const std::filesystem::path source =
       readable_source(local_dir_ / "brief.txt");
 
-  run_file_item(source.wstring(), remote(shared_dir_ / "ziel"),
-                shared_dir_ / "ziel" / "brief.txt");
+  run_file_item(source.wstring(), remote(shared_dir_ / "ziel"));
 
   EXPECT_TRUE(ssh_exists(remote(shared_dir_ / "ziel" / "brief.txt")));
   EXPECT_EQ(remote_size(shared_dir_ / "ziel" / "brief.txt"), 6u);
@@ -973,8 +970,7 @@ TEST_F(
   const std::filesystem::path source =
       readable_source(local_dir_ / "brief.txt");
 
-  run_file_item(source.wstring(), remote(shared_dir_ / "ziel" / "anders.txt"),
-                shared_dir_ / "ziel" / "anders.txt");
+  run_file_item(source.wstring(), remote(shared_dir_ / "ziel" / "anders.txt"));
 
   EXPECT_EQ(remote_size(shared_dir_ / "ziel" / "anders.txt"), 6u);
   EXPECT_FALSE(ssh_exists(remote(shared_dir_ / "ziel" / "brief.txt")))
@@ -988,7 +984,7 @@ TEST_F(
   const std::filesystem::path source =
       readable_source(shared_dir_ / "brief.txt");
 
-  run_file_item(remote(source), local_dir_.wstring(), local_dir_ / "brief.txt");
+  run_file_item(remote(source), local_dir_.wstring());
 
   EXPECT_EQ(tu::read_text_file(local_dir_ / "brief.txt"), "Inhalt");
 }
@@ -1000,8 +996,7 @@ TEST_F(
   const std::filesystem::path source =
       readable_source(shared_dir_ / "brief.txt");
 
-  run_file_item(remote(source), remote(shared_dir_ / "ziel"),
-                shared_dir_ / "ziel" / "brief.txt");
+  run_file_item(remote(source), remote(shared_dir_ / "ziel"));
 
   EXPECT_EQ(tu::read_text_file(shared_dir_ / "ziel" / "brief.txt"), "Inhalt");
 }

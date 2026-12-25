@@ -886,7 +886,6 @@ TEST_F(
             std::wstring::npos)
       << error;
 }
-#endif
 
 namespace {
 
@@ -1237,3 +1236,4 @@ TEST_F(
   EXPECT_EQ(fs::file_size(here / "d.bin"), 2000u);
   EXPECT_EQ(names_in(here), (std::set<std::string>{"d.bin"}));
 }
+#endif

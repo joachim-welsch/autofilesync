@@ -150,9 +150,10 @@ destroys a leftover Synchronize in TearDown.
 
 ## run_file_item
 
-The decision sits in Synchronize, so the item goes through a real single pass; the wait polls
-for the expected file, because an SSH pass takes several connections, and destroy() joins the
-worker before the test reads anything.
+The decision sits in Synchronize, so the item goes through a real single pass; the test waits
+for the end of the run (SyncWait.md#wait_finished) before it reads anything. Waiting for the
+expected file is not enough: a download creates the file before it fills it, and destroy()
+then stopped the copy and left the file empty.
 
 ## file-into-directory
 
