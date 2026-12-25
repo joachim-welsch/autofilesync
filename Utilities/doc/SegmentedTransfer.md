@@ -38,8 +38,8 @@ try_submit() only (WorkerPool.md#try_submit), so a pool that is busy means no he
 never a wait. A helper that cannot open a stream leaves and the transfer goes on without it.
 After each segment a helper asks whether it is still wanted and allowed and leaves if not;
 the segments it did not take stay for the others. open and allowed are copied into the
-helper's task and must hold whatever they need by value: the helper may still be opening or
-closing its stream when run() has returned.
+helper's task and must hold whatever they need by value: the task may start when run() has
+returned; it opens no stream then (#owner-waits).
 
 ## trial
 
@@ -60,8 +60,12 @@ after run() has returned and finds the transfer closed then, instead of a dead r
 ## owner-waits
 
 Before run() returns it closes the transfer - nothing is handed out any more - and waits for
-the segments that are under way. It never waits for a helper that has not taken a segment:
-such a helper may still sit in the queue of the pool, behind the very task that waits.
+the segments that are under way and for every helper that has joined to open, use and close
+its stream: a helper joins under the lock before it opens, so after run() no stream is open
+and none is opened any more. The caller may then rename or remove the file the streams wrote
+to, which Windows refuses while another handle is open. It never waits for a helper that has
+not joined: such a helper may still sit in the queue of the pool, behind the very task that
+waits, and finds the transfer closed when it starts.
 
 ## exceptions
 
