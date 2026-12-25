@@ -118,6 +118,8 @@ lead to no action at all, and read_error() names the file and the reason for the
 (SyncFile.md#not-readable). They take precedence over a missing file on the other side, since
 one readable side must not decide alone; an unmounted drive on either side comes before both.
 Behind SSH a failed read is reported as an unreachable side instead (ssh-error-is-not-absence).
+An unmounted drive carries its message and reason as well; whether that is worth a report is
+for SyncFile to say (SyncFile.md#side-away, SyncFile.md#drive-below-the-item).
 
 The comparison by content meets the same case one step later: size and time were answered,
 but the file does not open, because another program has locked it (FileLocked) or the right

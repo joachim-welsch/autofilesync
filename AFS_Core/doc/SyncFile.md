@@ -488,8 +488,19 @@ item's pass with one message (CopyLog.md#abandon) instead of one connect attempt
 remaining file; a line that broke for one question is an error of that file, and the next
 file finds out whether the server is still there. The setting "warn if not reachable" is
 not asked here: it is about an item that does not start, and a pass broken half way has
-always been an error when it happened during a copy. A local drive that is not mounted
-carries no message and is left as it was.
+always been an error when it happened during a copy. A local drive that is not
+mounted is treated the same way when it is the drive the item's source or target lies on:
+the start of the pass found it there (Synchronize checks that), so it was pulled since. One
+message with "drive not mounted" ends the item's pass; it used to end without a word and
+counted as successful.
+
+## drive-below-the-item
+
+An unmounted drive that is listed somewhere below the item's source or target - a second
+disk mounted into a tree - is no failure of the item: it may be away for weeks, and ending
+the pass for it would keep everything else in the tree from being synchronised. Its files
+are skipped without a report, as before. The roots SyncTree hands down tell the two cases
+apart; an item without them is a single file or a flat directory and is its own root.
 
 ## copy-unverified
 

@@ -197,7 +197,7 @@ static SideRead read_file_info(const std::wstring &fname, bool ssh)
     return read;
   const wstring message = fsu::make_error_message(result) + L": " + fname;
   log_info(message);
-  if (read.side == Side::NotReadable) {
+  if (read.side != Side::Absent) { // [FileDifference.md#not-readable]
     read.error = message;
     read.reason = result;
   }

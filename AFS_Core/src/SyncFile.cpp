@@ -832,15 +832,31 @@ bool SyncFile::empty_file_skipped(
   return (winner_in_target(action) ? fd.dest_size() : fd.source_size()) == 0;
 }
 
-bool SyncFile::not_readable(
-    const FileDifference &fd) const // [SyncFile.md#not-readable]
+bool SyncFile::side_away(const FileDifference &fd) // [SyncFile.md#side-away]
 {
-  const bool away = fd.result() == FDResult::SourceDriveNotMounted ||
-                    fd.result() == FDResult::DestDriveNotMounted;
-  if (away && !fd.read_error().empty()) { // [SyncFile.md#side-away]
-    report_sync_refusal(fd.read_error(), fd.read_refusal());
+  const bool source = fd.result() == FDResult::SourceDriveNotMounted;
+  if ((!source && fd.result() != FDResult::DestDriveNotMounted) ||
+      fd.read_error().empty())
+    return false;
+  const bool remote = source ? ssh_source() : ssh_dest();
+  const wstring &root = source ? state_root_ : target_root_;
+  const bool local_root_gone = drive_not_exist(!root.empty() ? root
+                                               : source ? sync_item_.source()
+                                                        : sync_item_.target(),
+                                               remote);
+  if (!remote && !local_root_gone) // [SyncFile.md#drive-below-the-item]
+    return false;
+  if (local_root_gone)
+    log_warning(fd.read_error());
+  report_sync_refusal(fd.read_error(), fd.read_refusal());
+  return true;
+}
+
+bool SyncFile::not_readable(
+    const FileDifference &fd) // [SyncFile.md#not-readable]
+{
+  if (side_away(fd))
     return true;
-  }
   if (fd.result() != FDResult::SourceNotReadable &&
       fd.result() != FDResult::DestNotReadable)
     return false;

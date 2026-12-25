@@ -53,3 +53,16 @@ The same with a state that knows the files: both sides were in sync, then the dr
 once as source and once as target. To the state the files of the drive are gone, which reads
 as deleted, and the other side would follow. It must stay as it is, and nothing may be written
 to the mount point.
+
+## pulled-during-a-pass
+
+run_sync() starts where Synchronize has already found both sides reachable, so an unmounted
+drive here is a drive pulled during the pass. As target and as source it is one error that
+names the drive and says the remaining files were skipped; the pass is not successful,
+nothing lands on the mount point and nothing is deleted on the other side.
+
+## drive-below-the-item
+
+The unmounted drive is a directory inside the target tree. The file beside it is copied,
+the file that belongs on the drive is left out, and the pass reports no error
+(SyncFile.md#drive-below-the-item).

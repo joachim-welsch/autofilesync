@@ -27,6 +27,8 @@
 import afs_core.check_path;
 import afs_core.file_difference;
 import afs_core.sync_state;
+import afs_core.copy_log;
+import utilities.translation;
 import afs_core.synchronize;
 import utilities.mounted_drives;
 
@@ -252,5 +254,69 @@ TEST_F(
         << "source unplugged: " << source_unplugged;
     fstab_.content("");
   }
+}
+
+TEST_F(
+    UnpluggedDriveTest,
+    ADrivePulledDuringAPassIsOneErrorAndEndsThePass) // [UnpluggedDriveTests.md#pulled-during-a-pass]
+{
+  const fs::path mountpoint = empty_mountpoint();
+  for (const char *name : {"a.txt", "b.txt", "c.txt"})
+    tu::write_text_file(root_ / "quelle" / name, name);
+  SyncReport report;
+  SyncReportGuard guard(&report);
+
+  EXPECT_EQ(tu::run_sync(tree_item(root_ / "quelle", mountpoint)), 0u);
+
+  EXPECT_FALSE(report.successful());
+  ASSERT_EQ(report.errors().size(), 1u);
+  const std::wstring &error = report.errors().front();
+  EXPECT_NE(error.find(translation::translate("drive_not_mounted")),
+            std::wstring::npos)
+      << error;
+  EXPECT_NE(error.find(translation::translate("remaining_files_skipped")),
+            std::wstring::npos)
+      << error;
+  EXPECT_TRUE(fs::is_empty(mountpoint));
+}
+
+TEST_F(
+    UnpluggedDriveTest,
+    APulledSourceDriveIsAnErrorToo) // [UnpluggedDriveTests.md#pulled-during-a-pass]
+{
+  const fs::path mountpoint = empty_mountpoint();
+  tu::write_text_file(root_ / "ziel" / "a.txt", "wertvoll");
+  SyncItem si = tree_item(mountpoint, root_ / "ziel");
+  si.delete_in_target(true);
+  SyncReport report;
+  SyncReportGuard guard(&report);
+
+  EXPECT_EQ(tu::run_sync(si), 0u);
+
+  ASSERT_EQ(report.errors().size(), 1u);
+  EXPECT_NE(
+      report.errors().front().find(translation::translate("drive_not_mounted")),
+      std::wstring::npos)
+      << report.errors().front();
+  EXPECT_EQ(tu::read_text_file(root_ / "ziel" / "a.txt"), "wertvoll");
+}
+
+TEST_F(
+    UnpluggedDriveTest,
+    AnUnmountedDriveBelowTheTargetLeavesTheRestOfTheItemAlone) // [UnpluggedDriveTests.md#drive-below-the-item]
+{
+  const fs::path inner = root_ / "ziel" / "platte";
+  fs::create_directories(inner);
+  fstab_.content("UUID=0000-0000 " + inner.string() + " ext4 defaults 0 2\n");
+  tu::write_text_file(root_ / "quelle" / "a.txt", "a");
+  tu::write_text_file(root_ / "quelle" / "platte" / "b.txt", "b");
+  SyncReport report;
+  SyncReportGuard guard(&report);
+
+  EXPECT_EQ(tu::run_sync(tree_item(root_ / "quelle", root_ / "ziel")), 1u);
+
+  EXPECT_TRUE(report.errors().empty());
+  EXPECT_EQ(tu::read_text_file(root_ / "ziel" / "a.txt"), "a");
+  EXPECT_TRUE(fs::is_empty(inner));
 }
 #endif

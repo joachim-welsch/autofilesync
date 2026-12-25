@@ -226,6 +226,7 @@ Reach reach_of(fsu::FileInfoResult reason) // [CopyLog.md#reach]
   using fsu::FileInfoResult;
   switch (reason) {
   case FileInfoResult::ReadOnlyFilesystem:
+  case FileInfoResult::DriveNotMounted:
   case FileInfoResult::ServerUnreachable:
   case FileInfoResult::NetworkUnavailable:
   case FileInfoResult::ConnectionTimeout:

@@ -106,9 +106,9 @@ class SyncFile : public SyncBase {
   void carry_rights(const std::wstring &src, const std::wstring &dest)
       const; // [SyncFile.md#attribute-failure]
   std::optional<PlannedAction>
-  decide(const FileDifference &fd) const; // [SyncFile.md#decide]
-  bool
-  not_readable(const FileDifference &fd) const; // [SyncFile.md#not-readable]
+  decide(const FileDifference &fd) const;      // [SyncFile.md#decide]
+  bool not_readable(const FileDifference &fd); // [SyncFile.md#not-readable]
+  bool side_away(const FileDifference &fd);    // [SyncFile.md#side-away]
   bool refused(const std::wstring &file,
                fsu::FileInfoResult refusal) const; // [SyncFile.md#refused]
   std::set<std::wstring> unstamped_;               // [SyncFile.md#restamp]
