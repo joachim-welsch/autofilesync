@@ -650,26 +650,57 @@ bool SyncFile::target_changed(
          refused(dest, fsu::FileInfoResult::TargetFileChanged);
 }
 
-fsu::FileInfoResult
-SyncFile::copy_fault(const wstring &src, const wstring &dest,
-                     const std::optional<ObservedFile> &read)
+static CopyFault differs(fsu::FileInfoResult reason, const wstring &file)
+{
+  return {reason, fsu::make_error_message(reason) + L": " + file};
+}
+
+static bool unread(const SideObserved &side) // [SyncFile.md#copy-unverified]
+{
+  return !side.file && !side.error.empty();
+}
+
+static CopyFault unverified(const SideObserved &side)
+{
+  return {side.reason == fsu::FileInfoResult::OK
+              ? fsu::FileInfoResult::UnknownError
+              : side.reason,
+          side.error};
+}
+
+CopyFault SyncFile::copy_fault(const wstring &src, const wstring &dest,
+                               const std::optional<ObservedFile> &read)
     const // [SyncFile.md#copy-verified]
 {
   const bool src_remote = get_account_from_path(src).has_value();
   const bool dest_remote = get_account_from_path(dest).has_value();
-  if (read && !same_state(read, observe_file(src, src_remote)))
-    return fsu::FileInfoResult::SourceFileChanged;
+  const SideObserved source_now =
+      read ? observe_side(src, src_remote) : SideObserved{};
+  if (unread(source_now))
+    return unverified(source_now);
+  if (read && !same_state(read, source_now.file))
+    return differs(fsu::FileInfoResult::SourceFileChanged, src);
   const bool encrypted = sync_item_.encrypt_target();
+  if (!read && (src_remote || dest_remote))
+    return {};
   if (src_remote || dest_remote) {
-    const std::optional<ObservedFile> written = observe_file(dest, dest_remote);
+    const SideObserved written = observe_side(dest, dest_remote);
+    if (unread(written))
+      return unverified(written);
     const bool whole =
-        written &&
-        written->size == (encrypted && read ? age::encrypted_size(read->size)
-                          : read            ? read->size
-                                            : 0);
-    return !read || whole ? fsu::FileInfoResult::OK
-                          : fsu::FileInfoResult::FileSizeMismatch;
+        written.file &&
+        written.file->size ==
+            (encrypted ? age::encrypted_size(read->size) : read->size);
+    return whole ? CopyFault{}
+                 : differs(fsu::FileInfoResult::FileSizeMismatch, dest);
   }
+  return differs(local_copy_fault(src, dest, encrypted), dest);
+}
+
+fsu::FileInfoResult SyncFile::local_copy_fault(const wstring &src,
+                                               const wstring &dest,
+                                               bool encrypted) const
+{
   if (encrypted)
     return encrypted_copy_fault(src, dest);
   if (files_equal(src, dest))
@@ -713,16 +744,13 @@ bool SyncFile::save_copy_file(const wstring &src, const wstring &dest)
   if (copy_ok == CopyResult::OK && after_copy_for_test)
     after_copy_for_test();
 #endif
-  const fsu::FileInfoResult fault = copy_ok == CopyResult::OK
-                                        ? copy_fault(src, dest, read)
-                                        : fsu::FileInfoResult::OK;
+  const CopyFault found =
+      copy_ok == CopyResult::OK ? copy_fault(src, dest, read) : CopyFault{};
+  const fsu::FileInfoResult fault = found.reason;
   if (fault != fsu::FileInfoResult::OK) { // [SyncFile.md#copy-verified]
     log_error(translation::translate("copying_label"), src, dest,
               translation::translate("copy_verification_differs"));
-    report_sync_refusal(
-        fsu::make_error_message(fault) + L": " +
-            (fault == fsu::FileInfoResult::SourceFileChanged ? src : dest),
-        fault);
+    report_sync_refusal(found.message, fault);
     if (fault == fsu::FileInfoResult::SourceFileChanged &&
         get_account_from_path(dest)
             .has_value()) // [SyncFile.md#torn-copy-on-a-server]
@@ -807,6 +835,12 @@ bool SyncFile::empty_file_skipped(
 bool SyncFile::not_readable(
     const FileDifference &fd) const // [SyncFile.md#not-readable]
 {
+  const bool away = fd.result() == FDResult::SourceDriveNotMounted ||
+                    fd.result() == FDResult::DestDriveNotMounted;
+  if (away && !fd.read_error().empty()) { // [SyncFile.md#side-away]
+    report_sync_refusal(fd.read_error(), fd.read_refusal());
+    return true;
+  }
   if (fd.result() != FDResult::SourceNotReadable &&
       fd.result() != FDResult::DestNotReadable)
     return false;

@@ -102,6 +102,13 @@ RemoteFileInfo SshFileInspector::inspect_file(const std::string &remote_path)
         connection_.sftp()); // [SshFileInspector.md#absence-vs-failure]
     if (err == SSH_FX_NO_SUCH_FILE || err == SSH_FX_NO_SUCH_PATH)
       return info;
+    const bool lost =
+        err == SSH_FX_NO_CONNECTION || err == SSH_FX_CONNECTION_LOST ||
+        !ssh_is_connected(connection_.ssh()); // [SshFileInspector.md#lost-line]
+    if (lost)
+      throw RemoteFailure(
+          Utilities::FilesystemUtil::FileInfoResult::ConnectionLost,
+          translation::translate_utf8("connection_lost"));
     throw std::runtime_error(translation::translate_utf8("sftp_stat_failed") +
                              std::to_string(err) + "): " + sftp_path);
   }

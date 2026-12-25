@@ -238,3 +238,17 @@ Four files of 1 MB; after 1.5 MB the server is gone and stays gone. The pass is 
 successful and delivers less than all. Healed, the next pass brings the rest, every file in
 full and none twice. How many errors the first pass names is left open here: the files that
 come after the break meet a server that does not answer.
+
+## gone-during-comparisons
+
+Sixty files are on both sides, the last twenty have changed. The server leaves while the
+files are being compared and stays away. The pass is not successful, says that the
+remaining files were skipped and names at most two errors - the file in flight and the
+server - instead of none. Healed, the next pass delivers what is left.
+
+## unverified-copy
+
+The server leaves right after a copy, before the second look at the file. The error names
+the lost connection, not a wrong size (upload) or a changed source (download). After the
+upload the file is on the server in full and the next pass has nothing to do; after the
+download the old local file is back and the next pass brings the new one.

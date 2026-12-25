@@ -103,57 +103,6 @@ FileDifference::FileDifference(const wstring &source, const wstring &dest,
   }
 }
 
-static bool read_ssh_file_info(const std::wstring &fname, bool &drive_mounted,
-                               bool &absent, uint64_t &filesize,
-                               fs::file_time_type &last_write_time)
-{
-  const auto colon_pos = fname.find(L':');
-  if (colon_pos == std::wstring::npos || colon_pos == 0) {
-    log_error(translation::translate("ssh_path_invalid") + fname);
-    drive_mounted =
-        false; // malformed, not "confirmed absent" - must not look like a deletion-safe SourceNotExits
-    return false;
-  }
-  const std::wstring ssh_name = fname.substr(0, colon_pos);
-  const std::wstring remote_path = fname.substr(colon_pos + 1);
-  const std::optional<SshAccount> account =
-      Config::instance().find_ssh_account_by_name(
-          util::wstring_to_string(ssh_name));
-  if (!account) {
-    log_error(translation::translate("ssh_account_not_found") + ssh_name);
-    drive_mounted = false;
-    return false;
-  }
-  try {
-    SshFileInspector inspector(account.value());
-    const RemoteFileInfo info =
-        inspector.inspect_file(wstring_to_string(remote_path));
-    if (!info.exists) {
-      absent =
-          true; // successfully connected and confirmed absent - safe to treat as SourceNotExits
-      return false;
-    }
-    filesize = info.size_bytes;
-    last_write_time = file_time::to_file_time(
-        info.raw_mtime); // [FileDifference.md#remote-time-conversion]
-    drive_mounted = true;
-    return true;
-  } catch (const SshUnreachable &e) {
-    log_warning(translation::translate("ssh_not_reachable_for") + fname +
-                L": " +
-                string_to_wstring(
-                    e.what())); // [FileDifference.md#unreachable-is-a-warning]
-    drive_mounted = false;
-    return false;
-  } catch (const std::exception &e) {
-    log_error(translation::translate("ssh_read_error_for") + fname + L": " +
-              string_to_wstring(
-                  e.what())); // [FileDifference.md#ssh-error-is-not-absence]
-    drive_mounted = false;
-    return false;
-  }
-}
-
 using Side = FileDifference::Side;
 
 namespace {
@@ -161,21 +110,64 @@ struct SideRead { // [FileDifference.md#SideRead]
   Side side = Side::Absent;
   ObservedFile file;
   wstring error;
+  fsu::FileInfoResult reason = fsu::FileInfoResult::OK;
 };
+
+SideRead away(const wstring &message, fsu::FileInfoResult reason)
+{
+  return {Side::Unmounted,
+          {},
+          message,
+          reason}; // [FileDifference.md#ssh-error-is-not-absence]
+}
+
+SideRead failed_read(const char *message_id, const wstring &fname,
+                     const std::exception &e, LogLevel level)
+{
+  const RemoteFailure *told = dynamic_cast<const RemoteFailure *>(&e);
+  const wstring message = translation::translate(message_id) + fname + L": " +
+                          string_to_wstring(e.what());
+  level == LogLevel::Warning ? log_warning(message) : log_error(message);
+  return away(message, told != nullptr ? told->reason
+                                       : fsu::FileInfoResult::UnknownError);
+}
+
+SideRead misconfigured(const char *message_id, const wstring &name)
+{
+  const wstring message = translation::translate(message_id) + name;
+  log_error(message);
+  return away(message, fsu::FileInfoResult::UnknownError);
+}
 } // namespace
 
 static SideRead read_ssh_side(const std::wstring &fname)
 {
-  SideRead read;
-  bool drive_mounted = true, absent = false;
-  read.side =
-      read_ssh_file_info(fname, drive_mounted, absent, read.file.size,
-                         read.file.time)
-          ? Side::Readable
-      : absent
-          ? Side::Absent
-          : Side::Unmounted; // [FileDifference.md#ssh-error-is-not-absence]
-  return read;
+  const auto colon_pos = fname.find(L':');
+  if (colon_pos == std::wstring::npos || colon_pos == 0)
+    return misconfigured("ssh_path_invalid", fname);
+  const std::wstring ssh_name = fname.substr(0, colon_pos);
+  const std::wstring remote_path = fname.substr(colon_pos + 1);
+  const std::optional<SshAccount> account =
+      Config::instance().find_ssh_account_by_name(
+          util::wstring_to_string(ssh_name));
+  if (!account)
+    return misconfigured("ssh_account_not_found", ssh_name);
+  try {
+    SshFileInspector inspector(account.value());
+    const RemoteFileInfo info =
+        inspector.inspect_file(wstring_to_string(remote_path));
+    if (!info.exists)
+      return {}; // connected and confirmed absent
+    return {Side::Readable,
+            {info.size_bytes, file_time::to_file_time(info.raw_mtime)},
+            {}}; // [FileDifference.md#remote-time-conversion]
+  } catch (const SshUnreachable &e) {
+    return failed_read(
+        "ssh_not_reachable_for", fname, e,
+        LogLevel::Warning); // [FileDifference.md#unreachable-is-a-warning]
+  } catch (const std::exception &e) {
+    return failed_read("ssh_read_error_for", fname, e, LogLevel::Error);
+  }
 }
 
 static Side side_of(fsu::FileInfoResult result) // [FileDifference.md#absent]
@@ -205,16 +197,25 @@ static SideRead read_file_info(const std::wstring &fname, bool ssh)
     return read;
   const wstring message = fsu::make_error_message(result) + L": " + fname;
   log_info(message);
-  if (read.side == Side::NotReadable)
+  if (read.side == Side::NotReadable) {
     read.error = message;
+    read.reason = result;
+  }
   return read;
+}
+
+SideObserved observe_side(const wstring &path,
+                          bool ssh) // [FileDifference.md#observe_side]
+{
+  SideRead read = read_file_info(path, ssh);
+  return {read.side == Side::Readable ? std::optional(read.file) : std::nullopt,
+          std::move(read.error), read.reason};
 }
 
 std::optional<ObservedFile>
 observe_file(const wstring &path, bool ssh) // [FileDifference.md#observe_file]
 {
-  const SideRead read = read_file_info(path, ssh);
-  return read.side == Side::Readable ? std::optional(read.file) : std::nullopt;
+  return observe_side(path, ssh).file;
 }
 
 FileDifference::Result
@@ -246,8 +247,11 @@ uint64_t FileDifference::operator()()
   sourcetime_ = source.file.time;
   destsize_ = dest.file.size;
   desttime_ = dest.file.time;
-  if (read_error_.empty())
-    read_error_ = source.error.empty() ? dest.error : source.error;
+  if (read_error_.empty()) {
+    const SideRead &refused = source.error.empty() ? dest : source;
+    read_error_ = refused.error;
+    read_refusal_ = refused.reason;
+  }
   result_ = result_of(source.side, dest.side);
   if (result_ == Result::Equal && ci_.content())
     compare_content(sourcetime_, desttime_);

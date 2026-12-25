@@ -27,6 +27,7 @@
 #include "WebDavTestServer.h"
 #include <chrono>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <optional>
 #include <string>
@@ -1150,4 +1151,87 @@ TEST_F(
   EXPECT_EQ(on_server(), files);
   for (const std::string &name : files)
     EXPECT_EQ(size_on_server(name), MIB) << name;
+}
+
+TEST_F(
+    SshBrokenLineTest,
+    AServerGoneDuringTheComparisonsEndsThePassInsteadOfPassingForDone) // [SyncSshFailureTests.md#gone-during-comparisons]
+{
+  const std::size_t all = 60, changed = 20;
+  for (std::size_t i = 0; i < all; ++i)
+    tu::write_text_file(local_dir_ / std::format("f{:03}.txt", i), "alt");
+  ASSERT_EQ(run(upload_item()).copies, all);
+  for (std::size_t i = all - changed; i < all; ++i)
+    tu::write_text_file(local_dir_ / std::format("f{:03}.txt", i), "neuer");
+  tell("/__test/cut?up=3000&stay=1");
+
+  const Outcome broken = run(upload_item());
+
+  EXPECT_FALSE(broken.report.successful());
+  EXPECT_LT(broken.copies, changed);
+  ASSERT_FALSE(broken.report.errors().empty());
+  EXPECT_LE(broken.report.errors().size(), 2u)
+      << "the file in flight and the server, not every file that is left";
+  EXPECT_NE(broken.report.errors().back().find(
+                translation::translate("remaining_files_skipped")),
+            std::wstring::npos)
+      << broken.report.errors().back();
+  tell("/__test/heal");
+  const Outcome next = run(upload_item());
+  EXPECT_TRUE(next.report.errors().empty());
+  EXPECT_EQ(broken.copies + next.copies, changed);
+  EXPECT_EQ(size_on_server(std::format("f{:03}.txt", all - 1)), 5u);
+}
+
+TEST_F(
+    SshBrokenLineTest,
+    AnUploadThatCannotBeLookedAtAgainNamesTheServerNotTheSize) // [SyncSshFailureTests.md#unverified-copy]
+{
+  tu::write_text_file(local_dir_ / "d.bin", std::string(1000, 'a'));
+  ASSERT_EQ(run(upload_item()).copies, 1u);
+  tu::write_text_file(local_dir_ / "d.bin", std::string(2000, 'n'));
+  set_copy_hooks_for_test(nullptr, [&] { tell("/__test/cut?stay=1"); });
+
+  const Outcome broken = run(upload_item());
+
+  set_copy_hooks_for_test(nullptr, nullptr);
+  ASSERT_EQ(broken.report.errors().size(), 1u);
+  const std::wstring &error = broken.report.errors().front();
+  EXPECT_FALSE(names(error, fsu::FileInfoResult::FileSizeMismatch)) << error;
+  EXPECT_TRUE(names(error, fsu::FileInfoResult::ConnectionLost)) << error;
+  tell("/__test/heal");
+  const Outcome next = run(upload_item());
+  EXPECT_TRUE(next.report.errors().empty());
+  EXPECT_EQ(next.copies, 0u) << "the file had arrived in full";
+  EXPECT_EQ(on_server(), (std::set<std::string>{"d.bin"}));
+  EXPECT_EQ(size_on_server("d.bin"), 2000u);
+}
+
+TEST_F(
+    SshBrokenLineTest,
+    ADownloadThatCannotBeLookedAtAgainNamesTheServerNotAChangedSource) // [SyncSshFailureTests.md#unverified-copy]
+{
+  tu::write_text_file(local_dir_ / "d.bin", std::string(2000, 'n'));
+  ASSERT_EQ(run(upload_item()).copies, 1u);
+  const fs::path here = local_dir_ / "her";
+  tu::write_text_file(here / "d.bin", "alt");
+  SyncItem down(L"herunter", SyncItemType::Dir, remote(BROKEN_ACCOUNT),
+                here.wstring(), L"*");
+  down.sync_cycle(0);
+  set_copy_hooks_for_test(nullptr, [&] { tell("/__test/cut?stay=1"); });
+
+  const Outcome broken = run(down);
+
+  set_copy_hooks_for_test(nullptr, nullptr);
+  ASSERT_EQ(broken.report.errors().size(), 1u);
+  const std::wstring &error = broken.report.errors().front();
+  EXPECT_FALSE(names(error, fsu::FileInfoResult::SourceFileChanged)) << error;
+  EXPECT_TRUE(names(error, fsu::FileInfoResult::ConnectionLost)) << error;
+  EXPECT_EQ(tu::read_text_file(here / "d.bin"), "alt");
+  tell("/__test/heal");
+  const Outcome next = run(down);
+  EXPECT_TRUE(next.report.errors().empty());
+  EXPECT_EQ(next.copies, 1u);
+  EXPECT_EQ(fs::file_size(here / "d.bin"), 2000u);
+  EXPECT_EQ(names_in(here), (std::set<std::string>{"d.bin"}));
 }

@@ -30,6 +30,7 @@ module;
 export module afs_core.file_difference;
 export import afs_core.sync_item;
 export import afs_core.sync_state;
+export import utilities.filesystem_util;
 
 export namespace AFS_Core {
 
@@ -40,6 +41,13 @@ struct ObservedFile {
 std::optional<ObservedFile>
 observe_file(const std::wstring &path,
              bool ssh); // [FileDifference.md#observe_file]
+struct SideObserved {   // [FileDifference.md#observe_side]
+  std::optional<ObservedFile> file;
+  std::wstring error;
+  Utilities::FilesystemUtil::FileInfoResult reason =
+      Utilities::FilesystemUtil::FileInfoResult::OK;
+};
+SideObserved observe_side(const std::wstring &path, bool ssh);
 
 class FileDifference {
 public:
@@ -78,6 +86,8 @@ private:
   const FileState *base_ = nullptr; // [FileDifference.md#three-way]
   Result result_ = Result::Equal;
   std::wstring read_error_; // [FileDifference.md#not-readable]
+  Utilities::FilesystemUtil::FileInfoResult read_refusal_ =
+      Utilities::FilesystemUtil::FileInfoResult::OK;
   Result result_of(Side source, Side dest) const;
   bool newer(std::filesystem::file_time_type a,
              std::filesystem::file_time_type b) const;
@@ -105,6 +115,10 @@ public:
   {
     return read_error_;
   } // [FileDifference.md#not-readable]
+  Utilities::FilesystemUtil::FileInfoResult read_refusal() const
+  {
+    return read_refusal_;
+  }
   bool has_base() const { return base_ != nullptr; }
   bool same_time(std::filesystem::file_time_type a,
                  std::filesystem::file_time_type b) const

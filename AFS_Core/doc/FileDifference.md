@@ -11,6 +11,10 @@ or SyncFile deletes the destination (Fehler 2) the moment delete_in_target() is 
 
 A host that cannot be reached is an expected state, not an error - see
 SftpConnection.md#SshUnreachable. It counts as "drive not mounted" like every other failure here.
+That holds for the log. The pass that met it still has to hear of it: the message and the
+reason the server gave stay with the result (read_error(), read_refusal()), and SyncFile
+reports them (SyncFile.md#side-away). A pass whose server left after the first files used
+to end without an error and counted as successful, with the changed files not delivered.
 
 ## ssh-content-fallback
 
@@ -154,6 +158,13 @@ at, since reading the start of every candidate would cost a download.
 ## SideRead
 
 What reading one side gave: whether the file is there, its size and time when it is, and the
-message when the system refused the question (#not-readable). The three used to leave
+message and the reason when the system or the server refused the question (#not-readable,
+#unreachable-is-a-warning). The three used to leave
 read_file_info() through reference parameters bound to members of FileDifference, which hid
 that observe_file() needs the first two only; now the caller takes what it needs.
+
+## observe_side
+
+observe_file() with the refusal: an empty file together with a message means "could not be
+looked at", an empty file alone means "is not there". The check after a copy needs the
+difference (SyncFile.md#copy-unverified).

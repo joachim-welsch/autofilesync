@@ -61,3 +61,9 @@ Winsock is started once per process, by whichever thread comes first: std::call_
 several items may open their first connection at the same moment
 (Synchronize.md#parallel-pass). A start that fails throws and is tried again by the next
 caller, as before.
+
+## lost-line
+
+A question that fails because the session is gone is a lost connection, not a file that
+cannot be read: it gets that reason, so the caller can tell the user what happened and the
+next file finds out whether the server can still be reached.

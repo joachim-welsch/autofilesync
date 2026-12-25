@@ -479,3 +479,22 @@ in either direction, not deleted, not planned and not counted - the same as a fi
 exclusion names, so the two filters cannot surprise in different ways. The source's size
 decides; where the source is absent, the target's. A file of exactly the limit is kept in.
 Logged at debug level only: it is what the user asked for, in every pass.
+
+## side-away
+
+A server that could not be asked about a file (FileDifference.md#unreachable-is-a-warning)
+is reported with the reason it gave. A reason that holds for the whole server ends the
+item's pass with one message (CopyLog.md#abandon) instead of one connect attempt per
+remaining file; a line that broke for one question is an error of that file, and the next
+file finds out whether the server is still there. The setting "warn if not reachable" is
+not asked here: it is about an item that does not start, and a pass broken half way has
+always been an error when it happened during a copy. A local drive that is not mounted
+carries no message and is left as it was.
+
+## copy-unverified
+
+The second look after a copy can fail for the same reason as the copy: the line is gone.
+That is neither a changed source nor a wrong size, though it used to be reported as one of
+the two, because "not there" and "could not be asked" looked alike. Now the fault carries
+the reason and the message of the failed question. The copy still counts as failed - it was
+not verified - and the next pass compares both sides again and copies only if they differ.

@@ -56,6 +56,11 @@ void set_copy_hooks_for_test(
     std::function<void()> after); // [SyncFile.md#copy-hooks]
 #endif
 
+struct CopyFault { // [SyncFile.md#copy-unverified]
+  fsu::FileInfoResult reason = fsu::FileInfoResult::OK;
+  std::wstring message;
+};
+
 class SyncFile : public SyncBase {
   bool transfer_filename_ = false;
   std::wstring state_key_; // [SyncFile.md#state]
@@ -88,9 +93,11 @@ class SyncFile : public SyncBase {
   fsu::FileInfoResult encrypted_copy_fault(
       const std::wstring &src,
       const std::wstring &dest) const; // [SyncFile.md#encrypted-copy-verified]
-  fsu::FileInfoResult copy_fault(const std::wstring &src,
-                                 const std::wstring &dest,
-                                 const std::optional<ObservedFile> &read)
+  fsu::FileInfoResult local_copy_fault(const std::wstring &src,
+                                       const std::wstring &dest,
+                                       bool encrypted) const;
+  CopyFault copy_fault(const std::wstring &src, const std::wstring &dest,
+                       const std::optional<ObservedFile> &read)
       const; // [SyncFile.md#copy-verified]
   [[nodiscard]] CopyResult core_copy_function(const std::wstring &src,
                                               const std::wstring &dest);
