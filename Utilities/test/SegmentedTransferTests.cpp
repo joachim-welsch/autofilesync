@@ -293,18 +293,19 @@ TEST(SegmentedTransferTests,
     return [&line](const Segment &segment,
                    const SegmentedTransfer::Progress &progress) {
       const std::lock_guard lock(line);
-      std::this_thread::sleep_for(milliseconds(4));
+      std::this_thread::sleep_for(
+          milliseconds(50)); // [SegmentedTransferTests.md#no-gain]
       progress(segment.size);
       return true;
     };
   };
-  SegmentedTransfer transfer(120 * KIB, eager());
+  SegmentedTransfer transfer(30 * KIB, eager());
 
   const bool done = transfer.run(
       narrow_stream(), {&pool, narrow_stream, [] { return 8u; }}, NEVER);
 
   EXPECT_TRUE(done);
-  EXPECT_EQ(transfer.transferred(), 120 * KIB);
+  EXPECT_EQ(transfer.transferred(), 30 * KIB);
   EXPECT_GE(transfer.stats().helpers_dismissed, 1u);
   EXPECT_LE(transfer.stats().most_streams, 2u)
       << "more helpers were called although the first brought nothing";

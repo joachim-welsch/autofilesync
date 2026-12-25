@@ -48,8 +48,10 @@ The launcher py starts the real python.exe as a child of its own, so ending the 
 was started would leave the server running. The process is therefore put into a job before it
 runs a single instruction (started suspended), and the job ends everything in it when its
 handle is closed - also when the test program dies without reaching the destructor. The
-destructor then waits for the started process, so the port and the files of the served
-directory are free when it returns.
+destructor ends the job itself and waits until no process is left in it, so the port and the
+files of the served directory are free when it returns. Waiting for the started process alone
+is not enough: the launcher is gone a moment before python.exe, and a request in that moment
+is still accepted by the dying server and then reset instead of refused.
 
 ## PythonTestServer
 

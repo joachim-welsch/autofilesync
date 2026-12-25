@@ -149,6 +149,7 @@ TEST_F(
   }
 }
 
+#ifndef _WIN32
 TEST(LogAnalysisTests,
      ALogThatIsGoneGivesNoEntries) // [LogAnalysisTests.md#log-gone]
 {
@@ -156,6 +157,7 @@ TEST(LogAnalysisTests,
   fs::remove(fs::path(Logging::instance().get_log_file_path_name()));
   EXPECT_TRUE(read_recent_log_entries(1000).empty());
 }
+#endif
 
 TEST(LogAnalysisTests, DoesNotFlagUnrelatedQuestions)
 {

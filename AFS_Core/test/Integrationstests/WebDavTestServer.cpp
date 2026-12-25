@@ -211,10 +211,26 @@ int read_port(HANDLE output) // [WebDavTestServer.md#port]
   return std::atoi(line.c_str());
 }
 
+bool emptied(HANDLE job)
+{
+  JOBOBJECT_BASIC_ACCOUNTING_INFORMATION counts{};
+  return !QueryInformationJobObject(job, JobObjectBasicAccountingInformation,
+                                    &counts, sizeof(counts), nullptr) ||
+         counts.ActiveProcesses == 0;
+}
+
+void end_all_in(HANDLE job) // [WebDavTestServer.md#windows-job]
+{
+  TerminateJobObject(job, 0);
+  while (!emptied(job))
+    Sleep(1);
+  CloseHandle(job);
+}
+
 void stop(const Launched &server)
 {
   if (server.job != nullptr)
-    CloseHandle(server.job);
+    end_all_in(server.job);
   if (server.process == nullptr)
     return;
   WaitForSingleObject(server.process,
