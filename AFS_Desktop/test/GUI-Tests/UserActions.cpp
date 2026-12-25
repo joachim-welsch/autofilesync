@@ -537,6 +537,24 @@ bool click_on(wxTreeCtrl &tree, wxTreeItemId item, bool double_click)
                   double_click);
 }
 
+bool select_by_click(wxTreeCtrl &tree,
+                     wxTreeItemId item) // [UserActions.md#select_by_click]
+{
+  const auto takes_keys = [&tree, item] {
+    return tree.GetSelection() == item && tree.HasFocus();
+  };
+  if (!click_on(tree, item))
+    return false;
+  if (wait_until(takes_keys, CLICK_TIMEOUT_MILLISECONDS))
+    return true;
+#ifdef _MACOS
+  bring_to_foreground(); // [ForegroundApp.md#bring_to_foreground]
+#endif
+  wxGetTopLevelParent(&tree)->Raise();
+  return click_on(tree, item) &&
+         wait_until(takes_keys, CLICK_TIMEOUT_MILLISECONDS);
+}
+
 bool click_on(wxListCtrl &list, long item,
               bool double_click) // [UserActions.md#click_on-list-item]
 {

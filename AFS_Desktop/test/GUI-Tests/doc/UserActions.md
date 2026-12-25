@@ -205,6 +205,16 @@ Clicks the tree item's on-screen position, the way a user would - unlike
 wxTreeCtrl::SelectItem() this goes through the real mouse event handlers
 and the selection event they raise (Canvas::on_selection_changed).
 
+## select_by_click
+
+The click for a test that presses a key next. On macOS the click travels through the window
+server while the key is posted straight to the process (press_return), so the key can overtake
+the click and reach a tree without selection or focus, where it does nothing. The function
+returns once the item is selected and the tree has the focus. A click on a window of an inactive
+application may only activate it, so the click is repeated once after bringing the application
+to the front; the timeout before it keeps the two from counting as a double click. The key
+arrives later as well, which is why the tests wait for its effect instead of a fixed time.
+
 ## text_entry_of
 
 type_into and replace_text serve single-line text fields and editable combo boxes alike: both

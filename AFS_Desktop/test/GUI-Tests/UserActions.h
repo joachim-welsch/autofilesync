@@ -36,6 +36,8 @@ bool click_on(wxWindow &control, const wxPoint &client_point,
               bool double_click = false); // [UserActions.md#click_on-point]
 bool click_on(wxTreeCtrl &tree, wxTreeItemId item,
               bool double_click = false); // [UserActions.md#click_on-tree-item]
+bool select_by_click(wxTreeCtrl &tree,
+                     wxTreeItemId item); // [UserActions.md#select_by_click]
 bool click_on(wxListCtrl &list, long item,
               bool double_click = false); // [UserActions.md#click_on-list-item]
 bool click_on(wxGrid &grid, int row, int column,

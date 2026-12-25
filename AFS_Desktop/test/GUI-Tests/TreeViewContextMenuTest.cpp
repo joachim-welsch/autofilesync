@@ -223,12 +223,16 @@ TEST_F(
   const SourceTree source(main_window());
   ASSERT_TRUE(source.item.IsOk())
       << "Der Quellordner der Synchronisation fehlt im Baum.";
-  ASSERT_TRUE(click_on(*source.tree, source.item));
+  ASSERT_TRUE(select_by_click(*source.tree, source.item))
+      << "Der Quellordner nahm Auswahl und Fokus nicht an.";
 
   const SyncItemInput edited = with_new_source(sandbox_sync());
   ModalDialogWatcher::instance().expect(txt::edit_synchronisation(),
                                         fill_sync_item_dialog(edited));
   ASSERT_TRUE(press_return());
+  wait_until([&edited] {
+    return source_in_config() == edited.source.ToStdWstring();
+  }); // [UserActions.md#select_by_click]
   pump();
 
   EXPECT_EQ(source_in_config(), edited.source.ToStdWstring())
@@ -243,7 +247,9 @@ TEST_F(
   const SourceTree source(main_window());
   ASSERT_TRUE(source.item.IsOk())
       << "Der Quellordner der Synchronisation fehlt im Baum.";
-  ASSERT_TRUE(click_on(*source.tree, source.tree->GetItemParent(source.item)));
+  ASSERT_TRUE(
+      select_by_click(*source.tree, source.tree->GetItemParent(source.item)))
+      << "Der übergeordnete Ordner nahm Auswahl und Fokus nicht an.";
   ASSERT_TRUE(press_delete());
   pump();
   ASSERT_TRUE(Config::instance()
@@ -253,10 +259,14 @@ TEST_F(
   EXPECT_TRUE(ModalDialogWatcher::instance().answered_messages().empty())
       << "Entf auf einem bloßen Ordner hat etwas gefragt.";
 
-  ASSERT_TRUE(click_on(*source.tree, source.item));
+  ASSERT_TRUE(select_by_click(*source.tree, source.item))
+      << "Der Quellordner nahm Auswahl und Fokus nicht an.";
   ModalDialogWatcher::instance().answer(
       translation::translate("confirm_delete_title"), wxID_YES);
   ASSERT_TRUE(press_delete());
+  wait_until([] {
+    return !ModalDialogWatcher::instance().answered_messages().empty();
+  }); // [UserActions.md#select_by_click]
   pump();
 
   ASSERT_EQ(ModalDialogWatcher::instance().answered_messages().size(), 1u)
