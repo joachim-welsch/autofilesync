@@ -19,9 +19,9 @@
 #pragma once
 
 #define afsVERSION_MAJOR 0 // [Version.md#macros]
-#define afsVERSION_MINOR 8
+#define afsVERSION_MINOR 9
 #define afsVERSION_PATCH 0
-#define afsVERSION_TEXT "0.8.0"
+#define afsVERSION_TEXT "0.9.0"
 
 #ifndef RC_INVOKED
 constexpr char AFS_NAME_STRING[] = "AutoFileSync";

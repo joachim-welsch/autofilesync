@@ -1,6 +1,6 @@
 # Änderungen
 
-## 0.9.0 – in Arbeit
+## 0.9.0 – 2026-12-26
 
 - Neue Einstellung **Mehrere Synchronisationen gleichzeitig ausführen** mit
   **Höchstens gleichzeitig** (Vorgabe: aus): Mehrere Synchronisationen laufen
@@ -30,6 +30,14 @@
   einmal gefragt.
 - Im **Protokoll** steht bei gleichzeitigen Synchronisationen vor jeder Zeile
   in eckigen Klammern, zu welcher Synchronisation sie gehört.
+- Behoben: Ein Durchlauf galt als erfolgreich, wenn der Server währenddessen
+  nicht mehr erreichbar war oder das Laufwerk von Quelle oder Ziel abgezogen
+  wurde. Beides wird jetzt gemeldet und beendet den Durchlauf dieser
+  Synchronisation.
+- Behoben: Eine beidseitige Synchronisation einer einzelnen Datei löschte die
+  lokale Datei, wenn die Adresse bei OneDrive oder WebDAV ins Leere führte.
+  Fehlt der Ordner der Datei, wird nichts gelöscht und der Durchlauf meldet es.
+- macOS: AutoFileSync setzt macOS 26 voraus.
 
 ## 0.8.0 – 2026-12-21
 
