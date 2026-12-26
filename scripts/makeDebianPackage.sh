@@ -10,6 +10,7 @@ BUILD_DIR="${SOURCE_DIR}/build/Debian"
 STAGING="${BUILD_DIR}/debian/autofilesync"  # the layout dpkg-shlibdeps expects
 OUTPUT_DIR="${SOURCE_DIR}/build"
 SKIP_BUILD=false
+GOOGLE_SIGN_IN=OFF  # a package for others must not carry the developer's own Google client
 VERSION_HEADER="${SOURCE_DIR}/AFS_Desktop/include/Version.h"
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[0;33m'; NC='\033[0m'
 
@@ -21,10 +22,12 @@ while [[ $# -gt 0 ]]; do
     case $1 in
         --no-build) SKIP_BUILD=true; shift ;;
         --output) OUTPUT_DIR="$2"; shift 2 ;;
+        --google-client) GOOGLE_SIGN_IN=ON; shift ;;
         -h|--help)
             echo "Aufruf: $0 [OPTIONEN]"
             echo "  --no-build      Vorhandenen Build in build/Debian verwenden (muss die gesetzte Version enthalten)"
             echo "  --output DIR    Ablageort des Pakets (Vorgabe: build/)"
+            echo "  --google-client Google-Client aus google-client.cmake einbauen (Vorgabe: Paket ohne Google-Drive-Anmeldung)"
             echo "  -h, --help      Diese Hilfe"
             echo ""
             echo "Paketiert wird die Version aus AFS_Desktop/include/Version.h (setzen mit scripts/setVersion.sh)."
@@ -89,8 +92,14 @@ build_release()
     source "${SOURCE_DIR}/scripts/configure_ninja.sh"
     afs_configure_ninja "${BUILD_DIR}" -DCMAKE_BUILD_TYPE=Release \
         -DwxWidgets_CONFIG_EXECUTABLE="$(distribution_wx_config)" \
+        -DAFS_GOOGLE_SIGN_IN="${GOOGLE_SIGN_IN}" \
         -DGGML_NATIVE=OFF ${llama:+-DFETCHCONTENT_SOURCE_DIR_LLAMA_CPP="${llama}"}  # the package runs on other CPUs than the build machine
     cmake --build "${BUILD_DIR}" --config Release --target autofilesync backgroundsync translations -j "$(nproc)"
+}
+
+contains_google_client()
+{
+    grep -qaF .apps.googleusercontent.com "$@"  # every Google OAuth client id ends like this
 }
 
 verify_build()
@@ -101,6 +110,8 @@ verify_build()
     done
     strings "${BUILD_DIR}/autofilesync" | grep -qxF "${VERSION}" \
         || fail "${BUILD_DIR}/autofilesync ist nicht mit Version ${VERSION} gebaut - ohne --no-build aufrufen."  # the About box shows AFS_VERSION_STRING, so a stale build would lie about its version
+    [ "${GOOGLE_SIGN_IN}" = ON ] || ! contains_google_client "${BUILD_DIR}/autofilesync" "${BUILD_DIR}/backgroundsync" \
+        || fail "Der Build in ${BUILD_DIR} enthält einen Google-Client - ohne --no-build oder mit --google-client aufrufen."
     for file in "${SOURCE_DIR}"/po/*.po; do
         local language; language="$(basename "${file}" .po)"
         [ -f "${BUILD_DIR}/locale/${language}/LC_MESSAGES/autofilesync.mo" ] || fail "Übersetzung ${language} fehlt im Build."

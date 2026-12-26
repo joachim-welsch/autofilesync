@@ -273,8 +273,10 @@ set(AFS_GOOGLE_CLIENT_SECRET "…")
 ```
 
 oder von der Kommandozeile (`-DAFS_GOOGLE_CLIENT_ID=… -DAFS_GOOGLE_CLIENT_SECRET=…`).
-Ohne Kennung wird das Programm ohne Google-Drive-Anmeldung gebaut; der Menüeintrag
-meldet das dann. Die Visual-Studio-Projekte bauen ohne Kennung, solange die Makros
+Ohne Kennung oder mit `-DAFS_GOOGLE_SIGN_IN=OFF` wird das Programm ohne
+Google-Drive-Anmeldung gebaut; der Menüeintrag meldet das dann.
+`scripts/makeDebianPackage.sh` baut so, damit ein weitergegebenes Paket nicht den
+eigenen Client enthält; `--google-client` baut ihn ein. Die Visual-Studio-Projekte bauen ohne Kennung, solange die Makros
 `AFS_GOOGLE_CLIENT_ID` und `AFS_GOOGLE_CLIENT_SECRET` dort nicht definiert sind.
 
 ## OneDrive
