@@ -7,6 +7,7 @@
 afs_discard_foreign_generator()
 {
     local build_dir="$1" generator
+    [ -f "${build_dir}/CMakeCache.txt" ] || return 0  # sed would fail on a fresh directory and end callers running under set -e
     generator="$(sed -n 's/^CMAKE_GENERATOR:INTERNAL=//p' "${build_dir}/CMakeCache.txt" 2>/dev/null)"
     [ -n "${generator}" ] && [ "${generator}" != Ninja ] || return 0
     echo "${build_dir} wurde mit „${generator}“ konfiguriert - wird für Ninja neu eingerichtet." >&2
